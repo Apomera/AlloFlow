@@ -1,37 +1,70 @@
 // @vitest-environment jsdom
-import fs from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
-// Contrast theme: the host forces span ink yellow (app_styles_module.js:1003), which beats the tool's own "on fill" ink:
-// the selected frame number on --fn-selected read 1.16:1 and the Drone Flight launch pill on --bf-accent read 1.55:1.
 const DIR = process.env.BEEHIVE_HC_DIR || path.join(process.cwd(), 'stem_lab');
-const src = fs.readFileSync(path.join(DIR, 'stem_tool_beehive.js'), 'utf8');
-const m = /st\.id = 'allo-beehive-hc-extra-css';\s*st\.textContent = ("(?:[^"\\]|\\.)*");/.exec(src);
-const css = m ? JSON.parse(m[1]) : '';
-const rules = css.split('}').filter(Boolean).map((r) => { const i = r.indexOf('{'); return { sel: r.slice(0, i), body: r.slice(i + 1) }; }); // allow-raw-slice: CSS rule delimiter split
-const bodyFor = (el) => rules.filter((r) => el.matches(r.sel)).map((r) => r.body).join(';');
-function mount(inner) {
-  document.body.innerHTML = `<div class="theme-contrast"><div data-stem-tool-shell="beehive">${inner}</div></div>`;
-  return document.body.querySelector('[data-stem-tool-shell]').firstElementChild;
+
+// Use the sheet installed by the tool. A media query contains other rules
+// and cannot be passed to Element.matches as if it were a selector.
+function selectors(rules) {
+  return Array.from(rules).flatMap(rule => [
+    ...(rule.selectorText ? [rule.selectorText] : []),
+    ...(rule.cssRules?.length ? selectors(rule.cssRules) : []),
+  ]);
+}
+
+function mount(theme = 'contrast', id = 'beehive') {
+  document.body.innerHTML = '<div><div data-stem-tool-shell>' +
+    '<div class="bee-3d-frame-positions"><span data-selected="true">1</span><span data-selected="false">2</span></div>' +
+    '<button class="bee-flight-launch"><span class="bee-flight-launch-cta" aria-hidden="true">Launch Easy</span></button>' +
+    '</div></div>';
+  document.body.firstElementChild.className = 'theme-' + theme;
+  const shell = document.querySelector('[data-stem-tool-shell]');
+  shell.dataset.stemToolShell = id;
+  return [...shell.querySelectorAll('span')].map(span => getComputedStyle(span).color);
 }
 
 describe('Beehive contrast theme', () => {
-  it('has its own block, scoped to the shell', () => {
-    expect(m, 'allo-beehive-hc-extra-css is missing').not.toBeNull();
-    for (const r of rules) expect(r.sel.split(/,(?=\.theme-contrast)/).every((s) => s.startsWith('.theme-contrast [data-stem-tool-shell="beehive"]')), r.sel).toBe(true);
+  const black = 'rgb(0, 0, 0)';
+  const yellow = 'rgb(255, 255, 0)';
+  const base = document.createElement('style');
+  let sheet;
+  beforeAll(() => {
+    resetStemLab();
+    // The contrast host normally forces yellow text on spans.
+    base.textContent = '.theme-contrast [data-stem-tool-shell] span { color: #ff0 !important }';
+    document.head.appendChild(base);
+    loadTool(path.join(DIR, 'stem_tool_beehive.js'), 'beehive');
+    sheet = document.getElementById('allo-beehive-hc-extra-css');
+  });
+  afterAll(() => {
+    document.body.replaceChildren();
+    base.remove();
+    sheet?.remove();
+    resetStemLab();
+  });
+
+  it('scopes every contrast rule to the Beehive shell, including nested rules', () => {
+    const rules = selectors(sheet.sheet.cssRules);
+    expect(rules.length).toBeGreaterThan(0);
+    for (const rule of rules) {
+      for (const selector of rule.split(/,(?=\s*\.theme-contrast)/)) {
+        expect(selector.trim()).toMatch(/^\.theme-contrast\s+\[data-stem-tool-shell=["']?beehive["']?\]/);
+      }
+    }
   });
   it('gives the selected frame number black ink, and only the selected one', () => {
-    const row = mount('<div class="bee-3d-frame-positions"><span data-selected="true">1</span><span data-selected="false">2</span></div>');
-    expect(bodyFor(row.children[0])).toContain('color:#000!important');
-    expect(bodyFor(row.children[1])).toBe('');
+    const [selected, other] = mount();
+    expect(selected).toBe(black);
+    expect(other).toBe(yellow);
   });
   it('gives the Drone Flight launch pill black ink', () => {
-    const b = mount('<button class="bee-flight-launch"><span class="bee-flight-launch-cta" aria-hidden="true">Launch Easy</span></button>');
-    expect(bodyFor(b.querySelector('.bee-flight-launch-cta'))).toContain('color:#000!important');
+    expect(mount()[2]).toBe(black);
   });
-  it('does nothing outside the contrast theme', () => {
-    document.body.innerHTML = '<div data-stem-tool-shell="beehive"><div class="bee-3d-frame-positions"><span id="x" data-selected="true">1</span></div></div>';
-    expect(bodyFor(document.getElementById('x'))).toBe('');
+  it('leaves other tools and themes alone', () => {
+    expect(mount('contrast', 'other')).toEqual([yellow, yellow, yellow]);
+    expect(mount('light')).toEqual(mount('light', 'other'));
+    expect(mount('dark')).toEqual(mount('dark', 'other'));
   });
 });

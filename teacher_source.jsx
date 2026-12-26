@@ -1229,7 +1229,7 @@ const alloApplyTeacherRosterUpdate = (preview, currentRoster) => {
 const alloCancelTeacherRosterUpdate = preview => { if (preview) alloTeacherRosterUpdatePlans.delete(preview); };
 const ALLO_TEACHER_CLASSROOM_IMPORT_URL = (() => {
   try {
-    const scriptUrl = typeof document !== 'undefined' ? document.currentScript?.src : '';
+    const scriptUrl = typeof document !== 'undefined' ? document.currentScript?.alloAssetUrl || document.currentScript?.src : '';
     if (scriptUrl && /^https?:/i.test(scriptUrl)) return new URL('classroom-import.html', scriptUrl).href;
   } catch (_) {}
   return 'https://alloflow-cdn.pages.dev/classroom-import.html';
@@ -11658,8 +11658,8 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
       return `Memory Aid Studio · Drafted ${a.draftedCount}/${a.cardCount} · ${a.alignedCount} aligned${maFlag}`;
     }
     if (['glossary', 'flashcards'].includes(item.type)) {
-      const a = _tdAuditGlossaryFallback(item, responses);
-      return `${a.termCount} terms` + (a.masteredCount > 0 ? ` · ${a.masteredCount} mastered (${a.masteryPct}%)` : '');
+      const a = _tdAuditGlossaryFallback(item, responses, hist);
+      return `${a.termCount} terms · ${_tdGlossaryProgressText(a)}`;
     }
     if (item.type === 'simplified') {
       const a = _tdAuditAdaptedReadingFallback(item, responses);
@@ -12492,7 +12492,7 @@ const _tdAuditNotebookFallback = (item) => {
   };
 };
 
-const _tdAuditGlossaryFallback = (item, studentResponses) => {
+const _tdAuditGlossaryFallback = (item, studentResponses, history) => {
   const raw = item && item.data;
   const list = Array.isArray(raw) ? raw
     : (raw && Array.isArray(raw.terms)) ? raw.terms
@@ -12500,35 +12500,122 @@ const _tdAuditGlossaryFallback = (item, studentResponses) => {
     : (raw && Array.isArray(raw.items)) ? raw.items
     : [];
   const respObj = (studentResponses && typeof studentResponses === 'object') ? studentResponses : {};
-  const itemResp = (item && item.id && respObj[item.id] && typeof respObj[item.id] === 'object') ? respObj[item.id] : {};
-  const gm = (itemResp.glossaryMastery && typeof itemResp.glossaryMastery === 'object') ? itemResp.glossaryMastery : null;
-  const masteredSet = new Set(
-    (raw && Array.isArray(raw.masteredTerms) ? raw.masteredTerms : [])
-      .concat(gm && Array.isArray(gm.masteredTerms) ? gm.masteredTerms : [])
-      .map(v => String(v || '').trim().toLowerCase())
-      .filter(Boolean)
-  );
-  const langSet = new Set();
-  const entries = list.filter(e => e && typeof e === 'object').map((e, idx) => {
-    const term = String(e.term || e.word || e.front || `Term ${idx + 1}`).trim();
+  const itemResp = (item && item.id != null && respObj[item.id] && typeof respObj[item.id] === 'object') ? respObj[item.id] : {};
+  const root = (itemResp.glossaryMastery && typeof itemResp.glossaryMastery === 'object') ? itemResp.glossaryMastery : null;
+  // GlossaryView keeps the first copy in the v2 record. A second imported
+  // copy can have the same words and portable id, but different responses.
+  const instance = typeof item?._artifactInstanceId === 'string' ? item._artifactInstanceId : '';
+  const copies = Array.isArray(root?.copies) ? root.copies : [];
+  const duplicate = !!root && (!instance || !root.instanceId) && Array.isArray(history) && history.some(row => row && row.type === 'glossary' &&
+    String(row.id) === String(item?.id) && (row._artifactInstanceId || '') !== instance);
+  let gm = root;
+  if (!instance && (duplicate || copies.length)) gm = null;
+  if (instance && root?.instanceId !== instance && (root?.instanceId || copies.length || duplicate)) {
+    gm = copies.find(copy => copy?.instanceId === instance) || null;
+  }
+  const modern = gm?.version === 2;
+  const legacy = modern ? gm.legacy : gm;
+  const earlierTerms = new Set([...(Array.isArray(raw?.masteredTerms) ? raw.masteredTerms : []),
+    ...(Array.isArray(legacy?.masteredTerms) ? legacy.masteredTerms : [])].map(v => String(v || '').trim().toLowerCase()).filter(Boolean));
+  const olderReview = new Set((Array.isArray(legacy?.reviewTerms) ? legacy.reviewTerms : []).map(v => String(v || '').trim().toLowerCase()));
+  const byKey = new Map((modern && Array.isArray(gm.entries) ? gm.entries : []).filter(r => r && typeof r.key === 'string').map(r => [r.key, r]));
+  const langSet = new Set(), wordCounts = new Map();
+  const nameFor = e => String(e?.term || e?.word || e?.front || '').trim();
+  list.forEach(e => {
+    const name = nameFor(e).toLowerCase();
+    if (name) wordCounts.set(name, (wordCounts.get(name) || 0) + 1);
+  });
+  // The teacher view can load without GlossaryView. Match its term + definition
+  // fingerprint here so an edited meaning cannot inherit a check from the old card.
+  const fingerprint = (term, definition) => {
+    const text = String(term || '').trim() + '\n' + String(definition || '').trim();
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return 'fp-' + text.length.toString(36) + '-' + h.toString(36);
+  };
+  const entries = list.map((e, idx) => {
+    if (!e || typeof e !== 'object') return null;
+    const term = nameFor(e) || `Term ${idx + 1}`;
     const definition = String(e.def || e.definition || e.meaning || e.back || '').trim();
     const example = String(e.example || e.context || e.sentence || '').trim();
-    const translations = (e.translations && typeof e.translations === 'object') ? e.translations : {};
+    const translations = e.translations && typeof e.translations === 'object' ? e.translations : {};
     Object.keys(translations).forEach(l => { if (l && translations[l]) langSet.add(l); });
-    const mastered = !!(e.mastered || e.known || e.isMastered || masteredSet.has(term.toLowerCase()));
-    return { term, definition, example, mastered, translationCount: Object.keys(translations).filter(k => translations[k]).length };
-  });
+    const id = [e.entryId, e.glossaryEntryId].find(v => v != null && String(v).trim());
+    const prefix = id != null ? 'entry:' + id + ':' : e.id != null && String(e.id).trim() ? 'id:' + e.id + ':' : '';
+    const record = byKey.get(prefix + fingerprint(e.term, e.def));
+    const cards = new Map();
+    if (Array.isArray(record?.cards)) record.cards.forEach(c => {
+      if (!c || typeof c.language !== 'string') return;
+      const language = c.language;
+      if (language && (!Object.prototype.hasOwnProperty.call(translations, language) || !translations[language])) return;
+      const target = language ? fingerprint(language, JSON.stringify(translations[language])) : 'definition';
+      if (c.target !== target) return;
+      const rating = ['known', 'learning'].includes(c.rating) ? c.rating : '';
+      const checked = typeof c.correct === 'boolean' && typeof c.firstCorrect === 'boolean';
+      if (rating || checked) cards.set(language, { language, rating, checked, correct: checked && c.correct, firstCorrect: checked && c.firstCorrect });
+    });
+    const contexts = Array.from(cards.values());
+    const checks = contexts.filter(c => c.checked);
+    const name = term.toLowerCase(), unambiguous = wordCounts.get(name) === 1;
+    const legacyMarked = !!(e.mastered || e.known || e.isMastered || (unambiguous && earlierTerms.has(name)));
+    const priorReview = unambiguous && olderReview.has(name);
+    const study = ['got-it', 'review'].includes(record?.study) ? record.study : '';
+    const confident = study === 'got-it' || contexts.some(c => c.rating === 'known');
+    const wantsReview = study === 'review' || contexts.some(c => c.rating === 'learning');
+    const missed = checks.some(c => !c.correct);
+    const mastered = modern ? checks.length > 0 && !missed : legacyMarked;
+    return { term, definition, example, mastered, legacyMarked, priorReview, study, confident, wantsReview, missed, contexts,
+      translationCount: Object.keys(translations).filter(k => translations[k]).length };
+  }).filter(Boolean);
+  const checks = entries.flatMap(e => e.contexts.filter(c => c.checked));
   const masteredCount = entries.filter(e => e.mastered).length;
-  const exampleCount = entries.filter(e => e.example).length;
-  const masteryPct = entries.length > 0 ? Math.round((masteredCount / entries.length) * 100) : 0;
+  const checkedCount = checks.length, correctCount = checks.filter(c => c.correct).length;
+  const accuracyPct = checkedCount ? Math.round(100 * correctCount / checkedCount) : null;
   return {
-    termCount: entries.length,
-    masteredCount,
-    masteryPct,
-    exampleCount,
-    languages: Array.from(langSet),
-    entries,
+    termCount: entries.length, entries, languages: Array.from(langSet),
+    exampleCount: entries.filter(e => e.example).length,
+    checkedCount, correctCount, accuracyPct, firstCorrectCount: checks.filter(c => c.firstCorrect).length,
+    correctedCount: checks.filter(c => !c.firstCorrect && c.correct).length,
+    checkedTermCount: entries.filter(e => e.contexts.some(c => c.checked)).length,
+    confidentCount: entries.filter(e => e.confident).length,
+    reviewCount: entries.filter(e => e.wantsReview || e.missed).length,
+    legacyCount: entries.filter(e => e.legacyMarked).length,
+    // Keep old reader fields for historical, unambiguous summaries. New reports use accuracyPct and coverage.
+    masteredCount, masteryPct: entries.length ? Math.round(100 * masteredCount / entries.length) : 0
   };
+};
+
+const _tdGlossaryProgressText = (audit, text = (_, fallback) => fallback) => {
+  const parts = [text('glossary_coverage', 'Terms checked') + ' ' + audit.checkedTermCount + '/' + audit.termCount];
+  if (audit.checkedCount) {
+    parts.push(text('glossary_first', 'Correct on first check') + ' ' + audit.firstCorrectCount + '/' + audit.checkedCount);
+    parts.push(text('glossary_latest', 'Correct on latest check') + ' ' + audit.correctCount + '/' + audit.checkedCount + ' (' + audit.accuracyPct + '%)');
+    if (audit.correctedCount) parts.push(text('glossary_corrected', 'Corrected') + ' ' + audit.correctedCount);
+  }
+  if (audit.confidentCount) parts.push(text('glossary_confidence', 'Marked familiar') + ' ' + audit.confidentCount);
+  if (audit.reviewCount) parts.push(text('glossary_review', 'Review next') + ' ' + audit.reviewCount);
+  if (audit.legacyCount) {
+    const pct = Math.round(audit.legacyCount / audit.termCount * 100);
+    parts.push(text('glossary_legacy', 'Older marks') + ' · ' + audit.legacyCount + ' ' + text('glossary_legacy_label', 'mastered') + ' (' + pct + '%)');
+  }
+  return parts.join(' · ');
+};
+
+const _tdGlossaryEntryText = (entry, text) => {
+  const labels = [];
+  const familiar = text('glossary_confidence', 'Marked familiar');
+  const review = text('glossary_request', 'Asked to review');
+  if (entry.study) labels.push(entry.study === 'got-it' ? familiar : review);
+  entry.contexts.forEach(card => {
+    const summary = [];
+    if (card.rating) summary.push(card.rating === 'known' ? familiar : review);
+    if (card.checked) summary.push(!card.correct ? text('glossary_missed', 'Missed on latest check') :
+      card.firstCorrect ? text('glossary_right', 'Correct on first and latest check') : text('glossary_corrected', 'Corrected'));
+    labels.push((card.language || text('glossary_definition', 'Definition')) + ' — ' + summary.join(' · '));
+  });
+  if (!labels.length && (entry.legacyMarked || entry.priorReview)) labels.push(text('glossary_legacy', 'Older marks') + ' · ' + (entry.priorReview ? review : familiar));
+  if (!entry.contexts.some(card => card.checked)) labels.push(text('glossary_unchecked', 'No quiz check yet'));
+  return labels.join(' · ');
 };
 
 // ── NotebookReviewCard ───────────────────────────────────────────────────
@@ -12991,7 +13078,7 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
 // ── GlossaryReviewCard ───────────────────────────────────────────────────
 // Structured teacher review for Vocabulary / Glossary / Flashcard entries
 // inside Student Detail, with mastery stats, Teacher Grade Override, and CSP HTML export.
-const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
+const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentResponses, history, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
   const gradeText = useTeacherGradeText();
@@ -13003,8 +13090,11 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
   }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
 
   if (!item || !['glossary', 'flashcards'].includes(item.type)) return null;
-  const audit = _tdAuditGlossaryFallback(item, studentResponses);
+  const audit = _tdAuditGlossaryFallback(item, studentResponses, history);
   if (audit.termCount === 0) return null;
+  const progressText = _tdGlossaryProgressText(audit, gradeText);
+  const priority = entry => entry.missed || entry.wantsReview ? 0 : entry.contexts.length || entry.study ? 1 : 2;
+  const visibleEntries = audit.entries.slice().sort((a, b) => priority(a) - priority(b));
 
   const handleSave = (e) => {
     if (e) e.preventDefault();
@@ -13021,8 +13111,8 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
   const handleExportHtml = () => {
     const esc = _tdEscapeHtml;
     const title = item.title || 'Vocabulary Study Sheet';
-    const rowsHtml = audit.entries.map(e => `<tr><td><strong>${esc(e.term)}</strong>${e.mastered ? ' <span class="ok">&#10003;</span>' : ''}</td><td>${esc(e.definition || '—')}</td><td>${esc(e.example || '—')}</td></tr>`).join('');
-    const html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Glossary: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:840px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.5}h1{font-size:20px;color:#0c4a6e;border-bottom:2px solid #0284c7;padding-bottom:8px}.meta{font-size:12px;color:#475569;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:start;vertical-align:top}th{background:#f0f9ff;color:#075985}.ok{color:#059669;font-weight:700}</style></head><body><h1>${esc(title)}</h1><div class="meta"><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Terms:</strong> ${audit.termCount} &bull; <strong>Mastered:</strong> ${audit.masteredCount}/${audit.termCount} (${audit.masteryPct}%)${audit.languages.length ? ' &bull; <strong>Languages:</strong> ' + esc(audit.languages.join(', ')) : ''}</div>${teacherOverride?.score || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<table><thead><tr><th scope="col">Term</th><th scope="col">Definition</th><th scope="col">Context / Example</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
+    const rowsHtml = audit.entries.map(e => `<tr><td><strong>${esc(e.term)}</strong></td><td>${esc(e.definition || '—')}</td><td>${esc(e.example || '—')}</td><td>${esc(_tdGlossaryEntryText(e, gradeText))}</td></tr>`).join('');
+    const html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Glossary: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:840px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.5}h1{font-size:20px;color:#0c4a6e;border-bottom:2px solid #0284c7;padding-bottom:8px}.meta{font-size:12px;color:#475569;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:start;vertical-align:top}th{background:#f0f9ff;color:#075985}.ok{color:#059669;font-weight:700}</style></head><body><h1>${esc(title)}</h1><div class="meta"><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Terms:</strong> ${audit.termCount} &bull; ${esc(progressText)}${audit.languages.length ? ' &bull; <strong>Languages:</strong> ' + esc(audit.languages.join(', ')) : ''}</div>${teacherOverride?.score || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}<table><thead><tr><th scope="col">Term</th><th scope="col">Definition</th><th scope="col">Context / Example</th><th scope="col">${esc(gradeText('glossary_practice', 'Practice'))}</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -13045,11 +13135,10 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
           <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-sky-100 text-sky-900 border-sky-300">
             Glossary ({audit.termCount} terms)
           </span>
-          {audit.masteredCount > 0 && (
-            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200">
-              Mastered: {audit.masteredCount}/{audit.termCount} ({audit.masteryPct}%)
-            </span>
-          )}
+          <p data-glossary-review-summary className="text-sm font-bold leading-relaxed text-slate-800">{progressText}</p>
+          {audit.checkedCount > audit.checkedTermCount && <p className="text-xs text-slate-700">
+            {gradeText('glossary_contexts', 'A definition and each translation count as separate checks of the same term.')}
+          </p>}
           {audit.languages.length > 0 && (
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200">
               Bilingual: {audit.languages.join(', ')}
@@ -13125,13 +13214,14 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        {audit.entries.slice(0, 12).map((entry, idx) => (
-          <div key={idx} className="p-2.5 rounded-lg bg-white border border-slate-200 text-xs">
-            <div className="font-bold text-slate-900 flex items-center justify-between gap-1">
+        {visibleEntries.map((entry, idx) => (
+          <div key={idx} data-glossary-review-entry className="p-2.5 rounded-lg bg-white border border-slate-200 text-sm break-words">
+            <div className="font-bold text-slate-900 flex flex-wrap items-center justify-between gap-1">
               <span>{entry.term}</span>
-              {entry.mastered && <span className="text-emerald-700 text-xs font-bold">✓ Mastered</span>}
+              {(entry.missed || entry.wantsReview) && <span className="text-amber-900 text-xs font-bold">{gradeText('glossary_review', 'Review next')}</span>}
             </div>
             {entry.definition && <p className="text-slate-700 mt-0.5">{entry.definition}</p>}
+            <p className="mt-1 text-xs font-semibold text-slate-800">{_tdGlossaryEntryText(entry, gradeText)}</p>
           </div>
         ))}
       </div>
@@ -13782,10 +13872,12 @@ const _tdAggregateClassCrossToolMastery = (students) => {
       nbSum += avgNb; nbCount += 1;
     }
     const gls = hist.filter(h => h && ['glossary', 'flashcards'].includes(h.type));
-    const scoredGls = gls.map(g => _tdAuditGlossaryFallback(g, student.responses)).filter(a => a.termCount > 0);
+    const scoredGls = gls.map(g => _tdAuditGlossaryFallback(g, student.responses, gls)).filter(a => a.checkedCount > 0);
     if (scoredGls.length > 0) {
-      const avgGl = Math.round(scoredGls.reduce((acc, a) => acc + a.masteryPct, 0) / scoredGls.length);
-      glSum += avgGl; glCount += 1;
+      const correct = scoredGls.reduce((acc, a) => acc + a.correctCount, 0);
+      const checked = scoredGls.reduce((acc, a) => acc + a.checkedCount, 0);
+      glSum += 100 * correct / checked;
+      glCount += 1;
     }
     const soc = _tdSummarizeSocraticDeliverables(hist, student.socraticChatMeta || student.socraticChatHistory);
     if (soc.avgScore !== null) { socSum += soc.avgScore; socCount += 1; }
@@ -13854,6 +13946,7 @@ const _tdAggregateClassCrossToolMastery = (students) => {
     scaffoldStudentCount: scafCount,
     avgNotebookPct: nbCount > 0 ? Math.round(nbSum / nbCount) : null,
     notebookStudentCount: nbCount,
+    avgGlossaryCheckAccuracyPct: glCount > 0 ? Math.round(glSum / glCount) : null,
     avgGlossaryMasteryPct: glCount > 0 ? Math.round(glSum / glCount) : null,
     glossaryStudentCount: glCount,
     avgSocraticPct: socCount > 0 ? Math.round(socSum / socCount) : null,
@@ -15183,7 +15276,7 @@ const LearnerProgressView = React.memo(({
         // activities (Letter Trace) that never mark an answer wrong, so they
         // are always correct:true — pooling them turns the accuracy bar into a
         // measure of how much tracing the child did. wsTotal stays the full
-        // count because "Words Practiced" is a volume, not a score. (The
+        // item count for practice volume, including repeats. (The
         // activity test covers rows saved before the flag existed.)
         const wsGraded = wordSoundsHistory.filter(_tdGradedWord);
         const savedScore = !wordSoundsHistory.length && Number.isInteger(wordSoundsScore?.total) &&
@@ -15425,7 +15518,7 @@ const LearnerProgressView = React.memo(({
                     <div className="grid grid-cols-2 gap-2" data-testid="learner-progress-activity-breakdown">
                         {[
                             { label: _alloW2DT("teacher.ui.quizzes", "Quizzes"), value: stats.quizCount, icon: '📝', color: 'bg-blue-50 text-blue-800' },
-                            { label: _alloW2DT("teacher.ui.words_practiced", "Words Practiced"), value: stats.wsTotal, icon: '🔤', color: 'bg-purple-50 text-purple-800' },
+                            { label: _alloW2DT("word_sounds.session_items_practiced", "Items practiced"), value: stats.wsTotal, icon: '🔤', color: 'bg-purple-50 text-purple-800' },
                             { label: _alloW2DT("teacher.ui.games", "Games"), value: stats.gamesPlayed, icon: '🎮', color: 'bg-green-50 text-green-800' },
                             { label: _alloW2DT("teacher.ui.fluency_tests", "Fluency Tests"), value: stats.fluencyTests, icon: '⏱️', color: 'bg-orange-50 text-orange-800' },
                             ...stats.studioBreakdown.slice(0, 6),
@@ -15519,7 +15612,7 @@ const LearnerProgressView = React.memo(({
                         const milestones = [
                             { name: 'First Steps', earned: globalPoints >= 10, icon: '👣', desc: _alloW2DT("teacher.ui.earned_your_first_xp", "Earned your first XP") },
                             { name: 'Quiz Whiz', earned: stats.quizCount >= 3, icon: '🧠', desc: _alloW2DT("teacher.ui.completed_3_quizzes", "Completed 3 quizzes") },
-                            { name: 'Word Explorer', earned: stats.wsTotal >= 20, icon: '🔍', desc: _alloW2DT("teacher.ui.practiced_20_words", "Practiced 20 words") },
+                            { name: 'Word Explorer', earned: stats.wsTotal >= 20, icon: '🔍', desc: _alloW2DT("word_sounds.session_items_badge", "Practiced 20 items") },
                             { name: 'Game Champion', earned: stats.gamesPlayed >= 5, icon: '🏆', desc: _alloW2DT("teacher.ui.played_5_games", "Played 5 games") },
                             { name: 'Level Up!', earned: globalLevel >= 2, icon: '⭐', desc: _alloW2DT("teacher.ui.reached_level_2", "Reached Level 2") },
                             { name: 'Super Scholar', earned: globalLevel >= 5, icon: '🌟', desc: _alloW2DT("teacher.ui.reached_level_5", "Reached Level 5") },
@@ -15742,7 +15835,7 @@ const LearnerProgressView = React.memo(({
                           `${stats.wsGradedTotal > 0 ? metricBar('Word Sounds Accuracy', stats.wsAccuracy, 100, '%', '🔊') : ''}` +
                           `${stats.wsFirstTryTotal > 0 ? metricBar('Right First Try', stats.wsFirstTryAccuracy, 100, '%', '🎯') : ''}` +
                           `${stats.quizCount > 0 || stats.studioBreakdown.length === 0 ? metricBar('Quizzes Completed', stats.quizCount, 10, '', '📝') : ''}` +
-                          `${stats.wsTotal > 0 ? metricBar('Words Practiced', stats.wsTotal, 50, '', '🔤') : ''}` +
+                          `${stats.wsTotal > 0 ? `<div style="margin-bottom:14px;display:flex;justify-content:space-between;color:#334155;font-size:13px"><strong>🔤 ${escapePrintText(_alloW2DT('word_sounds.session_items_practiced', 'Items practiced'))}</strong><strong>${escapePrintText(stats.wsTotal)}</strong></div>` : ''}` +
                           `${stats.gamesPlayed > 0 ? metricBar('Games Played', stats.gamesPlayed, 10, '', '🎮') : ''}` +
                           `${stats.fluencyTests > 0 ? metricBar('Fluency Tests', stats.fluencyTests, 5, '', '⏱️') : ''}` +
                           `${stats.studioBreakdown.map(sb => metricBar(sb.label, sb.value, 10, '', sb.icon)).join('')}` +
@@ -17859,6 +17952,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                 ) : item && ['glossary', 'flashcards'].includes(item.type) ? (
                                     <GlossaryReviewCard
                                         item={item}
+                                        history={selectedStudent.history}
                                         studentName={selectedStudent.studentNickname}
                                         studentId={_notesStudentId(selectedStudent)}
                                         studentResponses={selectedStudent.responses || {}}

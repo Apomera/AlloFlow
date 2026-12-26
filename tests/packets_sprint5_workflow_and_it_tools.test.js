@@ -205,8 +205,10 @@ describe('Sprint 5: packets-drive.html batch delivery, capability readout & Pack
     expect(capCard.hidden).toBe(false);
     expect(capCard.textContent).toContain('v35');
     expect(capCard.textContent).toContain('Google Workspace (school.edu)');
-    expect(capCard.textContent).toContain('Locked to school.edu');
-    expect(capCard.textContent).toContain('form');
+    expect(capCard.textContent).toContain('Address filter · school.edu');
+    expect(capCard.textContent).toContain('This does not check student sign-in');
+    expect(capCard.textContent).toContain('Google Forms · Update the script to check permission');
+    expect(capCard.textContent).not.toContain('Authorized');
 
     // Pick folder & batch send
     const folderBtn = d.getElementById('drive-pick-folder');

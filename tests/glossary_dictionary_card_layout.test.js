@@ -456,7 +456,9 @@ describe('glossary structured dictionary card layout and typography', () => {
     expect(css).toContain('[data-glossary-phonics-popup="true"]');
     expect(css).toContain('dialog[data-glossary-image-dialog="true"]');
     expect(css).toContain('thead[data-glossary-thead-visible="false"]');
-    expect(css).toContain('[data-flashcard-quiz-state="dimmed"]{opacity:0.72 !important;}');
+    expect(css).toContain('[data-flashcard-quiz-state="dimmed"]{opacity:1 !important;border-style:dashed !important;}');
+    expect(css).toContain('.theme-contrast [data-glossary-flashcard-dialog="true"] button[data-flashcard-quiz-option]{background-color:#000000 !important;color:#ffff00 !important;');
+    expect(css).toContain('button[data-flashcard-quiz-option] span{color:inherit !important;}');
   });
 
   it('formats bold translated headwords, RTL direction, and print row guards in offline Study Sheet HTML without spoiling Self-Quiz HTML', () => {
@@ -550,7 +552,7 @@ describe('glossary structured dictionary card layout and typography', () => {
       act(() => st.querySelector('[data-glossary-mark-got-it="entry:hipotesis"]').click());
       const complete = st.querySelector('[data-glossary-study-complete="true"]');
       expect(complete).not.toBeNull();
-      expect(complete.textContent).toContain('All 2 words mastered!');
+      expect(complete.textContent).toContain('You marked all 2 words familiar.');
       act(() => complete.querySelector('[data-glossary-study-launch-flashcards="true"]').click());
       expect(launchInteractiveFlashcards).toHaveBeenCalledWith('standard');
     } finally {
@@ -644,7 +646,7 @@ describe('glossary structured dictionary card layout and typography', () => {
       act(() => c.querySelector('[data-glossary-mark-got-it="entry:proceso"]').click());
       act(() => c.querySelector('[data-glossary-mark-got-it="entry:hipotesis"]').click());
       act(() => c.querySelector('[data-glossary-study-filter="review"]').click());
-      expect(c.querySelector('[data-glossary-study-empty="true"]')?.textContent).toContain('Every word is mastered');
+      expect(c.querySelector('[data-glossary-study-empty="true"]')?.textContent).toContain('You marked every word familiar');
 
       // 5. Flashcard 1/2 rating in Flip mode & 1-4 selection in Quiz mode.
       const setFlashcardIndex = vi.fn();

@@ -71,6 +71,11 @@ function hubIcons(file, surface) {
   for (let i = 0; i < cards.length; i++) {
     const end = i + 1 < cards.length ? cards[i + 1].at : src.length;
     const seg = src.slice(cards[i].at, end);
+    const named = seg.match(/<EducatorIcon name="([^"]+)" fallback=(?:"([^"]+)"|\{'([^']+)'\})/);
+    if (named) {
+      out.push({ key: surface + ':' + cards[i].id, icon: decode(named[2] || named[3]), name: named[1], where: file });
+      continue;
+    }
     const im = seg.match(/<span[^>]*aria-hidden="true"[^>]*>\s*(?:\{\s*'([^']*)'\s*\}|([^<{][^<]*?))\s*<\/span>/);
     if (!im) continue;
     out.push({ key: surface + ':' + cards[i].id, icon: decode(im[1] != null ? im[1] : im[2]), where: file });
@@ -112,13 +117,22 @@ describe('tool icon uniqueness', () => {
 
   it('finds every surface (a silent zero here would make this gate always pass)', () => {
     expect(stem.length).toBeGreaterThan(120);
-    expect(educator.length).toBeGreaterThan(12);
+    expect(educator.length).toBeGreaterThanOrEqual(26);
     expect(learner.length).toBeGreaterThan(12);
     expect(gateIcons().length).toBeGreaterThan(30);
   });
 
   it('gives every STEM Lab tool, Educator Hub card and Learner Hub card its own icon', () => {
     expect(collisions([...stem, ...educator, ...learner])).toEqual([]);
+  });
+
+  it('also checks the primary Educator Tools icons against the host icon registry', () => {
+    const src = readFileSync(resolve(ROOT, 'view_educator_hub_modal_source.jsx'), 'utf8');
+    const host = readFileSync(resolve(ROOT, 'AlloFlowANTI.txt'), 'utf8');
+    const icons = host.match(/window\.AlloIcons\s*=\s*\{([^}]+)\}/)[1].split(',').map(name => name.trim());
+    expect(educator).toHaveLength(src.match(/data-hub-id="[^"]+"/g).length);
+    for (const card of educator) expect(icons, card.key).toContain(card.name);
+    expect(collisions(educator.map(card => ({ ...card, icon: card.name })))).toEqual([]);
   });
 
   it('gives every CDN module loading splash its own icon', () => {

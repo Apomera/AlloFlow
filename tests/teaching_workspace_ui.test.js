@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect, beforeAll, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 
@@ -37,6 +37,7 @@ afterEach(() => {
     host.remove();
     host = null;
   }
+  vi.unstubAllGlobals();
 });
 
 function mount(element) {
@@ -115,15 +116,81 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
 
     expect(host.querySelector('[data-tw-private-teacher]')).toBeTruthy();
     expect(host.textContent).toContain('PRIVATE CUE: Ask where sediment collects.');
+    act(() => setInputValue(host.querySelector('[data-tw-paper-input]'), 'Private paper response'));
+    act(() => host.querySelector('[data-tw-add-paper]').click());
+    act(() => setInputValue(host.querySelector('[data-tw-working-draft]'), 'Private review draft'));
 
     act(() => host.querySelector('[data-tw-mode="present"]').click());
     expect(host.querySelector('[data-teaching-workspace-mode="present"]')).toBeTruthy();
     expect(host.querySelector('[data-tw-private-teacher]')).toBeNull();
+    expect(host.querySelector('[data-tw-curation-tray], [data-tw-edit-prompt], [data-tw-print-cue-sheet]')).toBeNull();
+    expect(host.innerHTML).not.toMatch(/PRIVATE CUE|Private paper response|Private review draft/);
     expect(Array.from(host.querySelectorAll('[data-tw-step-btn]')).map(b => b.getAttribute('data-tw-step-btn'))).toEqual(['step-observe', 'step-define']);
 
     act(() => host.querySelector('[data-tw-mode="live"]').click());
     expect(host.querySelector('[data-tw-private-teacher]')).toBeTruthy();
+    expect(host.querySelector('[data-tw-working-draft]').value).toBe('Private review draft');
+    expect(host.querySelector('[data-tw-redact-input]').value).toBe('Private paper response');
     expect(host.querySelector('[data-tw-open-live-dock]')).toBeTruthy();
+  });
+
+  it('puts navigation, save, edit and student print on the narrow layout and restores tools on resize', () => {
+    const mq = { matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() };
+    vi.stubGlobal('matchMedia', () => mq);
+    const print = vi.fn();
+    mount(React.createElement(TeachingWorkspaceView, {
+      React, core: Core, sequence: makeSequence(), resources: [originalGlossary], onClose() {},
+      savedSequences: [], onUpdateSequence() {}, onPrintFullPacket: print,
+    }));
+    const find = name => host.querySelector('[data-tw-' + name + ']');
+    expect(find('tools').getAttribute('aria-expanded')).toBe('false');
+    expect(find('mode')).toBeNull();
+    expect(find('step-btn')).toBeNull();
+    expect(find('save-sequence')).toBeTruthy();
+    expect(find('close')).toBeTruthy();
+    expect(host.querySelector('[data-autofocus]')).toBe(find('tools'));
+    act(() => {
+      find('step-select').value = 'step-define';
+      find('step-select').dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(find('current').textContent).toContain('Define Delta');
+    act(() => find('edit-prompt').click());
+    expect(find('edit-step').open).toBe(true);
+    expect(document.activeElement).toBe(find('prompt-input'));
+    expect(find('cue-say-input').tagName).toBe('TEXTAREA');
+    act(() => find('print-full-packet').click());
+    expect(print.mock.calls[0][0]).toContain('Define Delta');
+    expect(print.mock.calls[0][0]).not.toContain('PRIVATE CUE');
+    act(() => find('tools').click());
+    expect(find('tools').getAttribute('aria-expanded')).toBe('true');
+    expect(find('duplicate-sequence')).toBeTruthy();
+    act(() => host.querySelector('[data-tw-mode="present"]').click());
+    expect(document.activeElement).toBe(find('tools'));
+    expect(find('tools').getAttribute('aria-expanded')).toBe('false');
+    expect(find('curation-tray')).toBeNull();
+    const resize = mq.addEventListener.mock.calls[0][1];
+    act(() => { mq.matches = false; resize(); });
+    expect(find('tools')).toBeNull();
+    expect(find('open-projector')).toBeTruthy();
+    expect(host.querySelector('[aria-current="step"]').textContent).toContain('Define Delta');
+    act(() => root.unmount());
+    root = null;
+    expect(mq.removeEventListener).toHaveBeenCalledWith('change', resize);
+  });
+
+  it('cancels a pending microphone request when the private recorder leaves the screen', async () => {
+    let resolveStream;
+    const stop = vi.fn();
+    const getUserMedia = vi.fn(() => new Promise(resolve => { resolveStream = resolve; }));
+    const Recorder = vi.fn();
+    vi.stubGlobal('MediaRecorder', Recorder);
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    mount(React.createElement(TeachingWorkspaceView, { React, core: Core, sequence: makeSequence() }));
+    act(() => host.querySelector('[data-tw-record-cue]').click());
+    act(() => host.querySelector('[data-tw-mode="present"]').click());
+    await act(async () => { resolveStream({ getTracks: () => [{ stop }] }); });
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(Recorder).not.toHaveBeenCalled();
   });
 
   it('completes single-paper-suggestion curation, private draft isolation, safe preview, projector reset, worksheet print, and reversible class glossary save', () => {
@@ -303,6 +370,226 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     expect(host.querySelector('[data-tw-step-btn="step-observe"]').getAttribute('aria-current')).toBe('step');
   });
 
+  it('keeps spaces and empty fields while editing, with normalized updates shared by student screens and paper', () => {
+    const updates = [];
+    function SavedEditor() {
+      const [sequence, setSequence] = React.useState(makeSequence);
+      return React.createElement(TeachingWorkspaceView, {
+        React, core: Core, sequence,
+        onUpdateSequence(next) {
+          updates.push(next);
+          setSequence(Core.sanitizeSequenceForStorage(next));
+        },
+      });
+    }
+    mount(React.createElement(SavedEditor));
+    const title = host.querySelector('[data-tw-sequence-title-input]');
+    act(() => setInputValue(title, ''));
+    expect(title.value).toBe('');
+    act(() => setInputValue(title, 'Exit '));
+    expect(title.value).toBe('Exit ');
+    expect(updates.at(-1).title).toBe('Exit');
+    act(() => setInputValue(title, title.value + 'ticket'));
+    expect(updates.at(-1).title).toBe('Exit ticket');
+    const prompt = host.querySelector('[data-tw-prompt-input]');
+    act(() => setInputValue(prompt, 'Show '));
+    expect(prompt.value).toBe('Show ');
+    act(() => setInputValue(prompt, prompt.value + 'one example.'));
+    const sequence = updates.at(-1);
+    const step = sequence.steps[0];
+    const worksheet = Core.renderFullSequenceWorksheetHtml({ sequence });
+    expect(step.paper.prompt).toBe('Show one example.');
+    expect(worksheet).toContain('Show one example.');
+    expect(worksheet).not.toContain(makeSequence().steps[0].publicPrompt);
+    expect(worksheet).not.toContain('PRIVATE CUE');
+    expect(Core.buildPublicStagePayload({ sequence, step }).prompt).toBe(step.paper.prompt);
+    act(() => host.querySelector('[data-tw-step-btn="step-define"]').click());
+    expect(host.querySelector('[data-tw-prompt-input]').value).toBe(sequence.steps[1].publicPrompt);
+  });
+
+  it('preserves a separate imported paper prompt until the teacher chooses to sync it', () => {
+    const sequence = makeSequence();
+    sequence.steps[0].paper = { prompt: 'Draw the river.', responseLines: 7, includeDiagramSpace: true };
+    let latest;
+    mount(React.createElement(TeachingWorkspaceView, {
+      React, core: Core, sequence, onUpdateSequence(next) { latest = next; },
+    }));
+    act(() => setInputValue(host.querySelector('[data-tw-prompt-input]'), 'Describe the river.'));
+    expect(latest.steps[0].paper.prompt).toBe('Draw the river.');
+    expect(Core.renderFullSequenceWorksheetHtml({ sequence: latest })).toContain('Draw the river.');
+    act(() => host.querySelector('[data-tw-sync-paper-prompt]').click());
+    expect(latest.steps[0].paper).toMatchObject({ prompt: 'Describe the river.', responseLines: 7, includeDiagramSpace: true });
+    expect(host.querySelector('[data-tw-sync-paper-prompt]')).toBeNull();
+  });
+
+  it('can open the only saved draft from a fresh sequence and separates private responses across matching step IDs', () => {
+    const saved = { ...makeSequence(), id: 'other', title: 'Other period' };
+    let selected;
+    const render = (sequence) => React.createElement(TeachingWorkspaceView, {
+      React, core: Core, sequence, savedSequences: [saved], onSelectSequence(id) { selected = id; },
+    });
+    mount(render(makeSequence()));
+    const select = host.querySelector('[data-tw-sequence-select]');
+    expect(select.value).toBe('seq-river');
+    act(() => setInputValue(host.querySelector('[data-tw-paper-input]'), 'Synthetic first response'));
+    act(() => host.querySelector('[data-tw-add-paper]').click());
+    act(() => setInputValue(host.querySelector('[data-tw-paper-input]'), 'Another unsubmitted response'));
+    act(() => setInputValue(host.querySelector('[data-tw-working-draft]'), 'Private first draft'));
+    expect(host.querySelectorAll('[data-tw-suggestion]')).toHaveLength(1);
+    act(() => {
+      select.value = 'other';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(selected).toBe('other');
+    act(() => root.render(render(saved)));
+    expect(host.querySelector('[data-tw-sequence-title-input]').value).toBe('Other period');
+    expect(host.querySelector('[data-tw-sequence-select]')).toBeNull();
+    expect(host.querySelector('[data-tw-paper-input]').value).toBe('');
+    expect(host.querySelector('[data-tw-working-draft]').value).toBe('');
+    expect(host.querySelectorAll('[data-tw-suggestion]')).toHaveLength(0);
+  });
+
+  it('brings work back to its original step privately, excludes it from exports and clears all steps on request', () => {
+    const exports = [];
+    mount(React.createElement(TeachingWorkspaceView, {
+      React, core: Core, sequence: makeSequence(),
+      onExportSequence: (clean, json) => exports.push({ clean, json }),
+    }));
+    const get = id => host.querySelector('[data-tw-' + id + ']');
+    const click = id => act(() => get(id).click());
+    const type = (id, text) => act(() => setInputValue(get(id), text));
+    click('toggle-preview');
+    type('paper-input', 'Unedited first response');
+    click('add-paper');
+    type('redact-input', 'Reviewed first response');
+    click('reveal-btn');
+    type('working-draft', 'First working note');
+    type('working-example', 'First example');
+    click('publish-draft');
+    type('paper-input', 'In progress');
+    expect(get('public-preview').textContent).toContain('Reviewed first response');
+    click('next');
+    expect(get('working-draft').value).toBe('');
+    expect(get('paper-input').value).toBe('');
+    expect(get('suggestion')).toBeNull();
+    expect(get('public-preview').textContent).not.toContain('First working note');
+    type('paper-input', 'Second response');
+    click('add-paper');
+    click('prev');
+    expect(get('working-draft').value).toBe('First working note');
+    expect(get('working-example').value).toBe('First example');
+    expect(get('paper-input').value).toBe('In progress');
+    expect(get('redact-input').value).toBe('Reviewed first response');
+    expect(get('reveal-btn').textContent).toBe('Reveal for class');
+    expect(get('public-preview').textContent).not.toMatch(/first response|First working note|First example/);
+    click('export-sequence');
+    expect(exports).toHaveLength(1);
+    expect(JSON.stringify(exports)).not.toMatch(/first response|First working note|Second response|In progress/);
+    click('next');
+    expect(get('redact-input').value).toBe('Second response');
+    expect(get('clear-curation').textContent).toContain('all steps');
+    click('clear-curation');
+    click('clear-curation');
+    click('prev');
+    expect(get('paper-input').value).toBe('');
+    expect(get('suggestion')).toBeNull();
+    expect(get('working-draft').value).toBe('');
+    expect(get('clear-curation')).toBeNull();
+  });
+
+  it('keeps a one-use private tray across a poll detour and never passes it as a poll argument', () => {
+    const pollReturnRef = { current: null };
+    const poll = vi.fn();
+    const sequence = makeSequence();
+    const render = (key, digitalSuggestions, lesson = sequence) => React.createElement(TeachingWorkspaceView, {
+      React, core: Core, key, sequence: lesson, initialMode: 'live', initialStepId: 'step-define',
+      digitalSuggestions, pollReturnRef, onLaunchOpenResponse: poll,
+    });
+    const get = id => host.querySelector('[data-tw-' + id + ']');
+    const click = id => act(() => get(id).click());
+    const type = (id, text) => act(() => setInputValue(get(id), text));
+    const response = { id: 'poll-one', text: 'Original poll answer' };
+    mount(render(1, [response]));
+    type('redact-input', 'Edited wording');
+    click('reveal-btn');
+    type('paper-input', 'Private paper answer');
+    click('add-paper');
+    type('working-draft', 'Working note');
+    click('launch-open-response');
+    expect(poll.mock.calls[0]).toEqual([{ stepId: 'step-define', publicPrompt: sequence.steps[1].publicPrompt }, ['poll-one']]);
+    expect(pollReturnRef.current).toBeTruthy();
+    const added = { id: 'poll-two', text: 'Second poll answer' };
+    act(() => root.render(render(2, [response, added, added])));
+    expect(pollReturnRef.current).toBeNull();
+    const values = () => Array.from(host.querySelectorAll('[data-tw-redact-input]'), el => el.value);
+    expect(values()).toEqual(['Edited wording', 'Private paper answer', 'Second poll answer']);
+    expect(get('working-draft').value).toBe('Working note');
+    click('toggle-preview');
+    expect(get('public-preview').textContent).not.toMatch(/Edited wording|Original poll answer|Working note|Private paper answer/);
+    click('launch-open-response');
+    act(() => root.render(render(3, [{ ...response, text: 'Revised poll answer' }, added])));
+    expect(values()).toEqual(['Revised poll answer', 'Private paper answer', 'Second poll answer']);
+    click('launch-open-response');
+    act(() => root.render(render(4, [], { ...sequence, id: 'other-period' })));
+    expect(values()).toEqual([]);
+    expect(pollReturnRef.current).toBeNull();
+    expect(get('working-draft').value).toBe('');
+  });
+
+  it('opens an imported backup as a separate copy even if its step and sequence IDs match the current period', async () => {
+    const sequence = makeSequence();
+    const changed = vi.fn();
+    mount(React.createElement(TeachingWorkspaceView, {
+      React, core: Core, sequence, onUpdateSequence: changed,
+    }));
+    act(() => setInputValue(host.querySelector('[data-tw-paper-input]'), 'Existing period note'));
+    act(() => host.querySelector('[data-tw-add-paper]').click());
+    const picker = host.querySelector('[data-tw-import-sequence-input]');
+    Object.defineProperty(picker, 'files', { value: [{ text: async () => JSON.stringify(sequence) }] });
+    await act(async () => { picker.dispatchEvent(new Event('change', { bubbles: true })); });
+    const copy = changed.mock.calls.at(-1)[0];
+    expect(copy.id).not.toBe(sequence.id);
+    expect(copy.steps).toEqual(sequence.steps);
+    expect(host.querySelector('[data-tw-suggestion]')).toBeNull();
+  });
+
+  it('saves a fresh template without edits and only confirms a matching copy read back from storage', () => {
+    let latest;
+    const initial = makeSequence();
+    const editor = (sequence, savedSequences) => React.createElement(TeachingWorkspaceView, {
+      React, core: Core, sequence, savedSequences, onUpdateSequence(next) { latest = next; },
+    });
+    mount(editor(initial, []));
+    const save = host.querySelector('[data-tw-save-sequence]');
+    expect(save.textContent).toBe('Save on device');
+    act(() => save.click());
+    expect(latest.steps).toEqual(initial.steps);
+    expect(save.textContent).toBe('Retry save');
+    expect(host.textContent).toContain('Export a copy before closing');
+    act(() => root.render(editor(latest, [initial])));
+    expect(save.textContent).toBe('Retry save');
+    act(() => root.render(editor(latest, [latest])));
+    expect(save.textContent).toBe('Saved on device');
+    expect(host.textContent).not.toContain('Export a copy before closing');
+    expect(save.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('carries only retained digital response IDs back to the same step and leaves out paper entries', () => {
+    const launches = [];
+    mount(React.createElement(TeachingWorkspaceView, {
+      React, core: Core, sequence: makeSequence(), initialMode: 'live', initialStepId: 'step-define',
+      digitalSuggestions: [{ id: 'poll-one', text: 'Synthetic poll response' }],
+      onLaunchOpenResponse(step, ids) { launches.push([step.stepId, ids]); },
+    }));
+    act(() => setInputValue(host.querySelector('[data-tw-paper-input]'), 'Synthetic paper response'));
+    act(() => host.querySelector('[data-tw-add-paper]').click());
+    act(() => host.querySelector('[data-tw-launch-open-response]').click());
+    expect(launches[0]).toEqual(['step-define', ['poll-one']]);
+    act(() => host.querySelector('[data-tw-step-btn="step-observe"]').click());
+    act(() => host.querySelector('[data-tw-launch-open-response]').click());
+    expect(launches[1]).toEqual(['step-observe', []]);
+  });
+
   it('adds custom steps, edits public prompts inline, reads aloud in the active support language, and ships a neutral-waiting public-stage.html', () => {
     const readCalls = [];
     const updates = [];
@@ -472,6 +759,137 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     expect(host.querySelector('[data-tw-timer-display]').textContent).toContain('00:00');
   });
 
+  it('refreshes only the explicitly published screen and stops replay after revocation, pause, clear and step changes', () => {
+    const channelName = 'synthetic-projection';
+    const sent = [];
+    const channel = {
+      channelName, close() {},
+      publish(payload) { sent.push(payload); },
+      resetToWaiting() { sent.push({ kind: 'waiting' }); },
+    };
+    const receivers = [];
+    vi.stubGlobal('BroadcastChannel', class {
+      constructor(name) { this.name = name; receivers.push(this); }
+      close() { this.closed = true; }
+    });
+    const ready = (name = channelName) => act(() => {
+      const receiver = receivers.find(b => b.name === channelName && !b.closed);
+      receiver.onmessage({ data: { type: 'alloflow:public-stage-ready', channel: name } });
+    });
+    mount(React.createElement(TeachingWorkspaceView, {
+      React, core: Core, sequence: makeSequence(), projectorChannel: channel,
+    }));
+    const find = name => host.querySelector('[data-tw-' + name + ']');
+    const click = name => act(() => find(name).click());
+    const type = (name, text) => act(() => setInputValue(find(name), text));
+    click('toggle-preview');
+    type('paper-input', 'Private student wording');
+    click('add-paper');
+    type('redact-input', '  ');
+    expect(find('reveal-btn').disabled).toBe(true);
+    expect(find('use-draft-btn').disabled).toBe(true);
+    type('redact-input', 'A class observation');
+    click('reveal-btn');
+    click('publish-stage');
+    const first = sent.at(-1);
+    expect(first.revealedExamples[0].text).toBe('A class observation');
+    expect(JSON.stringify(first)).not.toContain('Private student wording');
+    type('prompt-input', 'Next prompt in progress');
+    type('sequence-title-input', 'New working title');
+    expect(find('projector-status').getAttribute('data-tw-projector-stale')).toBe('true');
+    expect(find('public-preview').textContent).toContain('Next prompt in progress');
+    const count = sent.length;
+    ready('other-class');
+    expect(sent).toHaveLength(count);
+    ready();
+    expect(sent).toHaveLength(count + 1);
+    expect(sent.at(-1)).toEqual(first);
+    type('redact-input', 'Different answer still in review');
+    expect(sent.at(-1).kind).toBe('waiting');
+    expect(find('public-preview').textContent).not.toMatch(/class observation|Different answer/);
+    const afterEdit = sent.length;
+    ready();
+    expect(sent).toHaveLength(afterEdit);
+    click('reveal-btn');
+    click('publish-stage');
+    expect(sent.at(-1).prompt).toBe('Next prompt in progress');
+    click('reveal-btn');
+    expect(sent.at(-1).kind).toBe('waiting');
+    type('working-draft', 'A class draft');
+    click('publish-draft');
+    expect(find('public-preview').textContent).toContain('Class response');
+    click('publish-stage');
+    click('withdraw-draft');
+    expect(sent.at(-1).kind).toBe('waiting');
+    expect(find('working-draft').value).toBe('A class draft');
+    expect(find('public-preview').textContent).not.toContain('A class draft');
+    for (const command of ['projector-pause', 'clear-stage', 'next']) {
+      click('publish-stage');
+      click(command);
+      const afterClear = sent.length;
+      ready();
+      expect(sent).toHaveLength(afterClear);
+      expect(sent.at(-1).kind).toBe('waiting');
+    }
+  });
+
+  it('isolates projectors for the same saved lesson and keeps unpublished titles out of the waiting screen and address', () => {
+    const messages = [];
+    const open = vi.fn(() => ({ closed: false, postMessage: m => messages.push(m.payload) }));
+    vi.stubGlobal('open', open);
+    const shared = makeSequence();
+    const render = key => React.createElement(TeachingWorkspaceView, { React, core: Core, sequence: shared, key });
+    mount(render('first'));
+    const click = name => act(() => host.querySelector('[data-tw-' + name + ']').click());
+    const channelAt = i => new URL(open.mock.calls[i][0], document.baseURI).searchParams.get('channel');
+    click('open-projector');
+    click('open-projector');
+    expect(channelAt(0)).toBeTruthy();
+    expect(channelAt(1)).toBe(channelAt(0));
+    expect(decodeURIComponent(open.mock.calls[0][0])).not.toMatch(/River Systems|seq-river/);
+    click('publish-stage');
+    expect(messages.at(-1).sequenceTitle).toBe('River Systems');
+    act(() => setInputValue(host.querySelector('[data-tw-sequence-title-input]'), 'A title still in review'));
+    act(() => window.dispatchEvent(new Event('pagehide')));
+    expect(messages.at(-1).kind).toBe('waiting');
+    expect(JSON.stringify(messages.at(-1))).not.toContain('still in review');
+    act(() => root.render(render('second')));
+    click('open-projector');
+    expect(channelAt(2)).not.toBe(channelAt(0));
+    expect(channelAt(2).length).toBeLessThanOrEqual(80);
+  });
+
+  it('resumes the last published prompt without sending pending edits and revokes a paused response', () => {
+    const sent = [];
+    const ch = {
+      channelName: 'pause-edit', close() {},
+      publish(payload) { sent.push(payload); },
+      resetToWaiting(title) { sent.push(Core.buildWaitingStagePayload(title)); },
+    };
+    mount(React.createElement(TeachingWorkspaceView, { React, core: Core, sequence: makeSequence(), projectorChannel: ch }));
+    const field = name => host.querySelector('[data-tw-' + name + ']');
+    const click = name => act(() => field(name).click());
+    const type = (name, value) => act(() => setInputValue(field(name), value));
+    type('paper-input', 'Show this first');
+    click('add-paper');
+    click('reveal-btn');
+    click('publish-stage');
+    const first = sent.at(-1);
+    type('prompt-input', 'Private edit before pausing');
+    click('projector-pause');
+    type('sequence-title-input', 'Private edit during pause');
+    click('projector-pause');
+    expect(sent.at(-1)).toEqual(first);
+    expect(field('projector-status').textContent).toContain('Update ready');
+    click('projector-pause');
+    type('redact-input', 'Revised response for review');
+    expect(field('projector-status').getAttribute('data-tw-projector-status')).toBe('waiting');
+    expect(JSON.stringify(sent.at(-1))).not.toMatch(/Private edit|Show this first|Revised response/);
+    click('publish-stage');
+    expect(sent.at(-1).sequenceTitle).toBe('Private edit during pause');
+    expect(sent.at(-1).revealedExamples).toHaveLength(0);
+  });
+
   it('toggles projector Pause/Resume via button and guarded B shortcut without hijacking inputs', () => {
     const published = [];
     const ch = {
@@ -504,9 +922,9 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     expect(host.querySelector('[data-tw-projector-status]').textContent).toContain('Paused');
 
     // Pressing B inside an input must NOT resume the projector
-    const paperInput = host.querySelector('[data-tw-paper-input]');
+    const titleInput = host.querySelector('[data-tw-sequence-title-input]');
     const countBefore = published.length;
-    act(() => { paperInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true })); });
+    act(() => { titleInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true })); });
     expect(published.length).toBe(countBefore);
 
     // Pressing B on the workspace resumes projection

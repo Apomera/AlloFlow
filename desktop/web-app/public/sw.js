@@ -73,12 +73,89 @@ const releaseUnavailable = () => new Response('This approved AlloFlow release is
     headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
 });
 
-const cacheable = response => response && response.status === 200
-    && (!response.type || response.type === 'basic' || response.type === 'default')
+const cacheable = (response, cors = false) => response && response.status === 200
+    && (!response.type || response.type === 'basic' || response.type === 'default' || (cors && response.type === 'cors'))
     && !response.headers.has('Set-Cookie')
     && !/(?:^|,)\s*(?:private|no-store)(?:\s|,|=|$)/i.test(response.headers.get('Cache-Control') || '')
     && !/\b(?:authorization|cookie)\b/i.test(response.headers.get('Vary') || '')
     && !/(?:^|,)\s*\*\s*(?:,|$)/.test(response.headers.get('Vary') || '');
+
+// The hosted shell can outlive a rollout. Keep only anonymous, content-addressed
+// scripts previously used under this scope. Never look up a module by its name
+// alone or by a mutable ?v= tag. A changed body always has a different URL.
+const MODULE_CACHE = 'alloflow-module-files-v1:' + self.registration.scope;
+const MODULE_ROOT = 'https://alloflow-cdn.pages.dev/app/module-files/';
+const MODULE_FILE = /^([a-zA-Z0-9_-]{64})\/([a-zA-Z0-9_-]+_module\.js)$/;
+const MAX_MODULE_BYTES = 12 * 1024 * 1024;
+const moduleIntegrity = digest => 'sha384-' + digest.replace(/-/g, '+').replace(/_/g, '/');
+
+async function trimModuleCache() {
+    // Only the new worker trims, after the user allows activation. Retain at
+    // most two recent versions per module, with room for an entire prior set.
+    const cache = await caches.open(MODULE_CACHE);
+    const versions = new Map();
+    let kept = 0;
+    for (const request of (await cache.keys()).reverse()) {
+        const match = request.url.startsWith(MODULE_ROOT) && MODULE_FILE.exec(request.url.slice(MODULE_ROOT.length));
+        const name = match && match[2];
+        if (!name || kept >= 384 || versions.get(name) === 2) {
+            await cache.delete(request);
+        } else {
+            versions.set(name, (versions.get(name) || 0) + 1);
+            kept++;
+        }
+    }
+}
+
+const publicModule = response => cacheable(response, true) && !response.redirected
+    && /^(?:text|application)\/(?:javascript|ecmascript)(?:\s*;|$)/i.test(response.headers.get('Content-Type') || '');
+
+async function storedModuleMatches(response, integrity) {
+    if (!publicModule(response)) return false;
+    const reader = response.clone().body?.getReader();
+    if (!reader) return false;
+    const parts = [];
+    let length = 0;
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        length += value.byteLength;
+        if (length > MAX_MODULE_BYTES) {
+            reader.cancel().catch(() => {});
+            return false;
+        }
+        parts.push(value);
+    }
+    const bytes = new Uint8Array(length);
+    let offset = 0;
+    for (const part of parts) {
+        bytes.set(part, offset);
+        offset += part.byteLength;
+    }
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-384', bytes));
+    return 'sha384-' + btoa(String.fromCharCode(...hash)) === integrity;
+}
+
+async function moduleResponse(request, canonical) {
+    // A blocked or full Cache Storage must not prevent an online lesson.
+    const cache = await caches.open(MODULE_CACHE).catch(() => null);
+    if (cache && request.url === canonical) {
+        const stored = await cache.match(canonical).catch(() => null);
+        if (stored) {
+            if (await storedModuleMatches(stored, request.integrity).catch(() => false)) return stored;
+            await cache.delete(canonical).catch(() => {});
+        }
+    }
+    try {
+        // Preserve the browser's own SRI check on the network path. An explicit
+        // retry bypasses both caches and may repair only its exact digest.
+        const response = await fetch(request, {
+            credentials: 'omit', redirect: 'error', cache: request.url === canonical ? 'default' : 'reload'
+        });
+        if (cache && publicModule(response)) await cache.put(canonical, response.clone()).catch(() => {});
+        return response;
+    } catch (_) { return releaseUnavailable(); }
+}
 
 async function releaseResponse(assetUrl) {
     const cache = await caches.open(CACHE_NAME);
@@ -172,7 +249,7 @@ self.addEventListener('message', (event) => {
         return;
     }
     if (event.data && event.data.type === 'ALLOFLOW_PURGE_RUNTIME_CACHE') {
-        if (isTrustedTopWindow(event)) event.waitUntil(caches.delete(CACHE_NAME));
+        if (isTrustedTopWindow(event)) event.waitUntil(Promise.all([caches.delete(CACHE_NAME), caches.delete(MODULE_CACHE)]));
     }
 });
 
@@ -186,36 +263,42 @@ self.addEventListener('activate', (event) => {
         // build.js since the shell split; this is the same rule for the rest).
         caches.keys().then((keys) => Promise.all(
             keys.filter(k => k.startsWith('alloflow-v') && k !== CACHE_NAME).map(k => caches.delete(k))
-        )).then(() => self.clients.claim())
+        )).then(() => trimModuleCache().catch(() => {})).then(() => self.clients.claim())
     );
 });
 
 self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
     if (event.request.method !== 'GET') return;
+    const privateRequest = event.request.headers.has('Authorization')
+        || event.request.headers.has('X-Allo-Lan-Token')
+        || event.request.headers.has('X-Allo-Desktop-Token')
+        || event.request.headers.has('X-Firebase-AppCheck')
+        || /(?:^|,)\s*no-store(?:\s|,|$)/i.test(event.request.headers.get('Cache-Control') || '')
+        || /(?:^|\/)api(?:\/|$)/i.test(url.pathname);
+    if (url.href.startsWith(MODULE_ROOT)) {
+        const canonical = url.origin + url.pathname;
+        const match = MODULE_FILE.exec(canonical.slice(MODULE_ROOT.length));
+        if (match && !url.hash && (!url.search || /^\?retry=\d+$/.test(url.search))
+            && event.request.destination === 'script' && event.request.mode === 'cors'
+            && event.request.integrity === moduleIntegrity(match[1])
+            && event.request.credentials !== 'include' && !event.request.headers.has('Range')
+            && event.request.cache !== 'no-store' && !privateRequest) {
+            event.respondWith(moduleResponse(event.request, canonical));
+        }
+        return;
+    }
     if (url.origin !== self.location.origin) return;
 
     if (RUNTIME_ASSET_PATH.test(url.pathname) && !url.search
-        && event.request.mode !== 'navigate'
-        && !event.request.headers.has('Authorization')
-        && !event.request.headers.has('X-Allo-Lan-Token')
-        && !event.request.headers.has('X-Allo-Desktop-Token')
-        && !event.request.headers.has('X-Firebase-AppCheck')
-        && !/(?:^|,)\s*no-store(?:\s|,|$)/i.test(event.request.headers.get('Cache-Control') || '')
-        && !/(?:^|\/)api(?:\/|$)/i.test(url.pathname)) {
+        && event.request.mode !== 'navigate' && !privateRequest) {
         event.respondWith(runtimeAssetResponse(event.request));
         return;
     }
 
     // Classroom API responses and credential-bearing/private requests must
     // never enter an offline cache or use a cached substitute.
-    if (event.request.headers.has('Authorization')
-        || event.request.headers.has('X-Allo-Lan-Token')
-        || event.request.headers.has('X-Allo-Desktop-Token')
-        || event.request.headers.has('X-Firebase-AppCheck')
-        || event.request.cache === 'no-store'
-        || /(?:^|,)\s*no-store(?:\s|,|$)/i.test(event.request.headers.get('Cache-Control') || '')
-        || /(?:^|\/)api(?:\/|$)/i.test(url.pathname)) {
+    if (privateRequest || event.request.cache === 'no-store') {
         event.respondWith(fetch(event.request, { cache: 'no-store' }));
         return;
     }

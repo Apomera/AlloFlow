@@ -560,7 +560,7 @@ const _dsBridge = () => {
 const _dsMirrorSet = (key, storedValue) => {
   if (!_dsBridgeWanted) return;
   _dsBridge().then((ds) => ds.set('app_kv', key, storedValue))
-    .catch((e) => warnLog(`storageDB bridge mirror failed [${key}]:`, e?.code || e?.message || e));
+    .catch(() => warnLog('storageDB bridge mirror failed'));
 };
 // ── Canvas localStorage continuity (2026-07-14) ────────────────────────
 // Settings and toggles all over the app (theme, voice, a11y, per-tool
@@ -694,13 +694,15 @@ if (_dsBridgeWanted && typeof window !== 'undefined') {
     if (document.visibilityState === 'hidden') _lsSnapshot();
   });
 }
+// Keys can identify a profile. Errors can include source text or the failing
+// value. Keep diagnostics local to the operation and rethrow to strict callers.
 const storageDB = {
   get: async (key, options) => {
     const strict = !!(options && options.throwOnError);
     try {
       if (typeof window === 'undefined' || !window.idbKeyval) {
         if (strict) throw new Error('Device storage is not ready yet.');
-        warnLog('storageDB.get: IDB not yet loaded, returning null for', key); return null;
+        warnLog('storageDB read skipped while device storage is unavailable'); return null;
       }
       let val = await window.idbKeyval.get(key);
       if ((val === undefined || val === null) && _dsBridgeWanted && !(options && options.localOnly)) {
@@ -713,7 +715,7 @@ const storageDB = {
             try { await window.idbKeyval.set(key, val); } catch (_) {}
           }
         } catch (e) {
-          warnLog(`storageDB bridge read failed [${key}]:`, e?.code || e?.message || e);
+          warnLog('storageDB bridge read failed');
           if (strict) throw e;
           val = null;
         }
@@ -729,7 +731,7 @@ const storageDB = {
       }
       return JSON.parse(val, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     } catch (e) {
-      warnLog(`storageDB Read Error [${key}]:`, e);
+      warnLog('storageDB read failed');
       if (strict) throw e;
       return null;
     }
@@ -747,7 +749,7 @@ const storageDB = {
         error.code = 'storage-unavailable';
         throw error;
       }
-      warnLog('storageDB.set: IDB not yet loaded, skipping write for', key);
+      warnLog('storageDB write skipped while device storage is unavailable');
       return false;
     }
     try {
@@ -757,7 +759,7 @@ const storageDB = {
       _dsMirrorSet(key, valToStore);
       return true;
     } catch (e) {
-      warnLog(`storageDB Write Error [${key}]:`, e);
+      warnLog('storageDB write failed');
       // Local quota blew but the bridge bucket has its own (usually larger)
       // quota — still try to land the durable copy there.
       try {
@@ -771,19 +773,19 @@ const storageDB = {
   del: async (key) => {
     try {
       if (typeof window !== 'undefined' && window.idbKeyval) await window.idbKeyval.del(key);
-    } catch (e) { warnLog(`storageDB Del Error [${key}]:`, e); }
+    } catch (_) { warnLog('storageDB delete failed'); }
     if (_dsBridgeWanted) {
       _dsBridge().then((ds) => ds.remove('app_kv', key))
-        .catch((e) => warnLog(`storageDB bridge del failed [${key}]:`, e?.code || e?.message || e));
+        .catch(() => warnLog('storageDB bridge delete failed'));
     }
   },
   clear: async () => {
     try {
       if (typeof window !== 'undefined' && window.idbKeyval) await window.idbKeyval.clear();
-    } catch (e) { warnLog("storageDB Clear Error:", e); }
+    } catch (_) { warnLog('storageDB clear failed'); }
     if (_dsBridgeWanted) {
       _dsBridge().then((ds) => ds.clearNamespace('app_kv'))
-        .catch((e) => warnLog('storageDB bridge clear failed:', e?.code || e?.message || e));
+        .catch(() => warnLog('storageDB bridge clear failed'));
     }
   }
 };

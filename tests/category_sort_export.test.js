@@ -539,7 +539,7 @@ describe('Word and ePub exports of student sorts and flow chart activities', () 
 
   const view = read('view_export_preview_source.jsx');
   const vh = new Function(between(view, 'const _BUILDER_STYLE_GALLERY', 'function ExportPreviewView')
-    + '\nreturn { clean: _builderCleanMarkdownRoot, markdown: _builderMarkdownFromRoot, image: _builderFetchExportImage, finalize: _builderFinalizeDocumentForExport, sync: _builderSyncLiveFormState, removeTeacher: _removeStudentPackageTeacherSections };')();
+    + '\nreturn { pruneDescriptions: _builderPruneMissingDescriptions, clean: _builderCleanMarkdownRoot, markdown: _builderMarkdownFromRoot, image: _builderFetchExportImage, finalize: _builderFinalizeDocumentForExport, sync: _builderSyncLiveFormState, removeTeacher: _removeStudentPackageTeacherSections };')();
   const epubCallbacks = extractButtonCallbacks(view).filter((c) => c.text.includes('const _imageManifest'));
   // The Builder's ePub button run on a preview document; returns the book's text and its markup.
   async function epubOf(html) {
@@ -552,7 +552,7 @@ describe('Word and ePub exports of student sorts and flow chart activities', () 
       exportPreviewRef: { current: { contentDocument: preview } }, exportConfig: { includeTeacherKey: false, includeAnswerKey: false }, altExportBusy: '',
       builderText: (k, f) => String(f || k), beginAlternativeExport: () => true, finishAlternativeExport: () => {}, runBuilderPreflight: () => ({ errors: 0 }),
       _builderCleanMarkdownRoot: vh.clean, _builderMarkdownFromRoot: vh.markdown, _builderFinalizeDocumentForExport: vh.finalize,
-      _builderSyncLiveFormState: vh.sync, _removeStudentPackageTeacherSections: vh.removeTeacher,
+      _builderPruneMissingDescriptions: vh.pruneDescriptions, _builderSyncLiveFormState: vh.sync, _removeStudentPackageTeacherSections: vh.removeTeacher,
       _builderStripEditorBreakMetadata() {}, _builderFetchExportImage: vh.image, window, Blob, downloadBuilderBlob: () => {}, addToast: () => {},
     };
     await new Function(...Object.keys(env), 'return (' + epubCallbacks[0].code + ');')(...Object.values(env))();

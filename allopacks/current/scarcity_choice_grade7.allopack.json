@@ -797,7 +797,14 @@
               "The value of the forgone time with friends"
             ],
             "correctAnswer": "The value of the forgone time with friends",
-            "conceptLabel": "opportunity cost is the next best"
+            "conceptLabel": "opportunity cost is the next best",
+            "optionFeedback": [
+              "Rest is the benefit you chose. What benefit would you have enjoyed if rest had been unavailable?",
+              "You have just one hour. If your first choice disappeared, which one thing would you actually do in that time?",
+              "An hour can have value even when no money changes hands. What would you miss by staying home?",
+              "With one hour and mutually exclusive options, the next-best feasible use is time with friends. Its value is what you give up."
+            ],
+            "transferPrompt": "You have one afternoon. You rank a free concert first, a hike second and a movie third. If you attend the concert, explain the opportunity cost."
           },
           {
             "type": "mcq",
@@ -809,7 +816,14 @@
               "Available in only a few countries"
             ],
             "correctAnswer": "Limited relative to competing wants",
-            "conceptLabel": "scarce is not the same as rare"
+            "conceptLabel": "scarce is not the same as rare",
+            "optionFeedback": [
+              "A free event has 20 seats and 30 people want to attend. Is there enough of what people want?",
+              "Scarcity depends on what people want to do with a resource and how much they can use. Even a common material can fall short.",
+              "Clean water may be common in one place but hard to get after a local water main breaks. Whose needs matter here?",
+              "A country can have many basketball courts and still have a crowded local gym. Compare the available space with requests for it."
+            ],
+            "transferPrompt": "A library has 12 free study rooms. Five groups ask for one at noon and 17 ask at four. Explain when the rooms become scarce and why."
           },
           {
             "type": "mcq",
@@ -821,7 +835,14 @@
               "Small grains make every sand supply scarce"
             ],
             "correctAnswer": "The supply now falls short of its need",
-            "conceptLabel": "scarce is not the same as rare"
+            "conceptLabel": "scarce is not the same as rare",
+            "optionFeedback": [
+              "Focus on the sand that meets this project’s requirements and can arrive today. How many loads can the crew actually use?",
+              "Imagine all six loads are donated. How many of the ten required loads would still be missing?",
+              "The project can use six of the ten loads it needs now. The gap is four loads, even if suitable sand is plentiful elsewhere.",
+              "Measure in truckloads, keeping the grain size the same. Would a delivery of four more loads change the problem?"
+            ],
+            "transferPrompt": "A garden needs 12 bags of compost before planting. Eight are here and five arrive a week later. Explain how the planting date changes the shortage."
           },
           {
             "type": "mcq",
@@ -833,7 +854,14 @@
               "Treat all future ticket purchases as already lost"
             ],
             "correctAnswer": "Compare future costs and gains; the payment is gone",
-            "conceptLabel": "sunk costs are gone"
+            "conceptLabel": "sunk costs are gone",
+            "optionFeedback": [
+              "Would staying home return any part of the ticket price? List what you can still change by going or staying.",
+              "The paid amount is the same either way. Enjoyment, travel costs and other uses of your time can still change.",
+              "Can you still avoid the fare by staying home? Separate payments you could avoid from money already spent.",
+              "Imagine you are about to buy a ticket for next week. At what point would its price become impossible to recover?"
+            ],
+            "transferPrompt": "You bought a nonrefundable workshop pass. A free tournament now falls on the same day. Which costs and benefits still matter when you choose?"
           },
           {
             "type": "mcq",
@@ -845,7 +873,14 @@
               "Every imaginable public project added together"
             ],
             "correctAnswer": "The forgone library benefit",
-            "conceptLabel": "opportunity cost is the next best"
+            "conceptLabel": "opportunity cost is the next best",
+            "optionFeedback": [
+              "Only one proposal fits the budget. Choosing the road gives up the value the library would have provided.",
+              "A road provides a benefit. Which benefit goes missing from the other side of the budget decision?",
+              "Both proposals might be popular. Which constraint forces the town to leave one of them out?",
+              "The prompt gives two feasible proposals and funding for one. Which alternative could the town actually have selected?"
+            ],
+            "transferPrompt": "A school can afford music equipment or new garden beds. Explain the opportunity cost of choosing the beds, then describe one change that could alter it."
           },
           {
             "type": "shortAnswer",

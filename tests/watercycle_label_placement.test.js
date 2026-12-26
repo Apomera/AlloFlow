@@ -91,6 +91,24 @@ describe('Water Cycle canvas label placement', () => {
     for (const chrome of api.chrome()) expect(api.overlap({ ...label, y }, chrome)).toBe(false);
   });
 
+  it('keeps stage labels outside the cloud, sunlight and ground controls at double density', () => {
+    const controls = [[120, 10, 80, 46], [239, 6, 48, 48], [154, 197, 98, 44]];
+    const canvas = {
+      getBoundingClientRect: () => ({ left: 14, top: 130, width: 300, height: 378 }),
+      parentElement: { querySelectorAll: (selector) => selector.includes('.wc-touch-hot') && selector.includes('.wc-touch-tag') ? controls.map(([x, y, width, height]) => ({
+        classList: { contains: (name) => name === 'wc-touch-hot' },
+        getBoundingClientRect: () => ({ left: x + 14, top: y + 130, width, height }),
+      })) : [] },
+    };
+    const api = slicePlacement(src)(600, 756, 2, 0, canvas);
+    expect(api.chrome()).toHaveLength(controls.length);
+    expect(api.chrome()[0]).toEqual({ x: 230, y: 10, w: 180, h: 112 });
+    for (const [x, y] of [[178, 26], [412, 18], [315, 404]]) {
+      const placed = { x, y: api.place(x, y, 166, 38), w: 166, h: 38 };
+      for (const control of api.chrome()) expect(api.overlap(placed, control)).toBe(false);
+    }
+  });
+
   it('survives a canvas with no measurable chrome', () => {
     // The measurement is an enhancement wrapped in try/catch: a detached canvas, a zero-size rect
     // or a missing parent must never stop a frame.

@@ -830,7 +830,7 @@ const _alloSerializeResourceForStudentPack = (item, deps = {}) => {
     // Mirrors withholdGradedQuizKeys in firestore_sync_module.js.
     const gradedKeyFields = ['correctAnswer', 'correctAnswers', 'correctIndex', 'correctIndices', 'correct', 'correctEvidence', 'expectedEvidence', 'correctValue', 'tolerance', 'acceptableUnits',
         'expectedAnswer', 'expectedFill', 'acceptableAlternatives', 'rubric', 'sampleAnswer', 'exemplarAnswer', 'modelAnswer', 'referenceAnswer', 'answer', 'answerKey',
-        'explanation', 'answerExplanation', 'rationale', 'feedback', 'optionFeedback', 'factCheck', 'keyCheck', 'distractorQuality', 'sourceEvidence', 'contentReview',
+        'explanation', 'answerExplanation', 'rationale', 'feedback', 'optionFeedback', 'transferPrompt', 'transferCriteria', 'factCheck', 'keyCheck', 'distractorQuality', 'sourceEvidence', 'contentReview',
         'intentionallyWrongIndex', 'orderingPrinciple', 'wrongPairIndex', 'correctPartnerForWrong', 'correctOrder', 'correctSequence'];
     const gradedOptionFields = ['isCorrect', 'correct', 'isAnswer', 'feedback', 'explanation', 'rationale'];
     // Sequence Sense items in their displayed order: canonical order is the key.
@@ -877,14 +877,16 @@ const _alloSerializeResourceForStudentPack = (item, deps = {}) => {
         if (!data) return resource;
         const omit = (value, fields) => Object.fromEntries(Object.entries(value).filter(([key]) => !fields.includes(key)));
         const settings = data.deliverySettings && typeof data.deliverySettings === 'object' ? data.deliverySettings : {};
-        if (settings.feedbackTiming !== 'teacher-graded' && settings.feedbackTiming !== 'teacher-release') {
+        // Match QuizView. An unrecognized teacher setting must never include an answer key.
+        const timing = typeof settings.feedbackTiming === 'string' ? settings.feedbackTiming.trim().toLowerCase() : '';
+        if (!timing.startsWith('teacher')) {
             return Object.prototype.hasOwnProperty.call(data, 'feedbackReleaseKeys') ? { ...resource, data: omit(data, ['feedbackReleaseKeys']) } : resource;
         }
         const release = data.feedbackReleaseKeys;
         // Only a release for the current version ships: an edit after release
         // must not send the old key to new learners. No signer -> withheld.
         const quality = typeof window !== 'undefined' && window.AlloModules?.QuizView?.keyQuality;
-        const released = settings.feedbackTiming === 'teacher-release' && release && typeof release === 'object' && typeof release.signature === 'string'
+        const released = timing === 'teacher-release' && release && typeof release === 'object' && typeof release.signature === 'string'
             && release.signature === settings.feedbackReleasedFor && Array.isArray(release.questions)
             && typeof quality?.feedbackSignature === 'function' && typeof quality?.releaseKeyVersion === 'function'
             && (() => { try { return quality.feedbackSignature(data) === release.signature && quality.releaseKeyVersion(data) === release.keyVersion; } catch (_) { return false; } })();

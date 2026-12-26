@@ -3721,7 +3721,6 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var setStemLabTab = ctx.setStemLabTab;
       var stemLabTab = ctx.stemLabTab || 'explore';
       var stemLabTool = ctx.stemLabTool;
-      var toolSnapshots = ctx.toolSnapshots;
       var setToolSnapshots = ctx.setToolSnapshots;
       var addToast = ctx.addToast;
       var ArrowLeft = ctx.icons.ArrowLeft;
@@ -12321,21 +12320,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         // ── Snapshot ──
         var takeSnapshot = function() {
+          if (typeof setToolSnapshots !== 'function') return;
+          var now = Date.now();
+          var snap = {
+            id: 'anatomy-' + now, timestamp: now, tool: 'anatomy',
+            label: sys.name + (sel ? ' · ' + sel.name : '') + ' · ' + view,
+            data: {
+              system: sysKey, view: view, selectedStructure: sel ? sel.id : null,
+              visibleLayers: Object.assign({}, layers), complexity: complexity,
+              _xrayMode: xrayMode, _canvasZoom: canvasZoom, _canvasPanX: canvasPanX, _canvasPanY: canvasPanY,
+              _activeTab: 'explore', quizMode: false
+            }
+          };
+          setToolSnapshots(function(prev) {
+            return (Array.isArray(prev) ? prev : []).concat([snap]);
+          });
           playSound('snapshot');
-          if (setToolSnapshots) {
-            var snap = {
-              ts: Date.now(), tool: 'anatomy', system: sysKey, view: view,
-              structure: sel ? sel.name : null,
-              layers: LAYER_DEFS.filter(function(ld) { return isLayerVisible(ld.id); }).map(function(ld) { return ld.id; }),
-              complexity: complexity
-            };
-            setToolSnapshots(function(prev) {
-              var safePrev = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
-              var arr = Array.isArray(safePrev.anatomy) ? safePrev.anatomy.slice() : [];
-              arr.push(snap);
-              return Object.assign({}, safePrev, { anatomy: arr });
-            });
-          }
           if (addToast) addToast('\uD83D\uDCF8 Snapshot saved!');
         };
 

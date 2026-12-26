@@ -57,10 +57,12 @@ describe('Educator Hub launcher grid accessibility', () => {
     expect(source).toContain('aria-labelledby="educator-hub-title" aria-describedby="educator-hub-subtitle"');
     expect(source.match(/<button\b/g).length).toBeGreaterThanOrEqual(19);
     expect(source.match(/type="button"/g).length).toBe(source.match(/<button\b/g).length);
-    expect(source.match(/motion-reduce:transform-none/g).length)
+    expect((source.match(/motion-reduce:transform-none/g) || []).length)
       .toBe((source.match(/(?<!disabled:)hover:scale-/g) || []).length);
-    expect(source).toContain('<p className="sr-only" aria-live="polite">{hubVisibleCount}');
-    expect(source).toContain("{tr('hub.tools_available', 'tools available')}</p>");
+    expect(source).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(source).toContain('<p className="sr-only" aria-live="polite" aria-atomic="true">{hubCountText}</p>');
+    expect(source).toContain("tr('hub.tools_available', 'tools available')");
+    expect(source).toContain("tr('educator_hub.one_tool', '1 tool available')");
     expect(source).toContain('min-w-11 min-h-11');
     expect(source).toMatch(/<span aria-hidden="true">[^<]+<\/span> \{t\('pdf_audit\.view_last_audit'\)/);
   });

@@ -8505,7 +8505,7 @@ type: 'button',
                   React.createElement('span',{
                     className:'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full',
                     style:{
-                      backgroundColor: isContrast ? '#000000' : 'rgba(255,255,255,0.16)',
+                      backgroundColor: isContrast ? '#000000' : 'rgba(15,23,42,0.52)',
                       color: isContrast ? '#00ff00' : '#a7f3d0',
                       border: isContrast ? '1px solid #00ff00' : '1px solid rgba(167,243,208,0.4)'
                     }

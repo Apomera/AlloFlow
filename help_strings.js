@@ -751,7 +751,7 @@
     'dbq_generate_button': "Builds a DBQ packet using the mode you picked. You get document excerpts (about 3 for elementary, 4 for middle school, 5 to 6 for high school) with HAPP sourcing prompts and questions, corroboration claims across documents, a synthesis essay prompt and a 4-point rubric for thesis, evidence use, analysis and organization. Competing Perspectives labels each side; Web-Enhanced and Teacher Links add real source links; Teacher Docs keeps your pasted text exactly. Tip: edit the rubric before assigning.",
 
     // ── Header / top-nav controls ──
-    'header_educator_hub': "Opens Educator Tools, the hub for teacher work outside a single lesson. Tools are grouped into Start here, Plan and create, Teach and assess, Access and review, and Extend and discover. They include Symbol Studio, BehaviorLens, Report Writer, Assessment Center, Dynamic Assessment, Polls & Sign-ups, PDF Accessibility and Communications Studio. Star a tool to add it to your favorites, or collapse sections you do not use.",
+    'header_educator_hub': "Open Educator Tools to find a tool by task, follow a guided routine or return to your favorites. Try searching for a visual schedule or progress monitoring.",
     'header_open_notebook': "Opens My Notebook. It holds the note pages, anchor charts, memory aids, and applied challenges you have saved, newest first. Buttons at the top let you filter by kind, like Cornell Notes, Double-Entry Notes, or Lab Reports. Tap any page to open it again or print your collection. If you have saved two or more note pages, AlloFlow can read across them and point out patterns. This button appears once you have saved something.",
     'header_rerun_wizard': "Open Start & setup to return to Start, reopen the Setup Wizard, or start or resume Guided Mode. Choosing this menu does not restart your lesson. Use the separate options inside it for those actions.",
     'export_pdf': "Open the PDF preview in Document Builder. Review the layout, then choose Print / Save as PDF. The browser print window is where you select a printer or save the PDF.",
@@ -820,7 +820,7 @@
     'educator_hub_activities_card': "Polls & Sign-ups. The front door to class activities: word clouds, rating scales, availability polls, sign-up sheets, and surveys, all collected through your own Class Mailbox with no student accounts. Opens Share & Collect, where you create and share them. Tip: people join by link or QR code, so this works for family nights and staff PD sessions too.",
 
     // ── EducatorHubModal (launchpad for teacher-side AI tools) ──
-    'educator_hub_modal_panel': "Educator Tools. Your launchpad for the standalone tools that sit outside the lesson-creation flow. These are full applications for school psychologists, BCBAs, special educators, instructional designers, and accessibility specialists. Search by name or purpose, choose whose recommendations you see, and collapse sections you do not use. Each card opens its tool. Tip: star the tools you use most; they appear under Quick access, and the Favorites button shows only your starred tools.",
+    'educator_hub_modal_panel': "Browse tools by task or category. Guided routines walk you through a goal one tool at a time. Open My tools for favorites, recently used tools and suggestions. Star a tool to keep it handy.",
     'educator_hub_behavior_lens_card': "BehaviorLens. Functional Behavior Assessment (FBA) and Behavior Intervention Plan (BIP) toolkit for behavior support staff. Includes: ABC data collection (antecedent-behavior-consequence record-keeping with voice-to-ABC narration), interval recording, latency recording, DTT data sheets, trend dashboards, caseload management, AI Observation Coach, BIP draft generator, and 60+ other clinical tools. Draws on standard FBA methods such as the competing-behavior model (O'Neill et al.); AI outputs are drafts for your professional review, not BACB-credentialed products. Tip: the voice-to-ABC feature lets you narrate an observation in real time and get a structured ABC record afterward. Faster than handwriting during a behavior incident.",
     'educator_hub_report_writer_card': "Report Writer. AI-assisted clinical report drafting for school psychologists. Features: fact-chunks (every claim traceable to its source datum), accuracy audit (AI-flagged unsupported statements), developmental norms lookup, jargon adjuster (translates technical findings into parent-friendly language), and blueprint templates for psychoeducational, FBA, speech-language, and occupational therapy reports, plus an IEP-ready packet. Tip: write the data sections first, run the accuracy audit, then draft narratives. Report Writer's AI is much better at supporting human writing than replacing it.",
     'educator_hub_symbol_studio_card': "Symbol Studio. Generate PCS-style picture symbols for visual supports, AAC boards, and schedules with AI image generation (Imagen), then refine any symbol in place with image-to-image edits, instead of choosing from a fixed clip-art library. Pick a style (Flat Vector, Line Art, Cartoon, Watercolor, Bold Comic, High Contrast) or write a custom one. AI-made symbols are not a validated set like PCS or SymbolStix, so review each one before classroom or clinical use.",
@@ -1269,12 +1269,17 @@
     "adventure_permission_allowCloudImageStorage": "Lets students store the adventure's pictures online.",
     "header_settings_toggle": "Shows or hides the full header: settings, export, language, sharing and the other header tools.",
     "info_tooltip": "Shows a short explanation of the setting next to it.",
-    "educator_hub_search": "Search the educator tools by name, purpose or task. The list below narrows as you type.",
-    "educator_hub_search_clear": "Clears the search and shows all tools again.",
+    "educator_hub_search": "Search by name or task, such as progress monitoring or visual schedule. Enter opens a single match. Escape clears the search first.",
+    "educator_hub_search_clear": "Clear the search while keeping your category and favorites filters.",
+    "educator_hub_routines": "Choose a goal, open a tool and return here to mark the step complete. Your checklist stays in this tab. Copy it to keep a separate copy.",
+    "educator_hub_directions_card": "Open Lesson Directions to write steps, link learning goals and offer students a choice of activities.",
+    "educator_hub_workspace_card": "Open Teaching Workspace to rehearse prompts, prepare paper responses or present your lesson.",
+    "educator_hub_dashboard_card": "Open Teacher Dashboard to review class results and examples of student work.",
+    "educator_hub_bridge_card": "Open Family Bridge to translate a conversation. Confirm the meaning together before acting on a translation.",
     "educator_hub_favorites_only": "Shows only the tools you marked as favorites. Press again to show all.",
     "educator_hub_manage_favorites": "Opens a list of every tool so you can add or remove favorites.",
     "educator_hub_manage_favorites_list": "Every tool, with a star to add it to or remove it from your favorites.",
-    "educator_hub_role": "Whose work the recommendations are for: educators, clinicians, leaders, students or families.",
+    "educator_hub_role": "Choose who the suggestions are for. This changes recommendations without changing your role or access.",
     "educator_hub_recommended": "Tools recommended for the role chosen above, based on that role and the tools used on this device.",
     "educator_hub_quick_access": "Your recent and favorite tools, one press away. The star adds or removes a favorite.",
     "educator_hub_favorite": "Adds this tool to your favorites, or removes it. Favorites show in Quick access.",

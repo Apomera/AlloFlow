@@ -6360,21 +6360,21 @@ window.StemLab = window.StemLab || {
             id: 'stem-volume-panel-' + modeKey,
             'aria-labelledby': 'stem-volume-tab-' + modeKey,
             tabIndex: 0,
-            style: { margin: '6px 0 10px', padding: '0 12px', borderRadius: 10, background: meta.soft, borderLeft: '3px solid ' + meta.accent }
+            style: { margin: '6px 0 10px', padding: '0 12px', borderRadius: 10, background: w43HC ? '#000' : w43Dark ? 'var(--allo-stem-canvas, #0f172a)' : meta.soft, borderInlineStart: '3px solid ' + (w43HC ? '#ff0' : meta.accent) }
           },
             h('details', { 'data-volume-guide': 'true' },
-              h('summary', { className: 'cursor-pointer text-xs font-bold', style: { padding: '10px 0', color: meta.accent } },
+              h('summary', { className: 'cursor-pointer text-sm font-bold', style: { padding: '10px 0', color: w43HC ? '#ff0' : w43Dark ? 'var(--allo-stem-text, #e2e8f0)' : meta.accent } },
                 h('span', { className: 'mr-2' }, isDisplacement ? 'Measurement lab' : 'Volume design brief'),
                 h('span', { style: { fontWeight: 500 } }, meta.title)
               ),
-              h('div', { className: 'pb-3 text-sm text-slate-700' },
+              h('div', { className: 'pb-3 text-sm', style: { color: w43MutedInk } },
                 h('p', null, headerDescription),
                 h('p', { className: 'mt-1' }, meta.hint),
                 h('ol', { className: 'mt-2 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': isDisplacement ? __alloT('stem.volume.a11y_displacement_pathway', 'Displacement investigation pathway') : __alloT('stem.volume.a11y_volume_pathway', 'Volume reasoning pathway') },
                   volumePathway.map(function(step) {
                     return h('li', { key: step.n, className: 'flex items-center gap-2 rounded-xl border border-white/10 bg-black/10 p-2.5' },
                       h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-300 font-black text-slate-950' }, step.n),
-                      h('span', null, h('strong', { className: 'block text-slate-900' }, step.title), h('span', { className: 'text-emerald-900' }, step.detail))
+                      h('span', null, h('strong', { className: 'block', style: { color: w43Ink } }, step.title), h('span', { style: { color: w43HC ? '#fff' : w43Dark ? '#a7f3d0' : '#064e3b' } }, step.detail))
                     );
                   })
                 )

@@ -514,7 +514,7 @@ describe('Story time and rhyme lessons',()=>{
     const raw=win.setTimeout.bind(win);
     win.setTimeout=(fn,ms)=>{if(ms!==320)return raw(fn,ms);advance=fn;return -1;};
     act('sound-stories');
-    expect(q('.st-sound-picture button').dataset.stPractice).toBe('story-time');
+    expect(q('.st-sound-picture .st-swap-tools button').dataset.stPractice).toBe('story-time');
     expect(all('[data-st-practice="story-time"]')).toHaveLength(1);
     use('story-time');use('narration-slow');
     function read(parts) {
@@ -734,7 +734,8 @@ describe('Listening to questions separately from answering them',()=>{
     expect(q('[data-st-practice=sound-transfer]').hidden).toBe(false);
   });
   it('supports each evidence question, clue, explanation and retelling on the four original books',()=>{
-    for(const [id,pages] of Object.entries(trail.TRAIL_BOOKS)){
+    for(const id of ['oren','mina','bram','tessa']){
+      const pages=trail.TRAIL_BOOKS[id];
       const app=mount({story:id}), {all,q,act,use}=app;
       const hear=expectSpeech(app);
       act('bookshelf');q('[data-st-book="'+id+'"]').click();
@@ -753,6 +754,16 @@ describe('Listening to questions separately from answering them',()=>{
       hear('hear-events','What happened next?',...events());
       use('close');
     }
+  });
+  it.each(['linden','cora'])('keeps the printed prompt accessible when a recorded question is missing for %s',id=>{
+    const {act,q,use,ctrl}=mount({story:id});
+    act('bookshelf');q('[data-st-book="'+id+'"]').click();
+    const question=trail.TRAIL_BOOKS[id][0].ask;
+    expect(q('dialog').textContent).toContain(question);
+    use('hear-question');
+    expect(q('dialog').textContent).toContain(question);
+    expect(q('dialog').textContent).toContain('Read the question together.');
+    expect(ctrl.getLastResult()).toBeFalsy();
   });
   it('shuffles each label with its recording on both the dock and campfire retries',()=>{
     const words='ship, chip, shop, chop, shin, chin, cat, hat';
@@ -820,11 +831,15 @@ describe('Connected speech in the books and on the trail',()=>{
   it('keys recordings by the exact text from both endings, every context line and vocabulary follow-up',()=>{
     const scripts=trail.narrationScripts();
     for (const [key,lines] of Object.entries(scripts)) {
-      expect(Object.keys(bank[key]).sort()).toEqual([...lines].sort());
-      const marks=bank[key+'At'];
-      expect(Object.keys(marks).sort()).toEqual([...lines].sort());
+      // A village script spans its shared story file and three job files.
+      // Check every physical take, including absence of extras or duplicates.
+      const index = trail.villageVoiceMap(key);
+      const groups = index ? [...new Set(Object.values(index))] : [key];
+      expect(groups.flatMap(group => Object.keys(bank[group])).sort()).toEqual([...lines].sort());
+      expect(groups.flatMap(group => Object.keys(bank[group+'At'])).sort()).toEqual([...lines].sort());
       for (const line of lines) {
-        const uri=bank[key][line], beats=marks[line];
+        const group = index ? index[line] : key;
+        const uri=bank[group][line], beats=bank[group+'At'][line];
         if(!uri.startsWith('data:audio/mpeg;base64,'))throw Error(line);
         const duration=Buffer.from(uri.split(',')[1],'base64').length/6; // 48 kbps CBR, ms
         if (beats[0]!==0 || beats.length!==line.split(' ').length ||

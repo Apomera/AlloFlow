@@ -120,12 +120,18 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     const page = await raceBounded(context.newPage(), 'page creation');
     await raceBounded(page.setContent(mathInstrumented.html, { waitUntil: 'load', timeout }), 'setContent');
     await raceBounded(page.emulateMedia({ media: 'print', colorScheme: 'light', reducedMotion: 'reduce' }), 'emulateMedia');
+    // Filter before either printing or building the interactive widget layer.
+    // An ARIA-hidden value can otherwise survive as an editable PDF field.
+    const excludedFields = /<(?:input|textarea|select)\b/i.test(mathInstrumented.html)
+      ? await raceBounded(require('./remediation_node_exporters.cjs').preparePrintableFields(page, Boolean(acroDeps && acroNonce)), 'form privacy')
+      : 0;
     if (acroDeps && acroNonce) {
       acroInstrumentation = await raceBounded(
         AcroFormOverlay.instrumentFormControlsInPage(page, acroNonce, { maxWidgets: o.maxAcroFormWidgets }),
         'acroform instrumentation',
       );
     }
+    acroInstrumentation.skippedCount = (acroInstrumentation.skippedCount || 0) + excludedFields;
     rawPdf = await raceBounded(
       page.pdf({
         format: 'Letter',

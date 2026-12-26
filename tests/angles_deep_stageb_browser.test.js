@@ -10,15 +10,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium } from 'playwright';
-import { loadTool, prepareStemBrowserRender, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { appCss, axeSource, measureStemReflow, mountStemTool } from './helpers/stem_browser_shell.js';
 import { auditTextSpacingReflow } from './helpers/stem_wcag_browser_checks.js';
 
-const SOURCE = process.env.ANGLES_DEEP_SRC || 'stem_lab/stem_tool_angles.js';
+const FILE = 'stem_lab/stem_tool_angles.js';
+const SOURCE = process.env.ANGLES_DEEP_SRC || FILE;
 const root = process.cwd();
-const axeSource = fs.readFileSync(path.join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
-const cssDirectory = path.join(root, 'app/static/css');
-const cssFile = fs.readdirSync(cssDirectory).find((file) => /^main\.[a-z0-9]+\.css$/i.test(file));
-const appCss = fs.readFileSync(path.join(cssDirectory, cssFile), 'utf8');
 const reactUmd = fs.readFileSync(path.join(root, 'desktop/web-app/node_modules/react/umd/react.production.min.js'), 'utf8');
 const reactDomUmd = fs.readFileSync(path.join(root, 'desktop/web-app/node_modules/react-dom/umd/react-dom.production.min.js'), 'utf8');
 const toolSource = fs.readFileSync(path.resolve(root, SOURCE), 'utf8');
@@ -161,20 +158,12 @@ CASES.push({ name: 'teacher panel with new misconceptions', state: P({ activeTab
 describe('stage-B surfaces pass WCAG in a real browser', () => {
   for (const testCase of CASES) {
     it(testCase.name, async () => {
-      resetStemLab();
-      document.head.querySelectorAll('style').forEach((style) => style.remove());
-      loadTool(SOURCE, 'protractor');
-      const rendered = prepareStemBrowserRender(renderTool('protractor', testCase.state, testCase.overrides));
-      expect(rendered.html.length).toBeGreaterThan(500);
       const page = await browser.newPage({ viewport: { width: 320, height: 760 } });
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.setContent('<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + appCss +
-        '</style></head><body><main id="tool-root">' + rendered.html + '</main></body></html>', { waitUntil: 'domcontentloaded' });
-      for (const css of rendered.cssSheets) await page.addStyleTag({ content: css });
+      await mountStemTool(page, { ...testCase, id: 'protractor', file: FILE, candidate: process.env.ANGLES_DEEP_SRC });
       await page.addScriptTag({ content: axeSource });
       const audit = await page.evaluate(async () => axe.run('#tool-root', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }));
       const violations = audit.violations.map((v) => ({ id: v.id, nodes: v.nodes.slice(0, 4).map((n) => ({ target: n.target, html: n.html.slice(0, 160), data: n.any && n.any[0] && n.any[0].data && n.any[0].data.contrastRatio ? [n.any[0].data.fgColor, n.any[0].data.bgColor, n.any[0].data.contrastRatio] : undefined })) }));
-      const reflow = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
+      const reflow = await measureStemReflow(page);
       const spacing = await auditTextSpacingReflow(page);
       expect.soft(violations).toEqual([]);
       expect.soft(reflow.scrollWidth).toBeLessThanOrEqual(reflow.clientWidth);

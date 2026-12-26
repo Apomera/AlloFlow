@@ -33,6 +33,7 @@
   let group, variants = [], page = 'class', busy = false, requiresReview = false;
   let pendingTitle;
   let client, tracking, reopening = false, remaining = [], timer, polling, lastCheck = 0, liteClassRoster = null;
+  let downloadedReturns = 0;
   let prepared, filePlan, fileFrom, lastReviewData;
   const links = new Map(), submissions = new Map(), latest = new Map(), closed = new Set();
   const many = (n, one, more) => n + ' ' + (n === 1 ? one : more || one + 's');
@@ -2123,6 +2124,7 @@
     $('refresh').disabled = false;
     fileFrom = null;
     links.clear(); latest.clear(); submissions.clear(); closed.clear();
+    downloadedReturns = 0;
     client = null; tracking = null; remaining = []; liteClassRoster = null;
     if ($('lite-class-qr')) show('lite-class-qr', false);
     if ($('lite-class-qr-status')) say('lite-class-qr-status', '');
@@ -2130,6 +2132,7 @@
     if ($('lite-pin-opt')) show('lite-pin-opt', false);
     if ($('lite-use-pin')) $('lite-use-pin').checked = false;
     $('endpoint').value = $('owner').value = '';
+    if ($('mb-storage-status')) say('mb-storage-status', '');
     say('receipt', '');
     say('return-checked', '');
     $('return-more').open = false;
@@ -2147,7 +2150,7 @@
   const LITE_REMEMBER_KEY = 'alloflow-packets-mailbox-lite/1';   // kept by the live turn-in section; a Lite mailbox works here too
   const MAILBOX_URL_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/([A-Za-z0-9.-]+)\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
   const keepable = (url, token) => {
-    if (typeof url !== 'string' || url.length > 1024 || typeof token !== 'string' || !/^\S{16,200}$/.test(token)) return false;
+    if (typeof url !== 'string' || url.length > 1024 || typeof token !== 'string' || !/^[A-Za-z0-9_-]{24,96}$/.test(token)) return false;
     const m = MAILBOX_URL_RE.exec(url);
     if (!m) return false;
     try { if (new URL(url).href !== url) return false; } catch (_) { return false; }
@@ -2178,10 +2181,11 @@
     const select = $('life');
     if (!select) return;
     select.textContent = '';
-    const choices = mode === 'lite'
-      ? [['1', '1 hour'], ['2', '2 hours'], ['4', '4 hours'], ['6', '6 hours (max for Lite)']]
+    const legacyLite = mode === 'lite' && client.maxHours === 0.5;
+    const choices = legacyLite ? [['0.5', '30 minutes (update for longer links)']] : mode === 'lite'
+      ? [['0.5', '30 minutes'], ['1', '1 hour'], ['2', '2 hours'], ['4', '4 hours'], ['6', '6 hours (max for Lite)']]
       : [['1', '1 day'], ['7', '7 days'], ['14', '14 days']];
-    const defaultVal = mode === 'lite' ? '4' : '7';
+    const defaultVal = legacyLite ? '0.5' : mode === 'lite' ? '4' : '7';
     for (const [val, label] of choices) {
       const opt = doc.createElement('option');
       opt.value = val;
@@ -2223,9 +2227,10 @@
     const mailboxHash = w.AlloWordSoundsTakeHome.sha256(url).hex;
     if (reopening && mailboxHash !== tracking.mailboxHash) throw Error('Use the mailbox address that created these links.');
     say('notice', 'Connecting to your Class Mailbox…');
-    client = await service.connect(url, token);
+    const next = await service.connect(url, token);
+    if (reopening && next.mode === 'lite') throw Error('Mailbox Lite sessions stay active only in the original browser tab and cannot be reopened from a tracking file.');
+    client = next;
     if (reopening) {
-      if (client.mode === 'lite') throw Error('Mailbox Lite sessions stay active only in the original browser tab and cannot be reopened from a tracking file.');
       return dashboard();
     }
     tracking = { kind: 'alloflow-packets-assignment', version: 1, mailboxHash, rows: [] };
@@ -2236,8 +2241,10 @@
     if (modeNote) {
       show('mailbox-mode-note', true);
       modeNote.textContent = client.mode === 'lite'
-        ? 'Connected to Mailbox Lite (encrypted, no Drive storage). Links stay open up to 6 hours — keep this tab open or save results before closing.'
-        : 'Connected to Full Class Mailbox (Drive-backed, 1–14 days).';
+        ? (client.maxHours === 0.5 ? 'Older Mailbox Lite script. Update for links longer than 30 minutes. ' : 'Mailbox Lite · Encrypted links for up to 6 hours. ') +
+          'Keep this tab open and save results before closing. Temporary storage may clear early.'
+        : (client.driveVerified ? 'Full Class Mailbox · Teacher token and Drive storage verified. Links last 1–14 days.'
+          : 'Full Class Mailbox · Teacher token accepted. This older script cannot test Drive. Update and test before sharing links.');
     }
     show('credentials', false);
     show('offline', false);
@@ -2245,28 +2252,37 @@
   }
   $('connect').onclick = () => task(async () => {
     const url = $('endpoint').value.trim(), token = $('owner').value.trim();
-    $('owner').value = '';
     await connectMailboxWith(url, token);
-    rememberMailbox(url, token);
+    $('owner').value = '';
+    if ($('mb-remember')?.checked && !rememberMailbox(url, token)) {
+      if ($('mb-storage-status')) say('mb-storage-status', 'Connected for this tab. The browser could not save these credentials. Keep a private copy of the address and token before leaving.');
+      $('mb-remember').checked = false;
+    }
+  });
+  $('endpoint').addEventListener('input', () => {
+    const saved = readRememberedMailbox();
+    if (saved && $('mb-remember') && saved.url !== $('endpoint').value.trim()) $('mb-remember').checked = false;
   });
   if ($('mb-remember')) $('mb-remember').onchange = () => {
     if (!$('mb-remember').checked) {
       try {
-        localStorage.removeItem(MB_REMEMBER_KEY);
-        localStorage.removeItem(LITE_REMEMBER_KEY);
-      } catch (_) {}
-      say('mb-wizard-status', 'Forgotten. This computer no longer keeps your mailbox address and token.');
+        const url = $('endpoint').value.trim() || readRememberedMailbox()?.url;
+        for (const key of [MB_REMEMBER_KEY, LITE_REMEMBER_KEY]) {
+          const saved = parseJsonSafe(localStorage.getItem(key) || '', null);
+          if (url && saved?.url === url) localStorage.removeItem(key);
+        }
+      } catch (_) { say('mb-wizard-status', 'Could not remove the saved connection. Check browser storage.'); return; }
+      say('mb-wizard-status', 'Packets will not remember this address and token. Other saved connections are unchanged.');
       return;
     }
-    say('mb-wizard-status', rememberMailbox($('endpoint').value.trim(), $('owner').value.trim())
-      ? 'Remembered on this computer. Next time, your address and token are filled in for you.'
-      : 'Fill in the web app address and your token. This computer remembers them once Connect to my mailbox works.');
+    say('mb-wizard-status', 'This browser will save the address and token after a successful connection.');
   };
   if ($('use-saved-mailbox')) {
     $('use-saved-mailbox').onclick = () => task(async () => {
       const saved = readSavedAlloFlowMailbox();
       if (!saved) throw Error('No saved AlloFlow Mailbox found in this browser.');
       await connectMailboxWith(saved.url, saved.admin);
+      $('owner').value = '';
     });
   }
 
@@ -2280,7 +2296,7 @@
     const MAILBOX_TOKEN_RE = /^[A-Za-z0-9_-]{24,96}$/;
     const MAILBOX_MANIFEST = JSON.stringify({
       timeZone: 'America/New_York',
-      dependencies: {},
+      dependencies: { enabledAdvancedServices: [{ userSymbol: 'Drive', version: 'v3', serviceId: 'drive' }] },
       exceptionLogging: 'STACKDRIVER',
       runtimeVersion: 'V8',
       webapp: { access: 'ANYONE_ANONYMOUS', executeAs: 'USER_DEPLOYING' },
@@ -2411,16 +2427,18 @@
           say('mb-wizard-status', 'That connection file is over 1 MB. Choose a Mailbox connection JSON file.');
           return;
         }
-        const parsed = parseJsonSafe(await file.text(), null);
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
-            parsed.kind !== 'alloflow-mailbox-connection/1' || parsed.version !== 1 ||
-            typeof parsed.url !== 'string' || typeof parsed.adminToken !== 'string' ||
-            !MAILBOX_ENDPOINT_RE.test(parsed.url.trim()) || !MAILBOX_TOKEN_RE.test(parsed.adminToken.trim())) {
+        let parsed;
+        try { parsed = parseJsonSafe(await file.text(), null); } catch (_) {}
+        const token = parsed?.kind === 'alloflow-session-mailbox' && parsed.v === 1 ? parsed.admin :
+          parsed?.kind === 'alloflow-mailbox-connection/1' && parsed.version === 1 ? parsed.adminToken : null;
+        if (typeof parsed?.url !== 'string' || typeof token !== 'string' || !keepable(parsed.url.trim(), token.trim()) ||
+            (parsed.admin != null && parsed.adminToken != null && parsed.admin !== parsed.adminToken)) {
           say('mb-wizard-status', 'Could not read that file as a Class Mailbox connection file.');
           return;
         }
+        if ($('mb-remember') && $('endpoint').value.trim() !== parsed.url.trim()) $('mb-remember').checked = false;
         $('endpoint').value = parsed.url.trim();
-        $('owner').value = parsed.adminToken.trim();
+        $('owner').value = token.trim();
         say('mb-wizard-status', 'Your address and token are filled in below. Choose Connect to my mailbox.');
       };
     }
@@ -2563,6 +2581,7 @@
   }
   $('retry').onclick = $('publish').onclick = () => task(publish);
   $('track').onclick = () => {
+    if (client?.mode === 'lite') return;
     if (fileFrom) saveChecklist(tracking);
     else save('Packets-teacher-tracking.json', JSON.stringify(kit.track(tracking), null, 2));
   };
@@ -2628,6 +2647,8 @@
   }
   $('results').onclick = () => {
     save('Packets-class-results.zip', new Blob(buildMailboxResultsZipParts(), { type: 'application/zip' }));
+    downloadedReturns = submissions.size;
+    if (client?.mode === 'lite') draw();
   };
   if ($('open-in-results')) {
     $('open-in-results').onclick = () => {
@@ -2644,6 +2665,12 @@
       ).catch(() => say('receipt', 'Could not hand results to Add up results. Use Save mailbox results (.zip) instead.'));
     };
   }
+  function liteAtRisk() {
+    return client?.mode === 'lite' && (links.size || submissions.size > downloadedReturns);
+  }
+  w.addEventListener('beforeunload', event => {
+    if (liteAtRisk()) { event.preventDefault(); event.returnValue = ''; }
+  });
   $('disconnect').onclick = () => {
     if (fileFrom) {
       const to = fileFrom === 'share-panel' && variants.length ? 'share-panel' : 'class';
@@ -2651,7 +2678,9 @@
       go(to);
       return;
     }
-    if (links.size && !w.confirm('Close this dashboard? Save your tracking file and copy the student links first. Active links will keep working.')) return;
+    if (client?.mode === 'lite') {
+      if (liteAtRisk() && !w.confirm('Leave Mailbox Lite? This tab holds your only collection keys. Check now and download your results first. Open links may still accept work until expiry. You cannot reopen this dashboard.')) return;
+    } else if (links.size && !w.confirm('Close this dashboard? Save your tracking file and copy the student links first. Active links will keep working.')) return;
     reset();
     go(variants.length ? 'review' : 'class');
   };
@@ -2763,7 +2792,15 @@
       if (!client || !links.has(id) ||
           !w.confirm('Close the link for ' + code + '? It will stop opening and accepting results.')) return;
       task(async () => {
-        await client.revoke(id);
+        const active = client;
+        if (active.mode === 'lite') {
+          const finalCheck = await refresh(true);
+          if (active !== client) return;
+          if (!finalCheck || finalCheck.error) throw Error('Could not confirm the final check. The link is still open. Try again.');
+          if (finalCheck.message && !w.confirm(finalCheck.message + ' Close this link anyway?')) return;
+        }
+        await active.revoke(id);
+        if (active !== client) return;
         closed.add(id);
         links.delete(id);
         draw();
@@ -2785,14 +2822,21 @@
       work.skipped && many(work.skipped, 'file or result', 'files or results') + ' skipped'].filter(Boolean);
     show('file-report', report.length);
     say('file-report', report.join(' · ') + (unmatched ? '. Review progress can use other practice from this class.' : ''));
-    show('keep', !offline && !reopening);
+    const lite = client?.mode === 'lite';
+    show('keep', !offline && !reopening && !lite);
     show('retry', remaining.length > 0);
-    show('track', !combined);
+    show('track', !combined && !lite);
     show('refresh', !offline);
     show('add-returns', offline);
     show('return-more', !offline);
     show('poll-note', !offline);
     show('results', submissions.size > 0);
+    if ($('lite-download-note')) {
+      show('lite-download-note', lite && submissions.size > 0);
+      say('lite-download-note', submissions.size > downloadedReturns
+        ? many(submissions.size - downloadedReturns, 'result') + ' in this tab since your last download.'
+        : 'Download requested. Check the ZIP on this device before leaving.');
+    }
     if ($('open-in-results')) show('open-in-results', submissions.size > 0);
     const hasOpenLinks = !offline && !reopening && liveOpenLinkEntries().length > 0;
     if ($('download-link-slips')) show('download-link-slips', hasOpenLinks);
@@ -2802,7 +2846,8 @@
     say('return-help', offline ? (received.size === tracking.rows.length ?
       'All files accounted for. A teacher copy saves checkmarks without scores.' :
       'Add CSV, JSON or ZIP results. Save a teacher copy to keep the checkmarks.') :
-      (reopening ? 'Only the original tab can share student links.' : 'Share each link or QR code privately. Save the tracking file to check later.'));
+      (lite ? 'Mailbox Lite uses temporary storage. Keep this tab open. Check returns and save the ZIP before links expire or you leave. A tracking file cannot restore these links.'
+        : reopening ? 'Only the original tab can share student links.' : 'Share each link or QR code privately. Save the tracking file to check later.'));
     say('track', offline ? 'Save teacher copy' : 'Save tracking file');
     say('disconnect', offline ? (fileFrom === 'share-panel' && variants.length ? 'Back to sharing' : 'Back to class') : 'Disconnect and close');
     $('progress-returns').classList.toggle('btn-primary', canReview);
@@ -2846,6 +2891,7 @@
       // receipt for each link. Review needs all accepted days.
       for (const {item,answer,s,r} of accepted) {
         submissions.set(item.name, { takeHomeResult: answer, session: s });
+        if (active.acknowledge) active.acknowledge(item.packId, item.name).catch(() => { /* Student keeps their copy. */ });
         const received = Date.parse(item.submission.mailboxReceipt.receivedAt) || 0;
         if (!latest.has(r.packId) || latest.get(r.packId).received < received) {
           latest.set(r.packId, { session: s, received });
@@ -2854,7 +2900,8 @@
       draw();
       say('return-checked', ' · Checked ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}));
       const message = rows.more || rows.incomplete || rejected
-        ? 'Some returns could not be matched or are outside the latest 300 submissions. Check the AlloFlow inbox before following up.'
+        ? (active.mode === 'lite' ? 'A temporary link or part of a return is unavailable or unmatched. Check again and ask students for their saved copies.'
+          : 'Some returns are unavailable or unmatched, or the mailbox index is incomplete. Check again and review the AlloFlow inbox before following up.')
         : '';
       if ($('receipt').textContent !== message) say('receipt', message);
       return {message};

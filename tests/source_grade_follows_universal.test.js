@@ -134,10 +134,7 @@ describe('host wiring', () => {
     expect(anti.includes('if (!gradePrefsLoadedRef.current) {')).toBe(true);
   });
 
-  it('does not save the startup defaults over a draft that has not been read', () => {
-    expect(anti.includes('if (!draftHydratedRef.current && !isStorageDisabled) { setIsDraftSaving(false); return; }')).toBe(true);
-    expect(anti.includes('initLocalData().finally(() => { if (!cancelled) draftHydratedRef.current = true; });')).toBe(true);
-  });
+  // The startup write barrier is exercised with a delayed read in draft_autosave.test.js.
 
   it('keeps the grade when a new workspace starts', () => {
     // startFreshCanvasWorkspace moved to host_handlers_source.jsx (wave 6, 2026-11-16); the

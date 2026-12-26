@@ -1,4 +1,4 @@
-# AlloFlow Class Mailbox — teacher setup (one time, ~2 minutes)
+# AlloFlow Class Mailbox setup and updates
 
 The Class Mailbox is a tiny message-drop that runs on **your own Google
 account** (Google Apps Script). It lets students join live sessions and open
@@ -7,12 +7,25 @@ School approval and the account's deployment restrictions still apply. AlloFlow
 maintainer servers are not the mailbox backend; live state and hosted homework
 remain in the Google account chosen for the deployment.
 
-## Mailbox Lite pilot for live sessions
+## Choose the mailbox for the task
 
-In **Student QR → Live class without accounts**, choose **Mailbox Lite (pilot)**.
-The full mailbox remains the default. If a full mailbox is connected, save
-its private connection file before switching. For a pilot, use a separate
-browser profile with your approved school account to leave that setup intact.
+| What you need | Choose | Before leaving |
+| --- | --- | --- |
+| Live class, poll, quiz or in-class Packets practice | Lite, the initial choice for live setup | Keep the original teacher tab open, collect results and save a local copy. |
+| Homework, recordings, Drive history or Packets links for 1–14 days | Full | Test the private folder and confirm the work appears in the inbox. |
+| School sign-in for every student | The school-approved Packets School Portal or offline files | Test with a school account on the student network. |
+
+The standard web apps require school approval for links that open without
+sign-in. A Workspace address limits which deployment you contact. It does
+not verify a student's identity. The normal mailbox requests omit Google
+credentials. Treat the Lite `DOMAIN` manifest as an IT test option for a
+separate authenticated client.
+
+## Set up Mailbox Lite
+
+In **Student QR → Live class without accounts**, choose **Mailbox Lite**.
+Use a separate private project from Full. If you already use Full, save its
+private connection file before switching. Hosted assignments need Full.
 
 1. Select **Copy private Lite script**. Leave AlloFlow open. This fills the
    admin token and places a copy of it in the script. Treat the clipboard
@@ -41,6 +54,21 @@ lesson packs or collect completed submissions in Drive. Use the full mailbox
 for those workflows. No Google deployment or district approval is implied by
 the local tests.
 
+### Collecting Packets work in Lite
+
+Version 36 requests the selected link duration for every lesson piece and
+return, up to six hours. Older encrypted deployments offer 30-minute private
+links. Ordinary live messages still request 45 minutes. Google can [evict
+cached data early](https://developers.google.com/apps-script/reference/cache/cache).
+
+Keep the original teacher tab and device available. A tracking file cannot
+recover Lite lesson keys. A receipt for temporary storage, pickup by a
+teacher tab and a file saved locally are three different events. Ask students
+to keep their copies. Check for gaps, pause new submissions and collect any
+missing files before closing. If new work arrives during closure, collect
+again and retry. Save the ZIP and verify the file count, even after the room
+has closed. Closing a room clears its temporary data.
+
 ### Encrypted Lite sessions
 
 The current Lite client requires a secure browser context with Web Crypto
@@ -53,9 +81,9 @@ version → Deploy**. Start a new class and distribute its new QR. Do not
 apply this update to a full mailbox.
 
 Each new room gets a random 256-bit key. The browser keeps it in the
-invitation fragment and the teacher's local live-session record. The script
-receives a SHA-256 join proof bound to the deployment and class code.
-Mailbox connection backups and the server's session list cannot recover
+invitation fragment and, for a remembered main-app session, the original
+teacher browser's local live-session record. The script receives a SHA-256
+join proof. The script's session list and a connection backup cannot recover
 this key. Resume in the original teacher browser while its local record
 is available. Protect the device, printed QRs, clipboard and link history.
 Anyone with the complete link has the group key. End the room and start a
@@ -79,56 +107,51 @@ some of the Apps Script cache budget. Test representative class sizes and
 lesson packs on school devices before classroom use. Full Mailbox and
 direct Live Class Share use separate protocols.
 
-## Full mailbox deploy steps
+## Set up Full for a new project
 
-1. Type **script.new** into your browser's address bar (it is a Google
-   shortcut URL, like docs.new — it creates a blank Google Apps Script
-   project and opens the editor; the long way is script.google.com →
-   "New project"). Do this in a browser where you are signed into the
-   Google account that should own the mailbox (a school account is ideal;
-   see "School accounts" below).
-2. Delete the starter code in the editor and paste the mailbox script. The
-   easiest source is AlloFlow itself: **Student QR → Live class without
-   accounts → "copy script code"** — the script ships inside the app, so the
-   button works offline and inside Gemini Canvas (this folder's `Code.gs` is
-   the same file). Name the project **AlloFlow Class Mailbox** (click
-   "Untitled project" to rename). Save (Ctrl+S).
-   Then open **Project Settings** (the gear in the left rail), tick **Show
-   "appsscript.json" manifest file in editor**, open `appsscript.json` from
-   the file list and replace its contents with the manifest printed under
-   "v24: Send to Drive" below. It tells Google the script may touch only the
-   files it creates (`drive.file`), verify the owner's email identity, and make outbound web requests; without
-   it, Google grants the script access to your entire Drive.
-3. Click **Deploy → New deployment**. Click the gear next to "Select type"
-   and choose **Web app**.
-4. Set **Execute as: Me** and **Who has access: Anyone**. Click **Deploy**.
-5. Authorize when prompted. With the manifest in place the consent screen
-   asks for email identity, access to the specific Drive files used with this
-   app, and external requests. If Google's "Google hasn't verified this app"
-   interstitial appears, continue only if you created the project, reviewed the
-   pasted source, and recognize the account and project name; otherwise
-   cancel. Google explains this flow at
-   https://developers.google.com/apps-script/guides/services/authorization.
-   The script uses cache/properties for live sessions and Drive for hosted
-   homework, admin-token recovery, completed student submissions, and the
-   documents you send to Drive.
-6. Copy the **Web app URL** (ends in `/exec`) and paste it into AlloFlow:
-   **Student QR → Live class without accounts → Connect mailbox**. AlloFlow
-   authenticates using the **Admin token** you paste from Script properties;
-   it cannot issue an administrator token over the public URL.
+1. In the app, select **Full Class Mailbox** and copy the private script.
+   In Packets, use **Make private links → Make my script → Copy the script**.
+   Keep the setup tab open. It generates and fills in the teacher token.
+   Paste the code into a new private project at [script.new](https://script.new)
+   under the approved school account. Save it as `Code.gs`.
+2. In **Project Settings**, enable **Show appsscript.json manifest file in
+   editor**. Replace the manifest with [the Full settings](appsscript.json)
+   and save. The manifest includes Drive v3 and limits Drive access to
+   [files used by this app](https://developers.google.com/workspace/drive/api/guides/api-specific-auth).
+   For a standard Cloud project, ask IT to verify that the Drive API is
+   enabled. See [Google's service setup](https://developers.google.com/apps-script/guides/services/advanced).
+3. The generated script uses the prefilled teacher token on first successful
+   authentication. For an unconfigured copy from the repository, run
+   `setupMailboxOwner` in the editor as the deploying teacher. This keeps
+   the existing or prefilled token and generates one only if needed. Copy
+   `admin` from **Project Settings → Script properties**. Never share it.
+4. Choose **Deploy → New deployment → Web app**. Execute as **Me** and
+   select **Anyone** only if the school approves this workflow. Review the
+   permissions with IT if Google shows a warning or an unexpected request.
+5. Paste the **/exec** URL and current teacher token into the setup tab.
+   Connect. Version 36 tests a temporary file by writing, reading, finding
+   and removing it in the private folder. Look for separate teacher, Drive
+   and optional Forms results. Try a sample assignment before real work.
 
-Before connecting, run **setupMailboxOwner** from the Apps Script editor as
-the account that will deploy this script. Approve the manifest's email identity
-scope when prompted. The setup requires the active account to match the
-executing owner and binds that identity for later recovery. Copy `admin` from
-**Project Settings > Script properties** into AlloFlow's **Admin token** field.
-The helper returns instructions, never the token. Keep the property private.
+## Update an existing Full mailbox to version 36
 
-**Version 28 migration:** existing administrator tokens, session data and Drive
-files are preserved. Run `setupMailboxOwner` as the deploying owner once to
-bind its identity, then reconnect with the existing token. Public `claim`
-requests fail closed, including before setup; an older app must use the token
-field. Updating this source does not update an already deployed Web App.
+* Keep the same project, deploying account, deployment URL and `admin`
+  property. Back up the private connection. Replace Code.gs and the Full
+  manifest, preserving any approved optional Forms scope.
+* Open the original private **AlloFlow Class Mailbox** folder in Drive.
+  Copy just its ID from the folder URL into the Script property
+  `mailbox_folder_id`. The folder must be owned by the deploying teacher,
+  private and accessible to that project. The script never guesses by name.
+* Run `testMailboxDrive` from the editor as the owner. If access fails, stop
+  and review the folder and API permissions with IT. A folder ID alone grants
+  no access. Use `startNewMailboxFolder` only for an empty setup with no
+  bound folder. It does not move older work or restore old links.
+* Choose **Deploy → Manage deployments → Edit → New version → Deploy**.
+  Reconnect, check older submissions and test a new return. Updating the
+  editor alone leaves the deployed version unchanged.
+* If the check reports a cleanup failure, look for an `alloflow-check-`
+  file in the folder. Review it before removing it.
+
 
 **Version 30:** the fixes made on 2026-11-14 without a new number. Sign-in
 tokens are compared in constant time and repeated failed sign-ins are slowed
@@ -154,7 +177,7 @@ serves any of it to students.
 | Request | What happens | Needs |
 | --- | --- | --- |
 | `{a:'deliver'}` with a DOCX, PPTX, HTML, CSV, PDF or JSON file | The file lands in **AlloFlow Class Mailbox / Delivered documents**. DOCX and HTML become a native Google Doc, PPTX a Google Slides deck, CSV a Sheet; `convert:'none'` keeps the original. The reply carries the link. | `drive.file` + outbound requests (the shipped manifest) |
-| `{a:'deliverform'}` with quiz items | A Google Form is created in quiz mode (points, correct choices marked, expected short answers kept as feedback) and moved into the same subfolder. | the optional Forms scope (below) |
+| `{a:'deliverform'}` with quiz items | Builds a quiz with up to 60 rows and 12 choices per question. Invalid graded choices are rejected before creation. Short answers remain for teacher grading. Check the edit link and file location before sharing. | optional Forms scope |
 | `{a:'fetchpage'}` with a URL | The page is fetched from Google's servers and returned as plain text with its title, so an article can be leveled without a browser-side reader proxy that sites flag as a bot. Private and local addresses are refused; 60 requests per minute. | outbound requests (the shipped manifest) |
 
 All three require the admin token: the deployment is reachable by anyone, so
@@ -165,7 +188,11 @@ without that gate it would be an open upload box.
 ```json
 {
   "timeZone": "America/New_York",
-  "dependencies": {},
+  "dependencies": {
+    "enabledAdvancedServices": [
+      { "userSymbol": "Drive", "version": "v3", "serviceId": "drive" }
+    ]
+  },
   "exceptionLogging": "STACKDRIVER",
   "runtimeVersion": "V8",
   "webapp": {
@@ -180,18 +207,13 @@ without that gate it would be an open upload box.
 }
 ```
 
-**Google Forms is opt-in.** The manifest deliberately omits the Forms scope,
-because it is a broader permission than the two the script normally needs.
-To enable `deliverform`, add `"https://www.googleapis.com/auth/forms"` to
-`oauthScopes`, deploy a new version, and authorize again (this scope can
-trigger Google's unverified-app interstitial; the step 5 advice applies).
-Until then the action replies `forms-scope` and nothing else changes.
-
-**Changing scopes re-prompts you.** Whenever `oauthScopes` changes, the next
-deploy asks you to authorize again. Scripts deployed before v24 without a
-manifest asked for full Drive access; after this update they ask for less.
-Your existing mailbox folder was created by this same script, so it stays
-reachable under the narrower scope.
+**Google Forms is opt-in.** If approved, add
+`"https://www.googleapis.com/auth/forms"` to `oauthScopes`, deploy a new
+version and authorize it. Reconnect and check Forms availability. The
+default settings request only owner email identity, `drive.file` and
+external requests. A scope change may require fresh consent. Review the
+settings and the owner account before approving. If you see `forms-scope`,
+check the approved permission and the version of the deployed web app.
 
 ## What it stores
 
@@ -201,7 +223,7 @@ reachable under the narrower scope.
 | Live-session markers and random join secrets | Apps Script Properties in **your** Google account | absolute 6 h access window in v26; marker/cache cleanup on close, lookup or pruning, not a scheduled physical purge |
 | Homework pack manifests and chunks | AlloFlow Class Mailbox folder in **your** Drive | until you delete them |
 | Completed mailbox student submissions (JSON) | the same private Drive folder | until you delete them according to school policy |
-| Admin token recovery note | the same private Drive folder | until rotated or deleted |
+| Optional admin recovery note | private Drive folder, only on explicit Full owner request | until replaced or deleted, stale after rotation |
 | Documents you send to Drive (Docs, Slides, Sheets, PDFs, Forms) | a "Delivered documents" subfolder of the same folder | until you delete them |
 
 No student accounts exist. A live QR carries a random **join-only secret**.
@@ -242,23 +264,23 @@ the U.S. Department of Education student-privacy FAQ:
 https://studentprivacy.ed.gov/frequently-asked-questions
 ## Your admin token (reconnecting from a new device)
 
-Owner setup creates an **admin token** in Script properties; running setup again
-preserves it. Connecting from a new device (or a fresh Canvas paste) needs that
-token pasted into the "Admin token" field. Save it like a password.
+Use the current **admin** value in **Project Settings → Script properties**.
+It takes priority over the original script and any older connection file.
+The public URL cannot issue or recover an administrator token.
 
-**Lost the token? Check your Drive first:** the script keeps a copy in the
-`AlloFlow Class Mailbox` folder as `ADMIN-TOKEN (do not share).txt` (written
-at owner setup and refreshed on every successful reconnect). It cannot be fetched
-automatically by the app — any "fetch my token" endpoint would hand it to
-students too, which is exactly what the token exists to prevent.
+Use **Remember** only on a trusted private device. Otherwise reconnect with
+your current private file next time. The app and Packets read both previous
+connection file formats and save `alloflow-mailbox-connection/1`. Verify a
+restored file before relying on it. A device-storage warning means that you
+should save a fresh private file. Forgetting a connection does not revoke
+copies of the token that you saved elsewhere.
 
-If the Drive note is gone, run `setupMailboxOwner` in the Apps Script editor
-as the deploying owner to restore the note without changing the token. To
-replace a lost or exposed token, close active sessions (or wait for their
-six-hour window), then run `rotateMailboxOwnerToken` as that same owner. The
-replacement is written under a lock without deleting the old property first.
-Copy the new `admin` property into AlloFlow. Do not delete the property to
-re-enable public enrollment; public claim is always disabled.
+For Full, the owner can run `saveMailboxRecoveryNote` in the editor if
+school policy permits a private Drive copy. Connecting and rotating do not
+write or refresh it. To replace a lost or exposed token, first save returns
+and end active sessions, then choose **Rotate token** in AlloFlow or run
+`rotateMailboxOwnerToken` in the Full editor. Replace saved files and any
+old Drive note. Do not delete the `admin` property.
 
 ## Live sessions are real-time when the network allows
 
@@ -368,9 +390,9 @@ teacher image status, update the mailbox script to v23 and reconnect/self-test.
 3. With a v7 script: open a Quick Check or Live Poll from the Live Session
    Center — the question should reach the phone and the answer should come
    back to the teacher dashboard.
-4. **Mid-session, refresh the teacher tab** — you should land back in your
-   running session with the roster repopulating within a few seconds and
-   students' ⚡ returning within ~15–30 s (no student action needed).
+4. For a remembered main-app class with local storage, refresh the original
+   teacher browser and verify that the class is available. Use a synthetic
+   session. Keep the Packets Lite tab open while collecting real work.
 5. **Lock the student phone for a minute, then wake it** — it should
    reconnect on its own within ~30 s, without any taps.
 
@@ -391,20 +413,35 @@ their requested expiry. AlloFlow can re-seed teacher state after eviction and
 uses a version precondition so a stale recovery cannot overwrite a document
 that was already recreated. Very recent transient student activity can still
 need resubmission after a cache eviction.
+
 ## Student submission behavior
 
-With a v8 mailbox, **Save & Submit** automatically uploads complete student
-work for mailbox live sessions and mailbox-hosted homework. The server accepts
-chunked JSON only when the caller proves either a signed live-session
-participant capability or the unguessable hosted-homework pack capability.
-Files are written to the teacher's private `AlloFlow Class Mailbox` Drive
-folder; no endpoint lists or downloads submissions. If upload fails, AlloFlow
-downloads a backup JSON file on the student device instead of discarding work.
+**Full.** Student uploads require a signed live participant credential or a
+hosted assignment capability. Only the teacher token permits listing and
+reading saved submissions. Check the Submission Inbox or the private Drive
+folder. Filter by assignment and use the older-results control in District
+Console. If the index is incomplete, compare the files in Drive before
+counting anyone as missing. Link expiry and closing a live session leave
+saved submissions in place.
 
-Teachers download those JSON files from Drive and import them through
-AlloFlow's **Submission Inbox**. Standard Firebase live sessions continue to
-sync supported live answers and signals, but complete portfolio submissions
-remain file-based rather than being retained permanently in Firebase.
+**Encrypted HTML homework.** Open the intended class and verify the Full
+mailbox before hosting the assignment. When exporting, select the same
+resources in the same order. Automatic return requires exactly one active
+share for that mailbox, class, public key and assignment. If you change
+classes or keys, refresh the preview before exporting. An older share with
+no saved class association can still open, but it cannot supply an automatic
+return address for a new export.
+
+When there is no unique match, **Save my work** downloads an encrypted
+file. Students also get a file if the mailbox does not confirm a saved
+filename. Have them keep it and send it through the school's approved
+channel. Use the matching class key to open it. If a receipt was lost,
+check the inbox for a saved copy before counting the file twice.
+
+**Lite.** Packets can collect temporary encrypted returns during class.
+Save local files before leaving. Keep a student backup if the receipt is
+missing or the teacher has not confirmed pickup. A connection file contains
+a teacher credential, never the class keys or completed submissions.
 
 ## Lesson board retry compatibility
 

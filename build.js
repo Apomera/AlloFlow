@@ -2836,6 +2836,7 @@ const CONTENT_HASH_PINNED = new Set([
     'karaoke_encoder_module.js',
     'mailbox_transport_module.js',
     'mailbox_lite_codec_module.js',
+    'mailbox_script_source_module.js',
     'hub_plugin_loader_module.js',
     'packet_exports_module.js',
     'live_session_routing_module.js',
@@ -2849,6 +2850,9 @@ const CONTENT_HASH_PINNED = new Set([
     'maine_sld_practice_module.js',
     'admin_hub_module.js',
     'host_handlers_module.js',
+    'view_lesson_map_module.js',
+    'view_quiz_module.js',
+    'stem_lab/stem_lab_module.js',
     'allo_commands_module.js',
     'allo_command_context_module.js',
     'view_canvas_recovery_dialog_module.js',
@@ -3013,7 +3017,9 @@ function finalizeBrowserDeliveryHost(writeOutput) {
         require('./dev-tools/build_word_sounds_shared.cjs').run(true);
         require('./dev-tools/build_doc_pipeline_browser.cjs').sync(true);
     }
-    const manifest = buildBrowserDeliveryManifest({ root: ROOT, fallbackCommit: mode === 'prod' ? gitHash : null });
+    const manifest = buildBrowserDeliveryManifest({
+        root: ROOT, fallbackCommit: mode === 'prod' ? gitHash : null, versioned: hasFlag('versioned-modules')
+    });
     content = replaceBrowserDeliveryHostBlock(content, buildBrowserDeliveryHostBlock(manifest));
     const vendors = assertVendorAssets({ root: ROOT });
     content = replaceOptionalDeliveryBlock(content, buildOptionalDeliveryBlock(vendors.catalog));

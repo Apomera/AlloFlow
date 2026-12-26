@@ -110,12 +110,12 @@ exports[`math/logic graph cluster render goldens (default state) > renders + pin
 
 exports[`math/logic graph cluster render goldens (default state) > renders + pins a digest for logicLab 1`] = `
 {
-  "buttons": 44,
+  "buttons": 52,
   "circles": 23,
   "inputs": 1,
-  "lengthBucket": 182,
+  "lengthBucket": 195,
   "paths": 16,
-  "sha": "46b7adbab372bab5",
+  "sha": "fb68cae5e58e3251",
   "svgs": 2,
 }
 `;
@@ -123,12 +123,12 @@ exports[`math/logic graph cluster render goldens (default state) > renders + pin
 exports[`math/logic graph cluster render goldens (default state) > renders + pins a digest for probability 1`] = `
 {
   "buttons": 36,
-  "circles": 17,
+  "circles": 7,
   "inputs": 4,
-  "lengthBucket": 187,
+  "lengthBucket": 174,
   "paths": 2,
-  "sha": "6a0c6fe232ec826c",
-  "svgs": 4,
+  "sha": "34e66e026be4c4de",
+  "svgs": 3,
 }
 `;
 

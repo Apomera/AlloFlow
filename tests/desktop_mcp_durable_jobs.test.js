@@ -55,10 +55,10 @@ function currentEngineDigest(env) {
   const vendorManifest = existsSync(vendorBesideServer)
     ? vendorBesideServer
     : join(Driver.ASSETS_ROOT, 'vendor', 'manifest.json');
-  // Mirrors checkpointEngineFiles() in the server: extract the declared sibling .cjs files dynamically
+  // Mirrors checkpointEngineFiles() in the server: extract the declared sibling .cjs/.html files dynamically
   // so modular server decompositions never drift from the independent SHA-256 verification helper.
   const cpFn = section('function checkpointEngineFiles()', 'function checkpointEngineFileState(');
-  const siblingNames = [...cpFn.matchAll(/path\.join\(__dirname,\s*'([^']+\.cjs)'\)/g)]
+  const siblingNames = [...cpFn.matchAll(/path\.join\(__dirname,\s*'([^']+\.(?:cjs|html))'\)/g)]
     .map((m) => m[1])
     .filter((name) => name !== 'remediation_node_exporters.cjs');
   const files = [

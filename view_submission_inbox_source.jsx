@@ -2855,7 +2855,34 @@ function siAdventureReflectionItems(payload) {
     var d = item && typeof item === 'object' && item.type === 'adventure' && item.data && typeof item.data === 'object' && !Array.isArray(item.data) ? item.data : null;
     if (!d || d.kind !== 'offline-reflection' || !Array.isArray(d.reflections)) return;
     var entries = d.reflections.slice(0, 60).map(function (e) {
-      return e && typeof e === 'object' ? { ending: siResponseText(e.ending, 300), text: siResponseText(e.text, 1000) } : null;
+      if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
+      var row = { ending: siResponseText(e.ending, 300), text: siResponseText(e.text, 1000) };
+      if (typeof e.firstText === 'string') row.firstText = siResponseText(e.firstText, 1000);
+      var episode = e.episode;
+      if (episode && typeof episode === 'object' && !Array.isArray(episode)) {
+        row.shared = episode.shared === true;
+        if (row.shared) row.ending = '';
+        if (!row.shared && episode.decision && typeof episode.decision.label === 'string') {
+          row.decision = siResponseText(episode.decision.label, 300);
+          row.consequence = siResponseText(episode.decision.next, 500);
+        }
+        var citation = episode.citation;
+        if (citation && Number.isSafeInteger(citation.paragraph) && citation.paragraph > 0 &&
+            citation.paragraph <= 28000 && typeof citation.quote === 'string') {
+          row.citation = { paragraph: citation.paragraph, quote: siResponseText(citation.quote, 300) };
+        }
+      }
+      var c = e.comparison;
+      if (!episode && row.firstText && c && ['chosen', 'alternate', 'next', 'otherNext', 'quote'].every(function (k) {
+        return typeof c[k] === 'string' && c[k].trim();
+      })) {
+        row.comparison = {
+          chosen: siResponseText(c.chosen, 200), alternate: siResponseText(c.alternate, 200),
+          next: siResponseText(c.next, 300), otherNext: siResponseText(c.otherNext, 300),
+          quote: siResponseText(c.quote, 300), source: siResponseText(c.source, 16)
+        };
+      }
+      return row;
     }).filter(function (e) { return e && e.text; });
     if (entries.length) out.push({ title: siResponseText(d.storyTitle || item.title, 120) || _alloS2T("submission_inbox.ui.adventure", "Adventure"), entries: entries });
   });
@@ -9007,7 +9034,24 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                     r.entries.map(function (e, j) {
                                       return /*#__PURE__*/React.createElement('div', { key: 'entry-' + j, 'data-adventure-reflection': '', style: { marginTop: 6, paddingTop: j ? 6 : 0, borderTop: j ? '1px solid #eef2ff' : 'none', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } },
                                         e.ending && /*#__PURE__*/React.createElement('blockquote', { style: { margin: '0 0 2px 0', padding: '2px 8px', borderInlineStart: '3px solid #a5b4fc', color: '#475569', fontStyle: 'italic' } }, tr('Ending') + ': ' + e.ending),
-                                        /*#__PURE__*/React.createElement('div', null, e.text)
+                                        e.firstText && React.createElement('div', { 'data-adventure-first': '', style: { marginTop: 6 } },
+                                          React.createElement('strong', null, tr('First thought')), React.createElement('div', { dir: 'auto' }, e.firstText)),
+                                        e.shared && React.createElement('strong', { 'data-adventure-individual': '' }, tr('Individual reflection on a class adventure')),
+                                        e.decision && React.createElement('div', { style: { margin: '6px 0' } },
+                                          React.createElement('strong', null, tr('Decision revisited') + ' · ' + e.decision),
+                                          e.consequence && React.createElement('div', { dir: 'auto' }, e.consequence)),
+                                        e.citation && React.createElement('blockquote', { 'data-adventure-reading-detail': '', dir: 'auto', style: { margin: '6px 0', padding: '4px 8px', borderInlineStart: '3px solid #0f766e' } },
+                                          '¶' + e.citation.paragraph + ' · ' + e.citation.quote),
+                                        e.comparison && React.createElement('div', { 'data-adventure-comparison': '', style: { marginTop: 8, padding: 8, borderRadius: 6, background: '#f1f5f9' } },
+                                          React.createElement('strong', null, tr('Choice made') + ' · ' + e.comparison.chosen),
+                                          React.createElement('div', { dir: 'auto', style: { marginBottom: 6 } }, e.comparison.next),
+                                          React.createElement('strong', null, tr('Alternative considered') + ' · ' + e.comparison.alternate),
+                                          React.createElement('div', { dir: 'auto', style: { marginBottom: 6 } }, e.comparison.otherNext),
+                                          React.createElement('strong', null, e.comparison.source === 'alternate' ? tr('Detail from the alternative')
+                                            : e.comparison.source === 'chosen' ? tr('Detail from the chosen path') : tr('Story detail')),
+                                          React.createElement('blockquote', { dir: 'auto', style: { margin: 0 } }, e.comparison.quote)),
+                                        e.firstText && React.createElement('strong', { style: { display: 'block', marginTop: 6 } }, tr('Revision')),
+                                        /*#__PURE__*/React.createElement('div', { dir: 'auto' }, e.text)
                                       );
                                     })
                                   );

@@ -39,8 +39,8 @@ async function exportPackage(format, items = questions, extra = {}) {
     escapeXml: value => String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
   });
   const generatedContent = { type: 'quiz', title: 'Policy export', data: { questions: items, scoringPolicy: { partialCredit: false } } };
-  await api['handleExport' + format]({ generatedContent, ...extra });
-  return { zip, addToast, generatedContent };
+  const succeeded = await api['handleExport' + format]({ generatedContent, ...extra });
+  return { zip, addToast, generatedContent, succeeded };
 }
 
 describe('Assess policies remain explicit in QTI/H5P', () => {
@@ -85,6 +85,58 @@ describe('Assess policies remain explicit in QTI/H5P', () => {
     expect(JSON.parse(zip.files.get('alloflow-assessment-compatibility.json')).adaptations).toHaveLength(4);
     expect(addToast).toHaveBeenCalledWith(expect.stringContaining('preserve the selected'), 'warning');
   });
+  it('keeps exact fractions for QTI and reports H5P delimiters without inventing accepted answers', async () => {
+    const fill = (expectedFill, extra = {}) => ({type:'fill-blank', question:'Write the value ___', expectedFill, ...extra});
+    const bank = [fill('1/2', {acceptableAlternatives:['half','0.5']}), fill('3:4'), fill('2*3'), fill(0), fill('tea', {acceptableAlternatives:['Tea']})];
+    const student = await exportPackage('H5P',bank,{assessmentMode:true, includeTeacherKey:true});
+    expect(student.succeeded).toBe(true);
+    const entries = JSON.parse(student.zip.files.get('content/content.json')).questions;
+    expect(entries).toHaveLength(5);
+    for (const item of entries.slice(0,3)) {
+      expect(item.library).toBe('H5P.Essay 1.5');
+      expect(item.params.behaviour.ignoreScoring).toBe(true);
+      expect(item.params.solution.sample).toBe('');
+      expect(item.params.taskDescription).not.toMatch(/1\/2|half|3:4|2\*3|1 per 2/);
+    }
+    expect(entries[3].params.questions[0]).toContain('*0*');
+    expect(entries[4].params.questions[0]).toContain('*tea/Tea*');
+    expect(preflight(student.generatedContent)).toMatchObject({valid:5, adapted:3, manualReview:3, reviewPositions:[1,2,3]});
+    const report = JSON.parse(student.zip.files.get('alloflow-assessment-compatibility.json'));
+    expect(report).toMatchObject({sourceItems:5, emitted:5, skipped:[]});
+    expect(report.adaptations.map(entry=>entry.question)).toEqual([1,2,3]);
+    const teacher = await exportPackage('H5P',bank,{includeTeacherKey:true});
+    expect(JSON.parse(teacher.zip.files.get('content/content.json')).questions[0].params.solution.sample).toContain('1/2; half; 0.5');
+    const qti = await exportPackage('QTI',bank,{assessmentMode:true});
+    expect(qti.succeeded).toBe(true);
+    expect(qti.zip.files.get('assessment.xml')).toContain('1/2');
+    expect(qti.zip.files.get('assessment.xml')).not.toContain('1 per 2');
+  });
+
+  it.each(['QTI','H5P'])('stops a graded %s export before losing or reassigning a key', async (format) => {
+    const bank = [
+      {type:'mcq',question:'Original index',options:['1','2','3'],correctIndex:'1'},
+      {type:'mcq',question:'Blank key',options:['Blue','','Green'],correctIndex:1},
+      {type:'multi-select',question:'Duplicate key',options:['A','B','C'],correctIndices:[1,1]},
+      {type:'ordering',question:'Repeated position',items:['Seed','Plant'],presentedOrder:[0,0]},
+      {type:'matching',question:'Missing term',pairs:[{left:'A',right:'1'},{left:'B',right:'2'},{left:'C',right:''}]},
+      {type:'mcq',question:'No correct key',options:['P','Q']}
+    ];
+    const blocked = await exportPackage(format,bank,{assessmentMode:true});
+    expect(blocked.succeeded).toBe(false);
+    expect(HTMLAnchorElement.prototype.click).not.toHaveBeenCalled();
+    expect(blocked.addToast).toHaveBeenCalledWith(expect.stringContaining('2, 3, 4, 5, 6'), 'error');
+    expect(preflight(blocked.generatedContent)).toMatchObject({valid:1, skippedPositions:[2,3,4,5,6]});
+    const practice = await exportPackage(format,bank);
+    expect(practice.succeeded).toBe(true);
+    const report = JSON.parse(practice.zip.files.get('alloflow-assessment-compatibility.json'));
+    expect(report).toMatchObject({sourceItems:6,emitted:1,skipped:[2,3,4,5,6]});
+    if (format === 'QTI') expect(practice.zip.files.get('assessment.xml')).toMatch(/<varequal[^>]+>OPT_1</);
+    else {
+      const q = JSON.parse(practice.zip.files.get('content/content.json')).questions[0];
+      expect(q.params.answers.filter(a=>a.correct).map(a=>a.text)).toEqual(['<p>2</p>']);
+    }
+  });
+
   it.each(['QTI', 'H5P'])('does not manufacture an answer key for malformed configured numeric items in %s', async format => {
     const invalid = { type: 'numeric-response', question: 'Invalid configured number', correctValue: null, numericSettings: { valueWeight: 0.8, allowEquivalentUnits: true } };
     const { zip, generatedContent } = await exportPackage(format, [questions[0], invalid]);

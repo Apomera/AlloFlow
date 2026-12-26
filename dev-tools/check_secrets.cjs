@@ -6,6 +6,7 @@
 // selected-source scan without critical matches. Never output credential values.
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 
 const ROOT = path.resolve(__dirname, '..');
 const SOURCE_DIRS = [
@@ -86,6 +87,40 @@ function maskStoryTrailWordAudio(source, file) {
   return source.slice(0, start) + maskedJson + source.slice(start + json.length);
 }
 
+// These verified MP3 clips happen to contain a Google-key-shaped
+// sequence in their Base64. Pin the complete URI, including the media type.
+// New or modified clips, other fields and other detectors still get scanned.
+const reviewedAudio = new Map([
+  ['packets_gram_model_audio.js', [
+    'f8c12ba4e137c9089b47641e88e11745dda5f750e80c0be7399ad3f83c6ccccb',
+    '94f11ea78395604ef6495b4250f0b6c109b26946c3b6a0b76a269ae5d8438b5e',
+  ]],
+  ['packets_read_aloud_life_skills.js', [
+    'c9747b8460a7f81b13260a1d9b3abb6eb4599ad03e1fe2493e2997bbf800556a',
+  ]],
+  ['packets_read_aloud_math_secondary.js', [
+    '797c824d61577d5082d690a1b99a5511f4192d8f7fbc099e3a75358664f55986',
+  ]],
+  ['packets_story_trail_bram.js', [
+    '43698238b90119c84cc2b55afbe31458f8acb60d900f21adef36ed60c35d890b',
+  ]],
+  ['packets_story_trail_harbor.js', [
+    'e541e6148730f859234a43d6b7719b8d8636f419f70ac8ec5631ff1b8b499d53',
+  ]],
+  ['packets_story_trail_linden_math.js', [
+    'e71d4aab1cc60efb0a8dc7513df7dcb39b77e659681d92699be30fc17f919604',
+  ]],
+]);
+
+function isReviewedAudioMatch(text, file, index) {
+  const digests = reviewedAudio.get(file);
+  if (!digests) return false;
+  const start = text.lastIndexOf('"', index) + 1;
+  if (!start || !text.startsWith('data:audio/mpeg;base64,', start)) return false;
+  const end = text.indexOf('"', index);
+  return end !== -1 && digests.includes(createHash('sha256').update(text.slice(start, end)).digest('hex'));
+}
+
 function scanText(source, file) {
   // Generated Test Prep packs contain compressed Base64 rather than source.
   // Retain this narrow masking and preserve offsets for accurate line numbers.
@@ -94,6 +129,7 @@ function scanText(source, file) {
   const findings = [];
   for (const pattern of PATTERNS) {
     for (const match of text.matchAll(new RegExp(pattern.regex.source, pattern.regex.flags))) {
+      if (pattern.name === 'Google API key' && isReviewedAudioMatch(text, file, match.index)) continue;
       // Placeholder heuristics apply ONLY to informational assignments. Known
       // credential formats must never be suppressed by words inside the value.
       if (pattern.severity === 'warning'

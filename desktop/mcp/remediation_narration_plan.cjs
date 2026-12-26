@@ -98,6 +98,9 @@ function selectVoice({language,provider='auto',voice='auto',mode='accessible'}, 
 function planDocument({html,mode,language='auto',labels={},repeatTableHeaders=false,announceTableHeaders=false}, helpers) {
   const A=helpers||window.AlloNarrationText||window.AlloModules.DocumentNarrationExports;
   const doc=new DOMParser().parseFromString(A.sanitize(html),'text/html');
+  // Clean the source too. It is retained for the synchronized HTML and EPUB.
+  if(typeof A.prepareFields==='function')A.prepareFields(doc,false);
+  else if(!helpers&&doc.querySelector('input,textarea,select'))throw Error('The narration form privacy filter is unavailable.');
   const requested=language!=='auto';const original=(doc.documentElement.getAttribute('lang')||'').trim();
   const lang=(requested?String(language||''):(original||'en')).trim();
   let canonical;try{canonical=new Intl.Locale(lang.replace(/_/g,'-')).toString();}catch(_){throw Error('Invalid document language; set narration_language explicitly');}

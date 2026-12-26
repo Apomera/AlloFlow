@@ -1867,55 +1867,145 @@ function _builderFinalizeTrackedChanges(root, decision = 'accept') {
   return root;
 }
 
-function _builderSyncLiveFormState(sourceRoot, cloneRoot) {
+function _builderSyncLiveFormState(sourceRoot, cloneRoot, forDelivery = true) {
   if (!sourceRoot?.querySelectorAll || !cloneRoot?.querySelectorAll) return cloneRoot;
-  try {
-    const srcCtrls = sourceRoot.querySelectorAll('input, textarea, select');
-    const dstCtrls = cloneRoot.querySelectorAll('input, textarea, select');
-    if (srcCtrls.length === dstCtrls.length) {
-      for (let i = 0; i < srcCtrls.length; i += 1) {
-        const src = srcCtrls[i];
-        const dst = dstCtrls[i];
-        const tag = String(src.tagName || '').toUpperCase();
-        if (tag === 'TEXTAREA') {
-          dst.value = src.value;
-          dst.textContent = src.value;
-        } else if (tag === 'SELECT') {
-          dst.selectedIndex = src.selectedIndex;
-          const opts = dst.options || dst.querySelectorAll('option');
-          Array.from(opts || []).forEach((opt, oi) => {
-            const isSel = oi === src.selectedIndex || !!src.options?.[oi]?.selected;
-            if (isSel) opt.setAttribute('selected', '');
-            else opt.removeAttribute('selected');
-          });
-        } else if (tag === 'INPUT') {
-          const itype = String(src.type || src.getAttribute('type') || 'text').toLowerCase();
-          if (itype === 'checkbox' || itype === 'radio') {
-            dst.checked = !!src.checked;
-            if (src.checked) dst.setAttribute('checked', '');
-            else dst.removeAttribute('checked');
-          } else {
-            dst.value = src.value;
-            if (src.value != null) dst.setAttribute('value', src.value);
-          }
-        }
+  const hidden = new Map();
+  const srcCtrls = sourceRoot.querySelectorAll('input, textarea, select');
+  const dstCtrls = cloneRoot.querySelectorAll('input, textarea, select');
+  if (srcCtrls.length !== dstCtrls.length) throw new Error('The preview fields changed during export.');
+  for (let i = 0; i < srcCtrls.length; i += 1) {
+    const src = srcCtrls[i];
+    const dst = dstCtrls[i];
+    if (src.tagName !== dst.tagName) throw new Error('The preview fields changed during export.');
+    if (forDelivery && _builderPrivateResponse(src, hidden)) {
+      dst.remove();
+      continue;
+    }
+    const tag = String(src.tagName || '').toUpperCase();
+    if (tag === 'TEXTAREA') {
+      dst.value = src.value;
+      dst.textContent = src.value;
+    } else if (tag === 'SELECT') {
+      dst.selectedIndex = src.selectedIndex;
+      const opts = dst.options || dst.querySelectorAll('option');
+      Array.from(opts || []).forEach((opt, oi) => {
+        const isSel = oi === src.selectedIndex || !!src.options?.[oi]?.selected;
+        opt.selected = isSel;
+        if (isSel) opt.setAttribute('selected', '');
+        else opt.removeAttribute('selected');
+      });
+      if (src.selectedIndex === -1) _builderSelectBlank(dst);
+    } else if (tag === 'INPUT') {
+      const itype = String(src.type || src.getAttribute('type') || 'text').toLowerCase();
+      if (itype === 'password' || itype === 'file') {
+        dst.value = '';
+        dst.removeAttribute('value');
+      } else if (itype === 'checkbox' || itype === 'radio') {
+        dst.checked = !!src.checked;
+        if (src.checked) dst.setAttribute('checked', '');
+        else dst.removeAttribute('checked');
+      } else {
+        dst.value = src.value;
+        if (src.value != null) dst.setAttribute('value', src.value);
       }
     }
-  } catch (_) {}
+  }
+  // Never carry credential or local file values into exports or editable backups.
+  cloneRoot.querySelectorAll('input[type="password"],input[type="file"]').forEach(control => {
+    control.value = '';
+    control.removeAttribute('value');
+  });
+  // A quiz may use delayed teacher feedback inside an otherwise ungraded pack.
+  cloneRoot.querySelectorAll('[data-quiz-graded]').forEach(_builderClearResponseState);
   return cloneRoot;
+}
+
+// Keep hidden state only when it belongs to a visible AlloFlow activity.
+// Check the source before converting fields to ordinary text or HTML attributes.
+function _builderPrivateResponse(field, cache) {
+  // The reader's font selector is a preference in a collapsed toolbar.
+  if (field.matches('.alloflow-reading-tools-shell select.alloflow-rt-select[data-rt-font]:not([data-allo-response-key])')) return false;
+  const placement = field.matches('select.alloflow-cs-response') && field.closest('.alloflow-cs-strip,.alloflow-cs-card')
+    || field.matches('select.alloflow-venn-response') && field.closest('.alloflow-venn-card');
+  const state = field.matches('input[type="hidden"][data-quiz-practice-history],input[type="hidden"].alloflow-tl-response');
+  if ((field.type === 'hidden' && !state) ||
+      /(?:^|\s)(?:one-time-code|current-password|new-password|cc-\S+)(?:\s|$)/i.test(field.getAttribute('autocomplete') || '')) return true;
+  for (let el = (placement || state) ? field.parentElement : field; el; el = el.parentElement) {
+    if (!cache.has(el)) {
+      const style = (el.isConnected && el.ownerDocument.defaultView?.getComputedStyle(el)) || el.style;
+      cache.set(el, el.hidden || /^true$/i.test((el.getAttribute('aria-hidden') || '').trim()) ||
+        style.display === 'none' || /^(hidden|collapse)$/.test(style.visibility) || style.contentVisibility === 'hidden');
+    }
+    if (cache.get(el)) return true;
+  }
+  return false;
+}
+
+// A single-select with no selected attribute defaults to its first choice
+// when HTML is reopened. Keep an explicit blank without renumbering answers.
+function _builderSelectBlank(select) {
+  const options = Array.from(select.options);
+  options.forEach(option => option.removeAttribute('selected'));
+  select.selectedIndex = -1;
+  if (!options.length || select.multiple || select.size > 1) return;
+  let blank = options.find(option => option.value === '');
+  if (!blank) {
+    blank = select.ownerDocument.createElement('option');
+    blank.value = '';
+    blank.hidden = true;
+    select.appendChild(blank);
+  }
+  blank.selected = true;
+  blank.setAttribute('selected', '');
+}
+
+// Work on a delivery clone. Clearing only attributes can leave live values
+// behind when a text, Braille or EPUB converter reads the DOM properties.
+function _builderClearResponseState(root) {
+  root.querySelectorAll('textarea, select, input').forEach(control => {
+    const type = (control.type || '').toLowerCase();
+    if (type === 'checkbox' || type === 'radio') {
+      control.checked = false;
+      control.removeAttribute('checked');
+    } else if (control.tagName === 'SELECT') {
+      _builderSelectBlank(control);
+    } else if (control.tagName === 'TEXTAREA') {
+      control.value = '';
+      control.textContent = '';
+    } else if (!['submit', 'button', 'reset', 'image'].includes(type) &&
+        (type !== 'hidden' || control.matches('[data-allo-response-key],.alloflow-response-input,.alloflow-cs-response,.alloflow-venn-response'))) {
+      control.value = '';
+      control.removeAttribute('value');
+    }
+  });
+  root.querySelectorAll('.question.is-correct,.question.is-wrong,.question.correct,.question.incorrect')
+    .forEach(node => node.classList.remove('is-correct', 'is-wrong', 'correct', 'incorrect'));
+  root.querySelectorAll('.alloflow-quiz-feedback,.quiz-results,.allo-ta-counter,.allo-quiz-limit-notice,[data-quiz-practice-sequence] p').forEach(node => { node.textContent = ''; });
+  root.querySelectorAll('[data-quiz-choice-support],[data-quiz-practice-sequence],[data-quiz-new-example]').forEach(node => { node.hidden = true; node.removeAttribute('open'); });
+}
+
+function _builderPruneMissingDescriptions(root) {
+  const ids = new Set(Array.from(root.querySelectorAll('[id]'), el => el.id));
+  root.querySelectorAll('[aria-describedby]').forEach(node => {
+    const keep = node.getAttribute('aria-describedby').split(/\s+/).filter(id => id && ids.has(id));
+    if (keep.length) node.setAttribute('aria-describedby', keep.join(' '));
+    else node.removeAttribute('aria-describedby');
+  });
 }
 
 function _builderSanitizeAssessmentRoot(root) {
   if (!root?.querySelectorAll) return root;
   if (typeof _removeStudentPackageTeacherSections === 'function') _removeStudentPackageTeacherSections(root);
-  root.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,#alloflow-interactive-object-profile,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-quiz-check-btn,.quiz-check-btn,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-gm-controls,.alloflow-dir-controls,.alloflow-cs-controls,.alloflow-venn-controls,.alloflow-tl-controls,.alloflow-cloze-controls,.alloflow-cloze-check-btn,.alloflow-match-controls,.alloflow-ac-controls,.alloflow-cloze-translation,[data-allo-cloze-trans]').forEach((el) => {
+  root.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,#alloflow-interactive-object-profile,.alloflow-quiz-feedback,[data-quiz-choice-support],[data-quiz-new-example],.alloflow-quiz-transfer,[data-quiz-practice-history],[data-quiz-practice-sequence],.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-quiz-check-btn,.quiz-check-btn,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-gm-controls,.alloflow-dir-controls,.alloflow-cs-controls,.alloflow-venn-controls,.alloflow-tl-controls,.alloflow-cloze-controls,.alloflow-cloze-check-btn,.alloflow-match-controls,.alloflow-ac-controls,.alloflow-cloze-translation,[data-allo-cloze-trans]').forEach((el) => {
     const prior = el.previousElementSibling;
     if (prior?.classList?.contains('page-break')) prior.remove();
     el.remove();
   });
-  ['data-correct', 'data-answer', 'data-expected', 'data-answer-key', 'data-correct-index', 'data-correct-indices', 'data-correct-order', 'data-correct-principle', 'data-cat', 'data-zone', 'data-target-zone', 'data-original-index', 'data-allo-expected', 'data-expected-answer', 'data-answer-index', 'data-correct-answer', 'data-fill-answers', 'data-fill-policy', 'data-numeric-answer', 'data-numeric-tolerance', 'data-match-right', 'data-right-index', 'data-correct-multi', 'data-sequence-key', 'data-relation-key', 'data-answer-evidence-key', 'data-numeric-key', 'data-matching-key', 'data-ordering-key', 'data-correct-label', 'data-cloze-answer', 'data-answer-zone', 'data-category-id', 'data-expected-letter', 'data-term-index', 'data-def-letter'].forEach((attr) => {
+  ['data-choice-feedback', 'data-correct', 'data-answer', 'data-expected', 'data-answer-key', 'data-correct-index', 'data-correct-indices', 'data-correct-order', 'data-correct-principle', 'data-cat', 'data-zone', 'data-target-zone', 'data-original-index', 'data-allo-expected', 'data-expected-answer', 'data-answer-index', 'data-correct-answer', 'data-fill-answers', 'data-fill-policy', 'data-numeric-answer', 'data-numeric-tolerance', 'data-match-right', 'data-right-index', 'data-correct-multi', 'data-sequence-key', 'data-relation-key', 'data-answer-evidence-key', 'data-numeric-key', 'data-matching-key', 'data-ordering-key', 'data-correct-label', 'data-cloze-answer', 'data-answer-zone', 'data-category-id', 'data-expected-letter', 'data-term-index', 'data-def-letter'].forEach((attr) => {
     root.querySelectorAll('[' + attr + ']').forEach((node) => node.removeAttribute(attr));
   });
+  _builderClearResponseState(root);
+  _builderPruneMissingDescriptions(root);
   return root;
 }
 
@@ -1963,6 +2053,16 @@ function _builderFinalizeDocumentForExport(root) {
   _builderClearTrackedChangeTransientState(root);
   _builderStripReviewComments(root);
   _builderFinalizeTrackedChanges(root, 'accept');
+  // A form control can touch the next label in HTML. Keep their words apart
+  // after static converters replace the control with its selected answer.
+  root.querySelectorAll('label + label,select + label,textarea + label,input + label').forEach(label => {
+    if (label.previousSibling?.nodeType === 1) label.before(label.ownerDocument.createTextNode(' '));
+  });
+  // Older saved previews used attributes for listener state. Event handlers
+  // never survive serialization, so reopen every delivered control unbound.
+  ['data-allo-runtime-bound', 'data-allo-dir-bound', 'data-gm-bound', 'data-gm-keys-bound', 'data-flow-ready', 'data-venn-ready'].forEach(attr => {
+    root.querySelectorAll('[' + attr + ']').forEach(node => node.removeAttribute(attr));
+  });
   root.removeAttribute?.('data-alloflow-split');
   root.querySelectorAll('[data-alloflow-split]').forEach((el) => el.removeAttribute('data-alloflow-split'));
   root.querySelectorAll('.alloflow-split-columns').forEach((splitWrap) => {
@@ -3961,8 +4061,8 @@ function _builderExportPreflight(doc, mode, options = {}) {
   const _pfExcluded = (node) => {
     if (!node || typeof node.closest !== 'function') return false;
     if (node.closest('del[data-allo-change-id],.alloflow-reading-tools-shell,.allo-block-controls,.allo-block-remove')) return true;
-    if (options?.studentOnly && node.closest('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-copy-banner,.alloflow-teacher-answer-key,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.alloflow-quiz-feedback,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all')) return true;
-    if (options?.builderViewFilter === 'teacher' && node.closest('.student-only,[data-allo-student-only]')) return true;
+    if (options?.studentOnly && node.closest('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-copy-banner,.alloflow-teacher-answer-key,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,[data-teacher-note],[data-answer-key]:not(.question):not(.q-item),.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.alloflow-quiz-feedback,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all')) return true;
+    if (options?.builderViewFilter === 'teacher' && !options?.studentOnly && !node.closest('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-answer-key,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,[data-teacher-note],[data-answer-key]')) return true;
     if (_pfAllowedIds) {
       const sec = node.closest('[data-allo-resource-id],[data-resource-id]');
       if (sec) {
@@ -3973,8 +4073,20 @@ function _builderExportPreflight(doc, mode, options = {}) {
     return false;
   };
   if (doc.body.getAttribute('data-allo-preview-error') === '1') add('error', 'preview-error', 'The preview contains a render error.');
-  const meaningful = _builderDocumentText(doc) || Array.from(doc.body.querySelectorAll('img,svg,math,table,form,input,textarea,select')).some((node) => !_pfExcluded(node));
-  if (!meaningful) add('error', 'empty-document', 'The document has no exportable content.');
+  if (options?.studentOnly && doc.body.querySelector('section.slide[data-allo-page-break] > .slide-num') && !doc.body.hasAttribute('data-allo-slide-audiences')) {
+    add('error', 'legacy-slide-answers', "This slide preview predates separate answer keys. Rebuild the slides before creating a student copy.");
+  }
+  const visible = node => !_pfExcluded(node) && !node.closest('script,style,template,noscript,[hidden],[data-allo-slide-cover],[data-allo-slide-placeholder],.alloflow-export-save-tools,#alloflow-save-cta,#main-export-content > .export-header,#main-export-content > .alloflow-toc,#main-export-content > .a11y-badge,#alloflow-print-link-reference,.alloflow-export-footer,.alloflow-save-bar,.alloflow-hud-bar,.alloflow-turnin-bar,.sr-only[href="#main-export-content"],[data-allo-toc]');
+  let meaningful = Array.from(doc.body.querySelectorAll('img,svg,math,audio,video,canvas,input:not([type="hidden"]),textarea,select')).some(visible);
+  if (!meaningful) {
+    const walker = doc.createTreeWalker(doc.body, 4);
+    while (walker.nextNode()) {
+      if (walker.currentNode.nodeValue.replace(/[\s\u200b\ufeff]/g, '') && visible(walker.currentNode.parentElement)) { meaningful = true; break; }
+    }
+  }
+  if (!meaningful) add('error', 'empty-document', options?.builderViewFilter === 'teacher' && !options?.studentOnly
+    ? 'This preview has no teacher key. Choose a different copy or add a teacher section.'
+    : 'The selected copy has no exportable content.');
   if (!(doc.documentElement.getAttribute('lang') || '').trim()) add('warning', 'language', 'Set the document language for screen readers and spell-checkers.');
   if (!(doc.title || '').trim()) add('warning', 'title', 'Add a descriptive document title.');
   const headings = _builderHeadingOutline(doc);
@@ -3990,7 +4102,7 @@ function _builderExportPreflight(doc, mode, options = {}) {
   if (missingAlt) add('error', 'image-alt', `${missingAlt} image${missingAlt === 1 ? ' is' : 's are'} missing alternative text.`, missingAlt);
   const unlabeled = Array.from(doc.querySelectorAll('input,select,textarea')).filter((control) => {
     if (_pfExcluded(control)) return false;
-    if (control.type === 'hidden') return false;
+    if (control.type === 'hidden' || control.closest('[hidden],[aria-hidden="true"]')) return false;
     if (control.getAttribute('aria-label') || control.getAttribute('aria-labelledby') || control.closest('label')) return false;
     return !(control.id && Array.from(doc.querySelectorAll('label[for]')).some((label) => label.htmlFor === control.id));
   }).length;
@@ -4117,6 +4229,12 @@ function _builderH5PCompatibility(item, history) {
     let valid = 0;
     let adapted = 0;
     let manualReview = 0;
+    const reviewPositions = [], skippedPositions = [];
+    const unsafeBlank = (question, prompt, values) => {
+      const stem = plain(question.passage || question.stimulus) + ' ' + prompt;
+      return values.some(value => /[*\/:]|[\r\n]/.test(plain(value))) ||
+        (stem.match(/_{3,}/g) || []).length > 1 || stem.includes('*');
+    };
     const _resolveChoiceIdx = (opts, candidate) => {
       if (!Array.isArray(opts) || !opts.length || candidate === undefined || candidate === null) return -1;
       if (typeof candidate === 'boolean') {
@@ -4154,9 +4272,14 @@ function _builderH5PCompatibility(item, history) {
       return -1;
     };
     const _resolveCleanedMcqIdx = (q, cleaned) => {
-      if (!q || !cleaned) return -1;
+      if (!q || !cleaned || new Set(cleaned.options).size !== cleaned.options.length) return -1;
+      // Resolve against the original positions exactly once. Re-trying the
+      // same numeric index after removing a blank can change the answer.
+      if (q.correctIndex != null && /^\d+$/.test(String(q.correctIndex).trim())) {
+        return cleaned.origToClean.get(Number(q.correctIndex)) ?? -1;
+      }
       const rawIdx = _resolveMcqIdx(q, cleaned.rawStrings);
-      if (rawIdx >= 0 && cleaned.origToClean.has(rawIdx)) return cleaned.origToClean.get(rawIdx);
+      if (rawIdx >= 0) return cleaned.origToClean.get(rawIdx) ?? -1;
       const directIdx = _resolveMcqIdx(q, cleaned.options);
       if (directIdx >= 0) return directIdx;
       if (cleaned.isTf && cleaned.options.length === 2) {
@@ -4170,27 +4293,32 @@ function _builderH5PCompatibility(item, history) {
       if (!raw.length) return null;
       const seen = new Set();
       const out = [];
-      for (let i = 0; i < raw.length; i += 1) {
-        const idx = _resolveChoiceIdx(opts, raw[i]);
-        if (idx < 0) return null;
-        if (!seen.has(idx)) { seen.add(idx); out.push(idx); }
+      const byIndex = raw === q.correctIndices;
+      for (const key of raw) {
+        const value = byIndex && /^\d+$/.test(String(key).trim()) ? Number(key) : key;
+        const idx = _resolveChoiceIdx(opts, value);
+        if (idx < 0 || seen.has(idx)) return null;
+        seen.add(idx);
+        out.push(idx);
       }
       return out.length ? out : null;
     };
     const _resolveCleanedMultiIndices = (q, cleaned) => {
-      if (!q || !cleaned) return null;
+      if (!q || !cleaned || new Set(cleaned.options).size !== cleaned.options.length) return null;
       const rawIndices = _resolveMultiIndices(q, cleaned.rawStrings);
-      if (rawIndices) {
-        const mapped = Array.from(new Set(rawIndices.map((i) => cleaned.origToClean.get(i)).filter((v) => Number.isInteger(v) && v >= 0)));
-        if (mapped.length === rawIndices.length) return mapped;
-      }
-      return _resolveMultiIndices(q, cleaned.options);
+      if (!rawIndices) return null;
+      const mapped = rawIndices.map((i) => cleaned.origToClean.get(i));
+      return mapped.every(Number.isInteger) ? mapped : null;
     };
     const _resolveCleanedAnswerEvidenceIdx = (q, ansCleaned, evCleaned) => {
       const resolveCleanedFirst = (cleaned, cands) => {
-        for (let i = 0; i < cands.length; i += 1) {
+        if (new Set(cleaned.options).size !== cleaned.options.length) return -1;
+        for (let i = 0; i < cands.length; i++) {
+          if (i === 0 && cands[i] != null && /^\d+$/.test(String(cands[i]).trim())) {
+            return cleaned.origToClean.get(Number(cands[i])) ?? -1;
+          }
           const ri = _resolveChoiceIdx(cleaned.rawStrings, cands[i]);
-          if (ri >= 0 && cleaned.origToClean.has(ri)) return cleaned.origToClean.get(ri);
+          if (ri >= 0) return cleaned.origToClean.get(ri) ?? -1;
           const ci = _resolveChoiceIdx(cleaned.options, cands[i]);
           if (ci >= 0) return ci;
         }
@@ -4201,7 +4329,9 @@ function _builderH5PCompatibility(item, history) {
         evidenceIdx: resolveCleanedFirst(evCleaned, [q && q.correctEvidenceIndex, q && q.correctEvidence, q && q.expectedEvidence, q && q.evidence]),
       };
     };
-    questions.forEach((question = {}) => {
+    questions.forEach((question, index) => {
+      if (!question) { skippedPositions.push(index + 1); return; }
+      const priorManual = manualReview;
       const kind = normKind(question.type);
       const prompt = plain(question.question);
       const hasReasoning = !!(question.requireReasoning || question.explanationPrompt);
@@ -4217,8 +4347,10 @@ function _builderH5PCompatibility(item, history) {
         ready = !!prompt && cleaned.options.length >= 2 && !!keys;
         if (ready && hasReasoning) manualReview += 1;
       } else if (kind === 'fill-blank') {
-        ready = !!prompt && !!plain(question.expectedFill || question.correctAnswer || question.answer);
-        if (ready && ['normalized', 'review-variants'].includes(question.fillBlankPolicy)) { adapted += 1; manualReview += 1; }
+        const fill = plain(question.expectedFill ?? question.correctAnswer ?? question.answer);
+        const accepted = [fill].concat(Array.isArray(question.acceptableAlternatives) ? question.acceptableAlternatives : []);
+        ready = !!prompt && accepted.some(value => !!plain(value));
+        if (ready && (['normalized', 'review-variants'].includes(question.fillBlankPolicy) || unsafeBlank(question, prompt, accepted))) { adapted += 1; manualReview += 1; }
         else if (ready && hasReasoning) manualReview += 1;
       } else if (kind === 'short-answer' || kind === 'self-explanation' || kind === 'reasoning') {
         ready = !!prompt;
@@ -4230,6 +4362,11 @@ function _builderH5PCompatibility(item, history) {
       } else if (kind === 'ordering' || kind === 'sequence-sense') {
         const seqItems = Array.isArray(question.items) ? question.items : [];
         ready = !!prompt && seqItems.length >= (kind === 'sequence-sense' ? 3 : 2) && seqItems.every((entry) => !!plain(entry));
+        const permutation = (values) => values.length === seqItems.length && new Set(values).size === values.length &&
+          values.every(i => Number.isInteger(i) && i >= 0 && i < seqItems.length);
+        if (Array.isArray(question.presentedOrder) && question.presentedOrder.length) ready = ready && permutation(question.presentedOrder);
+        if (Array.isArray(question.correctOrder) && question.correctOrder.length) ready = ready &&
+          (permutation(question.correctOrder) || JSON.stringify(question.correctOrder.map(plain).sort()) === JSON.stringify(seqItems.map(plain).sort()));
         if (ready) { adapted += 1; manualReview += 1; }
       } else if (kind === 'relation-mismatch') {
         const wrong = Number(question.wrongPairIndex);
@@ -4257,10 +4394,13 @@ function _builderH5PCompatibility(item, history) {
           const settings = question.numericSettings || {};
           const customWeight = typeof settings.valueWeight === 'number' && Number.isFinite(settings.valueWeight) && settings.valueWeight !== 0.5;
           const effTol = Number(question.tolerance != null ? question.tolerance : settings.tolerance);
-          if ((Number.isFinite(effTol) && effTol > 0) || settings.allowEquivalentUnits === true || customWeight || hasReasoning) manualReview += 1;
+          const units = [question.unit].concat(Array.isArray(question.acceptableUnits) ? question.acceptableUnits : (settings.acceptableUnits || []));
+          if ((Number.isFinite(effTol) && effTol > 0) || settings.allowEquivalentUnits === true || customWeight || hasReasoning || unsafeBlank(question, prompt, units)) manualReview += 1;
         }
       }
       if (ready) valid += 1;
+      else skippedPositions.push(index + 1);
+      if (manualReview > priorManual) reviewPositions.push(index + 1);
     });
     let omittedMedia = 0;
     questions.forEach((question) => {
@@ -4271,9 +4411,10 @@ function _builderH5PCompatibility(item, history) {
         omittedMedia += question.options.filter((o) => o && typeof o === 'object' && (o.image || o.imageUrl)).length;
       }
     });
-    reflections.forEach((reflection) => {
+    reflections.forEach((reflection, i) => {
       const refPrompt = plain(typeof reflection === 'string' ? reflection : (reflection && (reflection.question || reflection.prompt || reflection.text)));
-      if (refPrompt) { valid += 1; manualReview += 1; }
+      if (refPrompt) { valid += 1; manualReview += 1; reviewPositions.push(questions.length + i + 1); }
+      else skippedPositions.push(questions.length + i + 1);
     });
     const totalQuizItems = questions.length + reflections.length;
     return {
@@ -4285,6 +4426,8 @@ function _builderH5PCompatibility(item, history) {
       omitted: totalQuizItems - valid,
       adapted,
       manualReview,
+      reviewPositions,
+      skippedPositions,
       embeddedMedia: 0,
       omittedMedia,
       ready: valid > 0,
@@ -5227,8 +5370,10 @@ function _builderCleanMarkdownRoot(doc, options = {}) {
   const rawClone = doc.body.cloneNode(true);
   _builderSyncLiveFormState(doc.body, rawClone);
   const root = _builderFinalizeDocumentForExport(rawClone);
+  if (options?.teacherOnly === true && !options?.assessmentMode) _builderKeepTeacherKey(root);
   if (options?.includeTeacherKey === false) _removeStudentPackageTeacherSections(root);
   if (options?.assessmentMode === true) _builderSanitizeAssessmentRoot(root);
+  else if (options?.includeStudentResponses === false) _builderClearResponseState(root);
   root.querySelectorAll('button.alloflow-inline-term, button.alloflow-cloze-chip, button.alloflow-sf-chip, button.alloflow-mindmap-toggle, button.alloflow-venn-card-button, button.alloflow-ws-cell').forEach((btn) => {
     const isChip = btn.classList && (btn.classList.contains('alloflow-cloze-chip') || btn.classList.contains('alloflow-sf-chip'));
     const txt = (btn.textContent || '').trim();
@@ -5248,6 +5393,7 @@ function _builderCleanMarkdownRoot(doc, options = {}) {
   root.querySelectorAll('select.alloflow-cs-response[hidden], select.alloflow-venn-response[hidden]').forEach((sel) => {
     sel.removeAttribute('hidden');
   });
+  root.querySelectorAll('a.sr-only[href="#main-export-content"],a.skip-link[href^="#"],a.alloflow-skip-link[href^="#"]').forEach(node => node.remove());
   root.querySelectorAll('.allo-block-controls,.allo-block-remove,.a11y-inspect-badge,[data-allo-crop-ui],.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-match-controls,.alloflow-ac-controls,.alloflow-quiz-controls,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-glossary-progress,.alloflow-glossary-progress-bar,.alloflow-glossary-mastered,.alloflow-glossary-empty-filter,.alloflow-glossary-screen-instructions,.alloflow-glossary-selftest-progress,details.alloflow-glossary-cell > summary,details.allo-math-source,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-ws-toolbar,.alloflow-ws-reset,.alloflow-ws-progress,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-save-status,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-inline-chart svg,#allo-builder-edit-css,#allo-builder-view-filter,#allo-builder-paper-css,[data-allo-footnote-backlink],annotation,annotation-xml,[hidden],[aria-hidden="true"],button,script,style').forEach(node => node.remove());
   _builderStripEditorBreakMetadata(root);
   root.removeAttribute('contenteditable');
@@ -5256,17 +5402,38 @@ function _builderCleanMarkdownRoot(doc, options = {}) {
 }
 function _builderMarkdownFromRoot(root, options = {}) {
   const warnings = new Set();
-  const escaped = value => String(value || '').replace(/([\\`*_[\]])/g, '\\$1');
+  const escaped = value => String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/([\\`*_[\]])/g, '\\$1');
   const fence = value => '`'.repeat(Math.max(3, ...((String(value).match(/`+/g) || []).map(run => run.length + 1))));
+  // Markdown has no portable automatic heading IDs. Give each referenced block
+  // one explicit destination and retain just the label for ambiguous targets.
+  const targets = new Map(), anchors = new Map();
+  root.querySelectorAll('[id]').forEach(node => {
+    const id = node.id;
+    if (id && /^[\p{L}\p{M}\p{N}_.:-]+$/u.test(id)) targets.set(id, targets.has(id) ? null : node);
+  });
+  const resolveAnchor = raw => {
+    try { return targets.get(decodeURIComponent(raw.slice(1))); } catch (_) { return null; }
+  };
+  root.querySelectorAll('a[href^="#"]').forEach(reference => {
+    const target = resolveAnchor(reference.getAttribute('href'));
+    if (target && /^(h[1-6]|p|div|section|article|figure|figcaption|main)$/i.test(target.tagName)
+        && !target.closest('table,pre,code,math,svg,script,style,template,select,textarea')) {
+      anchors.set(target, '\n\n<a id="' + target.id + '"></a>\n\n');
+    }
+  });
   const link = (value, image) => {
     const raw = String(value || '').trim();
     if (!raw) return '';
-    if (!image && raw.startsWith('#')) return raw.replace(/[<>\s]/g, ch => encodeURIComponent(ch));
+    if (raw.startsWith('#')) {
+      const target = !image && resolveAnchor(raw);
+      return target && anchors.has(target) ? '#' + encodeURIComponent(target.id) : '';
+    }
     if (image && /^data:image\/(?:png|jpe?g|gif|webp);base64,[a-z0-9+/=\s]+$/i.test(raw)) return raw.replace(/\s/g, '');
     try {
       const url = new URL(raw, options.baseURI || 'https://invalid.local/');
       if (!['http:', 'https:', ...(image ? [] : ['mailto:', 'tel:'])].includes(url.protocol)) return '';
-      const target = raw.startsWith('#') ? raw : url.href;
+      if (url.username || url.password || url.hostname === 'invalid.local') return '';
+      const target = url.href;
       return target.replace(/[<>\s]/g, ch => encodeURIComponent(ch));
     } catch (_) { return ''; }
   };
@@ -5330,7 +5497,7 @@ function _builderMarkdownFromRoot(root, options = {}) {
     }
     if (tag === 'input') {
       const iType = String(node.getAttribute('type') || 'text').toLowerCase();
-      if (iType === 'hidden') return '';
+      if (['hidden', 'password', 'file'].includes(iType)) return '';
       if (iType === 'checkbox' || iType === 'radio') {
         const checked = !!(node.checked || node.hasAttribute('checked'));
         return checked ? '[x] ' : '[ ] ';
@@ -5344,11 +5511,8 @@ function _builderMarkdownFromRoot(root, options = {}) {
     }
     if (tag === 'select') {
       const opts = Array.from(node.options || node.querySelectorAll('option') || []);
-      const idx = typeof node.selectedIndex === 'number' && node.selectedIndex >= 0 ? node.selectedIndex : -1;
-      const picked = (idx >= 0 ? opts[idx] : null) || opts.find(o => o && (o.selected || o.hasAttribute('selected')));
-      const rawVal = picked ? String(picked.getAttribute('value') != null ? picked.getAttribute('value') : (picked.value || '')).trim() : String(node.value || '').trim();
-      const label = picked && rawVal ? String(picked.textContent || rawVal).trim() : '';
-      return label ? ' — ' + escaped(label) : ' — ______';
+      const labels = opts.filter(opt => opt.selected && String(opt.value || '').trim()).map(opt => escaped((opt.textContent || opt.value).trim()));
+      return labels.length ? ' — ' + labels.join(', ') : ' — ______';
     }
     if (tag === 'table') {
       if (node.querySelector('[colspan]:not([colspan="1"]),[rowspan]:not([rowspan="1"]),table,math,img')) {
@@ -5389,7 +5553,8 @@ function _builderMarkdownFromRoot(root, options = {}) {
       return dlLines.length ? '\n\n' + dlLines.join('\n').trim() + '\n\n' : '';
     }
     const inner = children(node, depth + 1, preserveWs);
-    if (/^h[1-6]$/.test(tag)) return '\n\n' + '#'.repeat(Number(tag[1])) + ' ' + inner.trim() + '\n\n';
+    const anchor = anchors.get(node) || '';
+    if (/^h[1-6]$/.test(tag)) return anchor + '\n\n' + '#'.repeat(Number(tag[1])) + ' ' + inner.trim() + '\n\n';
     if (tag === 'strong' || tag === 'b') return '**' + inner + '**';
     if (tag === 'em' || tag === 'i') return '*' + inner + '*';
     if (tag === 'del' || tag === 's') return '~~' + inner + '~~';
@@ -5400,7 +5565,7 @@ function _builderMarkdownFromRoot(root, options = {}) {
     if (tag === 'br') return '\n';
     if (tag === 'hr') return '\n\n---\n\n';
     if (tag === 'blockquote') return '\n\n' + inner.trim().replace(/\n{3,}/g, '\n\n').replace(/^/gm, '> ') + '\n\n';
-    if (['p', 'div', 'section', 'article', 'figure', 'figcaption', 'main'].includes(tag)) return '\n\n' + inner.trim().replace(/ +\u2014 +/g, ' \u2014 ') + '\n\n';
+    if (['p', 'div', 'section', 'article', 'figure', 'figcaption', 'main'].includes(tag)) return anchor + '\n\n' + inner.trim().replace(/ +\u2014 +/g, ' \u2014 ') + '\n\n';
     return inner;
   };
   return { markdown: render(root).trim(), warnings: [...warnings] };
@@ -5467,7 +5632,7 @@ async function _builderFetchExportImage(url, options = {}) {
 // --- Send to my Drive (Class Mailbox v24 delivery) ---------------------------
 // The teacher's own Apps Script (the Class Mailbox) accepts {a:'deliver'} and
 // {a:'deliverform'} from v24 and files the result in THEIR Drive. Everything
-// below is a thin client: read the saved mailbox config, POST text/plain JSON
+// below is a thin client: use the active tab's verified mailbox, POST text/plain JSON
 // (the one shape Apps Script answers without a CORS preflight), hand back the
 // link. No student data moves; this is a teacher's finished document going into
 // the teacher's own Drive. Kept at module scope so the pure parts are testable
@@ -5477,18 +5642,22 @@ const ALLO_DRIVE_MB_URL_KEY = 'alloflow_session_mailbox_url';
 const ALLO_DRIVE_MB_ADMIN_KEY = 'alloflow_session_mailbox_admin';
 const ALLO_DRIVE_DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
-function _alloReadMailboxConfig(storage) {
+function _alloReadMailboxConfig(source) {
   try {
     if (typeof window !== 'undefined' && (window.__alloStudentView === true || window.__alloLearnerRoleActive === true || Boolean(window.__alloQrStudentMode) || window.__alloIndependentMode === true)) {
       return null;
     }
-    const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
-    if (!store) return null;
-    const url = String(store.getItem(ALLO_DRIVE_MB_URL_KEY) || '').trim();
-    const admin = String(store.getItem(ALLO_DRIVE_MB_ADMIN_KEY) || '').trim();
-    // Both the personal (/macros/s/…/exec) and Workspace (/a/macros/<domain>/s/…/exec) shapes.
-    if (!/^https:\/\/script\.google\.com\/[^\s]*\/exec(?:\?[^\s]*)?$/.test(url) || !admin) return null;
-    return { url, admin };
+    // Only an explicit storage adapter may read a legacy file. In the UI a
+    // missing/changed session must never fall back to another saved teacher.
+    const fromHost = typeof source === 'function';
+    const active = fromHost ? source() : null;
+    if (fromHost && active?.driveVerified !== true) return null;
+    if (!fromHost && typeof source?.getItem !== 'function') return null;
+    const url = String((fromHost ? active.url : source.getItem(ALLO_DRIVE_MB_URL_KEY)) || '').trim();
+    const admin = String((fromHost ? active.admin : source.getItem(ALLO_DRIVE_MB_ADMIN_KEY)) || '').trim();
+    if (!/^https:\/\/script\.google\.com\/(?:macros|a\/macros\/[a-z0-9.-]+)\/s\/[A-Za-z0-9_-]+\/exec$/.test(url) ||
+        !admin || admin.startsWith('lite1_')) return null;
+    return fromHost ? active : { url, admin };
   } catch (_) { return null; }
 }
 
@@ -5558,13 +5727,9 @@ function _formSeededOrder(arr, seedStr) {
   return tagged.map((entry) => entry.value);
 }
 function _alloQuizToFormItems(quizData, opts) {
-  const hasExplicitOpts = Boolean(opts && typeof opts === 'object');
-  const showKeyInForm = hasExplicitOpts
-    ? Boolean(opts.includeTeacherKey === true && opts.assessmentMode !== true)
-    : true;
-  const shuffleFormChoices = hasExplicitOpts
-    ? (opts.shuffleChoices !== false && !showKeyInForm)
-    : false;
+  // A Form's help text is visible before submission, including on forms
+  // created while the teacher key is selected in the document preview.
+  const shuffleFormChoices = !!opts && opts.shuffleChoices !== false;
   const formSeedBase = textSeed(quizData);
   function textSeed(d) { return String((d && (d.id || d.title)) || 'form'); }
   const questions = Array.isArray(quizData && quizData.questions) ? quizData.questions : [];
@@ -5615,26 +5780,28 @@ function _alloQuizToFormItems(quizData, opts) {
     opinion: 'opinion-mcq',
     poll: 'opinion-mcq',
   };
-  const items = [];
+  const items = [], ranges = [];
   questions.forEach((q, qi) => {
-    if (!q || typeof q !== 'object') return;
+    const review = (reason) => { if (typeof opts?.onReview === 'function') opts.onReview(qi, reason); };
+    ranges.push({ start: items.length, qi, q, review });
+    if (!q || typeof q !== 'object') return review();
+    if (q.keyWithheld || ['disputed', 'stale'].includes(q.keyCheck?.status) ||
+        (typeof window !== 'undefined' && window.AlloModules?.QuizLiveAggregators?.isAnswerKeyDisputed?.(q))) return review();
     const basePrompt = firstNonEmpty(q.question, q.prompt, q.statement, q.sentence, q.text);
     const passageText = text(q.passage || q.stimulus);
     const prompt = basePrompt ? (passageText && !basePrompt.includes(passageText) ? passageText + ' — ' + basePrompt : basePrompt) : passageText;
-    if (!prompt) return;
+    if (!prompt) return review();
     const rawType = String(q.type || 'mcq').trim();
     const type = _FORM_Q_TYPE_MAP[rawType.toLowerCase()] || rawType.toLowerCase();
     const rawOptionsSource = Array.isArray(q.options) && q.options.length > 0
       ? q.options
       : (type === 'true-false' ? ['True', 'False'] : []);
     const optionEntries = rawOptionsSource
-      .map((o, rawIdx) => ({ text: text(o && typeof o === 'object' ? (o.text || o.label || o.value) : o), rawIdx }))
+      .map((o, rawIdx) => ({ text: text(o && typeof o === 'object' ? (o.text ?? o.label ?? o.value) : o), rawIdx }))
       .filter((entry) => Boolean(entry.text));
     const options = optionEntries.map((entry) => entry.text);
-    const explanation = showKeyInForm ? text(q.explanation) : '';
-    const rubric = showKeyInForm ? text(q.rubric) : '';
-    const studentDirs = text(q.studentDirections);
-    const helpCombined = [studentDirs, explanation, rubric].filter(Boolean).join(' ').trim() || undefined;
+    if (optionEntries.length !== rawOptionsSource.length) review();
+    const helpCombined = text(q.studentDirections) || undefined;
     const maybeAddJustification = () => {
       const wantsJustification = !!(q.requiresJustification || q.requireJustification || q.justificationRequired || q.requireReasoning);
       const justPrompt = firstNonEmpty(q.justificationPrompt, q.reasoningPrompt, q.explanationPrompt);
@@ -5645,6 +5812,10 @@ function _alloQuizToFormItems(quizData, opts) {
         points: 0,
       });
     };
+    // Indices always address the original array. A numeric string in a label
+    // field, by contrast, can be the literal answer (for example "1").
+    const asIndex = value => typeof value === 'number' ? value :
+      (typeof value === 'string' && /^\d+$/.test(value.trim()) ? Number(value) : NaN);
     const _resolveFormChoiceIdx = (entries, candidate, allowBoolean = false) => {
       if (!Array.isArray(entries) || !entries.length || candidate === undefined || candidate === null) return -1;
       if (typeof candidate === 'boolean') {
@@ -5664,8 +5835,9 @@ function _alloQuizToFormItems(quizData, opts) {
       const exact = entries.findIndex((e) => e.text === rawCand);
       if (exact >= 0) return exact;
       const lower = rawCand.toLowerCase();
-      const ci = entries.findIndex((e) => e.text.toLowerCase() === lower);
-      if (ci >= 0) return ci;
+      const matches = entries.filter(e => e.text.toLowerCase() === lower);
+      if (matches.length > 1) return -1;
+      if (matches.length === 1) return entries.indexOf(matches[0]);
       if (/^[A-Za-z]$/.test(rawCand)) {
         const li = rawCand.toUpperCase().charCodeAt(0) - 65;
         const byLetter = entries.findIndex((e) => e.rawIdx === li);
@@ -5685,6 +5857,7 @@ function _alloQuizToFormItems(quizData, opts) {
       const surveyOpts = surveySrc
         .map((o) => text(o && typeof o === 'object' ? (o.text || o.label || o.value) : o))
         .filter(Boolean);
+      if (surveyOpts.length !== surveySrc.length || surveyOpts.length < 2) review();
       if (surveyOpts.length >= 2) {
         items.push({
           type: 'mc',
@@ -5699,15 +5872,18 @@ function _alloQuizToFormItems(quizData, opts) {
       }
     }
     if ((type === 'mcq' || type === 'multiple-choice' || type === 'multi-select' || type === 'true-false') && options.length >= 2) {
-      const raw = q.correctAnswers !== undefined ? q.correctAnswers : (q.correctIndices !== undefined ? q.correctIndices : (q.correctIndex !== undefined ? q.correctIndex : (q.correct !== undefined ? q.correct : (q.correctAnswer !== undefined ? q.correctAnswer : q.answer))));
+      const hasIndices = q.correctIndices != null || q.correctIndex != null;
+      const raw = q.correctIndices ?? q.correctIndex ?? q.correctAnswers ?? q.correct ?? q.correctAnswer ?? q.answer;
       const list = Array.isArray(raw) ? raw : (raw !== undefined && raw !== null ? [raw] : []);
       const shownEntries = (shuffleFormChoices && type !== 'true-false' && optionEntries.length >= 2)
         ? _formSeededOrder(optionEntries, formSeedBase + ':opt:' + qi)
         : optionEntries;
       const shownOptions = shownEntries.map((entry) => entry.text);
       const rawIndices = list
-        .map((a) => _resolveFormChoiceIdx(shownEntries, a, type === 'true-false'))
+        .map((a) => _resolveFormChoiceIdx(shownEntries, hasIndices ? asIndex(a) : a, type === 'true-false'))
         .filter((i) => i >= 0 && i < shownOptions.length);
+      if (rawIndices.length !== list.length || new Set(rawIndices).size !== rawIndices.length ||
+          (type !== 'multi-select' && rawIndices.length > 1)) review();
       const answer = type === 'multi-select'
         ? Array.from(new Set(rawIndices)).sort((a, b) => a - b)
         : rawIndices;
@@ -5729,6 +5905,7 @@ function _alloQuizToFormItems(quizData, opts) {
       const evidenceEntries = (Array.isArray(q.evidenceOptions) ? q.evidenceOptions : [])
         .map((o, rawIdx) => ({ text: text(o && typeof o === 'object' ? (o.text || o.label || o.value) : o), rawIdx }))
         .filter((entry) => Boolean(entry.text));
+      if (answerEntries.length !== q.answerOptions?.length || evidenceEntries.length !== q.evidenceOptions?.length) review();
       if (answerEntries.length >= 2 && evidenceEntries.length >= 2) {
         const shownAnswerEntries = shuffleFormChoices
           ? _formSeededOrder(answerEntries, formSeedBase + ':ae-ans:' + qi)
@@ -5740,8 +5917,8 @@ function _alloQuizToFormItems(quizData, opts) {
         const evidenceOpts = shownEvidenceEntries.map((entry) => entry.text);
         const aCand = q.correctAnswerIndex !== undefined && q.correctAnswerIndex !== null ? q.correctAnswerIndex : (q.correctAnswer !== undefined && q.correctAnswer !== null ? q.correctAnswer : (q.expectedAnswer !== undefined && q.expectedAnswer !== null ? q.expectedAnswer : q.answer));
         const eCand = q.correctEvidenceIndex !== undefined && q.correctEvidenceIndex !== null ? q.correctEvidenceIndex : (q.correctEvidence !== undefined && q.correctEvidence !== null ? q.correctEvidence : (q.expectedEvidence !== undefined && q.expectedEvidence !== null ? q.expectedEvidence : q.evidence));
-        const aIdx = _resolveFormChoiceIdx(shownAnswerEntries, aCand);
-        const eIdx = _resolveFormChoiceIdx(shownEvidenceEntries, eCand);
+        const aIdx = _resolveFormChoiceIdx(shownAnswerEntries, q.correctAnswerIndex != null ? asIndex(aCand) : aCand);
+        const eIdx = _resolveFormChoiceIdx(shownEvidenceEntries, q.correctEvidenceIndex != null ? asIndex(eCand) : eCand);
         items.push({
           type: 'mc', prompt, options: answerOpts,
           answer: (aIdx >= 0 && aIdx < answerOpts.length) ? [aIdx] : undefined,
@@ -5760,8 +5937,9 @@ function _alloQuizToFormItems(quizData, opts) {
     }
     if (type === 'matching' && Array.isArray(q.pairs) && q.pairs.length >= 2) {
       const pairs = q.pairs
-        .map((p, rawIdx) => ({ left: text(p && (p.left || p.prompt)), right: text(p && (p.right || p.match || p.answer)), rawIdx }))
+        .map((p, rawIdx) => ({ left: text(p && (p.left ?? p.prompt)), right: text(p && (p.right ?? p.match ?? p.answer)), rawIdx }))
         .filter((p) => p.left && p.right);
+      if (pairs.length !== q.pairs.length || new Set(pairs.map(p => p.left)).size !== pairs.length) review();
       const rawRightOptions = Array.from(new Set(pairs.map((p) => p.right)));
       const rightOptions = shuffleFormChoices
         ? _formSeededOrder(rawRightOptions, formSeedBase + ':match:' + qi)
@@ -5783,9 +5961,10 @@ function _alloQuizToFormItems(quizData, opts) {
     }
     if (type === 'relation-mismatch' && Array.isArray(q.pairs) && q.pairs.length >= 2) {
       const pairs = q.pairs
-        .map((pair, rawIdx) => ({ left: text(pair && (pair.left || pair.prompt)), right: text(pair && (pair.right || pair.match || pair.answer)), rawIdx }))
+        .map((pair, rawIdx) => ({ left: text(pair && (pair.left ?? pair.prompt)), right: text(pair && (pair.right ?? pair.match ?? pair.answer)), rawIdx }))
         .filter((pair) => pair.left && pair.right);
-      const rawWrong = Number(q.wrongPairIndex);
+      if (pairs.length !== q.pairs.length) review();
+      const rawWrong = asIndex(q.wrongPairIndex);
       const wrong = Number.isInteger(rawWrong) ? pairs.findIndex((pair) => pair.rawIdx === rawWrong) : -1;
       if (pairs.length >= 2 && wrong >= 0 && wrong < pairs.length) {
         items.push({
@@ -5801,7 +5980,9 @@ function _alloQuizToFormItems(quizData, opts) {
           .filter((entry) => Boolean(entry.text));
         const candidates = candidateEntries.map((entry) => entry.text);
         const partnerCand = q.correctPartnerForWrong !== undefined && q.correctPartnerForWrong !== null ? q.correctPartnerForWrong : q.correctPartnerIndex;
-        const repairIdx = _resolveFormChoiceIdx(candidateEntries, partnerCand);
+        const repairIdx = _resolveFormChoiceIdx(candidateEntries, q.correctPartnerForWrong == null ? asIndex(partnerCand) : partnerCand);
+        if (candidateEntries.length !== (q.candidatePartners || []).length ||
+            (candidateEntries.length && (candidateEntries.length < 2 || repairIdx < 0))) review();
         const correctPartner = repairIdx >= 0 ? candidates[repairIdx] : text(q.correctPartnerForWrong);
         if (candidates.length >= 2 && repairIdx >= 0) {
           const shownCandidates = shuffleFormChoices ? _formSeededOrder(candidates, formSeedBase + ':rm:' + qi) : candidates;
@@ -5832,24 +6013,24 @@ function _alloQuizToFormItems(quizData, opts) {
       }
     }
     if (type === 'ordering' || type === 'sequence-sense') {
-      const seqSource = Array.isArray(q.correctOrder) && q.correctOrder.length >= 2 ? q.correctOrder : (Array.isArray(q.items) ? q.items : []);
-      const seq = seqSource.map(text).filter(Boolean);
-      const rawSeqOptions = Array.from(new Set(seq));
+      const source = Array.isArray(q.items) ? q.items.map(text) : [];
+      const resolveOrder = (order, entries) => {
+        if (!Array.isArray(order) || order.length !== entries.length) return [];
+        const labels = order.map(text);
+        if (labels.every(v => entries.includes(v)) && new Set(labels).size === entries.length) return labels;
+        if (order.some(i => !Number.isInteger(i) || i < 0 || i >= entries.length) || new Set(order).size !== entries.length) return [];
+        return order.map(i => entries[i]);
+      };
+      const seq = Array.isArray(q.correctOrder) && q.correctOrder.length
+        ? (source.length ? resolveOrder(q.correctOrder, source) : q.correctOrder.map(text)) : source;
+      if (seq.length < 2 || seq.some(s => !s) || new Set(seq).size !== seq.length) return review();
+      const rawSeqOptions = seq.slice();
       let seqOptions = rawSeqOptions;
       if (shuffleFormChoices && rawSeqOptions.length >= 2) {
-        const rawPresented = Array.isArray(q.presentedOrder) && q.presentedOrder.length
-          ? q.presentedOrder.map((entry) => {
-            if (typeof entry === 'number' && Number.isInteger(entry) && Array.isArray(q.items) && q.items[entry] !== undefined) {
-              return text(q.items[entry]);
-            }
-            return text(entry);
-          }).filter(Boolean)
-          : [];
-        const uniquePresented = Array.from(new Set(rawPresented));
-        const sameSet = uniquePresented.length === rawSeqOptions.length && rawSeqOptions.every((s) => uniquePresented.includes(s));
-        const isIdentity = sameSet && uniquePresented.every((s, idx) => s === rawSeqOptions[idx]);
-        seqOptions = (sameSet && !isIdentity)
-          ? uniquePresented
+        const shown = Array.isArray(q.presentedOrder) && q.presentedOrder.length ? resolveOrder(q.presentedOrder, source.length ? source : seq) : null;
+        if (shown && !shown.length) return review();
+        seqOptions = shown && shown.some((s, i) => s !== seq[i])
+          ? shown
           : _formSeededOrder(rawSeqOptions, formSeedBase + ':order:' + qi);
       }
       if (seq.length >= 2 && seqOptions.length >= 2) {
@@ -5871,6 +6052,7 @@ function _alloQuizToFormItems(quizData, opts) {
           const pEntries = (Array.isArray(q.principleOptions) ? q.principleOptions : [])
             .map((o, rawIdx) => ({ text: text(o && typeof o === 'object' ? (o.text || o.label || o.value) : o), rawIdx }))
             .filter((entry) => Boolean(entry.text));
+          if (pEntries.length !== (q.principleOptions || []).length || pEntries.length === 1) review();
           if (pEntries.length >= 2) {
             const shownPEntries = shuffleFormChoices
               ? _formSeededOrder(pEntries, formSeedBase + ':seq-prin:' + qi)
@@ -5878,7 +6060,7 @@ function _alloQuizToFormItems(quizData, opts) {
             const pCand = q.correctPrincipleIndex !== undefined && q.correctPrincipleIndex !== null
               ? q.correctPrincipleIndex
               : (q.correctPrinciple !== undefined ? q.correctPrinciple : q.orderingPrinciple);
-            const pIdx = _resolveFormChoiceIdx(shownPEntries, pCand, false);
+            const pIdx = _resolveFormChoiceIdx(shownPEntries, q.correctPrincipleIndex != null ? asIndex(pCand) : pCand, false);
             items.push({
               type: 'mc',
               prompt: prompt + ' \u2014 ' + (text(q.principlePrompt) || 'Which principle explains this order?'),
@@ -5890,7 +6072,6 @@ function _alloQuizToFormItems(quizData, opts) {
             items.push({
               type: 'paragraph',
               prompt: prompt + ' \u2014 ' + (text(q.principlePrompt) || 'Explain the principle behind this order.'),
-              help: showKeyInForm && q.orderingPrinciple ? text(q.orderingPrinciple) : undefined,
               points: 0,
             });
           }
@@ -5905,7 +6086,7 @@ function _alloQuizToFormItems(quizData, opts) {
       }
     }
     if (type === 'fill-blank' || type === 'numeric-response') {
-      let expected = firstNonEmpty(q.correctAnswer, q.expectedAnswer, q.expectedFill, q.correctValue, q.answer, q.correctAnswers, q.sampleAnswer, q.modelAnswer);
+      let expected = firstNonEmpty(q.correctAnswer, q.expectedAnswer, q.expectedFill, q.correctValue, q.answer, q.correctAnswers);
       const unit = type === 'numeric-response' ? text(q.unit) : '';
       if (expected && unit && !expected.toLowerCase().includes(unit.toLowerCase())) expected = expected + ' ' + unit;
       const wb = type === 'fill-blank' && Array.isArray(q.wordBank) ? q.wordBank.map(text).filter(Boolean) : [];
@@ -5922,12 +6103,28 @@ function _alloQuizToFormItems(quizData, opts) {
         maybeAddJustification();
         return;
       }
-      const rubricHelp = [helpCombined, showKeyInForm ? firstNonEmpty(q.sampleAnswer, q.modelAnswer) : ''].filter(Boolean).join(' ').trim() || undefined;
-      items.push({ type: 'paragraph', prompt, help: rubricHelp, points: 0 });
+      items.push({ type: 'paragraph', prompt, help: helpCombined, points: 0 });
       maybeAddJustification();
       return;
     }
+    if (['mcq', 'multiple-choice', 'multi-select', 'true-false', 'matching', 'relation-mismatch', 'answer-evidence', 'ordering', 'sequence-sense'].includes(type)) review();
     items.push({ type: 'paragraph', prompt, help: helpCombined, points: 0 });
+  });
+  // Preserve an explicit question total through expansion. Fractional or
+  // oversized point values cannot be represented by this destination.
+  ranges.forEach(({ start, qi, q, review }, i) => {
+    const rows = items.slice(start, ranges[i + 1]?.start ?? items.length);
+    const scored = rows.filter(row => row.points > 0);
+    if (q?.points != null && rows.length) {
+      const total = /^\d+$/.test(String(q.points).trim()) ? Number(q.points) : NaN;
+      const points = total / (scored.length || 1);
+      if (!Number.isSafeInteger(points) || points > 100 || (!scored.length && total > 0)) review('points');
+      else scored.forEach(row => {
+        row.points = points;
+        if (!points) delete row.answer;
+      });
+    }
+    if (typeof opts?.onRows === 'function') opts.onRows(qi, rows);
   });
   const reflections = Array.isArray(quizData && quizData.reflections) ? quizData.reflections : [];
   reflections.forEach((ref) => {
@@ -5935,6 +6132,52 @@ function _alloQuizToFormItems(quizData, opts) {
     if (refPrompt) items.push({ type: 'paragraph', prompt: refPrompt, points: 0 });
   });
   return items;
+}
+
+// The mailbox expands, caps and formats Forms differently from a printable
+// answer key. Validate the actual rows before asking it to create a file.
+function _alloPrepareQuizForm(quizData, say) {
+  let question = 0, reason = '';
+  const manual = [], expanded = [];
+  const items = _alloQuizToFormItems(quizData, {
+    shuffleChoices: true, onReview(index, why) { if (!question) { question = index + 1; reason = why; } },
+    onRows(index, rows) {
+      if (rows.length > 1) expanded.push(index + 1);
+      if (rows.some(row => row.type === 'short' || row.type === 'paragraph')) manual.push(index + 1);
+    },
+  });
+  const reject = issue => ({ items: [], issue });
+  if (reason === 'points') return reject(say("export_preview.ui.form_question_points", "Check question {number}. Its score must divide evenly into whole points across the graded Form items, up to 100 per item.", { number: question }));
+  if (question) return reject(say('export_preview.ui.form_review_question', 'Review question {number} before creating the Form. Check its prompt, choices and answer key.', { number: question }));
+  if (items.length > 60) return reject(say('export_preview.ui.form_too_many', 'This quiz needs {count} Form items after splitting multi-part questions. Split the quiz into groups of 60 items or fewer.', { count: items.length }));
+  for (let i = 0; i < items.length; i++) {
+    const row = items[i];
+    const number = i + 1;
+    if (!row.prompt || row.prompt.length > 500 || (row.help || '').length > 1000 ||
+        (typeof row.answer === 'string' && row.answer.length > 500)) {
+      return reject(say('export_preview.ui.form_entry_length', 'Shorten Form item {number} before sending. The prompt and expected answer can each contain 500 characters, and directions can contain 1,000.', { number }));
+    }
+    if (row.type !== 'mc' && row.type !== 'checkbox') continue;
+    const options = row.options || [];
+    if (options.length < 2 || options.length > 12 || options.some(o => !o || o.length > 200) ||
+        new Set(options).size !== options.length) {
+      return reject(say('export_preview.ui.form_choices_limit', 'Review Form item {number}. Use 2 to 12 distinct choices, each with at most 200 characters.', { number }));
+    }
+    if (!row.points) continue; // An opinion or rating has no correct choice.
+    const a = row.answer;
+    if (!Array.isArray(a) || !a.length || new Set(a).size !== a.length || (row.type === 'mc' && a.length !== 1) ||
+        a.some(idx => !Number.isInteger(idx) || idx < 0 || idx >= options.length)) {
+      return reject(say('export_preview.ui.form_key_missing', 'Check the answer key for Form item {number}. Every marked answer must match a choice.', { number }));
+    }
+  }
+  // Written work is reviewed by the teacher. A live Form needs no expected
+  // text for that review, including when sending to an older mailbox.
+  items.forEach(row => { if (row.type === 'short' || row.type === 'paragraph') delete row.answer; });
+  return { items, issue: '', manual, expanded, points: items.reduce((sum, row) => sum + (row.points || 0), 0) };
+}
+
+function _alloFormComplete(reply, count) {
+  return !!reply && reply.ok !== false && reply.quiz !== false && reply.items === count && reply.dropped === 0;
 }
 
 function _alloFormQuizzesFromHistory(history, exportConfig = null) {
@@ -5955,7 +6198,8 @@ function _alloFormQuizzesFromHistory(history, exportConfig = null) {
   const seenKeys = new Set();
   return filtered.map(({ item, rawIdx }) => {
     const baseKey = item.id != null ? String(item.id) : `quiz-${rawIdx}`;
-    const key = seenKeys.has(baseKey) ? `${baseKey}:${rawIdx}` : baseKey;
+    let key = baseKey, suffix = rawIdx;
+    while (seenKeys.has(key)) key = baseKey + ':' + suffix++;
     seenKeys.add(key);
     return { key, title: String(item.title || item.meta || 'Quiz').slice(0, 120), item };
   });
@@ -5975,7 +6219,7 @@ try {
 } catch (_) {}
 
 function _shouldExportStudentOnlyHtml(exportConfig, builderViewFilter) {
-  return builderViewFilter === 'student' || exportConfig?.assessmentMode === true || (!exportConfig?.includeTeacherKey && !exportConfig?.includeAnswerKey);
+  return builderViewFilter === 'student' || exportConfig?.audience === 'student' || exportConfig?.assessmentMode === true || (!exportConfig?.includeTeacherKey && !exportConfig?.includeAnswerKey);
 }
 
 function _builderPolishPlainTextClone(root, doc) {
@@ -6137,14 +6381,72 @@ function _builderPolishPlainTextClone(root, doc) {
   });
 }
 
+// The Teacher Key tab is a recipient choice, including in non-HTML formats.
+// Project the same marked sections into a detached copy without moving anything in the editor.
+function _builderKeepTeacherKey(root) {
+  const body = root?.querySelector?.('body') || root;
+  const selector = '.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-answer-key,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,[data-teacher-note],[data-answer-key]';
+  const sections = Array.from(body.querySelectorAll(selector))
+    .filter(node => !node.parentElement?.closest(selector) && !node.closest('.student-only,[data-allo-student-only]'));
+  if (!sections.length) throw new Error('There is no teacher key in this preview.');
+  const styles = Array.from(body.querySelectorAll('style')).filter(node => !node.closest(selector));
+  body.replaceChildren(...styles, ...sections);
+  body.querySelectorAll('.student-only,[data-allo-student-only],script,.alloflow-teacher-copy-banner').forEach(node => node.remove());
+  root.querySelectorAll('script').forEach(node => node.remove());
+  const first = sections[0];
+  first.style.setProperty('break-before', 'auto', 'important');
+  first.style.setProperty('page-break-before', 'auto', 'important');
+  return root;
+}
+
+// Counts only. Never put student text or answer keys in a preview label or a log.
+function _builderCopyCounts(doc) {
+  const root = doc?.body;
+  if (!root?.querySelectorAll) return { questions: 0, filled: 0, protectedQuestions: 0 };
+  const excluded = 'del[data-allo-change-id],.teacher-view,.answer-key,[data-allo-teacher-only],.alloflow-reading-tools-shell,.allo-block-controls,.alloflow-hud-bar,[data-allo-crop-ui]';
+  const hidden = new Map();
+  const questionNodes = Array.from(root.querySelectorAll('.question,[data-quiz-question]')).filter(q => !q.closest(excluded) && !q.closest('[hidden],[aria-hidden="true"]'));
+  const questions = questionNodes.length;
+  const protectedQuestions = questionNodes.filter(q => q.closest('[data-quiz-graded]')).length;
+  let filled = 0;
+  root.querySelectorAll('textarea,select,input').forEach(control => {
+    if (control.closest(excluded) || control.closest('[data-quiz-graded]') || control.disabled || /^(hidden|file|password|button|submit|reset|image|color|range)$/i.test(control.type)) return;
+    if (control.matches('select') && !control.matches('[data-allo-response-key],.alloflow-response-input,.alloflow-cs-response,.alloflow-venn-response,.question select') && !control.closest('form')) return;
+    if (_builderPrivateResponse(control, hidden)) return;
+    if (control.multiple && control.options) {
+      if (Array.from(control.options).some(option => option.selected && !option.disabled && option.value.trim())) filled++;
+    } else if (/^(checkbox|radio)$/.test(control.type) ? control.checked : String(control.value || '').trim()) filled++;
+  });
+  return { questions, filled, protectedQuestions };
+}
+
 // The IMS export and Guided's student preview project the same marked teacher sections.
 function _removeStudentPackageTeacherSections(root) {
-  const teacherOnly = Array.from(root.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]'));
+  const teacherOnly = Array.from(root.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-answer-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-feedback,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]:not(.q-item):not(.question)'));
   teacherOnly.forEach(node => {
     const prior = node.previousElementSibling;
     if (prior?.classList.contains('page-break')) prior.remove();
     node.remove();
   });
+  root.querySelectorAll('.q-item[data-answer-key],.question[data-answer-key]').forEach(node => node.removeAttribute('data-answer-key'));
+  root.querySelectorAll('.alloflow-quiz-feedback[data-quiz-spoken="choice"]').forEach(node => {
+    node.textContent = '';
+    node.hidden = true;
+  });
+  // Validate the actual student copy. A generated cover, navigation and a
+  // credit alone do not turn an answer-key-only document into an activity.
+  if (teacherOnly.length || root.querySelector('#main-export-content,[data-allo-slide-cover],[data-allo-slide-placeholder],section.slide[data-allo-page-break] > .slide-num')) {
+    const body = root.querySelector('body') || root;
+    if (body.querySelector('section.slide[data-allo-page-break] > .slide-num') && !body.hasAttribute('data-allo-slide-audiences')) throw new Error("This slide preview predates separate answer keys. Rebuild the slides before creating a student copy.");
+    const hidden = 'script,style,template,noscript,[hidden],[data-allo-slide-cover],[data-allo-slide-placeholder],[data-allo-editor-only],.alloflow-export-save-tools,#alloflow-save-cta,#main-export-content > .export-header,#main-export-content > .alloflow-toc,#main-export-content > .a11y-badge,#alloflow-print-link-reference,.alloflow-export-footer,.alloflow-reading-tools-shell,.alloflow-hud-bar,.alloflow-save-bar,.alloflow-turnin-bar,.sr-only[href="#main-export-content"],[data-allo-toc],.allo-block-controls,.allo-block-remove';
+    let content = Array.from(body.querySelectorAll('img,svg,canvas,audio,video,math,input:not([type="hidden"]),textarea,select')).some(node => !node.closest(hidden));
+    const walk = (body.ownerDocument || root).createTreeWalker(body, 4);
+    while (!content && walk.nextNode()) {
+      const node = walk.currentNode;
+      content = !!(node.nodeValue.replace(/[\s\u200b\ufeff]/g, '') && !node.parentElement.closest(hidden));
+    }
+    if (!content) throw new Error('The student copy is empty. Add an activity or choose the teacher key.');
+  }
   return teacherOnly.length;
 }
 function _guidedStudentDocumentSnapshot(clean, route, config) {
@@ -6333,6 +6635,11 @@ function ExportPreviewView(props) {
   const [wordCount, setWordCount] = React.useState(0);
   const [wordGoal, setWordGoal] = React.useState(0);
   const [documentStatistics, setDocumentStatistics] = React.useState(() => _builderTextStatistics(''));
+  const [copyCounts, setCopyCounts] = React.useState({ questions: 0, filled: 0, protectedQuestions: 0 });
+  const refreshCopyCounts = React.useCallback(() => {
+    const next = _builderCopyCounts(exportPreviewRef.current?.contentDocument);
+    setCopyCounts(prev => prev.questions === next.questions && prev.filled === next.filled && prev.protectedQuestions === next.protectedQuestions ? prev : next);
+  }, [exportPreviewRef]);
   const [selectionStatistics, setSelectionStatistics] = React.useState(() => ({ active: false, ..._builderTextStatistics('') }));
   const [showWordCountDetails, setShowWordCountDetails] = React.useState(false);
   const [compactStatusOpen, setCompactStatusOpen] = React.useState(false);
@@ -6438,12 +6745,12 @@ function ExportPreviewView(props) {
       if (doc.body) doc.body.spellcheck = !isInteractive;
     } catch (_) {}
 
-    const activeFilter = exportConfig?.includeTeacherKey ? builderViewFilter : 'all';
+    const activeFilter = (exportConfig?.assessmentMode || exportConfig?.audience === 'student') ? 'student' : exportConfig?.includeTeacherKey ? builderViewFilter : 'all';
     const existingFilterStyle = doc.getElementById('allo-builder-view-filter');
     if (activeFilter === 'student') {
       const style = existingFilterStyle || doc.createElement('style');
       style.id = 'allo-builder-view-filter';
-      style.textContent = '.teacher-view,[data-allo-teacher-only],.answer-key,.alloflow-teacher-copy-banner{display:none!important;}';
+      style.textContent = '.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-answer-key,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,[data-teacher-note],[data-answer-key],.alloflow-teacher-copy-banner,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal{display:none!important;}';
       if (!style.parentNode) doc.head.appendChild(style);
     } else if (activeFilter === 'teacher') {
       const style = existingFilterStyle || doc.createElement('style');
@@ -6472,7 +6779,7 @@ function ExportPreviewView(props) {
     } else if (existingPaperStyle) {
       existingPaperStyle.remove();
     }
-  }, [exportPreviewRef, exportPreviewMode, interactivePreviewMode, builderViewFilter, exportConfig?.includeTeacherKey, exportTheme]);
+  }, [exportPreviewRef, exportPreviewMode, interactivePreviewMode, builderViewFilter, exportConfig?.includeTeacherKey, exportConfig?.assessmentMode, exportConfig?.audience, exportTheme]);
 
   React.useEffect(() => {
     try { window.__alloActiveExportConfig = exportConfig || {}; } catch (_) {}
@@ -6600,7 +6907,7 @@ function ExportPreviewView(props) {
   const [selectedQtiKey, setSelectedQtiKey] = React.useState('');
   React.useEffect(() => {
     if (!qtiAssessments.length) { if (selectedQtiKey) setSelectedQtiKey(''); return; }
-    if (!qtiAssessments.some((entry) => entry.key === selectedQtiKey)) {
+    if (!selectedQtiKey) {
       setSelectedQtiKey(qtiAssessments[qtiAssessments.length - 1].key);
     }
   }, [qtiAssessments, selectedQtiKey]);
@@ -6610,12 +6917,12 @@ function ExportPreviewView(props) {
   const [selectedH5PKey, setSelectedH5PKey] = React.useState('');
   React.useEffect(() => {
     if (!h5pActivities.length) { if (selectedH5PKey) setSelectedH5PKey(''); return; }
-    if (!h5pActivities.some((entry) => entry.key === selectedH5PKey)) {
+    if (!selectedH5PKey) {
       setSelectedH5PKey(h5pActivities[h5pActivities.length - 1].key);
     }
   }, [h5pActivities, selectedH5PKey]);
   const selectedH5PActivity = React.useMemo(() => (
-    h5pActivities.find((entry) => entry.key === selectedH5PKey) || h5pActivities[h5pActivities.length - 1] || null
+    h5pActivities.find(entry => entry.key === selectedH5PKey) || null
   ), [h5pActivities, selectedH5PKey]);
   const h5pCompatibility = React.useMemo(() => _builderH5PCompatibility(selectedH5PActivity?.item, history), [selectedH5PActivity, history]);
   const [imageAltText, setImageAltText] = React.useState('');
@@ -7345,6 +7652,7 @@ function ExportPreviewView(props) {
     const statistics = _builderDocumentStatistics(doc);
     setWordCount(statistics.words);
     setDocumentStatistics(statistics);
+    refreshCopyCounts();
     setHeadingOutline(_builderHeadingOutline(doc));
     setPreflightResult(null);
     const selected = _builderSelectionStatistics(doc, editorSelectionRangeRef.current);
@@ -9940,14 +10248,16 @@ function ExportPreviewView(props) {
     const doc = exportPreviewRef.current?.contentDocument;
     if (!doc?.documentElement) return null;
     let clone = doc.documentElement.cloneNode(true);
-    _builderSyncLiveFormState(doc.documentElement, clone);
+    _builderSyncLiveFormState(doc.documentElement, clone, !!options?.forExport);
     if (options?.forExport) clone = _builderFinalizeDocumentForExport(clone);
     else {
       _builderClearReviewCommentTransientState(clone);
       _builderClearTrackedChangeTransientState(clone);
     }
+    if (options?.forExport && options.teacherOnly && !options.assessmentMode) _builderKeepTeacherKey(clone);
     if (options?.forExport && options?.includeTeacherKey === false) _removeStudentPackageTeacherSections(clone);
     if (options?.forExport && options?.assessmentMode === true) _builderSanitizeAssessmentRoot(clone);
+    else if (options?.forExport && options?.includeStudentResponses === false) _builderClearResponseState(clone);
     _builderClearOpenPagePrompt(clone);
     // keepScripts: an LMS package carries the same page runtime as Download HTML.
     clone.querySelectorAll('.allo-block-controls,.allo-block-remove,.a11y-inspect-badge,[data-allo-crop-ui],#a11y-inspect-styles,#allo-builder-edit-css,#allo-builder-view-filter,#allo-builder-paper-css' + (options?.keepScripts ? '' : ',script:not([data-allo-citation-store])')).forEach((node) => node.remove());
@@ -9961,7 +10271,7 @@ function ExportPreviewView(props) {
       if (added) node.removeAttribute('tabindex');
       node.removeAttribute('aria-keyshortcuts');
     });
-    const title = String((exportConfig && (exportConfig.title || exportConfig.docTitle || exportConfig.lessonTitle)) || doc.title || 'AlloFlow Document').trim();
+    const title = String((exportConfig && (exportConfig.title || exportConfig.docTitle || exportConfig.lessonTitle)) || doc.title || 'AlloFlow Document').trim() + (options?.teacherOnly ? ' - TEACHER KEY' : '');
     let htmlOut = '<!DOCTYPE html>\n' + clone.outerHTML;
     const _sanFn = typeof window !== 'undefined' && (window.AlloModules?.ExportHandlers?.sanitizeAssessmentStudentHtml || window.AlloModules?.ExportHandlers?._alloSanitizeAssessmentStudentHtml);
     if (options?.forExport && options?.assessmentMode === true && typeof _sanFn === 'function') {
@@ -10568,12 +10878,13 @@ function ExportPreviewView(props) {
 
   const downloadBuilderBlob = React.useCallback((blob, options = {}) => {
     if (!blob) throw new Error('The export did not produce a file.');
-    const clean = getCleanBuilderDocument();
+    const clean = options.title || options.fileName ? null : getCleanBuilderDocument();
     // Letters in any script survive: an ASCII-only filter turned "Fotosíntesis"
     // into "Fotos-ntesis" and a Cyrillic, Chinese or Arabic title into nothing.
-    const safeTitle = String(clean?.title || 'document').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').substring(0, 60) || 'document';
+    const safeTitle = String(options.title || clean?.title || 'document').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').substring(0, 60) || 'document';
     const extension = String(options.extension || 'bin').replace(/^\./, '');
-    const fileName = options.fileName || `${safeTitle}${options.suffix || ''}.${extension}`;
+    const markKey = options.notifySuccess !== false && builderViewFilter === 'teacher' && !_shouldExportStudentOnlyHtml(exportConfig, builderViewFilter);
+    const fileName = options.fileName || `${safeTitle}${markKey ? '-TEACHER-KEY' : ''}${options.suffix || ''}.${extension}`;
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
@@ -10582,14 +10893,14 @@ function ExportPreviewView(props) {
     try { anchor.click(); } finally { anchor.remove(); window.setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
     try { if (options.notifySuccess !== false && typeof onExportSuccess === 'function') onExportSuccess({ kind: 'file', format: extension, fileName }); } catch (_) {}
     return fileName;
-  }, [getCleanBuilderDocument, onExportSuccess]);
+  }, [getCleanBuilderDocument, onExportSuccess, builderViewFilter, exportConfig]);
 
   const downloadBuilderBackup = React.useCallback(() => {
     try {
       const clean = getCleanBuilderDocument();
       if (!clean?.html) throw new Error('The editable document is not ready.');
       downloadBuilderBlob(new Blob([clean.html], { type: 'text/html;charset=utf-8' }), { extension: 'html', suffix: '-backup', notifySuccess: false });
-      addToast && addToast(builderText("export_preview.ui.html_backup_downloaded_keep_it_before", "HTML backup downloaded. Keep it before closing this session."), 'success');
+      addToast && addToast(builderText("export_preview.ui.backup_requested", "HTML backup requested. Check Downloads before closing this session."), 'success');
     } catch (_) {
       addToast && addToast(builderText("export_preview.ui.the_backup_could_not_be_downloaded", "The backup could not be downloaded. Keep this document open and try again."), 'error');
     }
@@ -10728,9 +11039,15 @@ function ExportPreviewView(props) {
       if (kind === 'qti' || kind === 'h5p') {
         const activities = kind === 'qti' ? qtiAssessments : h5pActivities;
         const selectedKey = kind === 'qti' ? selectedQtiKey : selectedH5PKey;
-        const selected = activities.find((entry) => entry.key === selectedKey) || activities[activities.length - 1];
-        if (!selected) throw new Error(`Choose an activity before exporting ${kind.toUpperCase()}.`);
-        const succeeded = await handler({ generatedContent: selected.item, exportConfig, builderResourceIds });
+        const selected = activities.find(entry => entry.key === selectedKey);
+        if (!selected) throw new Error(builderText("export_preview.ui.package_select_again", "The selected source changed. Choose the saved activity again."));
+        const studentOnly = exportConfig?.assessmentMode === true || (typeof builderViewFilter !== 'undefined' && builderViewFilter === 'student');
+        const job = JSON.parse(JSON.stringify({
+          generatedContent: selected.item,
+          exportConfig: studentOnly ? { ...exportConfig, includeTeacherKey: false, includeAnswerKey: false } : exportConfig,
+          builderResourceIds,
+        }));
+        const succeeded = await handler(job);
         if (succeeded !== true) return;
       } else {
         // Keep the page runtime so sorts, quizzes and saved answers work inside the LMS.
@@ -10739,14 +11056,39 @@ function ExportPreviewView(props) {
         // An LMS package is student-facing: keep only the student copy.
         const studentRoot = built.clone || new DOMParser().parseFromString(built.html, 'text/html').documentElement;
         const teacherSections = _removeStudentPackageTeacherSections(studentRoot);
-        let packageHtml = teacherSections ? '<!DOCTYPE html>\n' + studentRoot.outerHTML : built.html;
-        if (exportConfig && exportConfig.assessmentMode === true) {
-          // Same answer-data pass as Download HTML; without it, ship the page with no scripts.
+        const packageConfig = { ...exportConfig, includeTeacherKey: false, includeAnswerKey: false, audience: 'student' };
+        const verifyReturn = typeof props !== 'undefined' ? props?.verifyBuilderReturn : null;
+        // A recovered preview may carry a return for yesterday's class. Verify
+        // the cloned file before packaging it, including copies made offline.
+        const hasMailbox = studentRoot.querySelector('#alloflow-mailbox-target');
+        if (hasMailbox || studentRoot.querySelector('#alloflow-class-public-key')) {
+          if (!window.AlloModules?.ExportHandlers?.verifySubmissionReturn && typeof window.__alloEnsureLazyModule === 'function') {
+            await window.__alloEnsureLazyModule('ExportHandlersModule', () => window.__alloPromoteModule?.('ExportHandlersModule'), 'ExportHandlers');
+          }
+          if (verifyReturn?.(studentRoot) !== true) {
+            throw new Error(builderText("export_preview.ui.ims_return_unverified", "The class and assignment could not be verified. Refresh the preview before exporting this package."));
+          }
+          if (hasMailbox && !studentRoot.querySelector('#alloflow-mailbox-target')) {
+            addToast && addToast(builderText("export_preview.ui.ims_return_file", "No active mailbox matches this copy. Students can save an encrypted file to return their work."), 'info');
+          }
+        }
+        const graded = packageConfig?.assessmentMode === true;
+        const omitWork = graded || packageConfig?.includeStudentResponses === false;
+        if (!graded && omitWork) _builderClearResponseState(studentRoot);
+        let packageHtml = '<!DOCTYPE html>\n' + studentRoot.outerHTML;
+        if (graded) {
           const sanitize = window.AlloModules?.ExportHandlers?.sanitizeAssessmentStudentHtml;
           if (typeof sanitize === 'function') packageHtml = sanitize(packageHtml);
-          else { studentRoot.querySelectorAll('script:not([data-allo-citation-store])').forEach((node) => node.remove()); packageHtml = '<!DOCTYPE html>\n' + studentRoot.outerHTML; }
+          else {
+            // A static fallback must lose both the runtime and its embedded keys.
+            _builderSanitizeAssessmentRoot(studentRoot);
+            studentRoot.querySelectorAll('script').forEach(node => node.remove());
+            packageHtml = '<!DOCTYPE html>\n' + studentRoot.outerHTML;
+            addToast && addToast(builderText("export_preview.ui.ims_static_only", "The interactive exporter is unavailable. This graded IMS copy contains a static page with no scripts or saved responses."), 'warning');
+          }
         }
-        const succeeded = await handler({ liveHtml: packageHtml, liveTitle: built.title });
+        const succeeded = await handler({ liveHtml: packageHtml, liveTitle: built.title,
+          exportConfig: packageConfig, verifyBuilderReturn: verifyReturn });
         if (succeeded !== true) return;
         if (teacherSections && addToast) {
           // English fallback for a cached strings bank that predates the key.
@@ -10758,7 +11100,7 @@ function ExportPreviewView(props) {
     }
     catch (error) { addToast && addToast(builderText("export_preview.ui.export_failed", "{v1} export failed: {v2}", { v1: kind.toUpperCase(), v2: error?.message || 'unknown error' }), 'error'); }
     finally { finishAlternativeExport(); }
-  }, [beginAlternativeExport, finishAlternativeExport, altExportBusy, handleExportQTI, handleExportH5P, handleExportIMS, addToast, qtiAssessments, selectedQtiKey, h5pActivities, selectedH5PKey, getCleanBuilderDocument, onExportSuccess, t, exportConfig, builderResourceIds]);
+  }, [beginAlternativeExport, finishAlternativeExport, altExportBusy, handleExportQTI, handleExportH5P, handleExportIMS, addToast, typeof props !== 'undefined' ? props?.verifyBuilderReturn : null, qtiAssessments, selectedQtiKey, h5pActivities, selectedH5PKey, getCleanBuilderDocument, onExportSuccess, t, exportConfig, builderResourceIds, typeof builderViewFilter !== 'undefined' ? builderViewFilter : null]);
 
   // `sink` (optional) receives the built { blob, fileName, message } instead of
   // triggering a download: "Send to my Drive" reuses the exact accessible DOCX
@@ -10771,6 +11113,18 @@ function ExportPreviewView(props) {
     if (preflight.errors) { addToast && addToast(builderText("export_preview.ui.office_export_stopped_fix_the_blocking", "Office export stopped: fix the blocking preflight issues first."), 'error'); return; }
     if (!beginAlternativeExport(format)) return;
     try {
+      // Freeze the exact document that passed preflight before loading the converter.
+      const studentOnly = _shouldExportStudentOnlyHtml(exportConfig, builderViewFilter);
+      const clean = getCleanBuilderDocument({ forExport: true, includeTeacherKey: !studentOnly, teacherOnly: !studentOnly && builderViewFilter === 'teacher', includeStudentResponses: exportConfig?.includeStudentResponses, assessmentMode: exportConfig?.assessmentMode === true });
+      if (!clean) throw new Error('The editable preview is not ready.');
+      const selectedOfficeBrand = (() => {
+        try {
+          const bp = window.AlloModules && window.AlloModules.BrandProfile;
+          const byTheme = (bp && typeof bp.getBrandProfile === 'function' && exportTheme) ? bp.getBrandProfile(exportTheme) : null;
+          const profile = byTheme || (bp && typeof bp.getActiveBrandProfile === 'function' ? bp.getActiveBrandProfile() : null) || null;
+          return profile ? JSON.parse(JSON.stringify(profile)) : null;
+        } catch (_) { return null; }
+      })();
       let api = window.AlloModules?.AccessibleOfficeExport;
       if (!api || typeof api.build !== 'function') {
         const ensureOffice = window.__alloEnsureDocumentExporters || window.__alloEnsurePdfAuditView;
@@ -10781,16 +11135,6 @@ function ExportPreviewView(props) {
         addToast && addToast(builderText("export_preview.ui.the_accessible_office_exporter_is_still", "The accessible Office exporter is still loading. Try again in a moment."), 'info');
         return;
       }
-      const studentOnly = _shouldExportStudentOnlyHtml(exportConfig, builderViewFilter);
-      const clean = getCleanBuilderDocument({ forExport: true, includeTeacherKey: !studentOnly, assessmentMode: exportConfig?.assessmentMode === true });
-      if (!clean) throw new Error('The editable preview is not ready.');
-      const selectedOfficeBrand = (() => {
-        try {
-          const bp = window.AlloModules && window.AlloModules.BrandProfile;
-          const byTheme = (bp && typeof bp.getBrandProfile === 'function' && exportTheme) ? bp.getBrandProfile(exportTheme) : null;
-          return byTheme || (bp && typeof bp.getActiveBrandProfile === 'function' ? bp.getActiveBrandProfile() : null) || null;
-        } catch (_) { return null; }
-      })();
       const result = await api.build({ html: clean.html, title: clean.title, format, includeTeacherOnly: !studentOnly, brand: selectedOfficeBrand });
       if (typeof sink === 'function') {
         await sink(result);
@@ -10810,14 +11154,24 @@ function ExportPreviewView(props) {
   const [driveDeliveryBusy, setDriveDeliveryBusy] = React.useState('');
   const [driveDeliveryLink, setDriveDeliveryLink] = React.useState(null);
   const [selectedFormQuizKey, setSelectedFormQuizKey] = React.useState('');
-  const mailboxConfig = React.useMemo(() => _alloReadMailboxConfig(), [driveDeliveryBusy, driveDeliveryLink, altExportBusy]);
+  const mailboxConfig = _alloReadMailboxConfig(props.getDriveMailbox);
+  const deliveryMailbox = React.useRef(null);
+  React.useLayoutEffect(() => {
+    deliveryMailbox.current = mailboxConfig;
+    setDriveDeliveryLink(null);
+    return () => { deliveryMailbox.current = null; };
+  }, [mailboxConfig]);
   const formQuizzes = React.useMemo(() => _alloFormQuizzesFromHistory(history, exportConfig), [history, exportConfig]);
   React.useEffect(() => {
     if (!formQuizzes.length) { if (selectedFormQuizKey) setSelectedFormQuizKey(''); return; }
-    if (!formQuizzes.some((entry) => entry.key === selectedFormQuizKey)) {
+    if (!selectedFormQuizKey) {
       setSelectedFormQuizKey(formQuizzes[formQuizzes.length - 1].key);
     }
   }, [formQuizzes, selectedFormQuizKey]);
+  const formPlan = React.useMemo(() => {
+    const chosen = mailboxConfig?.forms && formQuizzes.find(q => q.key === selectedFormQuizKey);
+    return chosen ? _alloPrepareQuizForm(chosen.item.data, builderText) : null;
+  }, [formQuizzes, selectedFormQuizKey, mailboxConfig?.forms, builderText]);
   const openMailboxSetup = React.useCallback(() => {
     if (typeof window !== 'undefined' && typeof window.__alloOpenMailboxSetup === 'function') {
       try { window.__alloOpenMailboxSetup(); return; } catch (_) {}
@@ -10841,7 +11195,7 @@ function ExportPreviewView(props) {
     }
   }, []);
   const sendDocToDrive = React.useCallback(async () => {
-    const config = _alloReadMailboxConfig();
+    const config = _alloReadMailboxConfig(() => deliveryMailbox.current);
     if (!config) { openMailboxSetup(); return; }
     setDriveDeliveryBusy('doc');
     setDriveDeliveryLink(null);
@@ -10850,9 +11204,10 @@ function ExportPreviewView(props) {
         try {
           const b64 = await _alloBlobToBase64(result.blob);
           const name = String(result.fileName || 'AlloFlow document.docx');
+          if (!mountedRef.current || config !== _alloReadMailboxConfig(() => deliveryMailbox.current)) return;
           const reply = await _alloMailboxDeliverCall(config, { a: 'deliver', name, mime: ALLO_DRIVE_DOCX_MIME, b64, convert: 'doc' });
           const safeUrl = _isSafeDriveUrl(reply && reply.url);
-          if (!mountedRef.current) return;
+          if (!mountedRef.current || config !== deliveryMailbox.current) return;
           if (!safeUrl) {
             addToast && addToast(builderText("export_preview.ui.drive_returned_an_unexpected_link_format", "Drive returned an unexpected link format and it was blocked for safety."), 'error');
             return;
@@ -10860,7 +11215,7 @@ function ExportPreviewView(props) {
           setDriveDeliveryLink({ url: safeUrl, label: builderText("export_preview.ui.the_google_doc", "the Google Doc") });
           addToast && addToast(builderText("export_preview.ui.sent_to_your_drive_as_a", "Sent to your Drive as a Google Doc."), 'success');
         } catch (error) {
-          if (mountedRef.current) addToast && addToast(error?.message || builderText("export_preview.ui.could_not_send_to_drive", "Could not send to Drive."), 'error');
+          if (mountedRef.current && config === deliveryMailbox.current) addToast && addToast(error?.message || builderText("export_preview.ui.could_not_send_to_drive", "Could not send to Drive."), 'error');
         }
       });
     } finally {
@@ -10868,30 +11223,38 @@ function ExportPreviewView(props) {
     }
   }, [runOfficeExport, addToast, openMailboxSetup, _isSafeDriveUrl]);
   const sendQuizToForm = React.useCallback(async () => {
-    const config = _alloReadMailboxConfig();
-    if (!config) { openMailboxSetup(); return; }
-    const chosen = formQuizzes.find((q) => q.key === selectedFormQuizKey) || formQuizzes[formQuizzes.length - 1];
-    if (!chosen) { addToast && addToast(builderText("export_preview.ui.generate_a_quiz_first", "Generate a quiz first."), 'info'); return; }
-    const items = _alloQuizToFormItems(chosen.item.data, {
-      assessmentMode: exportConfig?.assessmentMode === true,
-      includeTeacherKey: exportConfig?.includeTeacherKey === true && exportConfig?.assessmentMode !== true,
-      shuffleChoices: true,
-    });
+    const config = _alloReadMailboxConfig(() => deliveryMailbox.current);
+    if (!config?.forms) { openMailboxSetup(); return; }
+    const chosen = formQuizzes.find(q => q.key === selectedFormQuizKey);
+    if (!chosen) { setDriveDeliveryLink(null); addToast && addToast(builderText("export_preview.ui.choose_saved_quiz", "Choose a saved quiz"), 'error'); return; }
+    const { items, issue } = _alloPrepareQuizForm(chosen.item.data, builderText);
+    if (issue) { setDriveDeliveryLink(null); addToast && addToast(issue, 'error'); return; }
     if (!items.length) { addToast && addToast(builderText("export_preview.ui.this_quiz_has_no_questions_a", "This quiz has no questions a Google Form can hold."), 'info'); return; }
     setDriveDeliveryBusy('form');
     setDriveDeliveryLink(null);
     try {
       const reply = await _alloMailboxDeliverCall(config, { a: 'deliverform', title: chosen.title, items, quiz: true });
       const safeUrl = _isSafeDriveUrl(reply && (reply.editUrl || reply.url));
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || config !== deliveryMailbox.current) return;
       if (!safeUrl) {
         addToast && addToast(builderText("export_preview.ui.google_form_returned_an_unexpected_link", "Google Form returned an unexpected link format and it was blocked for safety."), 'error');
         return;
       }
       setDriveDeliveryLink({ url: safeUrl, label: builderText("export_preview.ui.the_google_form", "the Google Form") });
-      addToast && addToast(builderText("export_preview.ui.google_form_created_in_your_drive", "Google Form created in your Drive."), 'success');
+      if (!_alloFormComplete(reply, items.length)) {
+        const countsKnown = Number.isInteger(reply.items) && reply.items >= 0 && Number.isInteger(reply.dropped) && reply.dropped >= 0;
+        addToast && addToast(countsKnown
+          ? builderText("export_preview.ui.form_result_partial", "Drive reported {created} of {count} expected items and {dropped} omitted. Review the Form and its grading settings before sharing.", { created: reply.items, count: items.length, dropped: reply.dropped })
+          : builderText('export_preview.ui.form_result_incomplete', 'The mailbox did not confirm all {count} items. Check the Form in Drive before sharing it.', { count: items.length }), 'error');
+        return;
+      }
+      if (reply.filed !== true) {
+        addToast && addToast(builderText("export_preview.ui.form_filing_unconfirmed", "Drive created the Form with {count} items. The delivery folder was not confirmed. Open the Form here to check its location.", { count: items.length }), 'warning');
+        return;
+      }
+      addToast && addToast(builderText("export_preview.ui.form_accepted", "Drive confirmed all {count} Form items. Review the Form before sharing.", { count: items.length }), 'success');
     } catch (error) {
-      if (mountedRef.current) addToast && addToast(error?.message || builderText("export_preview.ui.could_not_create_the_form", "Could not create the Form."), 'error');
+      if (mountedRef.current && config === deliveryMailbox.current) addToast && addToast(error?.message || builderText("export_preview.ui.could_not_create_the_form", "Could not create the Form."), 'error');
     } finally {
       if (mountedRef.current) setDriveDeliveryBusy('');
     }
@@ -10899,8 +11262,8 @@ function ExportPreviewView(props) {
   const runExportFromPreview = React.useCallback(async () => {
     if (exportActionLockRef.current) return;
     exportActionLockRef.current = true;
-    let resumeReviewComments = () => {};
-    let resumeTrackedChanges = () => {};
+    let stopEditWatch = () => {};
+    let pendingPrint = null;
     try {
       // Disabling the focused action drops focus to the page. Keep it on the
       // progress label so Escape dismisses an open menu before the whole editor.
@@ -10908,41 +11271,109 @@ function ExportPreviewView(props) {
       setExportActionBusy(true);
       const frame = exportPreviewRef.current;
       const liveRoot = frame?.contentDocument?.documentElement;
-      if (!window.AlloModules?.ExportHandlers && typeof window.__alloEnsureLazyModule === 'function') {
-        // Keep the first click, but never apply it to a replacement preview or format.
-        const context = draftContextRef.current;
-        const config = frame?.__alloPendingLiveState?.config;
-        await window.__alloEnsureLazyModule('ExportHandlersModule', () => window.__alloPromoteModule?.('ExportHandlersModule'), 'ExportHandlers');
-        if (!mountedRef.current || !frame?.isConnected || frame !== exportPreviewRef.current ||
-            !liveRoot || frame.contentDocument?.documentElement !== liveRoot || draftContextRef.current !== context ||
-            frame.__alloPendingLiveState?.mode !== exportPreviewMode || frame.__alloPendingLiveState?.config !== config) return;
-      }
       const preflight = runBuilderPreflight(exportPreviewMode, false);
-      if (preflight.errors) { addToast && addToast(builderText("export_preview.ui.export_stopped_fix_the_blocking_preflight", "Export stopped: fix the blocking preflight issues first."), 'error'); return; }
-      resumeTrackedChanges = _builderSuspendTrackedChanges(liveRoot);
-      resumeReviewComments = _builderSuspendReviewComments(liveRoot);
-      const exported = await executeExportFromPreview();
+      if (preflight.errors) {
+        const first = preflight.issues?.find(issue => issue.severity === 'error');
+        const message = first?.code === 'legacy-slide-answers' ? builderText("export_preview.ui.rebuild_private_slides", "This slide preview predates separate answer keys. Rebuild the slides before creating a student copy.")
+          : first?.code === 'empty-document' ? (builderViewFilter === 'teacher' && !_shouldExportStudentOnlyHtml(exportConfig, builderViewFilter)
+            ? builderText("export_preview.ui.missing_private_key", "There is no teacher key in this preview. Choose Students or add a teacher section.") : builderText("export_preview.ui.empty_selected_copy", "The selected copy is empty. Add an activity or choose another copy."))
+          : builderText("export_preview.ui.export_stopped_fix_the_blocking_preflight", "Export stopped: fix the blocking preflight issues first.");
+        addToast && addToast(message, 'error');
+        return;
+      }
+      if (!liveRoot) throw new Error('Preview unavailable');
+      // Freeze the accepted revision and every live control before loading tools,
+      // choosing narration or loading the print locale. Never unwrap edits in the iframe.
+      const context = draftContextRef.current;
+      const config = frame.__alloPendingLiveState?.config;
+      const studentOnly = _shouldExportStudentOnlyHtml(exportConfig, builderViewFilter);
+      const teacherOnly = !studentOnly && builderViewFilter === 'teacher';
+      const prepared = getCleanBuilderDocument({ forExport: true, keepScripts: true, teacherOnly });
+      if (!prepared?.clone) throw new Error('Preview unavailable');
+      const snapshot = {
+        root: prepared.clone, title: prepared.title, mode: exportPreviewMode,
+        config: JSON.parse(JSON.stringify(exportConfig || {})), studentOnly, teacherOnly,
+        // Only a private project backup can use the original activity records.
+        history: exportPreviewMode === 'html' && !studentOnly ? JSON.parse(JSON.stringify(history || [])) : [],
+      };
+      let edited = false;
+      const markEdited = () => { edited = true; };
+      const observer = typeof MutationObserver === 'function' ? new MutationObserver(markEdited) : null;
+      observer?.observe(liveRoot, { subtree: true, childList: true, characterData: true });
+      liveRoot.addEventListener('input', markEdited, true);
+      liveRoot.addEventListener('change', markEdited, true);
+      stopEditWatch = () => {
+        observer?.disconnect();
+        liveRoot.removeEventListener('input', markEdited, true);
+        liveRoot.removeEventListener('change', markEdited, true);
+      };
+      const current = () => mountedRef.current && frame.isConnected && frame === exportPreviewRef.current &&
+        frame.contentDocument?.documentElement === liveRoot && draftContextRef.current === context &&
+        frame.__alloPendingLiveState?.config === config && (!frame.__alloPendingLiveState?.mode || frame.__alloPendingLiveState.mode === exportPreviewMode);
+      snapshot.canClose = () => current() && !edited && !observer?.takeRecords().length;
+      if (!window.AlloModules?.ExportHandlers && typeof window.__alloEnsureLazyModule === 'function') {
+        // While the initial click still carries user activation, reserve the print
+        // popup. The handler reuses it, including a null result if popups were blocked.
+        if (exportPreviewMode === 'print' || exportPreviewMode === 'worksheet') {
+          pendingPrint = window.open('', '_blank');
+          if (pendingPrint) { try { pendingPrint.opener = null; } catch (_) {} }
+          snapshot.printWindow = pendingPrint;
+        }
+        await window.__alloEnsureLazyModule('ExportHandlersModule', () => window.__alloPromoteModule?.('ExportHandlersModule'), 'ExportHandlers');
+        if (!current()) return;
+      }
+      const exported = await executeExportFromPreview({ builderViewFilter, builderSnapshot: snapshot });
+      if (exported === true) pendingPrint = null;
       if (exported !== true) return;
       try { if (typeof onExportSuccess === 'function') onExportSuccess({ kind: 'builder', format: exportPreviewMode }); } catch (_) {}
     } catch (error) {
       if (mountedRef.current) addToast && addToast(builderText("export_preview.ui.export_failed_the_builder_is_still", "Export failed. The builder is still open so you can try again."), 'error');
     } finally {
-      try { resumeReviewComments(); } catch (_) {}
-      try { resumeTrackedChanges(); } catch (_) {}
+      stopEditWatch();
+      if (pendingPrint) { try { if (!pendingPrint.closed) pendingPrint.close(); } catch (_) {} }
       refreshTrackedChanges();
       refreshReviewComments();
       refreshDocumentStats();
       exportActionLockRef.current = false;
       if (mountedRef.current) setExportActionBusy(false);
     }
-  }, [executeExportFromPreview, exportPreviewRef, runBuilderPreflight, exportPreviewMode, refreshTrackedChanges, refreshReviewComments, refreshDocumentStats, addToast, onExportSuccess]);
+  }, [executeExportFromPreview, builderViewFilter, getCleanBuilderDocument, history, exportConfig, exportPreviewRef, runBuilderPreflight, exportPreviewMode, refreshTrackedChanges, refreshReviewComments, refreshDocumentStats, addToast, onExportSuccess]);
   // One label + one disabled rule for the selected format's action: the header
   // button and the Export menu item both read these.
-  const exportActionLabel = exportPreviewMode === 'html' ? (t('export_preview.action_download_html') || 'Download HTML')
-    : exportPreviewMode === 'slides' ? (pptxLoaded ? (t('export_preview.action_export_slides') || 'Export Slides') : 'Loading...')
-    : exportPreviewMode === 'worksheet' ? ((t('export_preview.action_print_pdf') || 'Print / Save as PDF') + ' (' + builderText('export_preview.ui.format_worksheet', 'Worksheet') + ')')
-    : (t('export_preview.action_print_pdf') || 'Print / Save as PDF');
+  const exportActionLabel = exportPreviewMode === 'html' ? builderText('export_preview.action_download_html', 'Download HTML')
+    : exportPreviewMode === 'slides' ? (pptxLoaded ? builderText('export_preview.action_export_slides', 'Export Slides') : builderText('common.loading', 'Loading...'))
+    : builderText('export_preview.action_print_pdf', 'Print / Save as PDF') +
+      (exportPreviewMode === 'worksheet' ? ' (' + builderText('export_preview.ui.format_worksheet', 'Worksheet') + ')' : '');
   const exportActionDisabled = exportActionBusy || !!altExportBusy || (exportPreviewMode === 'slides' && !pptxLoaded);
+  const deliveryGraded = exportConfig?.assessmentMode === true;
+  const deliveryStudent = _shouldExportStudentOnlyHtml(exportConfig, builderViewFilter);
+  const deliveryAudience = deliveryStudent ? 'student' : builderViewFilter === 'teacher' ? 'teacher' : 'all';
+  const deliveryPurpose = deliveryGraded ? 'graded' : exportConfig?.includeStudentResponses === false ? 'blank' : 'completed';
+  const deliverySplit = deliveryAudience === 'all' && exportPreviewMode === 'html' && exportConfig?.includeTeacherKey && exportConfig?.separateTeacherStudentFiles !== false;
+  const deliveryBusy = exportActionBusy || !!altExportBusy || !!driveDeliveryBusy;
+  const selectDeliveryAudience = (next) => {
+    if (deliveryGraded || deliveryBusy) return;
+    setBuilderViewFilter(next);
+    if (next !== 'student' && (!exportConfig?.includeTeacherKey || exportConfig?.audience === 'student')) {
+      setExportConfigAndRefresh(cfg => ({ ...cfg, includeTeacherKey: true, audience: undefined, separateTeacherStudentFiles: true }));
+    }
+  };
+  const selectDeliveryPurpose = (next) => {
+    if (deliveryBusy) return;
+    if (next === 'graded') setBuilderViewFilter('student');
+    setExportConfigAndRefresh(cfg => ({ ...cfg, assessmentMode: next === 'graded', includeStudentResponses: next === 'completed' }));
+  };
+  const deliverySummary = [
+    deliveryAudience === 'teacher' ? builderText("export_preview.ui.who_key", "Private teacher key") :
+      deliveryStudent ? builderText("export_preview.ui.who_student", "Student copy") :
+      deliverySplit ? builderText("export_preview.ui.who_separate", "Separate student and teacher files") : builderText("export_preview.ui.who_private", "Private copy with key"),
+    deliveryAudience !== 'teacher' && copyCounts.questions > 0 && builderText("export_preview.ui.question_count", "Questions {count}", { count: copyCounts.questions }),
+    deliveryAudience !== 'teacher' && builderText("export_preview.ui.filled_count", "Filled fields {count}", { count: deliveryPurpose === 'completed' ? copyCounts.filled : 0 }),
+    !deliveryGraded && deliveryAudience !== 'teacher' && copyCounts.protectedQuestions > 0 &&
+      builderText("export_preview.ui.protected_quiz_count", "Questions kept blank for grading {count}", { count: copyCounts.protectedQuestions }),
+    deliveryGraded ? builderText("export_preview.ui.no_embedded_key", "No embedded answers") :
+      deliveryStudent && builderText("export_preview.ui.no_key", "No teacher key"),
+  ].filter(Boolean).join(' · ');
 
   const handleRadioGroupKeyDown = React.useCallback((e) => {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
@@ -11181,16 +11612,46 @@ function ExportPreviewView(props) {
                   {renderFormatSwitch('header')}
                   <button type="button" data-builder-export-primary data-help-key="doc_builder_export_action" onClick={runExportFromPreview}
                     disabled={exportActionDisabled} aria-busy={exportActionBusy}
+                    aria-describedby={isRemediationDocument ? undefined : 'builder-copy-summary'}
                     title={exportPreviewMode === 'slides' && !pptxLoaded ? builderText("export_preview.ui.slides_library_still_loading", "Slides library still loading...") : undefined}
                     className="builder-export-primary min-h-11 items-center gap-1.5 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50">
                     <Download size={14} aria-hidden="true" /> {exportActionLabel}</button>
-                  <details id="builder-export-menu" className="builder-header-menu" onKeyDownCapture={handleBuilderMenuEscape}>
+                  <details id="builder-export-menu" className="builder-header-menu" onToggle={e => { if (e.currentTarget.open) refreshCopyCounts(); }} onKeyDownCapture={handleBuilderMenuEscape}>
                     <summary className="min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 cursor-pointer list-none">{exportActionBusy || altExportBusy ? builderText("export_preview.ui.preparing_export", "Preparing export…") : builderText("export_preview.ui.export", "Export")} <span aria-hidden="true">▾</span></summary>
                     <div className="builder-export-panel bg-white border border-slate-300 rounded-xl shadow-xl" role="region" aria-label={t("export_preview.accessibility.export_document") || "Export document"}>
                       <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-bold text-slate-800">{builderText("export_preview.export_document", "Export document")}</h3><button type="button" onClick={(event) => closeBuilderMenu(event.currentTarget.closest('details'))} className="min-h-11 rounded px-2 text-xs font-bold text-slate-600 hover:bg-slate-100" aria-label={t("export_preview.accessibility.close_export_menu") || "Close export menu"}>{builderText("export_preview.ui.close", "Close")}</button></div>
+                    {!isRemediationDocument && <div className="space-y-1.5 rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs text-slate-800" data-builder-delivery-options>
+                      <div className="grid gap-2">
+                        <label className="flex flex-wrap items-center gap-1.5 min-w-0 font-semibold"><span className="w-16 break-words">{builderText("export_preview.ui.copy_for", "Copy for")}</span>
+                          <select style={{ flex: '1 1 11rem' }} className="block min-w-0 min-h-11 w-full rounded-md border border-slate-300 bg-white px-1 text-xs font-medium" data-builder-recipient value={deliveryAudience}
+                            onChange={e => selectDeliveryAudience(e.currentTarget.value)} disabled={deliveryBusy || deliveryGraded}>
+                            <option value="student">{builderText("export_preview.ui.students", "Students")}</option>
+                            <option value="teacher">{builderText("export_preview.ui.only_key", "Teacher key")}</option>
+                            <option value="all">{builderText("export_preview.ui.both", "Both")}</option>
+                          </select>
+                        </label>
+                        <label className="flex flex-wrap items-center gap-1.5 min-w-0 font-semibold"><span className="w-16 break-words">{builderText("export_preview.ui.purpose", "Purpose")}</span>
+                          <select style={{ flex: '1 1 11rem' }} className="block min-w-0 min-h-11 w-full rounded-md border border-slate-300 bg-white px-1 text-xs font-medium" data-builder-purpose value={deliveryPurpose}
+                            onChange={e => selectDeliveryPurpose(e.currentTarget.value)} disabled={deliveryBusy}>
+                            <option value="blank">{builderText("export_preview.ui.blank_practice", "Blank practice")}</option>
+                            <option value="graded">{builderText("export_preview.ui.graded", "Assessment")}</option>
+                            <option value="completed">{builderText("export_preview.ui.completed_work", "Include saved work")}</option>
+                          </select>
+                        </label>
+                      </div>
+                      <p id="builder-copy-summary" role="status" className="font-semibold leading-snug">{deliverySummary}</p>
+                      {deliveryAudience === 'all' && !deliverySplit && <p className="font-medium text-amber-900">{builderText("export_preview.ui.private_copy_warning", "This file includes the key. Select Students before sharing it with learners.")}</p>}
+                      {!deliveryGraded && exportPreviewMode === 'html' && deliveryAudience !== 'teacher' && copyCounts.questions > copyCounts.protectedQuestions &&
+                        <p className="leading-snug">{builderText("export_preview.ui.practice_answers", "Self-check can store answers in the file. Choose Assessment for graded work.")}</p>}
+                      {deliveryPurpose === 'completed' && copyCounts.filled > 0 && deliveryAudience !== 'teacher' &&
+                        <p className="font-medium text-amber-900">{builderText("export_preview.ui.saved_work_warning", "This copy includes entered responses. Check the recipient before sharing.")}</p>}
+                      {deliveryPurpose === 'completed' && copyCounts.protectedQuestions > 0 && deliveryAudience !== 'teacher' &&
+                        <p className="leading-snug">{builderText("export_preview.ui.graded_work_omitted", "Graded quizzes always open blank, including quizzes with delayed feedback. Other activities can include saved work.")}</p>}
+                    </div>}
                     {renderFormatSwitch('menu')}
                     <button type="button" data-help-key="doc_builder_export_action" onClick={runExportFromPreview}
                       disabled={exportActionDisabled}
+                      aria-describedby={isRemediationDocument ? undefined : 'builder-copy-summary'}
                       aria-busy={exportActionBusy}
                       aria-label={exportActionBusy ? builderText("export_preview.ui.export_in_progress", "Export in progress") : undefined}
                       className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -11216,36 +11677,49 @@ function ExportPreviewView(props) {
                         <div className="text-xs font-bold uppercase tracking-wider text-slate-500 px-2 pt-1">Google Drive</div>
                         {mailboxConfig ? <>
                           <button type="button" data-help-key="doc_builder_send_to_drive" disabled={!!altExportBusy || !!driveDeliveryBusy} onClick={sendDocToDrive} className="w-full text-start px-2 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50 rounded-lg disabled:opacity-50">{driveDeliveryBusy === 'doc' ? builderText("export_preview.ui.sending_to_drive", "Sending to Drive…") : builderText("export_preview.ui.google_doc_send_to_my_drive", "Google Doc (send to my Drive)")}</button>
-                          {formQuizzes.length > 0 && <>
-                            {formQuizzes.length > 1 && <select aria-label={t("export_preview.accessibility.quiz_to_send_as_a_google_form") || "Quiz to send as a Google Form"} value={selectedFormQuizKey || formQuizzes[formQuizzes.length - 1].key} onChange={(event) => setSelectedFormQuizKey(event.target.value)} disabled={!!altExportBusy || !!driveDeliveryBusy} className="w-full border border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-700 bg-white">{formQuizzes.map((quiz) => <option key={quiz.key} value={quiz.key}>{quiz.title}</option>)}</select>}
-                            <button type="button" data-help-key="doc_builder_send_quiz_to_form" disabled={!!altExportBusy || !!driveDeliveryBusy} onClick={sendQuizToForm} className="w-full text-start px-2 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50 rounded-lg disabled:opacity-50">{driveDeliveryBusy === 'form' ? builderText("export_preview.ui.creating_the_form", "Creating the Form…") : builderText("export_preview.ui.google_form_quiz_send_to_my", "Google Form (quiz, send to my Drive)")}</button>
+                          {formQuizzes.length > 0 && !mailboxConfig.forms &&
+                            <p className="px-2 text-xs text-slate-600 dark:text-slate-200">{builderText("export_preview.ui.optional_forms_off", "Optional Google Forms access is off. You can still send a Google Doc.")}</p>}
+                          {formQuizzes.length > 0 && mailboxConfig.forms && <>
+                      <p className="px-2 text-xs text-slate-600 dark:text-slate-200">{builderText("export_preview.ui.form_source_hint", "Uses the saved quiz and its answer key. Only learner directions appear beside each question. Check the Form in Drive before sharing.")}</p>
+                            {<select aria-label={t("export_preview.accessibility.quiz_to_send_as_a_google_form") || "Quiz to send as a Google Form"} value={selectedFormQuizKey} onChange={(event) => setSelectedFormQuizKey(event.target.value)} disabled={!!altExportBusy || !!driveDeliveryBusy} className="w-full border border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-700 bg-white">{!formPlan && <option value="">{builderText("export_preview.ui.choose_saved_quiz", "Choose a saved quiz")}</option>}{formQuizzes.map((quiz) => <option key={quiz.key} value={quiz.key}>{quiz.title}</option>)}</select>}
+                            <div id="form-export-summary" role="status" className="px-2 text-xs leading-snug text-slate-700 dark:text-slate-200">
+                              {formPlan?.issue ? <p className="text-red-700 dark:text-red-300">{formPlan.issue}</p> : formPlan && <>
+                                <p>{builderText("export_preview.ui.form_plan", "{items} Form items · {points} points", { items: formPlan.items.length, points: formPlan.points })}</p>
+                                {formPlan.expanded.length > 0 && <p>{builderText("export_preview.ui.form_expands", "Questions split into multiple items include {positions}.", { positions: formPlan.expanded.join(', ') })}</p>}
+                                {formPlan.manual.length > 0 && <p>{builderText("export_preview.ui.form_written", "Review written answers for questions {positions} in the Form.", { positions: formPlan.manual.join(', ') })}</p>}
+                              </>}
+                            </div>
+                            <button type="button" data-help-key="doc_builder_send_quiz_to_form" aria-describedby="form-export-summary" disabled={!!altExportBusy || !!driveDeliveryBusy || !formPlan || !!formPlan.issue || !formPlan.items.length} onClick={sendQuizToForm} className="w-full text-start px-2 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50 rounded-lg disabled:opacity-50">{driveDeliveryBusy === 'form' ? builderText("export_preview.ui.creating_the_form", "Creating the Form…") : builderText("export_preview.ui.google_form_quiz_send_to_my", "Google Form (quiz, send to my Drive)")}</button>
                           </>}
                           {driveDeliveryLink && <a href={driveDeliveryLink.url} target="_blank" rel="noopener noreferrer" className="block px-2 py-1 text-xs font-semibold text-emerald-800 underline">{builderText("export_preview.ui.open", "Open")} {driveDeliveryLink.label} {builderText("export_preview.ui.in_drive", "in Drive ↗")}</a>}
-                          <p className="px-2 pb-1 text-xs text-slate-500">{builderText("export_preview.ui.files_land_in_your_drive_under", "Files land in your Drive under AlloFlow Class Mailbox / Delivered documents.")}</p>
+                          <p className="px-2 pb-1 text-xs text-slate-500">{builderText("export_preview.ui.drive_destination", "Look in AlloFlow Class Mailbox / Delivered documents. If Drive couldn’t move the Form, use its link above.")}</p>
                         </> : <button type="button" data-help-key="doc_builder_connect_mailbox" onClick={openMailboxSetup} className="w-full text-start px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-lg">{builderText("export_preview.ui.connect_your_class_mailbox_to_send", "Connect your Class Mailbox to send documents to your Drive →")}</button>}
                         {qtiAssessments.length > 0 && <>
                           <div className="text-xs font-bold uppercase tracking-wider text-slate-500 px-2 pt-1">{builderText("export_preview.ui.assessment_packages", "Assessment packages")}</div>
-                          {qtiAssessments.length > 1 && <select aria-label={t("export_preview.accessibility.quiz_to_export_as_qti") || "Quiz to export as QTI"} value={selectedQtiKey} onChange={(event) => setSelectedQtiKey(event.target.value)} disabled={!!altExportBusy} className="w-full border border-slate-300 rounded-md px-2 py-1 text-xs bg-white">
+                          {<select aria-label={t("export_preview.accessibility.quiz_to_export_as_qti") || "Quiz to export as QTI"} value={selectedQtiKey} onChange={(event) => setSelectedQtiKey(event.target.value)} disabled={!!altExportBusy} className="w-full border border-slate-300 rounded-md px-2 py-1 text-xs bg-white">
+                            {!qtiAssessments.some(entry => entry.key === selectedQtiKey) && <option value="">{builderText("export_preview.ui.choose_saved_quiz", "Choose a saved quiz")}</option>}
                             {qtiAssessments.map(({ item, key }, index) => <option key={key} value={key}>{item.title || builderText("export_preview.ui.quiz", "Quiz {v1}", { v1: index + 1 })}</option>)}
                           </select>}
-                          <button type="button" disabled={!!altExportBusy} onClick={() => runPackageExport('qti')} className="w-full text-start px-2 py-1.5 text-xs font-medium text-violet-700 hover:bg-violet-50 rounded-lg disabled:opacity-50">{altExportBusy === 'qti' ? builderText("export_preview.ui.building_qti", "Building QTI...") : builderText("export_preview.ui.qti_quiz_package", "QTI quiz package")}</button>
-                          <div className="px-2 text-xs leading-tight text-slate-500">{builderText("export_preview.ui.qti_uses_the_selected_quizs_structured", "QTI uses the selected quiz's structured questions and answers.")}</div>
+                          <button type="button" disabled={!!altExportBusy || !qtiAssessments.some(entry => entry.key === selectedQtiKey)} onClick={() => runPackageExport('qti')} className="w-full text-start px-2 py-1.5 text-xs font-medium text-violet-700 hover:bg-violet-50 rounded-lg disabled:opacity-50">{altExportBusy === 'qti' ? builderText("export_preview.ui.building_qti", "Building QTI...") : builderText("export_preview.ui.qti_quiz_package", "QTI quiz package")}</button>
+                          <p className="px-2 text-xs leading-snug text-slate-600 dark:text-slate-200">{builderText("export_preview.ui.saved_quiz_key_notice", "QTI uses the saved quiz and answer key. Edit questions in the quiz before exporting. Keep this package private until you import it.")}</p>
                         </>}
                         {h5pActivities.length > 0 && <>
                           <div className="text-xs font-bold uppercase tracking-wider text-slate-500 px-2 pt-1">{builderText("export_preview.ui.interactive_h5p", "Interactive H5P")}</div>
-                          {h5pActivities.length > 1 && <select aria-label={t("export_preview.accessibility.activity_to_export_as_h5p") || "Activity to export as H5P"} value={selectedH5PKey} onChange={(event) => setSelectedH5PKey(event.target.value)} disabled={!!altExportBusy} className="w-full border border-slate-300 rounded-md px-2 py-1 text-xs bg-white">
+                          {<select aria-label={t("export_preview.accessibility.activity_to_export_as_h5p") || "Activity to export as H5P"} value={selectedH5PKey} onChange={(event) => setSelectedH5PKey(event.target.value)} disabled={!!altExportBusy} className="w-full border border-slate-300 rounded-md px-2 py-1 text-xs bg-white">
+                            {!selectedH5PActivity && <option value="">{builderText("export_preview.ui.choose_saved_activity", "Choose a saved activity")}</option>}
                             {h5pActivities.map(({ item, key }, index) => <option key={key} value={key}>{item.title || `${item.type === 'quiz' ? builderText("export_preview.ui.h5p_quiz", "Quiz") : item.type === 'simplified' ? builderText("export_preview.ui.h5p_cloze_reading", "Cloze reading") : item.type === 'note-taking' ? builderText("export_preview.ui.h5p_study_notes", "Study notes") : builderText("export_preview.ui.h5p_study_cards", "Study cards")} ${index + 1}`}</option>)}
                           </select>}
                           <button type="button" aria-describedby="h5p-compatibility-summary" disabled={!!altExportBusy || !h5pCompatibility.ready} onClick={() => runPackageExport('h5p')} className="w-full text-start px-2 py-1.5 text-xs font-medium text-fuchsia-700 hover:bg-fuchsia-50 rounded-lg disabled:opacity-50">{altExportBusy === 'h5p' ? builderText("export_preview.ui.building_h5p", "Building H5P...") : builderText("export_preview.ui.h5p_interactive_activity_h5p", "H5P interactive activity (.h5p)")}</button>
-                          <div id="h5p-compatibility-summary" role="status" className={`px-2 text-xs leading-tight ${h5pCompatibility.ready ? (h5pCompatibility.omitted || h5pCompatibility.omittedMedia ? 'text-amber-700' : 'text-emerald-700') : 'text-red-700'}`}>
+                          <div id="h5p-compatibility-summary" role="status" className={`px-2 text-xs leading-tight ${h5pCompatibility.ready ? (h5pCompatibility.omitted || h5pCompatibility.omittedMedia || h5pCompatibility.manualReview ? 'text-amber-700' : 'text-emerald-700') : 'text-red-700'}`}>
                             {h5pCompatibility.valid} {builderText("export_preview.ui.of", "of")} {h5pCompatibility.total} {h5pCompatibility.unit}{h5pCompatibility.total === 1 ? '' : 's'} {builderText("export_preview.ui.ready_for", "ready for")} {h5pCompatibility.library || 'H5P'}.
                             {h5pCompatibility.omitted > 0 ? (" " + builderText("export_preview.ui.incomplete_or_incompatible", "{v1} incomplete or incompatible.", { v1: h5pCompatibility.omitted })) : ''}
                             {h5pCompatibility.adapted > 0 ? (" " + builderText("export_preview.ui.adapted_to_equivalent_h5p_interactions", "{v1} adapted to equivalent H5P interactions.", { v1: h5pCompatibility.adapted })) : ''}
-                            {h5pCompatibility.manualReview > 0 ? ` ${h5pCompatibility.manualReview} ungraded/manual-review.` : ''}
+                            {h5pCompatibility.skippedPositions?.length > 0 && <p>{builderText("export_preview.ui.package_skips", "Check the prompt, choices and key for items {positions}.", { positions: h5pCompatibility.skippedPositions.join(', ') })}</p>}
+                            {h5pCompatibility.reviewPositions?.length > 0 && <p>{builderText("export_preview.ui.package_reviews", "Grade items {positions} manually. Some answer formats need a written response.", { positions: h5pCompatibility.reviewPositions.join(', ') })}</p>}
                             {h5pCompatibility.embeddedMedia > 0 ? (" " + builderText("export_preview.ui.embedded_media_asset_s_will_be", "{v1} embedded media asset(s) will be packaged.", { v1: h5pCompatibility.embeddedMedia })) : ''}
                             {h5pCompatibility.omittedMedia > 0 ? (" " + builderText("export_preview.ui.external_or_unsupported_media_asset_s", "{v1} external or unsupported media asset(s) will be omitted.", { v1: h5pCompatibility.omittedMedia })) : ''}
                           </div>
-                          <div className="px-2 text-xs leading-tight text-slate-500">{builderText("export_preview.ui.mcq_only_quizzes_export_as_single", "MCQ-only quizzes export as Single Choice Set. Mixed assessments export as Question Set with Multiple Choice, Fill in the Blanks, and ungraded Essay adaptations. The destination needs the referenced H5P libraries installed.")}</div>
+                          <p className="px-2 text-xs leading-snug text-slate-600 dark:text-slate-200">{builderText("export_preview.ui.saved_h5p_key_notice", "H5P uses the saved activity. The package can contain answers. Import it into a site with the required H5P libraries and check the learner view.")}</p>
                         </>}
                         <div className="text-xs font-bold uppercase tracking-wider text-slate-500 px-2 pt-1">{builderText("export_preview.ui.content_package", "Content package")}</div>
                         <button type="button" disabled={!!altExportBusy} onClick={() => runPackageExport('ims')} className="w-full text-start px-2 py-1.5 text-xs font-medium text-violet-700 hover:bg-violet-50 rounded-lg disabled:opacity-50">{altExportBusy === 'ims' ? builderText("export_preview.ui.building_ims", "Building IMS...") : builderText("export_preview.ui.ims_content_package", "IMS content package")}</button>
@@ -11269,6 +11743,7 @@ function ExportPreviewView(props) {
                             const _txtStudentOnly = typeof _shouldExportStudentOnlyHtml === 'function'
                               ? _shouldExportStudentOnlyHtml(exportConfig, typeof builderViewFilter !== 'undefined' ? builderViewFilter : 'all')
                               : (exportConfig?.assessmentMode === true || (!exportConfig?.includeTeacherKey && !exportConfig?.includeAnswerKey));
+                            if (typeof builderViewFilter !== 'undefined' && builderViewFilter === 'teacher' && exportConfig?.includeTeacherKey && !exportConfig?.assessmentMode) _builderKeepTeacherKey(_tClone);
                             if (_txtStudentOnly) {
                               if (typeof _removeStudentPackageTeacherSections === 'function') _removeStudentPackageTeacherSections(_tClone);
                               _tClone.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]').forEach((el) => {
@@ -11278,6 +11753,7 @@ function ExportPreviewView(props) {
                               });
                             }
                             if (exportConfig?.assessmentMode === true && typeof _builderSanitizeAssessmentRoot === 'function') _builderSanitizeAssessmentRoot(_tClone);
+                            else if (exportConfig?.includeStudentResponses === false) _builderClearResponseState(_tClone);
                             _tClone.querySelectorAll('button.alloflow-inline-term, button.alloflow-cloze-chip, button.alloflow-sf-chip, button.alloflow-mindmap-toggle, button.alloflow-ws-cell').forEach((btn) => {
                               const isChip = btn.classList && (btn.classList.contains('alloflow-cloze-chip') || btn.classList.contains('alloflow-sf-chip'));
                               const txt = (btn.textContent || '').trim();
@@ -11335,10 +11811,9 @@ function ExportPreviewView(props) {
                             _tClone.querySelectorAll('select').forEach((sel) => {
                               const isHid = sel.hasAttribute('hidden') || sel.getAttribute('aria-hidden') === 'true' || (sel.style && sel.style.display === 'none');
                               const opts = sel.options ? Array.from(sel.options) : Array.from(sel.querySelectorAll('option'));
-                              const selOpt = sel.selectedOptions && sel.selectedOptions[0];
+                              // A multi-select can contain more than one saved response.
                               const hasVal = (o) => o && !o.disabled && String(o.value != null ? o.value : (o.getAttribute && o.getAttribute('value') != null ? o.getAttribute('value') : o.textContent || '')).trim() !== '';
-                              const opt = (hasVal(selOpt) ? selOpt : null) || opts.find((o) => (o.selected || o.hasAttribute('selected')) && hasVal(o));
-                              const v = opt ? String(opt.textContent || opt.value || '').replace(/\s+/g, ' ').trim() : '';
+                              const v = opts.filter(o => o.selected && hasVal(o)).map(o => String(o.textContent || o.value || '').replace(/\s+/g, ' ').trim()).join(', ');
                               if (isHid) {
                                 if (v && typeof sel.matches === 'function' && sel.matches('select.alloflow-cs-response, select.alloflow-venn-response')) {
                                   sel.replaceWith(doc.createTextNode(' — ' + v));
@@ -11352,7 +11827,7 @@ function ExportPreviewView(props) {
                             _tClone.querySelectorAll('input, textarea').forEach((inp) => {
                               const tag = (inp.tagName || '').toLowerCase();
                               const itype = tag === 'input' ? String(inp.getAttribute('type') || inp.type || 'text').toLowerCase() : 'textarea';
-                              const isHid = itype === 'hidden' || itype === 'button' || itype === 'submit' || itype === 'reset' || inp.hasAttribute('hidden') || inp.getAttribute('aria-hidden') === 'true' || (inp.style && inp.style.display === 'none');
+                              const isHid = itype === 'password' || itype === 'file' || itype === 'hidden' || itype === 'button' || itype === 'submit' || itype === 'reset' || inp.hasAttribute('hidden') || inp.getAttribute('aria-hidden') === 'true' || (inp.style && inp.style.display === 'none');
                               if (isHid) { inp.remove(); return; }
                               if (itype === 'checkbox' || itype === 'radio') {
                                 inp.replaceWith(doc.createTextNode((inp.checked || inp.hasAttribute('checked')) ? '[x] ' : '[ ] '));
@@ -11388,8 +11863,9 @@ function ExportPreviewView(props) {
                             _tClone.querySelectorAll('details.allo-math-source, details.allo-chart-data > summary, details.allo-image-desc > summary, details.alloflow-glossary-cell > summary').forEach((el) => el.remove());
                             _tClone.querySelectorAll('.allo-block-controls, .allo-block-remove, .a11y-inspect-badge, [data-allo-crop-ui], #a11y-inspect-styles, #allo-builder-edit-css, #allo-builder-view-filter, #allo-builder-paper-css, .alloflow-reading-tools-shell, .alloflow-hud-bar, #alloflow-step-pager, #alloflow-term-popover, .alloflow-term-popover, .alloflow-export-prompt-overlay, .alloflow-save-bar, .alloflow-turnin-bar, .alloflow-keycap, .alloflow-quiz-check-btn, .alloflow-save-status, .alloflow-math-symbolbar, .alloflow-math-symbar, .alloflow-math-controls, .alloflow-gm-controls, .alloflow-gm-status, .alloflow-faq-controls, .alloflow-dir-controls, .alloflow-glossary-card-actions, .alloflow-glossary-progress, .alloflow-glossary-progress-bar, .alloflow-glossary-mastered, .alloflow-glossary-empty-filter, .alloflow-glossary-screen-instructions, .alloflow-glossary-selftest-progress, .alloflow-dbq-evidence-tracker, .alloflow-export-save-tools, .alloflow-venn-place-button, .alloflow-venn-screen-instructions, .alloflow-cloze-controls, .alloflow-cs-controls, .alloflow-cs-actions, .alloflow-venn-controls, .alloflow-venn-status, .alloflow-tl-controls, .alloflow-tl-arrows, .alloflow-match-controls, .alloflow-ac-controls, .alloflow-quiz-controls, .alloflow-glossary-controls, .alloflow-glossary-card-controls, .alloflow-glossary-card-status, .alloflow-cornell-controls, .alloflow-ws-controls, .alloflow-ws-toolbar, .alloflow-ws-reset, .alloflow-ws-progress, .alloflow-quiz-feedback, .alloflow-inline-chart svg, [hidden], [aria-hidden="true"], button, select, input, textarea, script, style').forEach(el => el.remove());
                             _tClone.querySelectorAll('br').forEach(br => { try { br.replaceWith(doc.createTextNode('\n')); } catch (_) {} });
-                            _tClone.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,tr,figcaption,blockquote,div,dt,dd,caption,pre').forEach(el => { try { el.appendChild(doc.createTextNode('\n')); } catch (_) {} });
+                            _tClone.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,tr,figcaption,blockquote,div,label,dt,dd,caption,pre').forEach(el => { try { el.appendChild(doc.createTextNode('\n')); } catch (_) {} });
                             text = (_tClone.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+                            if (!text) throw new Error('Empty copy');
                           } catch (_) {
                             addToast(builderText("export_preview.ui.plain_text_failed", "Could not safely prepare plain text export."), 'error');
                             finishAlternativeExport();
@@ -11397,8 +11873,8 @@ function ExportPreviewView(props) {
                           }
                           try {
                             const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-                            downloadBuilderBlob(blob, { extension: 'txt' });
-                            addToast(builderText("export_preview.ui.plain_text_downloaded", "Plain text downloaded"), 'success');
+                            downloadBuilderBlob(blob, { extension: 'txt', title: exportConfig?.title || exportConfig?.docTitle || exportConfig?.lessonTitle || doc.title });
+                            addToast(builderText("export_preview.ui.text_requested", "Plain text download requested."), 'success');
                           } catch (_) {
                             addToast(builderText("export_preview.ui.plain_text_failed", "Could not safely prepare plain text export."), 'error');
                           } finally {
@@ -11415,7 +11891,8 @@ function ExportPreviewView(props) {
                             const _mdStudentOnly = typeof _shouldExportStudentOnlyHtml === 'function'
                               ? _shouldExportStudentOnlyHtml(exportConfig, typeof builderViewFilter !== 'undefined' ? builderViewFilter : 'all')
                               : (exportConfig?.assessmentMode === true || (!exportConfig?.includeTeacherKey && !exportConfig?.includeAnswerKey));
-                            const root = _builderCleanMarkdownRoot(doc, { includeTeacherKey: !_mdStudentOnly, assessmentMode: exportConfig?.assessmentMode === true });
+                            const root = _builderCleanMarkdownRoot(doc, { includeStudentResponses: exportConfig?.includeStudentResponses, includeTeacherKey: !_mdStudentOnly, teacherOnly: !_mdStudentOnly && typeof builderViewFilter !== 'undefined' && builderViewFilter === 'teacher', assessmentMode: exportConfig?.assessmentMode === true });
+                            const title = exportConfig?.title || exportConfig?.docTitle || exportConfig?.lessonTitle || doc.title || 'AlloFlow Document';
                             const math = Array.from(root.querySelectorAll('math'));
                             let spokenByBlock = null;
                             if (math.length) {
@@ -11425,7 +11902,8 @@ function ExportPreviewView(props) {
                               } catch (_) {}
                             }
                             const result = _builderMarkdownFromRoot(root, { baseURI: doc.baseURI, spokenByBlock });
-                            downloadBuilderBlob(new Blob([result.markdown], { type: 'text/markdown;charset=utf-8' }), { extension: 'md' });
+                            if (!result.markdown.trim()) throw new Error('Empty copy');
+                            downloadBuilderBlob(new Blob([result.markdown], { type: 'text/markdown;charset=utf-8' }), { extension: 'md', title });
                             addToast(result.warnings.length ? result.warnings.join(' ') : builderText("export_preview.ui.markdown_prepared_from_the_current_document", "Markdown prepared from the current document."), result.warnings.length ? 'warning' : 'success');
                           } catch (error) { addToast((builderText("export_preview.ui.markdown_export_failed", "Markdown export failed:") + " ") + (error?.message || builderText("export_preview.ui.unknown_error", "unknown error")), 'error'); }
                           finally { finishAlternativeExport(); }
@@ -11507,7 +11985,9 @@ function ExportPreviewView(props) {
                               if (it.type === 'guided-notes' && (exportConfig.includeGuidedNotes === false || exportConfig.includeNoteTaking === false)) return false;
                               return exportConfig[k] !== false;
                             });
-                            const hasLiveEdits = !!(doc?.body?.getAttribute && doc.body.getAttribute('data-allo-user-edited') === '1');
+                            const keyOnly = _showKey && typeof builderViewFilter !== 'undefined' && builderViewFilter === 'teacher';
+                            const hasLiveEdits = keyOnly || !!(doc?.body?.getAttribute && doc.body.getAttribute('data-allo-user-edited') === '1') ||
+                              (exportConfig?.includeStudentResponses === true && typeof _builderCopyCounts === 'function' && _builderCopyCounts(doc).filled > 0);
                             // The local date: toISOString() is UTC, so after 8 pm Eastern it read tomorrow.
                             const now = new Date();
                             const today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
@@ -11515,7 +11995,7 @@ function ExportPreviewView(props) {
                             const esc = (v) => (v == null ? '' : String(v));
                             const out = ['---', 'title: ' + JSON.stringify(esc(title).replace(/[\r\n]+/g, ' ').trim()), 'source: AlloFlow (Universal Design for Learning toolkit)', 'date_exported: ' + today, '---', '', '# ' + esc(title), ''];
                             if (items.length && !hasLiveEdits) {
-                              const _hideLearnerWork = !_showKey && (exportConfig?.assessmentMode === true || exportConfig?.includeStudentResponses === false);
+                              const _hideLearnerWork = (exportConfig?.assessmentMode === true || exportConfig?.includeStudentResponses === false);
                               const _nlmShuffle = (list, seedPrefix, labelFn) => {
                                 const fnv = (v) => {
                                   let h = 2166136261;
@@ -12682,8 +13162,9 @@ function ExportPreviewView(props) {
                                 }
                               });
                             } else if (doc) {
-                              const root = _builderCleanMarkdownRoot(doc, { includeTeacherKey: _showKey, assessmentMode: exportConfig?.assessmentMode === true });
+                              const root = _builderCleanMarkdownRoot(doc, { includeStudentResponses: exportConfig?.includeStudentResponses, includeTeacherKey: _showKey, teacherOnly: keyOnly, assessmentMode: exportConfig?.assessmentMode === true });
                               const converted = _builderMarkdownFromRoot(root, { baseURI: doc.baseURI });
+                              if (!converted.markdown.trim()) throw new Error('Empty copy');
                               out.push(converted.markdown);
                               converted.warnings.forEach(message => addToast(message, 'warning'));
                             } else { addToast(builderText("export_preview.ui.nothing_to_export_yet_generate_a", "Nothing to export yet — generate a lesson first"), 'error'); return; }
@@ -12709,8 +13190,8 @@ function ExportPreviewView(props) {
                               finally { if (ta) ta.remove(); }
                             }
                             const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-                            downloadBuilderBlob(blob, { extension: 'md', suffix: '-notebooklm' });
-                            addToast(copied ? builderText("export_preview.ui.copied_to_clipboard_downloaded_md_paste", "Copied to clipboard + downloaded .md — paste or upload into NotebookLM as a source") : builderText("export_preview.ui.downloaded_md_upload_it_into_notebooklm", "Downloaded .md — upload it into NotebookLM as a source"), 'success');
+                            downloadBuilderBlob(blob, { extension: 'md', suffix: '-notebooklm', title });
+                            addToast(copied ? builderText("export_preview.ui.notebook_copied", "Source copied and Markdown download requested. Paste into NotebookLM or upload the file.") : builderText("export_preview.ui.notebook_requested", "Markdown download requested. Upload the file to NotebookLM as a source."), 'success');
                           } catch (e) { if (addToast) addToast(builderText("export_preview.ui.notebooklm_export_failed", "NotebookLM export failed"), 'error'); }
                           finally { finishAlternativeExport(); }
                         }} className="w-full text-start px-2 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-50 rounded-lg disabled:opacity-50">{altExportBusy === 'notebooklm' ? builderText("export_preview.ui.building_notebooklm_source", "Building NotebookLM source...") : builderText("export_preview.ui.send_to_notebooklm_md", "📓 Send to NotebookLM (.md)")}</button>
@@ -12758,6 +13239,7 @@ function ExportPreviewView(props) {
                             const _epubStudentOnly = typeof _shouldExportStudentOnlyHtml === 'function'
                               ? _shouldExportStudentOnlyHtml(exportConfig, typeof builderViewFilter !== 'undefined' ? builderViewFilter : 'all')
                               : (exportConfig?.assessmentMode === true || (!exportConfig?.includeTeacherKey && !exportConfig?.includeAnswerKey));
+                            if (typeof builderViewFilter !== 'undefined' && builderViewFilter === 'teacher' && exportConfig?.includeTeacherKey && !exportConfig?.assessmentMode) _builderKeepTeacherKey(_clone);
                             if (_epubStudentOnly) {
                               if (typeof _removeStudentPackageTeacherSections === 'function') _removeStudentPackageTeacherSections(_clone);
                               _clone.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]').forEach((el) => {
@@ -12765,11 +13247,12 @@ function ExportPreviewView(props) {
                                 if (prior?.classList?.contains('page-break')) prior.remove();
                                 el.remove();
                               });
-                              ['data-correct', 'data-answer', 'data-expected', 'data-answer-key', 'data-correct-index', 'data-correct-indices', 'data-correct-order', 'data-correct-principle', 'data-cat', 'data-zone', 'data-target-zone', 'data-original-index', 'data-allo-expected', 'data-expected-answer', 'data-answer-index', 'data-correct-answer', 'data-fill-answers', 'data-fill-policy', 'data-numeric-answer', 'data-numeric-tolerance', 'data-match-right', 'data-right-index', 'data-correct-multi', 'data-sequence-key', 'data-relation-key', 'data-answer-evidence-key', 'data-numeric-key', 'data-matching-key', 'data-ordering-key', 'data-correct-label', 'data-cloze-answer', 'data-answer-zone', 'data-category-id', 'data-expected-letter', 'data-term-index', 'data-def-letter'].forEach((attr) => {
+                              ['data-choice-feedback', 'data-correct', 'data-answer', 'data-expected', 'data-answer-key', 'data-correct-index', 'data-correct-indices', 'data-correct-order', 'data-correct-principle', 'data-cat', 'data-zone', 'data-target-zone', 'data-original-index', 'data-allo-expected', 'data-expected-answer', 'data-answer-index', 'data-correct-answer', 'data-fill-answers', 'data-fill-policy', 'data-numeric-answer', 'data-numeric-tolerance', 'data-match-right', 'data-right-index', 'data-correct-multi', 'data-sequence-key', 'data-relation-key', 'data-answer-evidence-key', 'data-numeric-key', 'data-matching-key', 'data-ordering-key', 'data-correct-label', 'data-cloze-answer', 'data-answer-zone', 'data-category-id', 'data-expected-letter', 'data-term-index', 'data-def-letter'].forEach((attr) => {
                                 _clone.querySelectorAll('[' + attr + ']').forEach((node) => node.removeAttribute(attr));
                               });
                             }
                             if (exportConfig?.assessmentMode === true && typeof _builderSanitizeAssessmentRoot === 'function') _builderSanitizeAssessmentRoot(_clone);
+                            else if (exportConfig?.includeStudentResponses === false) _builderClearResponseState(_clone);
                             _clone.querySelectorAll('button.alloflow-inline-term, button.alloflow-cloze-chip, button.alloflow-sf-chip, button.alloflow-mindmap-toggle').forEach((btn) => {
                               const span = doc.createElement('span');
                               span.className = btn.className || 'alloflow-inline-term';
@@ -12867,29 +13350,31 @@ function ExportPreviewView(props) {
                             _clone.querySelectorAll('.allo-block-controls, .allo-block-remove, .a11y-inspect-badge, [data-allo-crop-ui], #a11y-inspect-styles, #allo-builder-edit-css, #allo-builder-view-filter, #allo-builder-paper-css, .alloflow-reading-tools-shell, .alloflow-hud-bar, #alloflow-step-pager, #alloflow-term-popover, .alloflow-term-popover, .alloflow-export-prompt-overlay, .alloflow-save-bar, .alloflow-turnin-bar, .alloflow-keycap, .alloflow-quiz-check-btn, .alloflow-save-status, .alloflow-math-symbolbar, .alloflow-math-symbar, .alloflow-math-controls, .alloflow-gm-controls, .alloflow-gm-status, .alloflow-faq-controls, .alloflow-dir-controls, .alloflow-glossary-card-actions, .alloflow-glossary-progress, .alloflow-glossary-progress-bar, .alloflow-glossary-mastered, .alloflow-glossary-empty-filter, .alloflow-glossary-screen-instructions, .alloflow-glossary-selftest-progress, details.alloflow-glossary-cell > summary, .alloflow-dbq-evidence-tracker, .alloflow-export-save-tools, .alloflow-venn-place-button, .alloflow-venn-screen-instructions, .alloflow-cloze-controls, .alloflow-cs-controls, .alloflow-cs-actions, .alloflow-venn-controls, .alloflow-venn-status, .alloflow-tl-controls, .alloflow-tl-arrows, .alloflow-match-controls, .alloflow-ac-controls, .alloflow-quiz-controls, .alloflow-glossary-controls, .alloflow-glossary-card-controls, .alloflow-glossary-card-status, .alloflow-cornell-controls, .alloflow-ws-controls, .alloflow-ws-toolbar, .alloflow-ws-reset, .alloflow-ws-progress, .alloflow-quiz-feedback, .alloflow-inline-chart svg, annotation, annotation-xml, [data-allo-footnote-backlink], details.allo-math-source, select.alloflow-cs-response[hidden], select.alloflow-venn-response[hidden], [hidden], script').forEach(el => el.remove());
                             _clone.querySelectorAll('select').forEach((sel) => {
                               const opts = sel.options ? Array.from(sel.options) : Array.from(sel.querySelectorAll('option'));
-                              const selOpt = (sel.selectedOptions && sel.selectedOptions[0]) || (typeof sel.selectedIndex === 'number' && sel.selectedIndex >= 0 ? opts[sel.selectedIndex] : null);
                               const hasVal = (o) => o && !o.disabled && String(o.value != null ? o.value : (o.getAttribute && o.getAttribute('value') != null ? o.getAttribute('value') : o.textContent || '')).trim() !== '';
-                              const opt = (hasVal(selOpt) ? selOpt : null) || opts.find((o) => (o.selected || o.hasAttribute('selected')) && hasVal(o));
-                              const chosenTxt = opt ? String(opt.textContent || opt.value || '').replace(/\s+/g, ' ').trim() : '';
+                              const chosenTxt = opts.filter(o => o.selected && hasVal(o)).map(o => String(o.textContent || o.value || '').replace(/\s+/g, ' ').trim()).join(', ');
                               const span = doc.createElement('span');
+                              if (sel.id) span.id = sel.id;
                               span.className = 'alloflow-response-value';
                               span.textContent = chosenTxt || '_____';
                               sel.replaceWith(span);
                             });
                             _clone.querySelectorAll('textarea').forEach((ta) => {
                               const val = String(ta.value != null ? ta.value : (ta.textContent || '')).trim();
-                              const div = doc.createElement('div');
-                              div.className = 'alloflow-response-value';
-                              div.textContent = val || '_____';
-                              ta.replaceWith(div);
+                              const span = doc.createElement('span');
+                              if (ta.id) span.id = ta.id;
+                              span.className = 'alloflow-response-value';
+                              span.style.whiteSpace = 'pre-wrap';
+                              span.textContent = val || '_____';
+                              ta.replaceWith(span);
                             });
                             _clone.querySelectorAll('input').forEach((inp) => {
                               const itype = String(inp.getAttribute('type') || inp.type || 'text').trim().toLowerCase();
-                              if (itype === 'hidden' || itype === 'button' || itype === 'submit' || itype === 'reset' || itype === 'file' || itype === 'image') {
+                              if (itype === 'password' || itype === 'hidden' || itype === 'button' || itype === 'submit' || itype === 'reset' || itype === 'file' || itype === 'image') {
                                 inp.remove();
                                 return;
                               }
                               const span = doc.createElement('span');
+                              if (inp.id) span.id = inp.id;
                               span.className = 'alloflow-response-value';
                               if (itype === 'checkbox' || itype === 'radio') {
                                 const checked = !!(inp.checked || inp.hasAttribute('checked'));
@@ -12901,9 +13386,11 @@ function ExportPreviewView(props) {
                               inp.replaceWith(span);
                             });
                             _clone.querySelectorAll('button, select, input, textarea').forEach(el => el.remove());
+                            _clone.querySelectorAll('label[for]').forEach(label => label.removeAttribute('for'));
                             _clone.querySelectorAll('[data-allo-crop-tabindex-added]').forEach(el => { const added = el.getAttribute('data-allo-crop-tabindex-added') === 'added'; el.removeAttribute('data-allo-crop-tabindex-added'); if (added) el.removeAttribute('tabindex'); el.removeAttribute('aria-keyshortcuts'); });
                             _clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
                             _builderStripEditorBreakMetadata(_clone);
+                            _builderPruneMissingDescriptions(_clone);
                           } catch (epubCleanErr) {
                             const _mustFailClosed = (typeof _shouldExportStudentOnlyHtml === 'function'
                               ? _shouldExportStudentOnlyHtml(exportConfig, typeof builderViewFilter !== 'undefined' ? builderViewFilter : 'all')
@@ -13095,11 +13582,11 @@ function ExportPreviewView(props) {
                             }
                           } catch (_) {}
                           const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/epub+zip' });
-                          downloadBuilderBlob(blob, { extension: 'epub' });
+                          downloadBuilderBlob(blob, { extension: 'epub', title });
                           if (_unavailableRemoteImages) {
                             addToast(builderText("export_preview.ui.remote_image_could_not_be_packaged", "{v1} remote image{v2} could not be packaged and were replaced with accessible text.", { v1: _unavailableRemoteImages, v2: _unavailableRemoteImages === 1 ? '' : 's' }), 'warning');
                           } else {
-                            addToast(builderText("export_preview.ui.epub_downloaded", "ePub downloaded"), 'success');
+                            addToast(builderText("export_preview.ui.epub_requested", "EPUB download requested."), 'success');
                           }
                           } catch (error) { addToast && addToast((builderText("export_preview.ui.epub_export_failed", "ePub export failed:") + " ") + (error?.message || builderText("export_preview.ui.unknown_error", "unknown error")), 'error'); }
                           finally { finishAlternativeExport(); }
@@ -13115,6 +13602,7 @@ function ExportPreviewView(props) {
                           // unit) with a blank line before each heading — braille convention for a
                           // new section — instead of the layout-driven innerText soup. Footnote refs
                           // and emphasis remain future work; structure is the big win.
+                          const _brfTitle = String(exportConfig?.title || exportConfig?.docTitle || exportConfig?.lessonTitle || doc.title || 'AlloFlow Document');
                           let text = '';
                           try {
                             const _brfRawClone = doc.body.cloneNode(true);
@@ -13123,6 +13611,7 @@ function ExportPreviewView(props) {
                             const _brfStudentOnly = typeof _shouldExportStudentOnlyHtml === 'function'
                               ? _shouldExportStudentOnlyHtml(exportConfig, typeof builderViewFilter !== 'undefined' ? builderViewFilter : 'all')
                               : (exportConfig?.assessmentMode === true || (!exportConfig?.includeTeacherKey && !exportConfig?.includeAnswerKey));
+                            if (typeof builderViewFilter !== 'undefined' && builderViewFilter === 'teacher' && exportConfig?.includeTeacherKey && !exportConfig?.assessmentMode) _builderKeepTeacherKey(_bClone);
                             if (_brfStudentOnly) {
                               if (typeof _removeStudentPackageTeacherSections === 'function') _removeStudentPackageTeacherSections(_bClone);
                               _bClone.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]').forEach((el) => {
@@ -13132,6 +13621,7 @@ function ExportPreviewView(props) {
                               });
                             }
                             if (exportConfig?.assessmentMode === true && typeof _builderSanitizeAssessmentRoot === 'function') _builderSanitizeAssessmentRoot(_bClone);
+                            else if (exportConfig?.includeStudentResponses === false) _builderClearResponseState(_bClone);
                             _bClone.querySelectorAll('button.alloflow-inline-term, button.alloflow-cloze-chip, button.alloflow-sf-chip, button.alloflow-mindmap-toggle, button.alloflow-ws-cell').forEach((btn) => {
                               const isChip = btn.classList && (btn.classList.contains('alloflow-cloze-chip') || btn.classList.contains('alloflow-sf-chip'));
                               const txt = (btn.textContent || '').trim();
@@ -13189,10 +13679,8 @@ function ExportPreviewView(props) {
                             _bClone.querySelectorAll('select').forEach((sel) => {
                               const isHid = sel.hasAttribute('hidden') || sel.getAttribute('aria-hidden') === 'true' || (sel.style && sel.style.display === 'none');
                               const opts = sel.options ? Array.from(sel.options) : Array.from(sel.querySelectorAll('option'));
-                              const selOpt = sel.selectedOptions && sel.selectedOptions[0];
                               const hasVal = (o) => o && !o.disabled && String(o.value != null ? o.value : (o.getAttribute && o.getAttribute('value') != null ? o.getAttribute('value') : o.textContent || '')).trim() !== '';
-                              const opt = (hasVal(selOpt) ? selOpt : null) || opts.find((o) => (o.selected || o.hasAttribute('selected')) && hasVal(o));
-                              const v = opt ? String(opt.textContent || opt.value || '').replace(/\s+/g, ' ').trim() : '';
+                              const v = opts.filter(o => o.selected && hasVal(o)).map(o => String(o.textContent || o.value || '').replace(/\s+/g, ' ').trim()).join(', ');
                               if (isHid) {
                                 if (v && typeof sel.matches === 'function' && sel.matches('select.alloflow-cs-response, select.alloflow-venn-response')) {
                                   sel.replaceWith(doc.createTextNode(' — ' + v));
@@ -13201,19 +13689,19 @@ function ExportPreviewView(props) {
                                 }
                                 return;
                               }
-                              sel.replaceWith(doc.createTextNode(v || ' ___ '));
+                              sel.replaceWith(doc.createTextNode(v || ' (blank) '));
                             });
                             _bClone.querySelectorAll('input, textarea').forEach((inp) => {
                               const tag = (inp.tagName || '').toLowerCase();
                               const itype = tag === 'input' ? String(inp.getAttribute('type') || inp.type || 'text').toLowerCase() : 'textarea';
-                              const isHid = itype === 'hidden' || itype === 'button' || itype === 'submit' || itype === 'reset' || inp.hasAttribute('hidden') || inp.getAttribute('aria-hidden') === 'true' || (inp.style && inp.style.display === 'none');
+                              const isHid = itype === 'password' || itype === 'file' || itype === 'hidden' || itype === 'button' || itype === 'submit' || itype === 'reset' || inp.hasAttribute('hidden') || inp.getAttribute('aria-hidden') === 'true' || (inp.style && inp.style.display === 'none');
                               if (isHid) { inp.remove(); return; }
                               if (itype === 'checkbox' || itype === 'radio') {
-                                inp.replaceWith(doc.createTextNode((inp.checked || inp.hasAttribute('checked')) ? '[x] ' : '[ ] '));
+                                inp.replaceWith(doc.createTextNode((inp.checked || inp.hasAttribute('checked')) ? '(selected) ' : '(not selected) '));
                                 return;
                               }
                               const val = (tag === 'textarea' ? (inp.value || inp.textContent || '') : (inp.value || inp.getAttribute('value') || '')).trim();
-                              inp.replaceWith(doc.createTextNode(val || ' ___ '));
+                              inp.replaceWith(doc.createTextNode(val || ' (blank) '));
                             });
                             if (typeof _builderPolishPlainTextClone === 'function') {
                               _builderPolishPlainTextClone(_bClone, doc);
@@ -13221,7 +13709,7 @@ function ExportPreviewView(props) {
                               _bClone.querySelectorAll('annotation, annotation-xml, [data-allo-footnote-backlink]').forEach((el) => el.remove());
                               _bClone.querySelectorAll('img').forEach((img) => {
                                 const alt = String(img.getAttribute('alt') || '').replace(/\s+/g, ' ').trim();
-                                if (alt) img.replaceWith(doc.createTextNode(' [Image: ' + alt + '] '));
+                                if (alt) img.replaceWith(doc.createTextNode(' (Image: ' + alt + ') '));
                                 else img.remove();
                               });
                               _bClone.querySelectorAll('tr').forEach((tr) => {
@@ -13230,19 +13718,30 @@ function ExportPreviewView(props) {
                                   return t === 'td' || t === 'th';
                                 });
                                 cells.forEach((cell, idx) => {
-                                  if (idx < cells.length - 1) cell.appendChild(doc.createTextNode(' | '));
+                                  if (idx < cells.length - 1) cell.appendChild(doc.createTextNode(' ; '));
                                 });
                               });
                             }
                             _bClone.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
                               Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
-                                btn.replaceWith(doc.createTextNode((idx > 0 ? ' · ' : ' ') + (btn.textContent || '').trim()));
+                                btn.replaceWith(doc.createTextNode((idx > 0 ? ', ' : ' ') + (btn.textContent || '').trim()));
                               });
                             });
                             _bClone.querySelectorAll('details.allo-math-source, details.allo-chart-data > summary, details.allo-image-desc > summary, details.alloflow-glossary-cell > summary').forEach((el) => el.remove());
                             _bClone.querySelectorAll('.allo-block-controls, .allo-block-remove, .a11y-inspect-badge, [data-allo-crop-ui], #a11y-inspect-styles, #allo-builder-edit-css, #allo-builder-view-filter, #allo-builder-paper-css, .alloflow-reading-tools-shell, .alloflow-hud-bar, #alloflow-step-pager, #alloflow-term-popover, .alloflow-term-popover, .alloflow-export-prompt-overlay, .alloflow-save-bar, .alloflow-turnin-bar, .alloflow-keycap, .alloflow-quiz-check-btn, .alloflow-save-status, .alloflow-math-symbolbar, .alloflow-math-symbar, .alloflow-math-controls, .alloflow-gm-controls, .alloflow-gm-status, .alloflow-faq-controls, .alloflow-dir-controls, .alloflow-glossary-card-actions, .alloflow-glossary-progress, .alloflow-glossary-progress-bar, .alloflow-glossary-mastered, .alloflow-glossary-empty-filter, .alloflow-glossary-screen-instructions, .alloflow-glossary-selftest-progress, .alloflow-dbq-evidence-tracker, .alloflow-export-save-tools, .alloflow-venn-place-button, .alloflow-venn-screen-instructions, .alloflow-cloze-controls, .alloflow-cs-controls, .alloflow-cs-actions, .alloflow-venn-controls, .alloflow-venn-status, .alloflow-tl-controls, .alloflow-tl-arrows, .alloflow-match-controls, .alloflow-ac-controls, .alloflow-quiz-controls, .alloflow-glossary-controls, .alloflow-glossary-card-controls, .alloflow-glossary-card-status, .alloflow-cornell-controls, .alloflow-ws-controls, .alloflow-ws-toolbar, .alloflow-ws-reset, .alloflow-ws-progress, .alloflow-quiz-feedback, .alloflow-inline-chart svg, [hidden], [aria-hidden="true"], button, select, input, textarea, script, style').forEach(el => el.remove());
+                            // Replace only template decoration. An identical symbol in the
+                            // lesson can carry meaning and must still reach the translator.
+                            _bClone.querySelectorAll('.a11y-badge > details > summary > strong').forEach(label => {
+                              const first = label.firstChild;
+                              if (first?.nodeType === 3) first.nodeValue = first.nodeValue.replace(/^\s*♿\uFE0F?\s+/, '');
+                            });
+                            _bClone.querySelectorAll('footer.alloflow-export-footer[data-af-credit] > p').forEach(credit => {
+                              Array.from(credit.childNodes).forEach(node => {
+                                if (node.nodeType === 3) node.nodeValue = node.nodeValue.replace(' · ', '. ');
+                              });
+                            });
                             _bClone.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(el => { try { el.insertAdjacentText('beforebegin', '\n\n'); el.appendChild(doc.createTextNode('\n')); } catch (_) {} });
-                            _bClone.querySelectorAll('p,li,tr,figcaption,blockquote,div').forEach(el => { try { el.appendChild(doc.createTextNode('\n')); } catch (_) {} });
+                            _bClone.querySelectorAll('p,li,tr,figcaption,blockquote,div,label').forEach(el => { try { el.appendChild(doc.createTextNode('\n')); } catch (_) {} });
                             text = (_bClone.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
                           } catch (_) { throw new Error('Could not prepare the accepted revision view for Braille.'); }
                           // Real ASCII Braille (BRF), Grade 1 / uncontracted (audit 2026-06-13):
@@ -13316,46 +13815,54 @@ function ExportPreviewView(props) {
                             const brf = out.join('\n');
                             return (opts && opts.withMeta) ? { brf, dropped } : brf;
                           };
-const _downloadBRF = (brf) => {
-                            const blob = new Blob([brf], { type: 'application/x-brf' });
-                            downloadBuilderBlob(blob, { extension: 'brf' });
-                          };
-                          // Prefer UEB Grade 2 (contracted) via liblouis when it's available;
-                          // fall back to the shared canonical Grade-1 converter (loaded with the
-                          // same file) on ANY failure so the export is never worse than before.
-                          // 2026-07-05: nothing ever INJECTED liblouis_braille_loader.js, so
-                          // window.AlloBraille could not exist and the UEB path was dead code.
-                          // Lazy-load it on demand via the __alloLoadPlugin injector first; the
-                          // inline _toBRF above is the last-resort fallback if the load fails.
-                          const _ensureBrailleLoader = (window.AlloBraille && typeof window.AlloBraille.toUEB === 'function')
-                            ? Promise.resolve(true)
-                            : (window.__alloLoadPlugin ? window.__alloLoadPlugin('liblouis_braille_loader.js') : Promise.resolve(false));
-                          await Promise.resolve(_ensureBrailleLoader).catch(() => false).then(async () => {
-                            let _g1Dropped = 0, _grade1;
-                            if (window.AlloBraille && typeof window.AlloBraille.toGrade1BRF === 'function') {
-                              const _r = window.AlloBraille.toGrade1BRF(text, { withMeta: true });
-                              _grade1 = _r.brf; _g1Dropped = _r.dropped;
-                            } else { const _r = _toBRF(text, { withMeta: true }); _grade1 = _r.brf; _g1Dropped = _r.dropped; }
-                            const _warnDrop = () => { if (_g1Dropped > 0 && addToast) addToast(_g1Dropped + (" " + builderText("export_preview.ui.character_s_had_no_grade_1", "character(s) had no Grade-1 braille equivalent and were skipped. Try the UEB option or check the source.")), 'info'); };
-                            if (window.AlloBraille && typeof window.AlloBraille.toUEB === 'function') {
-                              addToast(builderText("export_preview.ui.preparing_contracted_braille_ueb_grade_2", "Preparing contracted braille (UEB Grade 2)…"), 'info');
-                              await Promise.resolve(window.AlloBraille.toUEB(text)).then((ueb) => {
-                                if (ueb && ueb.replace(/\s/g, '').length) {
-                                  _downloadBRF(ueb);
-                                  addToast(builderText("export_preview.ui.electronic_braille_ueb_grade_2_downloaded", "Electronic Braille (UEB Grade 2) downloaded"), 'success');
-                                } else {
-                                  _downloadBRF(_grade1); _warnDrop();
-                                  addToast(builderText("export_preview.ui.electronic_braille_grade_1_downloaded", "Electronic Braille (Grade 1) downloaded"), 'success');
-                                }
-                              }).catch(() => {
-                                _downloadBRF(_grade1); _warnDrop();
-                                addToast(builderText("export_preview.ui.electronic_braille_grade_1_downloaded", "Electronic Braille (Grade 1) downloaded"), 'success');
-                              });
-                            } else {
-                              _downloadBRF(_grade1); _warnDrop();
-                              addToast(builderText("export_preview.ui.electronic_braille_brf_downloaded", "Electronic Braille (BRF) downloaded"), 'success');
+                          if (!text) {
+                            addToast && addToast(builderText("export_preview.ui.braille_empty", "This copy has no readable text. Check the selected sections before exporting Braille."), 'error');
+                            return;
+                          }
+                          // A script load or translation may fail offline. A download failure is
+                          // reported by the outer handler and must never start a second download.
+                          if (!window.AlloBraille?.toUEB && window.__alloLoadPlugin) {
+                            try { await window.__alloLoadPlugin('liblouis_braille_loader.js'); } catch (_) {}
+                          }
+                          let ueb = '', untranslated = 0;
+                          if (typeof window.AlloBraille?.toUEB === 'function') {
+                            addToast && addToast(builderText("export_preview.ui.preparing_contracted_braille_ueb_grade_2", "Preparing contracted braille (UEB Grade 2)…"), 'info');
+                            try {
+                              const translated = await window.AlloBraille.toUEB(text);
+                              if (typeof translated === 'string' && translated.trim()) {
+                                const contiguous = translated.replace(/\s/g, '');
+                                untranslated = typeof window.AlloBraille.countUntranslatedUEB === 'function'
+                                  ? window.AlloBraille.countUntranslatedUEB(contiguous)
+                                  : (contiguous.match(/\\x[0-9a-f]{4,6}\/|_\*x[0-9a-f]{4,6}_\//gi) || []).length;
+                                if (!untranslated && !/[^\x20-\x5F\r\n\f]/.test(translated)) ueb = translated;
+                              }
+                            } catch (_) {}
+                          }
+                          let brf = ueb;
+                          let simplified = 0;
+                          if (!ueb) {
+                            const fallback = typeof window.AlloBraille?.toGrade1BRF === 'function'
+                              ? window.AlloBraille.toGrade1BRF(text, { withMeta: true })
+                              : _toBRF(text, { withMeta: true });
+                            if (!fallback || !fallback.brf?.trim() || fallback.dropped !== 0) {
+                              const count = Number(fallback?.dropped) || untranslated || 0;
+                              addToast && addToast(count
+                                ? builderText("export_preview.ui.braille_missing", "Braille export stopped because {count} characters could be lost. Use EPUB or HTML to keep the full text, or use a translator for this language.", { count })
+                                : builderText("export_preview.ui.braille_unavailable", "The translator produced no readable Braille. Use EPUB or HTML and check the document language."), 'error');
+                              return;
                             }
-                          });
+                            brf = fallback.brf;
+                            simplified = (text.normalize('NFD').match(/[A-Za-z][\u0300-\u036f]+/g) || []).length;
+                          }
+                          const blob = new Blob([brf], { type: 'application/x-brf' });
+                          downloadBuilderBlob(blob, { extension: 'brf', title: _brfTitle, suffix: simplified ? '-REVIEW' : '' });
+                          if (simplified) {
+                            addToast && addToast(builderText("export_preview.ui.braille_simplified", "Grade 1 Braille replaced {count} accented letters with base letters. Check the review file with a transcriber before sharing.", { count: simplified }), 'info');
+                          } else {
+                            addToast && addToast(ueb
+                              ? builderText("export_preview.ui.braille_ueb_requested", "Requested a UEB Grade 2 Braille download.")
+                              : builderText("export_preview.ui.braille_grade1_requested", "Requested an uncontracted Grade 1 Braille download."), 'success');
+                          }
                           } catch (error) { addToast && addToast((builderText("export_preview.ui.braille_export_failed", "Braille export failed:") + " ") + (error?.message || builderText("export_preview.ui.unknown_error", "unknown error")), 'error'); }
                           finally { finishAlternativeExport(); }
                         }} className="w-full text-start px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg disabled:opacity-50">{altExportBusy === 'brf' ? builderText("export_preview.ui.building_braille", "Building Braille...") : builderText("export_preview.ui.electronic_braille_brf", "⠿ Electronic Braille (.brf)")}</button>
@@ -14190,7 +14697,7 @@ const _downloadBRF = (brf) => {
                   <div className="text-xs font-bold text-slate-600 uppercase mb-1.5">{builderText("export_preview.ui.options", "Options")}</div>
                   <div className="space-y-1">
                     <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5">
-                      <input type="checkbox" checked={exportConfig.includeTeacherKey} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, includeTeacherKey: e.target.checked }))} className="rounded" />{builderText("export_preview.ui.teacher_answer_key", "📎 Teacher Answer Key")}</label>
+                      <input type="checkbox" disabled={!!exportConfig.assessmentMode} checked={!exportConfig.assessmentMode && !!exportConfig.includeTeacherKey} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, includeTeacherKey: e.target.checked }))} className="rounded" />{builderText("export_preview.ui.teacher_answer_key", "📎 Teacher Answer Key")}</label>
                     {exportPreviewMode === 'html' && exportConfig.includeTeacherKey && exportConfig.assessmentMode !== true && (
                       <div className="ms-5 rounded-lg border border-emerald-200 bg-emerald-50 p-2">
                         <label className="flex items-start gap-2 text-xs font-semibold text-emerald-950 cursor-pointer">
@@ -14202,7 +14709,7 @@ const _downloadBRF = (brf) => {
                       </div>
                     )}
                     <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5">
-                      <input type="checkbox" checked={exportConfig.includeStudentResponses} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, includeStudentResponses: e.target.checked }))} className="rounded" />{builderText("export_preview.ui.student_responses", "📝 Student Responses")}</label>
+                      <input type="checkbox" disabled={!!exportConfig.assessmentMode} checked={!exportConfig.assessmentMode && !!exportConfig.includeStudentResponses} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, includeStudentResponses: e.target.checked }))} className="rounded" />{builderText("export_preview.ui.student_responses", "📝 Student Responses")}</label>
                     {exportPreviewMode === 'html' && (
                     <details open={!!exportConfig.dueAt} className="mt-1.5 rounded-lg border border-indigo-200 bg-indigo-50/70 px-2 py-1.5">
                       <summary className="cursor-pointer text-xs font-bold text-indigo-900">{builderText("export_preview.ui.assignment_due_date_and_time_optional", "Assignment due date and time (optional)")}</summary>
@@ -15681,7 +16188,7 @@ const _downloadBRF = (brf) => {
                             <button type="button" onClick={() => setInteractivePreviewMode(true)} aria-pressed={interactivePreviewMode} className={`min-h-9 rounded px-2.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${interactivePreviewMode ? 'bg-emerald-700 text-white' : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-700'}`} title={t("export_preview.test_interactive_mode_title") || "Test interactive elements like quizzes and audio"}>{builderText("export_preview.ui.test_interactive", "▶️ Test Interactive")}</button>
                           </div>
                         )}
-                        {exportConfig?.includeTeacherKey === true && (
+                        {exportConfig?.includeTeacherKey === true && !exportConfig?.assessmentMode && exportConfig?.audience !== 'student' && (
                           <div className="flex items-center gap-0.5 rounded border border-slate-300 bg-white p-0.5" role="group" aria-label={t("export_preview.audience_filter_label") || "Preview audience filter"}>
                             {[['all', 'All'], ['student', 'Student Copy'], ['teacher', 'Teacher Key']].map(([filterVal, filterLabel]) => (
                               <button key={filterVal} type="button" onClick={() => setBuilderViewFilter(filterVal)} aria-pressed={builderViewFilter === filterVal} className={`min-h-9 rounded px-2.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${builderViewFilter === filterVal ? 'bg-slate-800 text-white' : 'text-slate-700 hover:bg-slate-100'}`}>{filterLabel}</button>

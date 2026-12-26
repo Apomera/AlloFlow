@@ -90,7 +90,7 @@ const EXPECTED_MARKERS = [
   // 775f99c43e replaced the command strip with per-section guides; Tonight leads with its observing plan.
   { id: 'astronomy', file: 'stem_tool_astronomy.js', marker: 'data-astronomy-tonight=', label: 'Astronomy tonight observing plan' },
   { id: 'geologyExplorer', file: 'stem_tool_geologyexplorer.js', marker: 'data-geology-command', label: 'Geology field investigation command' },
-  { id: 'rockCycle', file: 'stem_tool_rocks.js', marker: 'data-rockcycle-command', label: 'Rock Cycle Earth systems command' },
+  { id: 'rockCycle', file: 'stem_tool_rocks.js', marker: 'data-rc-redirect-go', label: 'Rock Cycle opens the journey in Rocks & Minerals' },
   { id: 'aquarium', file: 'stem_tool_aquarium.js', marker: 'data-aquarium-focus-panel', label: 'Aquarium mission panel' },
   { id: 'moonMission', file: 'stem_tool_moonmission.js', marker: 'data-moonmission-control', label: 'Moon Mission control panel' },
   { id: 'solarSystem', file: 'stem_tool_solarsystem.js', marker: 'data-solarsystem-command-center', label: 'Solar System command center' },
@@ -334,6 +334,7 @@ window.AlloStemTheme = {
 window.StemLab = {
   _registry: {},
   _order: [],
+  isRegistered: function (id) { return !!this._registry[id]; },
   registerTool: function (id, config) {
     config = config || {};
     config.id = id;

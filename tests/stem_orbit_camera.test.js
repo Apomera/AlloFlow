@@ -54,10 +54,49 @@ async function viewer(camera) {
     frames.delete(entry[0]);
     entry[1](1000);
   }
-  return { api, push, build, frames, get state() { return state; } };
+  return { api, push, build, frames, host, get state() { return state; } };
 }
 
 describe('shared orbit viewer optional camera', () => {
+  it('waits for geometry before running the camera, then wakes on a model push', async () => {
+    const camera = vi.fn();
+    const v = await viewer(camera);
+    const [id, frame] = v.frames.entries().next().value;
+    v.frames.delete(id);
+    frame(0);
+    expect(camera).not.toHaveBeenCalled();
+    expect(v.frames.size).toBe(0);
+    v.push({ sig: '' });
+    expect(v.build).toHaveBeenCalledOnce();
+    expect(camera).toHaveBeenCalledOnce();
+    expect(v.state.renderer.render).toHaveBeenCalledOnce();
+    v.api.dispose();
+  });
+
+  it('keeps a model pushed before a same-commit ref replacement, but releases it on unmount', async () => {
+    const v = await viewer();
+    v.push();
+    const next = { sig: 'bridge', static: true, span: 30 };
+    v.api.push(next);
+    v.api.attach(null);
+    v.api.attach({ ...v.host });
+    await Promise.resolve();
+    const [id, frame] = v.frames.entries().next().value;
+    v.frames.delete(id);
+    frame(1000);
+    expect(v.build).toHaveBeenCalledTimes(2);
+    expect(v.state.data).toBe(next);
+    expect(v.state.renderer.render).toHaveBeenCalledOnce();
+    v.api.push({ sig: 'discard', static: true });
+    v.api.attach(null);
+    await Promise.resolve();
+    v.api.attach(v.host);
+    await Promise.resolve();
+    for (const cb of v.frames.values()) cb(2000);
+    expect(v.build).toHaveBeenCalledTimes(2);
+    v.api.dispose();
+  });
+
   it('keeps orbit behavior unchanged when no override is configured', async () => {
     const v = await viewer();
     v.push();

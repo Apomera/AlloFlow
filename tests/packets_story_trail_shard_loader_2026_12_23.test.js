@@ -82,7 +82,7 @@ describe('Story Trail shard loader & R2 dry-run tooling', () => {
     });
     const host = dom.window.document.getElementById('host');
     const ctrl = engine.mountStoryTrail(host, {
-      initialConfig: { subject: 'phonics', title: 'Digraphs', words: ['ship', 'chip', 'chin', 'shin'], seed: 'listen-first-1' },
+      initialConfig: { subject: 'phonics', title: 'Digraphs', words: ['ship', 'chip', 'chin', 'shin'], seed: 'listen-first-7', story: 'tessa', route: 'brook-crates' },
       defaultUdl: { sound: true },
     });
     host.querySelector('[data-st-action="start-trail"]').click();

@@ -1374,6 +1374,28 @@ window.StemLab = window.StemLab || {
       // The X/Y entry boxes are also the grid's keyboard cursor.
       var coordinateInputX = Number.isFinite(Number(_cg.coordinateInputX)) ? clampV(_cg.coordinateInputX) : clampV(0);
       var coordinateInputY = Number.isFinite(Number(_cg.coordinateInputY)) ? clampV(_cg.coordinateInputY) : clampV(0);
+      // Number inputs report an empty value while the user is typing a minus sign.
+      // Keep that draft local so the numeric keyboard cursor never becomes NaN.
+      var emptyAxis = React.useState(null);
+      function coordinateField(key, current) {
+        return h('input', {
+          type: 'number', min: viewRange.min, max: viewRange.max, step: 1,
+          value: emptyAxis[0] === key ? '' : current,
+          'aria-describedby': 'coordgrid-coordinate-entry-help',
+          onChange: function(e) {
+            var raw = e.target.value;
+            emptyAxis[1](raw === '' ? key : null);
+            if (raw !== '' && Number.isFinite(Number(raw))) {
+              var patch = {};
+              patch[key] = clampV(raw);
+              updCG(patch);
+            }
+          },
+          onBlur: function() { emptyAxis[1](null); },
+          style: Object.assign({}, inputStyle, { width: '100%' }),
+          className: 'min-h-11 rounded-lg px-3 py-2 text-base'
+        });
+      }
       // Once a checker has shown an item's answer, the item is locked: no more credit.
       // Keyed by the item in tool state, not in the feedback (a grid click clears that).
       var revealedItems = _cg.revealedItems;
@@ -5697,13 +5719,13 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'flex flex-wrap items-end gap-2' },
               h('label', { className: 'flex min-w-24 flex-1 flex-col gap-1 text-xs font-bold', style: { color: GP.ink } },
                 t('stem.coordgrid.x_coordinate', 'X coordinate'),
-                h('input', { type: 'number', min: viewRange.min, max: viewRange.max, step: 1, value: coordinateInputX, 'aria-describedby': 'coordgrid-coordinate-entry-help', onChange: function(e) { var value = parseInt(e.target.value, 10); if (Number.isFinite(value)) updCG({ coordinateInputX: clampV(value) }); }, style: Object.assign({}, inputStyle, { width: '100%' }), className: 'min-h-11 rounded-lg px-3 py-2 text-base' })
+                coordinateField('coordinateInputX', coordinateInputX)
               ),
               h('label', { className: 'flex min-w-24 flex-1 flex-col gap-1 text-xs font-bold', style: { color: GP.ink } },
                 t('stem.coordgrid.y_coordinate', 'Y coordinate'),
-                h('input', { type: 'number', min: viewRange.min, max: viewRange.max, step: 1, value: coordinateInputY, 'aria-describedby': 'coordgrid-coordinate-entry-help', onChange: function(e) { var value = parseInt(e.target.value, 10); if (Number.isFinite(value)) updCG({ coordinateInputY: clampV(value) }); }, style: Object.assign({}, inputStyle, { width: '100%' }), className: 'min-h-11 rounded-lg px-3 py-2 text-base' })
+                coordinateField('coordinateInputY', coordinateInputY)
               ),
-              h('button', { type: 'button', onClick: function() { processGridCoordinate(coordinateInputX, coordinateInputY); }, className: 'min-h-11 rounded-lg bg-cyan-700 px-4 py-2 text-sm font-bold text-white hover:bg-cyan-800' },
+              h('button', { type: 'button', disabled: emptyAxis[0] !== null, onClick: function() { processGridCoordinate(coordinateInputX, coordinateInputY); }, className: 'min-h-11 rounded-lg bg-cyan-700 px-4 py-2 text-sm font-bold text-white hover:bg-cyan-800' },
                 (taskType === 'reflect' || taskType === 'translate') ? t('stem.coordgrid.use_as_prediction', 'Use as my prediction') : connectMode ? t('stem.coordgrid.select_coordinate', 'Select coordinate') : t('stem.coordgrid.toggle_coordinate', 'Plot or remove point'))
             )
           ),
@@ -5844,7 +5866,7 @@ window.StemLab = window.StemLab || {
           ),
 
           // Stats
-          h('div', { className: 'grid grid-cols-3 gap-3' },
+          h('div', { className: 'grid gap-3', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 8rem), 1fr))', overflowWrap: 'anywhere' } },
             h('div', { className: 'rounded-xl p-3 text-center', style: { background: GP.card, border: '1px solid ' + GP.cardBorder, color: GP.ink } },
               h('div', { className: 'text-xs font-bold uppercase mb-1', style: { color: GP.muted } }, t('stem.coordgrid.points', 'Points')),
               h('div', { className: 'text-2xl font-bold', style: { color: GP.accent } }, gridPoints.length)
@@ -5921,7 +5943,7 @@ window.StemLab = window.StemLab || {
             bestStreak > 0 && h('span', { className: 'text-[0.6875rem]', style: { color: GP.muted } }, fill(t('stem.coordgrid.best_streak', 'Best: {n}'), { n: bestStreak })),
             h('span', { className: 'text-xs font-bold', style: { color: isContrast || isDark ? '#86efac' : '#047857' } }, fill(t('stem.coordgrid.score_of', '{c} of {n} correct'), { c: exploreScore.correct, n: exploreScore.total })),
             h('button', { type: 'button', onClick: function() {
-                var snap = { id: 'snap-' + Date.now(), tool: 'coordinate', label: fill(t('stem.coordgrid.snap_label', 'Grid: {n} points'), { n: gridPoints.length }), data: { points: gridPoints.slice(), lines: gridLines.slice() }, timestamp: Date.now() };
+                var snap = { id: 'snap-' + Date.now(), tool: 'coordinate', label: fill(t('stem.coordgrid.snap_label', 'Grid: {n} points'), { n: gridPoints.length }), data: { points: gridPoints.slice(), lines: gridLines.slice(), q1View: q1View }, timestamp: Date.now() };
                 if (typeof setToolSnapshots === 'function') setToolSnapshots(function(prev) { return (prev || []).concat([snap]); });
                 sfxClick();
                 addToast('\uD83D\uDCF8 ' + t('stem.coordgrid.snap_saved', 'Snapshot saved.'), 'success');

@@ -6842,6 +6842,50 @@ function createEducatorHubDialogAdapter(spec = {}) {
     const raw = getState() || {};
     return { isOpen: !!raw.isOpen, isTeacherOnly: !!raw.isTeacherOnly };
   };
+  // Keep existing spoken aliases, but route them through the actual hub when
+  // mounted. The dialog owns role filtering, recent tools and batch handling.
+  const cardIds = {
+    exportPreview: 'document', communityCatalog: 'community-catalog', symbolStudio: 'symbol-studio',
+    alloStudio: 'page-designer', videoStudio: 'video-studio', accessibilityLab: 'accessibility-lab',
+    whiteboard: 'whiteboard', mindMap: 'throughline', classAnalytics: 'assessment-center',
+    dynamicAssessment: 'dynamic-assessment', behaviorLens: 'behavior-lens', reportWriter: 'report-writer',
+    shareCollect: 'polls-signups', researchSuite: 'research-suite', adminHub: 'leadership-hub',
+    communicationsStudio: 'communications-studio',
+  };
+  const sharedActions = new Set([
+    'view-browse', 'view-routines', 'view-personal', 'routine-access', 'routine-visual',
+    'tool-lesson', 'tool-lumen', 'tool-document', 'tool-whiteboard', 'tool-page-designer',
+    'tool-video-studio', 'tool-symbol-studio', 'tool-allosheet', 'tool-pdf-accessibility',
+    'tool-accessibility-lab', 'tool-community-catalog',
+  ]);
+  const aliases = {
+    'view-browse': ['browse tools', 'explorar herramientas'],
+    'view-routines': ['guided routines', 'routines', 'rutinas guiadas', 'rutinas'],
+    'view-personal': ['my tools', 'mis herramientas'],
+    'routine-check': ['exit ticket', 'boleto de salida'],
+    'new-ticket': ['new exit ticket', 'nuevo boleto de salida'],
+    'tool-directions': ['lesson directions', 'instrucciones de la leccion'],
+    'tool-teaching-workspace': ['teaching workspace', 'espacio de ensenanza'],
+    'tool-teacher-dashboard': ['teacher dashboard', 'panel docente'],
+    'tool-family-bridge': ['family bridge', 'puente familiar'],
+  };
+  const phrase = raw => fold(raw).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+  const mountedHub = st => {
+    if (!st.isOpen || typeof document === 'undefined') return null;
+    const dialog = document.getElementById('educator-hub-dialog');
+    const hub = dialog && dialog.__alloEducatorTools;
+    if (!hub) return null;
+    if (dialog.closest('[inert],[aria-hidden="true"],[hidden]')) return { blocked: true, actions: [] };
+    return { close: hub.close, actions: hub.actions.filter(a => st.isTeacherOnly || sharedActions.has(a.id)) };
+  };
+  const spokenExamples = (hub, es) => {
+    if (hub.blocked) return [];
+    const examples = es ? ['listar herramientas', 'rutinas guiadas', 'mis herramientas', 'cerrar']
+      : ['list tools', 'guided routines', 'my tools', 'close'];
+    if (hub.actions.some(a => a.id === 'new-ticket')) examples.unshift(es ? 'nuevo boleto de salida' : 'open a new exit ticket');
+    else if (hub.actions.some(a => a.id === 'routine-check')) examples.unshift(es ? 'boleto de salida' : 'exit ticket');
+    return examples;
+  };
   return createLearnerCommandAdapter({
     id: spec.id || 'educator-hub-dialog',
     priority: Number.isFinite(Number(spec.priority)) ? Number(spec.priority) : 115,
@@ -6856,6 +6900,8 @@ function createEducatorHubDialogAdapter(spec = {}) {
     ],
     help: (ctx) => {
       const st = stateOf();
+      const hub = mountedHub(st);
+      if (hub) return spokenExamples(hub, _isSpanishUi(ctx));
       if (_isSpanishUi(ctx)) {
         return st.isTeacherOnly
           ? ['listar herramientas', 'analítica de clase', 'laboratorio de accesibilidad', 'catálogo comunitario', 'cerrar']
@@ -6868,6 +6914,18 @@ function createEducatorHubDialogAdapter(spec = {}) {
     parse: (value) => {
       const raw = String(value || '').trim().slice(0, 220);
       const text = fold(raw).toLowerCase().replace(/[^a-z0-9\s'-]/g, ' ').replace(/\s+/g, ' ').trim();
+      const hub = mountedHub(stateOf());
+      if (hub && !hub.blocked) {
+        const spoken = phrase(raw);
+        const name = spoken.replace(/^(?:open |launch |start |show |go to |abrir |mostrar )(?:a |an |the |el |la )?/, '');
+        const matches = name && hub.actions.filter(a => {
+          const label = phrase(a.label);
+          return label === spoken || label === name || aliases[a.id]?.includes(name);
+        });
+        if (matches && matches.length === 1) {
+          return { commandId: 'educator_hub_open_tool', params: { tool: matches[0].id }, confidence: 1 };
+        }
+      }
       if (!text) return null;
       if (/^(?:where am i|describe(?: (?:this|the))? (?:screen|dialog|educator hub|hub)|list(?: (?:all|available))? (?:tools|studios)|listar herramientas|donde estoy)$/.test(text)) {
         return { commandId: 'educator_hub_describe', confidence: 1 };
@@ -6887,6 +6945,19 @@ function createEducatorHubDialogAdapter(spec = {}) {
       const st = stateOf();
       const es = _isSpanishUi(ctx);
       const visible = TOOLS.filter((item) => !item.teacherOnly || st.isTeacherOnly);
+      const hub = mountedHub(st);
+      const unavailable = { ok: false, narration: es ? 'Esa herramienta no está disponible.' : 'That tool is not available.' };
+      if (!st.isOpen || hub?.blocked) return unavailable;
+      if (hub && commandId === 'educator_hub_list_actions') {
+        return { ok: true, narration: (es ? 'Puedes decir ' : 'You can say ') + spokenExamples(hub, es).join(', ') + '.' };
+      }
+      if (hub && commandId === 'educator_hub_describe') {
+        const tools = hub.actions.filter(a => a.id.startsWith('tool-'));
+        const names = tools.slice(0, 5).map(a => a.label).join(', ');
+        return { ok: true, narration: es
+          ? 'Hay ' + tools.length + ' herramientas disponibles, como ' + names + '. Di el nombre de una herramienta, rutinas guiadas, mis herramientas o cerrar.'
+          : 'Educator Tools has ' + tools.length + ' tools, including ' + names + '. Say a tool name, guided routines, my tools or close.' };
+      }
       if (commandId === 'educator_hub_describe') {
         const names = visible.slice(0, 7).map((item) => es ? item.es : item.en).join(', ');
         return {
@@ -6902,7 +6973,17 @@ function createEducatorHubDialogAdapter(spec = {}) {
         return { ok: true, narration: (es ? 'Puedes decir: ' : 'You can say: ') + items.join(', ') + '.' };
       }
       if (commandId === 'educator_hub_open_tool') {
-        const target = TOOLS.find((item) => item.id === String(params && params.tool || ''));
+        const id = String(params && params.tool || '');
+        // Look up the action again after recognition. A role, dialog or
+        // selected routine may have changed while the command was pending.
+        if (hub && id !== 'stemLab') {
+          const key = Object.prototype.hasOwnProperty.call(cardIds, id) ? 'tool-' + cardIds[id] : id;
+          const action = hub.actions.find(a => a.id === key);
+          if (!action || action.run() === false) return unavailable;
+          if (key === 'new-ticket') return { ok: true, narration: es ? 'Abriendo un nuevo boleto de salida.' : 'Opening a new exit ticket.' };
+          return { ok: true, narration: (es ? 'Abriendo ' : 'Opening ') + action.label + '.' };
+        }
+        const target = TOOLS.find((item) => item.id === id);
         if (!target) return { ok: false, narration: es ? 'Esa herramienta no está disponible.' : 'That tool is not available.' };
         if (target.teacherOnly && !st.isTeacherOnly) {
           return {
@@ -6916,7 +6997,8 @@ function createEducatorHubDialogAdapter(spec = {}) {
         return { ok: true, narration: es ? `Abriendo ${target.es}.` : `Opening ${target.en}.` };
       }
       if (commandId === 'educator_hub_close') {
-        invoke('close', {});
+        if (hub) hub.close();
+        else invoke('close', {});
         return { ok: true, narration: es ? 'Centro para Educadores cerrado.' : 'Closed Educator Hub.' };
       }
       return { ok: false, narration: 'That Educator Hub action is not available.' };

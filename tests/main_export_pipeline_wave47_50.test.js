@@ -430,7 +430,7 @@ describe('Wave 48 — Builder H5P preflight parity and Google Forms quiz convers
     });
     expect(keyCheckedItems[2].type).toBe('paragraph');
     expect(keyCheckedItems[2].points).toBe(0);
-    expect(keyCheckedItems[2].help).toContain('Closing stomata');
+    expect(keyCheckedItems[2].help || '').not.toContain('Closing stomata');
     expect(keyCheckedItems[3]).toMatchObject({ type: 'short', answer: 'Chloroplast', points: 1 });
   });
 });

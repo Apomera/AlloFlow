@@ -495,7 +495,7 @@ function ResourceClarityFooter({
     }, idx + 1, "."), itemTitle), itemType && /*#__PURE__*/React.createElement("span", {
       className: 'shrink-0 rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wide ' + (isCurrent ? 'bg-indigo-700 text-white' : 'bg-slate-200/80 text-slate-700')
     }, itemType));
-  }))) : /*#__PURE__*/React.createElement("span", {
+  }))) : (!hideNavButtons || sync || !teacher || list.length > 1) && /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-semibold text-slate-700 whitespace-nowrap"
   }, text('resource_nav.counter', 'Resource {current} of {total}', {
     current: index >= 0 ? index + 1 : '—',

@@ -169,6 +169,24 @@ describe('pinned row: three notices, none laid over the task', () => {
     expect(notice.classList.contains('ws-stu-banner')).toBe(true);
     expect(notice.querySelector('button')).toBeTruthy();
   });
+  it('leaves failed sound recovery available to a keyboard user and restores focus after another failure', async () => {
+    await mount();
+    await tick(1600);
+    const retry = () => q('[data-ws-audio-notice] button');
+    expect(retry()).toBeTruthy();
+    expect(q('[data-ws-task-area]').getAttribute('aria-label')).toMatch(/Counting/i);
+    retry().focus();
+    await tick(16000);
+    expect(retry()).toBeTruthy();
+    expect(document.activeElement).toBe(retry());
+    const progress = q('[data-ws-student-progress]')?.outerHTML;
+    await act(async () => retry().click());
+    await tick(1200);
+    expect(retry()).toBeTruthy();
+    expect(document.activeElement).toBe(retry());
+    expect(q('[data-ws-student-progress]')?.outerHTML).toBe(progress);
+    expect(q('[data-ws-feedback]')).toBeNull();
+  });
   it('no rule takes a notice out of flow, at any width', () => {
     const rows = sheet().split('\n').filter((line) => /ws-stu-feedback|ws-stu-banner/.test(line));
     expect(rows.length).toBeGreaterThan(4);

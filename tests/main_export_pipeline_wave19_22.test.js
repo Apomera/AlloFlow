@@ -511,7 +511,9 @@ describe('Wave 20 · Unified Chrome Stripping Across DOCX/ODT/DAISY, Read-Along,
         'exportPreviewRef', 'exportConfig', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
         'runBuilderPreflight', '_builderFinalizeDocumentForExport', '_builderStripEditorBreakMetadata',
         '_builderFetchExportImage', 'downloadBuilderBlob', 'addToast', 'Blob', 'window', 'document', 'XMLSerializer', 't',
-        builderTextScopeFrom(exportPreviewSrc) + 'return (' + cb.code + ');'
+        builderTextScopeFrom(exportPreviewSrc) +
+          exportPreviewSrc.slice(exportPreviewSrc.indexOf('function _builderSyncLiveFormState('), exportPreviewSrc.indexOf('function _builderRefreshFinalDocumentFields(')) +
+          'return (' + cb.code + ');'
       )(
         { current: { contentDocument: doc } },
         { includeTeacherKey: false },
@@ -560,7 +562,7 @@ describe('Wave 20 · Unified Chrome Stripping Across DOCX/ODT/DAISY, Read-Along,
     expect(odtXml).toMatch(/☐\s+Choice Beta/);
     expect(dtbookXml).toMatch(/☑\s+Goal One Checked/);
     expect(txt).toMatch(/\[x\]\s+Goal One Checked/);
-    expect(txt).toMatch(/\[ \]\s+Choice Beta/);
+    expect(txt).toMatch(/\( \)\s+Choice Beta/);
     expect(builderBrf.length).toBeGreaterThan(10);
 
     // MO bodyHtml must stay XML-well-formed even with void <input> checkboxes/radios

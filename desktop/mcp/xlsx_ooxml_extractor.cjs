@@ -12,8 +12,9 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
   const maxEntries = Number.isFinite(o.maxEntries) ? o.maxEntries : 512;
   const maxEntryBytes = Number.isFinite(o.maxEntryBytes) ? o.maxEntryBytes : 25 * 1024 * 1024;
   const maxTotalExpandedBytes = Number.isFinite(o.maxTotalExpandedBytes) ? o.maxTotalExpandedBytes : 64 * 1024 * 1024;
-  const maxRowsPerSheet = Number.isFinite(o.maxRowsPerSheet) ? o.maxRowsPerSheet : 500;
-  const maxColsPerSheet = Number.isFinite(o.maxColsPerSheet) ? o.maxColsPerSheet : 100;
+  const maxRowsPerSheet = Number.isSafeInteger(o.maxRowsPerSheet) && o.maxRowsPerSheet > 0 ? o.maxRowsPerSheet : 500;
+  const maxColsPerSheet = Number.isSafeInteger(o.maxColsPerSheet) && o.maxColsPerSheet > 0 ? o.maxColsPerSheet : 100;
+  const includeHiddenSheets = o.includeHiddenSheets === true;
 
   let buf;
   if (Buffer.isBuffer(input)) buf = input;
@@ -143,6 +144,34 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
     const letters = m[1].toUpperCase();
     for (let i = 0; i < letters.length; i++) col = col * 26 + (letters.charCodeAt(i) - 64);
     return { r: parseInt(m[2], 10) - 1, c: col - 1 };
+  };
+
+  const encodeCellRef = (r, c) => {
+    let n = c + 1;
+    let letters = '';
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      letters = String.fromCharCode(65 + rem) + letters;
+      n = Math.floor((n - 1) / 26);
+    }
+    return `${letters}${r + 1}`;
+  };
+
+  const parseSheetRels = (sheetTarget) => {
+    const map = new Map();
+    const slash = sheetTarget.lastIndexOf('/');
+    const dir = slash >= 0 ? sheetTarget.slice(0, slash) : '';
+    const file = slash >= 0 ? sheetTarget.slice(slash + 1) : sheetTarget;
+    const relsPath = dir ? `${dir}/_rels/${file}.rels` : `_rels/${file}.rels`;
+    const xml = readEntryUtf8(relsPath);
+    if (!xml) return map;
+    const relRe = /<(?:\w+:)?Relationship\s([^>]*?)\/?>/g;
+    let rm;
+    while ((rm = relRe.exec(xml)) !== null) {
+      const a = parseAttrs(rm[1]);
+      if (a.Id && a.Target) map.set(a.Id, a.Target.trim());
+    }
+    return map;
   };
 
   const extractConcatT = (inner) => {
@@ -298,25 +327,37 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
     return { text: n < 0 ? `-${absFormatted}` : absFormatted, isTemporal: false };
   };
 
-  // Parse sheets list
+  // Parse sheets list (skipping hidden / veryHidden worksheets unless opted in)
   const sheetSpecs = [];
+  let skippedHiddenSheets = 0;
+  let rawSheetIdx = 0;
   const sheetRe = /<(?:\w+:)?sheet\s([^>]*?)\/?>/g;
   let shm;
   while ((shm = sheetRe.exec(workbookXml)) !== null) {
     const a = parseAttrs(shm[1]);
     if (!a.name) continue;
+    rawSheetIdx++;
+    const state = String(a.state || '').trim().toLowerCase();
+    if (!includeHiddenSheets && (state === 'hidden' || state === 'veryhidden')) {
+      skippedHiddenSheets++;
+      continue;
+    }
     const rid = a['r:id'] || a.id || '';
-    const target = relsMap.get(rid) || `xl/worksheets/sheet${sheetSpecs.length + 1}.xml`;
+    const target = relsMap.get(rid) || `xl/worksheets/sheet${rawSheetIdx}.xml`;
     if (entries.has(target)) sheetSpecs.push({ name: a.name, target });
   }
-  if (!sheetSpecs.length) throw new Error('xlsx_no_worksheets_found');
+  if (!sheetSpecs.length && !skippedHiddenSheets) throw new Error('xlsx_no_worksheets_found');
 
   const baseTitle = String(o.fileName || 'Workbook').replace(/\.(xlsx|xlsm)$/i, '');
   const sectionHtmlParts = [];
-  const plainTextParts = [`# ${baseTitle}`];
+  const plainTextParts = [];
+  const documentParts = [];
+  const tableGrids = [];
   let totalRows = 0;
   let totalMergedCells = 0;
   let totalTruncatedRows = 0;
+  let totalTruncatedColumns = 0;
+  let totalTruncatedLinks = 0;
   let tableCount = 0;
 
   for (let sIdx = 0; sIdx < sheetSpecs.length; sIdx++) {
@@ -324,8 +365,41 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
     const sheetXml = readEntryUtf8(spec.target);
     if (!sheetXml) continue;
 
-    // Merged cell ranges
-    const merges = [];
+    // Parse worksheet hyperlinks & their relationship targets
+    const sheetRels = parseSheetRels(spec.target);
+    const cellRawLinks = new Map();
+    const hlRe = /<(?:\w+:)?hyperlink\s([^>]*?)\/?>/g;
+    let hlm;
+    while ((hlm = hlRe.exec(sheetXml)) !== null) {
+      const a = parseAttrs(hlm[1]);
+      const rid = a['r:id'] || a.id || '';
+      const target = (rid ? sheetRels.get(rid) : '') || '';
+      if (!target || !a.ref) continue;
+      const parts = a.ref.split(':');
+      const p1 = parseCellRef(parts[0]);
+      const p2 = parts[1] ? parseCellRef(parts[1]) : p1;
+      if (!p1 || !p2) continue;
+      const r1 = Math.min(p1.r, p2.r), r2 = Math.max(p1.r, p2.r);
+      const c1 = Math.min(p1.c, p2.c), c2 = Math.max(p1.c, p2.c);
+      if ((r2 - r1 + 1) * (c2 - c1 + 1) > 5000) continue;
+      for (let rr = r1; rr <= r2; rr++) {
+        for (let cc = c1; cc <= c2; cc++) cellRawLinks.set(`${rr}:${cc}`, target);
+      }
+    }
+
+    // Parse optional <dimension ref="..."/> for rangeStartCol (matches SheetJS !ref behavior)
+    let rangeStartCol = 0;
+    const dimMatch = /<(?:\w+:)?dimension\s([^>]*?)\/?>/.exec(sheetXml);
+    if (dimMatch) {
+      const dimAttrs = parseAttrs(dimMatch[1]);
+      if (dimAttrs.ref) {
+        const dimStart = parseCellRef(dimAttrs.ref.split(':')[0]);
+        if (dimStart && dimStart.c >= 0) rangeStartCol = dimStart.c;
+      }
+    }
+
+    // Parse raw merged cell ranges (compacted after populated-row selection)
+    const rawMerges = [];
     const mergeRe = /<(?:\w+:)?mergeCell\s([^>]*?)\/?>/g;
     let mm;
     while ((mm = mergeRe.exec(sheetXml)) !== null) {
@@ -335,29 +409,18 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
       const p1 = parseCellRef(startRef);
       const p2 = parseCellRef(endRef);
       if (!p1 || !p2) continue;
-      const r1 = Math.min(p1.r, p2.r);
-      const c1 = Math.min(p1.c, p2.c);
-      const r2 = Math.max(p1.r, p2.r);
-      const c2 = Math.max(p1.c, p2.c);
-      if (r1 >= maxRowsPerSheet || c1 >= maxColsPerSheet) continue;
-      merges.push({ r1, c1, r2: Math.min(r2, maxRowsPerSheet - 1), c2: Math.min(c2, maxColsPerSheet - 1) });
-    }
-    totalMergedCells += merges.length;
-    const mergeAnchor = new Map();
-    const covered = new Set();
-    for (const m of merges) {
-      mergeAnchor.set(`${m.r1}:${m.c1}`, { rowspan: m.r2 - m.r1 + 1, colspan: m.c2 - m.c1 + 1 });
-      for (let rr = m.r1; rr <= m.r2; rr++) {
-        for (let cc = m.c1; cc <= m.c2; cc++) {
-          if (rr !== m.r1 || cc !== m.c1) covered.add(`${rr}:${cc}`);
-        }
-      }
+      rawMerges.push({
+        r1: Math.min(p1.r, p2.r),
+        c1: Math.min(p1.c, p2.c),
+        r2: Math.max(p1.r, p2.r),
+        c2: Math.max(p1.c, p2.c),
+      });
     }
 
-    // Sheet rows & cells
-    const grid = new Map();
-    let maxR = -1;
-    let maxC = -1;
+    // Parse populated rows & cells (count populated rows, measure column boundary from column A)
+    const rowsByOrig = new Map();
+    const omittedCols = new Set();
+    const visitedLinkKeys = new Set();
     let rawRowCount = 0;
     const rowRe = /<(?:\w+:)?row\s([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g;
     let rm;
@@ -365,17 +428,14 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
       rawRowCount++;
       const rAttrs = parseAttrs(rm[1]);
       const rNum = rAttrs.r ? parseInt(rAttrs.r, 10) - 1 : rawRowCount - 1;
-      if (rNum < 0 || rNum >= maxRowsPerSheet) {
-        if (rNum >= maxRowsPerSheet) totalTruncatedRows++;
-        continue;
-      }
+      if (rNum < 0) continue;
       const rowBody = rm[2] || '';
       const cellRe = /<(?:\w+:)?c\s([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g;
       let cm;
       while ((cm = cellRe.exec(rowBody)) !== null) {
         const cAttrs = parseAttrs(cm[1]);
         const pos = parseCellRef(cAttrs.r);
-        if (!pos || pos.c >= maxColsPerSheet) continue;
+        if (!pos) continue;
         const cellBody = cm[2] || '';
         const type = cAttrs.t || '';
         const styleIdx = cAttrs.s !== undefined ? parseInt(cAttrs.s, 10) : -1;
@@ -406,18 +466,102 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
             }
           }
         }
-        if (!grid.has(pos.r)) grid.set(pos.r, new Map());
-        grid.get(pos.r).set(pos.c, { text: String(value || '').trim(), isNumeric });
-        if (pos.r > maxR) maxR = pos.r;
-        if (pos.c > maxC) maxC = pos.c;
+        const trimmed = String(value || '').trim();
+        const linkKey = `${pos.r}:${pos.c}`;
+        const rawHref = cellRawLinks.get(linkKey) || '';
+        if (rawHref) visitedLinkKeys.add(linkKey);
+        if (!trimmed && !rawHref) continue;
+        if (pos.c < rangeStartCol || pos.c >= maxColsPerSheet) {
+          omittedCols.add(pos.c);
+          if (rawHref) totalTruncatedLinks++;
+          continue;
+        }
+        if (!rowsByOrig.has(pos.r)) rowsByOrig.set(pos.r, new Map());
+        rowsByOrig.get(pos.r).set(pos.c, {
+          text: trimmed || encodeCellRef(pos.r, pos.c),
+          isNumeric,
+          rawHref,
+        });
       }
     }
-    if (maxR < 0 || maxC < 0) continue;
 
-    const rowCount = maxR + 1;
-    const colCount = maxC + 1;
+    // Account for any hyperlinks anchored on cells omitted from <sheetData>
+    for (const [linkKey, rawHref] of cellRawLinks.entries()) {
+      if (visitedLinkKeys.has(linkKey)) continue;
+      const [rrStr, ccStr] = linkKey.split(':');
+      const rr = parseInt(rrStr, 10);
+      const cc = parseInt(ccStr, 10);
+      if (cc < rangeStartCol || cc >= maxColsPerSheet) {
+        omittedCols.add(cc);
+        totalTruncatedLinks++;
+      } else {
+        if (!rowsByOrig.has(rr)) rowsByOrig.set(rr, new Map());
+        rowsByOrig.get(rr).set(cc, { text: encodeCellRef(rr, cc), isNumeric: false, rawHref });
+      }
+    }
+
+    totalTruncatedColumns += omittedCols.size;
+    const indexedNonEmpty = Array.from(rowsByOrig.entries())
+      .map(([origRow, colMap]) => ({ origRow, colMap }))
+      .sort((a, b) => a.origRow - b.origRow);
+    if (!indexedNonEmpty.length) continue;
+
+    let sheetOmitted = 0;
+    if (indexedNonEmpty.length > maxRowsPerSheet) {
+      sheetOmitted = indexedNonEmpty.length - maxRowsPerSheet;
+      totalTruncatedRows += sheetOmitted;
+      for (const item of indexedNonEmpty.slice(maxRowsPerSheet)) {
+        for (const cell of item.colMap.values()) {
+          if (cell.rawHref) totalTruncatedLinks++;
+        }
+      }
+    }
+
+    const useIndexed = indexedNonEmpty.slice(0, maxRowsPerSheet);
+    let maxIncludedCol = rangeStartCol;
+    for (const item of useIndexed) {
+      for (const absCol of item.colMap.keys()) {
+        if (absCol > maxIncludedCol) maxIncludedCol = absCol;
+      }
+    }
+    const rowCount = useIndexed.length;
+    const colCount = maxIncludedCol - rangeStartCol + 1;
     totalRows += rowCount;
     tableCount++;
+
+    // Compact merge ranges into the retained row/column coordinate space
+    const rowPosByOrig = new Map();
+    useIndexed.forEach((item, idx) => rowPosByOrig.set(item.origRow, idx));
+    const merges = [];
+    const mergeAnchor = new Map();
+    const covered = new Set();
+    for (const m of rawMerges) {
+      const c0 = m.c1 - rangeStartCol;
+      const c1 = m.c2 - rangeStartCol;
+      if (c1 < 0 || c0 >= colCount) continue;
+      const clampedC0 = Math.max(0, c0);
+      const clampedC1 = Math.min(colCount - 1, c1);
+      let r0 = rowPosByOrig.get(m.r1);
+      let compactedRows = 0;
+      for (const [origR, pos] of rowPosByOrig.entries()) {
+        if (origR < m.r1 || origR > m.r2) continue;
+        if (r0 === undefined) r0 = pos;
+        compactedRows++;
+      }
+      if (r0 === undefined || compactedRows === 0) continue;
+      const rSpan = Math.min(Math.max(1, compactedRows), rowCount - r0);
+      const cSpan = Math.max(1, clampedC1 - clampedC0 + 1);
+      if (rSpan === 1 && cSpan === 1) continue;
+      const clampedR2 = r0 + rSpan - 1;
+      merges.push({ r1: r0, c1: clampedC0, r2: clampedR2, c2: clampedC1 });
+      mergeAnchor.set(`${r0}:${clampedC0}`, { rowspan: rSpan, colspan: cSpan });
+      for (let rr = r0; rr <= clampedR2; rr++) {
+        for (let cc = clampedC0; cc <= clampedC1; cc++) {
+          if (rr !== r0 || cc !== clampedC0) covered.add(`${rr}:${cc}`);
+        }
+      }
+    }
+    totalMergedCells += merges.length;
 
     // Determine header rows: if row 0 contains a horizontal or vertical merge in the top block,
     // include spanned header rows in <thead> so grouped columns preserve semantic hierarchy.
@@ -432,56 +576,93 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
     if (theadRowCount >= rowCount) theadRowCount = 1;
 
     const hasMerges = merges.length > 0;
-    const headingId = `xlsx-sheet-${sIdx + 1}-heading`;
+    const visibleSheetNum = sectionHtmlParts.length + 1;
+    const headingId = `xlsx-sheet-${visibleSheetNum}-heading`;
     const mergeNote = hasMerges ? `, ${merges.length} merged region${merges.length === 1 ? '' : 's'}` : '';
     const theadRowsHtml = [];
     const tbodyRowsHtml = [];
-    const plainRows = [`## ${spec.name}`];
+    const gridRows = [];
+    const sheetLinks = [];
+    const mdLines = [];
+    const mdEsc = (s) => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').trim();
 
     for (let rr = 0; rr < rowCount; rr++) {
-      const rowMap = grid.get(rr) || new Map();
+      const { origRow, colMap } = useIndexed[rr];
       const isHeadRow = rr < theadRowCount;
       const cellHtmls = [];
-      const plainCells = [];
-      for (let cc = 0; cc < colCount; cc++) {
-        if (covered.has(`${rr}:${cc}`)) continue;
-        const cell = rowMap.get(cc) || { text: '', isNumeric: false };
-        const span = mergeAnchor.get(`${rr}:${cc}`);
+      const gridCells = [];
+      const mdCells = [];
+      for (let ci = 0; ci < colCount; ci++) {
+        const absCol = rangeStartCol + ci;
+        const cell = colMap.get(absCol) || { text: '', isNumeric: false, rawHref: '' };
+        mdCells.push(mdEsc(cell.text));
+        if (covered.has(`${rr}:${ci}`)) continue;
+        const span = mergeAnchor.get(`${rr}:${ci}`);
+        const address = encodeCellRef(origRow, absCol);
+        let validHref = '';
+        if (cell.rawHref) {
+          if (/^(?:https?:\/\/|mailto:)/i.test(cell.rawHref) && !/[\u0000-\u0020<>]/.test(cell.rawHref)) {
+            if (sheetLinks.length < 100) {
+              validHref = cell.rawHref;
+              sheetLinks.push(`[${cell.text.replace(/\]/g, '\\]')}](${validHref})`);
+            } else {
+              totalTruncatedLinks++;
+            }
+          } else {
+            totalTruncatedLinks++;
+          }
+        }
+        gridCells.push({
+          text: String(cell.text || '').replace(/\r?\n/g, ' ').trim(),
+          address,
+          ...(validHref ? { href: validHref } : {}),
+          isHeader: rr === 0,
+          ...(span && span.colspan > 1 ? { colspan: span.colspan } : {}),
+          ...(span && span.rowspan > 1 ? { rowspan: span.rowspan } : {}),
+        });
         const attrs = [];
         if (span && span.colspan > 1) attrs.push(`colspan="${span.colspan}"`);
         if (span && span.rowspan > 1) attrs.push(`rowspan="${span.rowspan}"`);
+        const innerHtml = validHref
+          ? `<a href="${escHtml(validHref)}">${escHtml(cell.text)}</a>`
+          : escHtml(cell.text);
         if (isHeadRow) {
           const scopeVal = span && span.colspan > 1 ? 'colgroup' : 'col';
           attrs.push(`scope="${scopeVal}"`);
-          cellHtmls.push(`<th ${attrs.join(' ')}>${escHtml(cell.text)}</th>`);
-        } else if (cc === 0 && colCount >= 2 && cell.text && !cell.isNumeric) {
+          cellHtmls.push(`<th ${attrs.join(' ')}>${innerHtml}</th>`);
+        } else if (ci === 0 && colCount >= 2 && cell.text && !cell.isNumeric) {
           const scopeVal = span && span.rowspan > 1 ? 'rowgroup' : 'row';
           attrs.push(`scope="${scopeVal}"`);
-          cellHtmls.push(`<th ${attrs.join(' ')}>${escHtml(cell.text)}</th>`);
+          cellHtmls.push(`<th ${attrs.join(' ')}>${innerHtml}</th>`);
         } else {
-          cellHtmls.push(`<td${attrs.length ? ' ' + attrs.join(' ') : ''}>${escHtml(cell.text)}</td>`);
+          cellHtmls.push(`<td${attrs.length ? ' ' + attrs.join(' ') : ''}>${innerHtml}</td>`);
         }
-        const spanNote = span && (span.colspan > 1 || span.rowspan > 1)
-          ? ` [${span.colspan > 1 ? `colspan=${span.colspan}` : ''}${span.colspan > 1 && span.rowspan > 1 ? ' ' : ''}${span.rowspan > 1 ? `rowspan=${span.rowspan}` : ''}]`
-          : '';
-        plainCells.push(`${cell.text}${spanNote}`);
       }
+      gridRows.push({ cells: gridCells });
+      mdLines.push(`| ${mdCells.join(' | ')} |` + (rr === 0 ? `\n|${mdCells.map(() => ' --- ').join('|')}|` : ''));
       if (cellHtmls.length) {
         const trHtml = `<tr>${cellHtmls.join('')}</tr>`;
         if (isHeadRow) theadRowsHtml.push(trHtml);
         else tbodyRowsHtml.push(trHtml);
-        plainRows.push(plainCells.join(' | '));
       }
     }
 
+    tableGrids.push({ caption: spec.name, rows: gridRows, notes: [] });
     let tableHtml = `<table class="xlsx-table">\n<caption>${escHtml(spec.name)} (${rowCount} rows &times; ${colCount} columns${mergeNote})</caption>\n<thead>\n${theadRowsHtml.join('\n')}\n</thead>\n${tbodyRowsHtml.length ? `<tbody>\n${tbodyRowsHtml.join('\n')}\n</tbody>\n` : ''}</table>`;
     if (hasMerges && typeof PdfCore.enrichComplexTableHeadersInHtml === 'function') {
       tableHtml = PdfCore.enrichComplexTableHeadersInHtml(tableHtml);
     }
     sectionHtmlParts.push(`<section class="xlsx-sheet" aria-labelledby="${headingId}">\n<h2 id="${headingId}">${escHtml(spec.name)}</h2>\n${tableHtml}\n</section>`);
-    plainTextParts.push(plainRows.join('\n'));
+    const extraMeta = sheetLinks.length ? `\n\nLinks: ${sheetLinks.join(', ')}` : '';
+    const sheetText = `## ${spec.name}\n\n${mdLines.join('\n')}${extraMeta}`;
+    const sheetNote = sheetOmitted > 0
+      ? `\n\n> Note: Sheet "${String(spec.name).replace(/"/g, "'")}" has ${indexedNonEmpty.length.toLocaleString()} non-empty rows; showing first ${maxRowsPerSheet.toLocaleString()} (${sheetOmitted.toLocaleString()} omitted).`
+      : '';
+    documentParts.push(sheetText);
+    plainTextParts.push(sheetText + sheetNote);
   }
 
+  const partial = Boolean(totalTruncatedRows || totalTruncatedColumns || totalTruncatedLinks);
   if (!sectionHtmlParts.length) {
     return {
       ok: true,
@@ -489,28 +670,49 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
       method: 'ooxml-semantic-html',
       html: '',
       plainText: '',
+      documentText: '',
+      tableGrids: [],
       sheetCount: 0,
+      sheets: 0,
+      skippedHiddenSheets,
       tableCount: 0,
       rowCount: 0,
       mergedCellCount: 0,
+      truncated: partial,
       truncatedRows: totalTruncatedRows,
+      truncatedColumns: totalTruncatedColumns,
+      truncatedLinks: totalTruncatedLinks,
     };
   }
 
   const html = `<main>\n<h1>${escHtml(baseTitle)}</h1>\n${sectionHtmlParts.join('\n\n')}\n</main>`;
-  const plainText = plainTextParts.join('\n\n')
-    + (totalTruncatedRows ? `\n\n*Note: ${totalTruncatedRows} row(s) beyond ${maxRowsPerSheet} per sheet were omitted.*` : '');
+  const documentText = documentParts.join('\n\n');
+  let plainText = plainTextParts.join('\n\n');
+  if (skippedHiddenSheets) plainText += `\n\n> Note: Skipped ${skippedHiddenSheets} hidden worksheet(s).`;
+  if (totalTruncatedRows) {
+    plainText += `\n\n> Note: ${totalTruncatedRows.toLocaleString()} additional data row(s) beyond the first ${maxRowsPerSheet} per sheet were not included in this conversion — open the original spreadsheet for the full data.`;
+  }
+  if (totalTruncatedColumns) plainText += `\n\n> Note: ${totalTruncatedColumns} column(s) beyond the column limit were omitted.`;
+  if (totalTruncatedLinks) plainText += `\n\n> Note: ${totalTruncatedLinks} worksheet link(s) were omitted.`;
+  if (partial) plainText += '\n\n> This workbook was only partially extracted. Review the missing content in the original before sharing.';
   return {
     ok: true,
     hasData: true,
     method: 'ooxml-semantic-html',
     html,
     plainText,
+    documentText,
+    tableGrids,
     sheetCount: sectionHtmlParts.length,
+    sheets: sectionHtmlParts.length,
+    skippedHiddenSheets,
     tableCount,
     rowCount: totalRows,
     mergedCellCount: totalMergedCells,
+    truncated: partial,
     truncatedRows: totalTruncatedRows,
+    truncatedColumns: totalTruncatedColumns,
+    truncatedLinks: totalTruncatedLinks,
   };
 }
 

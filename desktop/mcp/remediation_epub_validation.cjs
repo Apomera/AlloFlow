@@ -15,9 +15,14 @@ function readBoundedRegularFile(filePath, maxBytes, encoding) {
     fs.closeSync(fd);
   }
 }
-function writeFileAtomicNoFollow(destPath, data) {
+function writeFileAtomicNoFollow(destPath, data, { exclusive = false } = {}) {
   try {
     const existing = fs.lstatSync(destPath);
+    if (exclusive) {
+      const err = new Error('Refusing to overwrite existing file: ' + destPath);
+      err.code = 'EEXIST';
+      throw err;
+    }
     if (existing.isSymbolicLink() || existing.isDirectory()) throw new Error('Refusing to overwrite symlink or directory: ' + destPath);
   } catch (err) {
     if (!err || err.code !== 'ENOENT') throw err;
@@ -34,7 +39,17 @@ function writeFileAtomicNoFollow(destPath, data) {
     fs.fsyncSync(fd);
     fs.closeSync(fd);
     fd = null;
-    fs.renameSync(tmpPath, destPath);
+    if (exclusive) {
+      try {
+        fs.linkSync(tmpPath, destPath);
+      } catch (err) {
+        if (!['ENOTSUP', 'EOPNOTSUPP', 'ENOSYS', 'EPERM', 'EXDEV'].includes(err.code)) throw err;
+        fs.copyFileSync(tmpPath, destPath, fs.constants.COPYFILE_EXCL);
+      }
+      fs.unlinkSync(tmpPath);
+    } else {
+      fs.renameSync(tmpPath, destPath);
+    }
     renamed = true;
   } finally {
     if (fd !== null) { try { fs.closeSync(fd); } catch (_) {} }
@@ -710,7 +725,7 @@ async function validate(filePath,options={}) {
   for(const key of Object.keys(env)){if(/(?:API_KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE_KEY)/i.test(key)||['NODE_OPTIONS','JAVA_TOOL_OPTIONS','_JAVA_OPTIONS','JDK_JAVA_OPTIONS'].includes(key.toUpperCase()))delete env[key];}
   const signal=o.signal,log=o.onLog||(()=>{});
   const readJson=p=>JSON.parse(readBoundedRegularFile(p,64*1024*1024,'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
-  const save=(role,name,source)=>{if(o.claimPath&&fs.existsSync(source)){const dest=o.claimPath(name);writeFileAtomicNoFollow(dest,readBoundedRegularFile(source,64*1024*1024));files[role]=dest;}};
+  const save=(role,name,source)=>{if(o.claimPath&&fs.existsSync(source)){const dest=o.claimPath(name);writeFileAtomicNoFollow(dest,readBoundedRegularFile(source,64*1024*1024),{exclusive:true});files[role]=dest;}};
   const stage=async(name,fn)=>{try{checks[name]=await fn();}catch(e){if(signal?.aborted||e.code==='ALLOFLOW_VALIDATION_CANCELLED')throw e;checks[name]={status:'unavailable',error:String(e.message||e).slice(0,1000)+(/timed out/.test(String(e.message))?' (budget '+timeoutMs+' ms; raise ALLOFLOW_MCP_EPUB_VALIDATION_TIMEOUT_MS on a slow host)':'')};}log(name+': '+checks[name].status);};
   try{
     const before=fs.lstatSync(filePath);

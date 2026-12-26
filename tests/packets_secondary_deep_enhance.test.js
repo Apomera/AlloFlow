@@ -1437,13 +1437,24 @@ describe('Grades 6-12 Deep Enhancements', () => {
 
     const gPageHtml = readFileSync('packets-grammar.html', 'utf8');
     expect(gPageHtml).toContain("connect-src 'none'");
-    expect(gPageHtml).toContain('packets_gram_model_audio.js');
+    // The site fetches one zone at build time. Each generated file plays offline.
+    expect(gPageHtml).not.toContain('src="packets_gram_model_audio.js"');
+    for (const zone of ['bridge', 'builder', 'advanced']) {
+      expect(readFileSync('packets-grammar.js', 'utf8')).toContain('packets_gram_audio_shards/' + zone + '.js');
+      const shard = require('../packets_gram_audio_shards/' + zone + '.js');
+      for (const [id, audio] of Object.entries(shard.units)) {
+        expect(audio.before, id).toBe(gramAudio.units[id].before);
+        expect(audio.after, id).toBe(gramAudio.units[id].after);
+      }
+    }
 
     const pLesson = gramBuilder.buildLesson({
       bank: gramBank,
       unitId: 'gram_z1_sva',
       mode: 'practice',
       modelAudio: gramAudio.units.gram_z1_sva,
+      itemAudio: false,
+      paraAudio: false,
     });
     expect(Object.keys(pLesson.audio || {}).sort()).toEqual(['gram_model_after', 'gram_model_before']);
     const gmItem = pLesson.blocks[0].items[0];

@@ -249,6 +249,38 @@ describe('Share Session surfaces accessibility', () => {
     } finally { window.alloCopyText = original; }
   });
 
+  it('keeps an existing private Lite token when provisioning and refuses a Full token', async () => {
+    const original = window.alloCopyText;
+    const token = 'lite1_' + 'z'.repeat(32);
+    const setMbAdminInput = vi.fn();
+    const setMbStatus = vi.fn();
+    const setup = mbAdminInput => mailboxProps({ mbAdminInput, mbConfig: null, mbLive: null, setMbAdminInput, setMbStatus });
+    const copy = () => Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('Copy private Lite script')).click();
+    window.alloCopyText = vi.fn(async () => true);
+    try {
+      await render(ClassMailboxSetupView, setup(token));
+      await act(async () => copy());
+      expect(window.alloCopyText.mock.calls[0][0]).toContain("var PRECONFIGURED_ADMIN_TOKEN = '" + token + "';");
+      expect(setMbAdminInput).toHaveBeenCalledWith(token);
+      await render(ClassMailboxSetupView, setup('F'.repeat(40)));
+      await act(async () => copy());
+      expect(window.alloCopyText).toHaveBeenCalledTimes(1);
+      expect(setMbStatus.mock.calls.at(-1)[0]).toContain('lite1_');
+    } finally { window.alloCopyText = original; }
+  });
+
+  it('clears a prior teacher’s details and remember choice when changing the connection', async () => {
+    const fields = { setMbRemember: vi.fn(), setMbConfig: vi.fn(), setMbAdminInput: vi.fn(), setMbUrlInput: vi.fn(), setMbResumable: vi.fn() };
+    await render(ClassMailboxSetupView, mailboxProps({ mbConfig: { ...mailboxProps().mbConfig, v: 36, remembered: true }, mbLive: null, mbRemember: true, ...fields }));
+    const change = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('Change mailbox'));
+    await act(async () => change.click());
+    expect(fields.setMbRemember).toHaveBeenCalledWith(false);
+    expect(fields.setMbConfig).toHaveBeenCalledWith(null);
+    expect(fields.setMbAdminInput).toHaveBeenCalledWith('');
+    expect(fields.setMbUrlInput).toHaveBeenCalledWith('');
+    expect(fields.setMbResumable).toHaveBeenCalledWith([]);
+  });
+
   it('copies an encrypted update without the existing admin credential', async () => {
     const original = window.alloCopyText;
     window.alloCopyText = vi.fn(async () => true);

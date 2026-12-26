@@ -1050,7 +1050,7 @@ function QuizListenButton(p) {
   var listenLabel = _quizGradedCopy('common.listen', 'Listen');
   var loadingLabel = _quizGradedCopy('common.loading', 'Loading…');
   var stopLabel = _quizGradedCopy('common.stop', 'Stop');
-  var ariaBase = _quizGradedCopy('a11y.read_aloud', 'Listen to question');
+  var ariaBase = p.label || _quizGradedCopy('a11y.read_aloud', 'Listen to question');
   var num = p.itemNumber != null ? p.itemNumber : typeof p.questionIdx === 'number' ? p.questionIdx + 1 : null;
   var ariaLabel = num != null ? ariaBase + ' ' + num : ariaBase;
   var spokenText = _quizPlain(p.text != null ? p.text : _quizReadAloudText(p.q)).replace(/\s+/g, ' ').trim();
@@ -1147,13 +1147,12 @@ function AssessmentReasoningInput(p) {
     label: _quizGradedCopy("quiz.ui.dictate_explanation", "Dictate explanation")
   }) : DictationBtn ? /*#__PURE__*/React.createElement("div", {
     className: "mt-1.5"
-  }, /*#__PURE__*/React.createElement(DictationBtn, {
+  }, /*#__PURE__*/React.createElement(QuizFallbackDictation, {
+    component: DictationBtn,
     label: _quizGradedCopy("quiz.ui.dictate_explanation", "Dictate explanation"),
     disabled: p.disabled,
-    onTranscript: function (spoken) {
-      var prev = String(p.value || '').trimEnd();
-      p.onChange((prev ? prev + ' ' : '') + spoken);
-    }
+    value: p.value,
+    onChange: p.onChange
   })) : null));
 }
 function AssessmentLearningOptions(p) {
@@ -1166,6 +1165,8 @@ function AssessmentLearningOptions(p) {
   }, q.numericSettings || {});
   if (type === 'likert' || type === 'opinion-mcq') return null;
   var configuredCount = 0;
+  if (type === 'mcq' && typeof q.transferPrompt === 'string' && q.transferPrompt.trim()) configuredCount += 1;
+  if (type === 'mcq' && _quizTransferCriteria(q).length) configuredCount += 1;
   if (String(q.explanation || '').trim()) configuredCount += 1;
   if (['mcq', 'multi-select'].includes(type) && Array.isArray(q.optionFeedback) && q.optionFeedback.some(function (v) {
     return typeof v === 'string' && v.trim();
@@ -1294,7 +1295,29 @@ function AssessmentLearningOptions(p) {
     value: 0.9
   }, _quizGradedCopy("quiz.ui.90_value_10_unit", "90% value / 10% unit")), /*#__PURE__*/React.createElement("option", {
     value: 1
-  }, _quizGradedCopy("quiz.ui.100_value", "100% value"))))), /*#__PURE__*/React.createElement("label", {
+  }, _quizGradedCopy("quiz.ui.100_value", "100% value"))))), type === 'mcq' && /*#__PURE__*/React.createElement("label", {
+    className: "block text-xs font-bold text-slate-800"
+  }, _quizGradedCopy("quiz.ui.apply_this_idea_to_a_new", "Apply this idea to a new example (unscored)"), /*#__PURE__*/React.createElement("textarea", {
+    "data-quiz-transfer-input": true,
+    rows: 2,
+    value: typeof q.transferPrompt === 'string' ? q.transferPrompt : '',
+    onChange: e => patch({
+      transferPrompt: e.target.value
+    }),
+    className: "mt-1 block w-full rounded border border-slate-400 bg-white p-2 font-normal text-slate-800 resize-y"
+  })), type === 'mcq' && /*#__PURE__*/React.createElement("label", {
+    className: "block text-xs font-bold text-slate-800"
+  }, _quizGradedCopy("quiz.ui.practice_criteria_input", "Student self-check for the new example (one item per line)"), /*#__PURE__*/React.createElement("textarea", {
+    "data-quiz-transfer-criteria": true,
+    rows: 2,
+    value: Array.isArray(q.transferCriteria) ? q.transferCriteria.filter(v => typeof v === 'string').join('\n') : '',
+    onChange: e => patch({
+      transferCriteria: e.target.value ? e.target.value.split('\n') : []
+    }),
+    className: "mt-1 block w-full resize-y rounded border border-slate-400 bg-white p-2 font-normal text-slate-800"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "font-normal"
+  }, _quizGradedCopy("quiz.ui.practice_criteria_help", "Students see this checklist with the practice prompt. Describe what to show and leave out answers and teacher notes."))), /*#__PURE__*/React.createElement("label", {
     className: "block text-xs font-bold text-slate-800"
   }, _quizGradedCopy("quiz.ui.explanation_answer_rationale", "Explanation / answer rationale"), /*#__PURE__*/React.createElement("textarea", {
     "data-quiz-explanation-input": true,
@@ -1307,29 +1330,127 @@ function AssessmentLearningOptions(p) {
     className: "mt-1 block w-full rounded border border-slate-400 bg-white p-2 font-normal text-slate-800 resize-y"
   }))));
 }
+function _quizTransferCriteria(q) {
+  return Array.isArray(q?.transferCriteria) ? q.transferCriteria.filter(text => typeof text === 'string' && text.trim()) : [];
+}
+function _quizTransferVersion(q) {
+  var prompt = typeof q?.transferPrompt === 'string' ? q.transferPrompt.trim() : '';
+  return _quizAssessmentItemSignature({
+    type: 'mcq',
+    question: prompt || String(q?.conceptLabel || ''),
+    options: _quizTransferCriteria(q)
+  });
+}
+// This is a learner's own check. Keep marks on this screen, outside the
+// response draft, submission, teacher report and scoring path.
+function AssessmentExampleChecklist(p) {
+  var [marked, setMarked] = React.useState([]);
+  React.useEffect(function () {
+    setMarked(previous => previous.length ? [] : previous);
+  }, [p.response]);
+  var title = _quizGradedCopy("quiz.ui.practice_check_title", "Check your example");
+  // Speech normalizes whitespace. Keep a pause between short checklist
+  // items even when the author wrote a phrase without a final stop.
+  var spoken = p.criteria.map((value, index) => {
+    var text = value.trim();
+    return index + 1 < p.criteria.length && !/[.!?…。！？؟۔।]$/.test(text) ? text + '.' : text;
+  }).join(' ');
+  return /*#__PURE__*/React.createElement("fieldset", {
+    "data-review-practice-criteria": true,
+    className: "mt-3 min-w-0 rounded-lg border border-indigo-200 bg-white px-3 pb-2 text-slate-900"
+  }, /*#__PURE__*/React.createElement("legend", {
+    className: "px-1 text-sm font-bold text-indigo-950"
+  }, title), /*#__PURE__*/React.createElement("p", {
+    className: "mt-1 text-sm"
+  }, _quizGradedCopy("quiz.ui.practice_check_help", "Mark each part you can show. These optional checks reset when you edit your example or leave this screen.")), /*#__PURE__*/React.createElement(QuizListenButton, {
+    text: spoken,
+    label: _quizGradedCopy("quiz.ui.practice_check_listen", "Listen to the checklist"),
+    callTTS: p.callTTS
+  }), /*#__PURE__*/React.createElement("div", {
+    id: p.id
+  }, p.criteria.map((text, i) => /*#__PURE__*/React.createElement("label", {
+    key: i,
+    className: "flex min-h-11 cursor-pointer items-start gap-2 py-2 text-sm leading-relaxed"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: marked.includes(i),
+    className: "mt-0.5 h-5 w-5 shrink-0 accent-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
+    onChange: event => {
+      var on = event.target.checked;
+      setMarked(previous => on ? previous.concat(i) : previous.filter(index => index !== i));
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    dir: "auto",
+    className: "min-w-0 whitespace-pre-wrap break-words",
+    style: {
+      overflowWrap: 'anywhere'
+    }
+  }, text)))), /*#__PURE__*/React.createElement("p", {
+    role: "status",
+    className: "text-sm font-semibold text-indigo-900"
+  }, _quizGradedCopy("quiz.ui.practice_check_count", "{checked} of {total} checked", {
+    checked: marked.length,
+    total: p.criteria.length
+  })));
+}
+function _quizTransferAvailable(q) {
+  return !!q && !q.keyWithheld && !_quizIsAnswerKeyDisputed(q) && _quizKeyCheck(q)?.status !== 'stale';
+}
 function AssessmentTransferPractice(p) {
+  if (p.gradedMode || p.deferFeedback || p.hideAnswerGuides || p.quickCheckMode || !_quizTransferAvailable(p.q)) return null;
+  return /*#__PURE__*/React.createElement(AssessmentImmediateExample, _extends({
+    key: JSON.stringify([p.draftNamespace, p.questionIdx, _quizTransferVersion(p.q)])
+  }, p));
+}
+function AssessmentImmediateExample(p) {
   var q = p.q || {},
     key = 'q-' + p.questionIdx;
-  var [response, setResponse] = _quizUseDraftField(p.draftNamespace, key, 'transferResponse', '');
+  // Editing a practice prompt must never invalidate the main answer. A
+  // response without a matching task stays readable but is not resubmitted.
+  var criteria = _quizTransferCriteria(q);
+  var version = _quizTransferVersion(q);
+  var [savedVersion, setVersion] = _quizUseDraftField(p.draftNamespace, key, 'transferVersion', '');
+  var [savedResponse, writeResponse] = _quizUseDraftField(p.draftNamespace, key, 'transferResponse', '');
+  var previous = typeof savedResponse === 'string' && savedResponse.trim() && savedVersion !== version ? savedResponse : '';
+  // Leave the previous text visible while the learner writes a replacement.
+  var [earlier, keepEarlier] = React.useState(previous);
+  var response = previous || typeof savedResponse !== 'string' ? '' : savedResponse;
+  function setResponse(value) {
+    if (previous && previous !== earlier) keepEarlier(previous);
+    if (savedVersion !== version) setVersion(version);
+    writeResponse(typeof value === 'function' ? value(response) : value);
+  }
   var transferFieldId = React.useId();
   var DictationBtn = typeof window !== 'undefined' && (window.AlloModules?.DictationButton || window.AlloDictationButton);
   var useVoiceBtn = typeof window !== 'undefined' && !!window.AlloFlowVoice;
+  var customPrompt = typeof q.transferPrompt === 'string' ? q.transferPrompt.trim() : '';
+  var prompt = customPrompt || _quizGradedCopy("quiz.ui.describe_a_different_example_of", "Describe a different example of") + " " + (q.conceptLabel || _quizGradedCopy("quiz.ui.this_idea", "this idea")) + (" " + _quizGradedCopy("quiz.ui.and_explain_how_the_idea_applies", "and explain how the idea applies. Use the lesson to check your reasoning."));
   return /*#__PURE__*/React.createElement("details", {
+    "data-assessment-transfer": customPrompt ? 'authored' : 'general',
     className: "mt-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950"
   }, /*#__PURE__*/React.createElement("summary", {
-    className: "cursor-pointer font-bold"
+    className: "cursor-pointer font-bold min-h-11 content-center"
   }, _quizGradedCopy("quiz.ui.apply_this_idea_to_a_new", "Apply this idea to a new example (unscored)")), /*#__PURE__*/React.createElement("p", {
-    className: "mt-2"
-  }, q.transferPrompt || _quizGradedCopy("quiz.ui.describe_a_different_example_of", "Describe a different example of") + " " + (q.conceptLabel || _quizGradedCopy("quiz.ui.this_idea", "this idea")) + (" " + _quizGradedCopy("quiz.ui.and_explain_how_the_idea_applies", "and explain how the idea applies. Use the lesson to check your reasoning."))), Array.isArray(q.transferCriteria) && /*#__PURE__*/React.createElement("ul", {
-    className: "my-2 list-disc ps-5"
-  }, q.transferCriteria.map((text, i) => /*#__PURE__*/React.createElement("li", {
-    key: i
-  }, text))), /*#__PURE__*/React.createElement("div", {
+    id: transferFieldId + '-prompt',
+    className: "my-2"
+  }, prompt), customPrompt && /*#__PURE__*/React.createElement(QuizListenButton, {
+    text: prompt,
+    label: _quizGradedCopy("quiz.ui.listen_to_example", "Listen to the new example"),
+    callTTS: p.callTTS
+  }), (previous || earlier) && /*#__PURE__*/React.createElement("div", {
+    "data-assessment-earlier-example": true,
+    className: "mt-2 rounded border border-slate-300 bg-white p-2 text-sm text-slate-900"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "font-semibold"
+  }, _quizGradedCopy("quiz.ui.practice_earlier_task", "This is an earlier example. Check the current instructions before writing a new one. Writing here replaces the earlier text.")), /*#__PURE__*/React.createElement("p", {
+    className: "mt-1 whitespace-pre-wrap break-words"
+  }, previous || earlier)), /*#__PURE__*/React.createElement("div", {
     className: "mt-2 block font-semibold"
   }, /*#__PURE__*/React.createElement("label", {
     htmlFor: transferFieldId,
     className: "block"
   }, _quizGradedCopy("quiz.ui.your_new_example", "Your new example")), /*#__PURE__*/React.createElement("textarea", {
+    "aria-describedby": transferFieldId + '-prompt' + (criteria.length ? ' ' + transferFieldId + '-criteria' : ''),
     id: transferFieldId,
     value: response,
     onChange: e => setResponse(e.target.value),
@@ -1342,15 +1463,23 @@ function AssessmentTransferPractice(p) {
     label: _quizGradedCopy("quiz.ui.dictate_new_example", "Dictate new example")
   }) : DictationBtn ? /*#__PURE__*/React.createElement("div", {
     className: "mt-1.5"
-  }, /*#__PURE__*/React.createElement(DictationBtn, {
+  }, /*#__PURE__*/React.createElement(QuizFallbackDictation, {
+    component: DictationBtn,
     label: _quizGradedCopy("quiz.ui.dictate_new_example", "Dictate new example"),
-    onTranscript: function (spoken) {
-      var prev = String(response || '').trimEnd();
-      setResponse((prev ? prev + ' ' : '') + spoken);
-    }
-  })) : null)), /*#__PURE__*/React.createElement("p", {
+    value: response,
+    onChange: setResponse
+  })) : null)), criteria.length > 0 && /*#__PURE__*/React.createElement(AssessmentExampleChecklist, {
+    id: transferFieldId + '-criteria',
+    criteria: criteria,
+    response: response,
+    callTTS: p.callTTS
+  }), /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs"
   }, _quizGradedCopy("quiz.ui.practice_is_separate_from_your_assessment", "Practice is separate from your assessment score. Compare your example with the lesson, or ask your teacher for feedback.")));
+}
+function _quizChoiceFeedback(q, index) {
+  if (!q || q.keyWithheld || !Number.isInteger(index) || index < 0 || !Array.isArray(q.options) || !Array.isArray(q.optionFeedback) || q.options.length !== q.optionFeedback.length || index >= q.options.length || _quizIsAnswerKeyDisputed(q) || _quizKeyCheck(q)?.status === 'stale') return '';
+  return typeof q.optionFeedback[index] === 'string' ? q.optionFeedback[index].trim() : '';
 }
 function _quizRecordPracticeAttempt(p, answer, confidence) {
   if (!p.draftNamespace || p.draftNamespace.startsWith('assess-preview:')) return;
@@ -1367,6 +1496,8 @@ function _quizRecordPracticeAttempt(p, answer, confidence) {
     confidence: confidence || null,
     timestamp: Date.now()
   };
+  // Offered feedback is an opportunity for support, not proof that it was read.
+  if (!p.deferFeedback && !p.gradedMode && _quizChoiceFeedback(q, answer.optionIdx)) entry.feedbackOffered = true;
   _quizWriteDraftField(p.draftNamespace, key, 'practiceAttempts', attempts.length >= 10 ? [attempts[0]].concat(attempts.slice(-8), entry) : attempts.concat(entry));
 }
 function AssessmentPracticeHistory(p) {
@@ -2074,7 +2205,7 @@ function _quizPreviousStableAssessmentData(data) {
 }
 // Fields a withheld copy never carries (mirrors withholdGradedQuizKeys in
 // live_aac and firestore_sync). The release payload sends the learner-safe rest.
-var _QUIZ_WITHHELD_KEY_FIELDS = ['correctAnswer', 'correctAnswers', 'correctIndex', 'correctIndices', 'correct', 'correctEvidence', 'expectedEvidence', 'correctValue', 'tolerance', 'acceptableUnits', 'expectedAnswer', 'expectedFill', 'acceptableAlternatives', 'rubric', 'sampleAnswer', 'exemplarAnswer', 'modelAnswer', 'referenceAnswer', 'answer', 'answerKey', 'sourceEvidence', 'explanation', 'answerExplanation', 'rationale', 'feedback', 'optionFeedback', 'factCheck', 'keyCheck', 'distractorQuality', 'intentionallyWrongIndex', 'orderingPrinciple', 'wrongPairIndex', 'correctPartnerForWrong', 'correctOrder', 'correctSequence'];
+var _QUIZ_WITHHELD_KEY_FIELDS = ['correctAnswer', 'correctAnswers', 'correctIndex', 'correctIndices', 'correct', 'correctEvidence', 'expectedEvidence', 'correctValue', 'tolerance', 'acceptableUnits', 'expectedAnswer', 'expectedFill', 'acceptableAlternatives', 'rubric', 'sampleAnswer', 'exemplarAnswer', 'modelAnswer', 'referenceAnswer', 'answer', 'answerKey', 'sourceEvidence', 'explanation', 'answerExplanation', 'rationale', 'feedback', 'optionFeedback', 'transferPrompt', 'transferCriteria', 'factCheck', 'keyCheck', 'distractorQuality', 'intentionallyWrongIndex', 'orderingPrinciple', 'wrongPairIndex', 'correctPartnerForWrong', 'correctOrder', 'correctSequence'];
 var _QUIZ_RELEASE_KEY_FIELDS = _QUIZ_WITHHELD_KEY_FIELDS.filter(function (field) {
   return ['answerKey', 'factCheck', 'keyCheck', 'distractorQuality'].indexOf(field) < 0;
 });
@@ -2804,12 +2935,17 @@ function _quizClearAttemptReceipt(namespace, expectedAttemptId) {
 }
 function _quizNormalizeDeliverySettings(raw) {
   var source = raw && typeof raw === 'object' ? raw : {};
+  // An omitted timing means immediate practice. Older packs also use
+  // "after-submission". Never turn an unknown explicit value into an early hint.
+  var requested = typeof source.feedbackTiming === 'string' ? source.feedbackTiming.trim().toLowerCase() : '';
+  var feedbackTiming = 'after-submit';
+  if (source.feedbackTiming === undefined || requested === 'immediate') feedbackTiming = 'immediate';else if (requested === 'teacher-release') feedbackTiming = 'teacher-release';else if (requested.startsWith('teacher')) feedbackTiming = 'teacher-graded';
   var minutes = Math.max(0, Math.min(240, Number(source.timeLimitMinutes) || 0));
   var extension = Math.max(1, Math.min(60, Number(source.extensionMinutes) || 5));
   var warning = Math.max(1, Math.min(15, Number(source.warningMinutes) || 2));
   return {
     profile: source.profile || 'flexible',
-    feedbackTiming: ['after-submit', 'teacher-release', 'teacher-graded'].includes(source.feedbackTiming) ? source.feedbackTiming : 'immediate',
+    feedbackTiming: feedbackTiming,
     feedbackReleasedFor: typeof source.feedbackReleasedFor === 'string' ? source.feedbackReleasedFor : '',
     pacing: source.pacing === 'one-at-a-time' ? 'one-at-a-time' : 'all-at-once',
     timeLimitMinutes: minutes,
@@ -2995,17 +3131,18 @@ function AssessmentDraftStatus(p) {
   if (p.compact && !needsAttention) {
     return /*#__PURE__*/React.createElement("div", {
       "data-assessment-draft-status": true,
-      className: "inline-flex flex-wrap items-center gap-2 text-xs text-slate-700"
+      "data-assessment-compact-save": true,
+      className: "ms-auto flex flex-wrap items-center justify-end gap-x-2 text-xs text-slate-700"
     }, /*#__PURE__*/React.createElement("span", {
       role: "status",
       "aria-live": "polite",
-      className: "inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold text-slate-700"
+      className: "inline-flex items-center gap-1 font-semibold text-slate-700"
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
     }, status.state === 'pending' ? '⏳' : '✓'), /*#__PURE__*/React.createElement("span", null, message)), !preview && typeof p.onDownload === 'function' && /*#__PURE__*/React.createElement("details", {
-      className: "relative"
+      className: "relative max-w-full"
     }, /*#__PURE__*/React.createElement("summary", {
-      className: "cursor-pointer list-none rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-indigo-600"
+      className: "cursor-pointer list-none rounded-lg min-h-11 content-center px-1 py-1 text-xs font-bold text-indigo-800 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-indigo-600"
     }, tr('quiz.review.download_draft', 'Download draft'), " ", /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
     }, "▾")), /*#__PURE__*/React.createElement("div", {
@@ -3432,6 +3569,22 @@ function AssessmentReviewDialog(p) {
     }
     if (typeof p.onSubmit === 'function') p.onSubmit();
   }
+  function revealReviewQuestion(event) {
+    // Tab can land on a partially visible question. Move only the dialog,
+    // never the lesson behind it or a button under a pointer.
+    var row = event.currentTarget;
+    var panel = dialogRef.current;
+    if (!panel || !panel.clientHeight || !row.matches(':focus-visible')) return;
+    var actions = panel.querySelector('[data-assessment-review-actions]');
+    var bounds = panel.getBoundingClientRect();
+    var top = bounds.top + 6;
+    var bottom = bounds.bottom - 6;
+    if (actions && window.getComputedStyle(actions).position === 'sticky') {
+      bottom = Math.min(bottom, actions.getBoundingClientRect().top - 6);
+    }
+    var rect = row.getBoundingClientRect();
+    if (rect.top < top || rect.height > bottom - top) panel.scrollTop += rect.top - top;else if (rect.bottom > bottom) panel.scrollTop += rect.bottom - bottom;
+  }
   function goToQuestion(questionIdx) {
     if (typeof p.onGo !== 'function') return;
     // The host focuses the selected question after it closes this dialog.
@@ -3543,6 +3696,7 @@ function AssessmentReviewDialog(p) {
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-assessment-review-question": item.questionIdx,
+      onFocus: revealReviewQuestion,
       "aria-label": [numberLabel, answeredLabel, flagLabel, item.label].filter(Boolean).join('. '),
       onClick: function () {
         goToQuestion(item.questionIdx);
@@ -3581,6 +3735,7 @@ function AssessmentReviewDialog(p) {
     tabIndex: -1,
     className: "mt-4 rounded-lg border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900"
   }, p.submissionError), /*#__PURE__*/React.createElement("div", {
+    "data-assessment-review-actions": true,
     className: "sticky bottom-0 mt-5 flex items-center justify-end gap-2 flex-wrap border-t border-slate-200 bg-white pt-3 no-print print:hidden"
   }, !p.preview && typeof p.onDownloadDraft === 'function' && /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -5173,16 +5328,26 @@ function McqEnhancements(p) {
       } catch (e) {}
     }
   }
-  var hasOptionFeedback = !!(p.feedbackShown && !idkMarked && Array.isArray(p.q?.optionFeedback) && p.q.optionFeedback[p.selectedOptionIdx]);
+  var feedbackAllowed = !!(p.feedbackShown && !idkMarked && !p.deferFeedback && !p.gradedMode && !p.q?.keyWithheld);
   var mcqCorrectKey = _quizMcqCorrectAnswer(p.q);
   var mcqKeyDisputed = _quizIsAnswerKeyDisputed(p.q);
   var selectedOptText = Array.isArray(p.q?.options) && typeof p.selectedOptionIdx === 'number' ? p.q.options[p.selectedOptionIdx] : null;
-  var showImmediateOutcome = !!(p.showImmediateResult && p.feedbackShown && !idkMarked && selectedOptText != null && mcqCorrectKey != null && mcqCorrectKey !== '' && !mcqKeyDisputed);
+  var showImmediateOutcome = !!(p.showImmediateResult && feedbackAllowed && selectedOptText != null && mcqCorrectKey != null && mcqCorrectKey !== '' && !mcqKeyDisputed);
   var immediateCorrect = showImmediateOutcome && _quizAnswerMatches(selectedOptText, mcqCorrectKey);
+  var optionFeedback = feedbackAllowed ? _quizChoiceFeedback(p.q, p.selectedOptionIdx) : '';
   var authoredRationale = showImmediateOutcome && immediateCorrect ? _quizStudentExplanation(p.q, false) || '' : '';
-  if (!allowIDK && !allowConfidence && !aiExplainerEnabled && !showImmediateOutcome && !hasOptionFeedback && !(p.feedbackShown && !idkMarked)) return null;
+  if (authoredRationale.trim() === optionFeedback) authoredRationale = '';
+  if (!allowIDK && !allowConfidence && !aiExplainerEnabled && !feedbackAllowed) return null;
+  var authoredExample = typeof p.q?.transferPrompt === 'string' && !!p.q.transferPrompt.trim();
+  // A second attempt opens the new example even if the learner still needs help.
+  // Keep their response separate from the score, and let them revisit the clue.
+  var practice = feedbackAllowed && authoredExample ? _quizReadWorkingDraft(p.draftNamespace)?.items?.['q-' + p.questionIdx] : null;
+  var showExample = feedbackAllowed && !mcqKeyDisputed && (!authoredExample || immediateCorrect || Array.isArray(practice?.practiceAttempts) && practice.practiceAttempts.length >= 2 || !!practice?.transferResponse);
   return /*#__PURE__*/React.createElement("div", {
+    "data-assessment-choice-practice": true,
     className: "mt-3 ms-0 sm:ms-9 space-y-2"
+  }, /*#__PURE__*/React.createElement("div", {
+    "data-assessment-choice-review": true
   }, /*#__PURE__*/React.createElement("div", {
     "data-assessment-option-feedback-status": true,
     role: "status",
@@ -5193,12 +5358,19 @@ function McqEnhancements(p) {
     className: 'mb-2 rounded-lg border p-3 text-sm ' + (immediateCorrect ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-amber-300 bg-amber-50 text-amber-950')
   }, /*#__PURE__*/React.createElement("p", {
     className: "font-bold"
-  }, immediateCorrect ? '✓ ' + _quizGradedCopy('quiz.student.status_correct', 'Correct') : _quizGradedCopy('quiz.student.status_not_yet', 'Not yet') + (" " + _quizGradedCopy("quiz.ui.review_the_question_and_try_another", "— review the question and try another choice."))), authoredRationale && /*#__PURE__*/React.createElement("div", {
+  }, immediateCorrect ? '✓ ' + _quizGradedCopy('quiz.student.status_correct', 'Correct') : _quizGradedCopy('quiz.student.status_not_yet', 'Not yet') + (optionFeedback ? '' : " " + _quizGradedCopy("quiz.ui.review_the_question_and_try_another", "— review the question and try another choice."))), authoredRationale && /*#__PURE__*/React.createElement("div", {
     className: "mt-1.5 text-sm text-slate-800"
-  }, _quizRichBlock(authoredRationale))), hasOptionFeedback && /*#__PURE__*/React.createElement("p", {
+  }, _quizRichBlock(authoredRationale)), optionFeedback && /*#__PURE__*/React.createElement("p", {
+    "data-assessment-option-feedback": true,
+    className: "mt-1.5"
+  }, _quizRich(optionFeedback))), !showImmediateOutcome && optionFeedback && /*#__PURE__*/React.createElement("p", {
     "data-assessment-option-feedback": true,
     className: "rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950"
-  }, _quizRich(p.q.optionFeedback[p.selectedOptionIdx]))), p.feedbackShown && !idkMarked && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(AssessmentPracticeHistory, p), /*#__PURE__*/React.createElement(AssessmentTransferPractice, p)), (aiExplainerEnabled || allowIDK) && /*#__PURE__*/React.createElement("div", {
+  }, _quizRich(optionFeedback))), optionFeedback && /*#__PURE__*/React.createElement(QuizListenButton, {
+    text: optionFeedback,
+    label: _quizGradedCopy('quiz.ui.listen_to_feedback', 'Listen to feedback'),
+    callTTS: p.callTTS
+  }), feedbackAllowed && /*#__PURE__*/React.createElement(AssessmentPracticeHistory, p)), showExample && /*#__PURE__*/React.createElement(AssessmentTransferPractice, p), (aiExplainerEnabled || allowIDK) && /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-2 flex-wrap"
   }, aiExplainerEnabled && !explainer.open && /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -9802,6 +9974,38 @@ function _quizH5PPreflight(data) {
     ready: valid > 0
   };
 }
+// Transcription can finish after the learner edits the same field. Read
+// its last committed text and callback, never the snapshot from mic start.
+function useQuizTranscript(p) {
+  var field = React.useRef(null);
+  React.useLayoutEffect(function () {
+    field.current = p.disabled || p.allowDictation === false ? null : {
+      value: p.value,
+      change: p.onChange
+    };
+    return function () {
+      field.current = null;
+    };
+  });
+  return function (spoken, isFinal) {
+    var active = field.current;
+    var clean = typeof spoken === 'string' ? spoken.trim() : '';
+    if (!active || !clean || isFinal === false || typeof active.change !== 'function') return;
+    var prior = String(active.value ?? '');
+    // Keep typed line breaks and multiple results delivered in one frame.
+    active.value = prior + (prior && !/\s$/.test(prior) ? ' ' : '') + clean;
+    active.change(active.value);
+  };
+}
+function QuizFallbackDictation(p) {
+  var DictationBtn = p.component;
+  var append = useQuizTranscript(p);
+  return /*#__PURE__*/React.createElement(DictationBtn, {
+    label: p.label,
+    disabled: p.disabled,
+    onTranscript: append
+  });
+}
 function QuizVoiceInputButton(p) {
   var statusState = React.useState({
     state: 'idle',
@@ -9823,26 +10027,35 @@ function QuizVoiceInputButton(p) {
   var coordinatedFallbackPresent = !!(voice && typeof voice.acquireVoiceSession === 'function');
   var sharedSupported = sharedServicePresent && voice.isDictationSupported();
   var supported = p.allowDictation !== false && (sharedServicePresent ? sharedSupported : nativeSupported && coordinatedFallbackPresent);
-  React.useEffect(function () {
+  var enabled = supported && !p.disabled;
+  var appendTranscript = useQuizTranscript(p);
+  React.useLayoutEffect(function () {
     mountedRef.current = true;
+    setStatus(prev => prev.state === 'idle' ? prev : {
+      state: 'idle'
+    });
     return function () {
       mountedRef.current = false;
-      try {
-        if (controllerRef.current) controllerRef.current.abort('unmount');
-      } catch (e) {}
+      var handoff = voiceHandoffRef.current;
+      var current = controllerRef.current;
       controllerRef.current = null;
+      // Allow a synchronous release to restore previously active Voice Access.
+      // The field is already detached, so even an abort result cannot write.
+      try {
+        if (current) current.abort('unmount');
+      } catch (e) {}
+      handoff.ended = true;
     };
-  }, []);
-  function appendTranscript(transcript) {
-    var clean = String(transcript || '').trim();
-    if (!clean || typeof p.onChange !== 'function') return;
-    var prior = String(p.value || '').trim();
-    p.onChange((prior ? prior + ' ' : '') + clean);
+  }, [enabled, voice]);
+  function acceptTranscript(token, spoken, isFinal) {
+    var handoff = voiceHandoffRef.current;
+    if (mountedRef.current && token === handoff.token && !handoff.ended) appendTranscript(spoken, isFinal);
   }
   function beginVoiceHandoff() {
     var next = {
       token: voiceHandoffRef.current.token + 1,
-      restore: false
+      restore: false,
+      ended: false
     };
     try {
       var loop = window.__alloVoiceLoop;
@@ -9880,11 +10093,16 @@ function QuizVoiceInputButton(p) {
     }, 150);
   }
   function updateDictationStatus(nextStatus, token) {
+    var handoff = voiceHandoffRef.current;
+    if (handoff.token !== token || handoff.ended) return;
     var next = nextStatus && typeof nextStatus === 'object' ? nextStatus : {
       state: 'idle'
     };
     if (mountedRef.current) setStatus(next);
-    if (next.state === 'idle' || next.state === 'error') restoreVoiceAccess(token, next.reason || '');
+    if (next.state === 'idle' || next.state === 'error') {
+      handoff.ended = true;
+      restoreVoiceAccess(token, next.reason || '');
+    }
   }
   function createNativeFallback(token) {
     var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -9907,6 +10125,7 @@ function QuizVoiceInputButton(p) {
     recognition.interimResults = false;
     recognition.lang = typeof document !== 'undefined' && document.documentElement.lang ? document.documentElement.lang : 'en-US';
     recognition.onstart = function () {
+      if (terminal) return;
       active = true;
       updateDictationStatus({
         state: 'listening',
@@ -9916,10 +10135,11 @@ function QuizVoiceInputButton(p) {
       }, token);
     };
     recognition.onresult = function (event) {
-      var transcript = event && event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : '';
-      appendTranscript(transcript);
+      var result = event?.results?.[event.resultIndex || 0];
+      if (!terminal && result) acceptTranscript(token, result[0]?.transcript, result.isFinal);
     };
     recognition.onerror = function (event) {
+      if (terminal) return;
       active = false;
       terminal = true;
       release('error');
@@ -10018,7 +10238,9 @@ function QuizVoiceInputButton(p) {
         continuous: false,
         restartOnEnd: false,
         lang: typeof document !== 'undefined' && document.documentElement.lang ? document.documentElement.lang : 'en-US',
-        onTranscript: appendTranscript,
+        onTranscript: function (text, isFinal) {
+          acceptTranscript(handoffToken, text, isFinal);
+        },
         onStateChange: function (nextStatus) {
           updateDictationStatus(nextStatus, handoffToken);
         }
@@ -10038,7 +10260,10 @@ function QuizVoiceInputButton(p) {
       return;
     }
     try {
-      if (current.start() === false) restoreVoiceAccess(handoffToken, 'start-failed');
+      if (current.start() === false) updateDictationStatus({
+        state: 'idle',
+        reason: 'start-failed'
+      }, handoffToken);
     } catch (e) {
       updateDictationStatus({
         state: 'error',
@@ -10103,10 +10328,20 @@ function _quizAuthoringListPatch(q, field, values, operation) {
     });
   }
   function updatedKey(key) {
+    if (key == null || !String(key).trim()) return key;
     var index = keyIndex(key);
     if (index < 0) return key;
     var nextIndex = sourceIndexes.indexOf(index);
     return nextIndex >= 0 ? values[nextIndex] : '';
+  }
+  if (field === 'options' && (q.type || 'mcq') === 'mcq' && (removing || adding)) {
+    // Imported questions can also carry a numeric key. Follow the surviving row,
+    // and require a new choice if the teacher removes the answer.
+    var answer = _quizMcqCorrectAnswer(q);
+    var keyedRow = Number.isInteger(q.correctIndex) && _quizAnswerMatches(previous[q.correctIndex], answer) ? q.correctIndex : keyIndex(answer);
+    var nextKey = keyedRow >= 0 ? sourceIndexes.indexOf(keyedRow) : -1;
+    if (removing && keyedRow === change.index) update.correctAnswer = '';
+    if (Number.isInteger(q.correctIndex)) update.correctIndex = nextKey < 0 ? null : nextKey;
   }
   if (q.type === 'multi-select' && field === 'options') {
     var keys = Array.isArray(q.correctAnswers) ? q.correctAnswers : [];
@@ -10207,6 +10442,11 @@ function AssessmentEmptyAddPanel(p) {
   var a = p.authoring || {};
   var typeState = React.useState('mcq');
   var busy = !!(a.addingAfter && a.addingAfter[-1]);
+  var aiDoor = _quizAiDoor(t);
+  var controlSize = {
+    minHeight: 44,
+    maxWidth: '100%'
+  };
   if (typeof a.onAddItem !== 'function') return null;
   return /*#__PURE__*/React.createElement("div", {
     role: "group",
@@ -10220,8 +10460,12 @@ function AssessmentEmptyAddPanel(p) {
     className: "flex items-end gap-2 flex-wrap"
   }, /*#__PURE__*/React.createElement("label", {
     className: "text-xs font-semibold text-slate-700",
+    style: {
+      maxWidth: '100%'
+    },
     htmlFor: "assess-empty-add-type"
   }, t('quiz.authoring.item_type'), /*#__PURE__*/React.createElement("select", {
+    style: controlSize,
     id: "assess-empty-add-type",
     value: typeState[0],
     onChange: function (event) {
@@ -10235,18 +10479,29 @@ function AssessmentEmptyAddPanel(p) {
     }, _quizAuthorTypeLabel(entry[0]));
   }))), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-assess-first-blank": true,
+    style: controlSize,
     disabled: busy,
-    onClick: function () {
-      a.onAddItem(-1, typeState[0], 'ai');
-    },
-    className: "px-2 py-1 rounded bg-indigo-600 text-white text-xs font-semibold disabled:opacity-40"
-  }, busy ? t('quiz.authoring.writing') : t('quiz.authoring.write_for_me')), /*#__PURE__*/React.createElement("button", {
-    type: "button",
     onClick: function () {
       a.onAddItem(-1, typeState[0], 'blank');
     },
-    className: "px-2 py-1 rounded bg-white border border-slate-300 text-xs font-semibold"
-  }, t('quiz.authoring.start_blank'))));
+    className: "px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold disabled:opacity-50"
+  }, t('quiz.authoring.start_blank')), aiDoor?.disabled && typeof aiDoor.onDoorway === 'function' ? /*#__PURE__*/React.createElement("details", {
+    "data-assess-first-ai-setup": true,
+    className: "max-w-full text-sm text-slate-700"
+  }, /*#__PURE__*/React.createElement("summary", {
+    style: controlSize,
+    className: "cursor-pointer content-center font-semibold"
+  }, t('quiz.authoring.write_for_me')), p.children) : /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    style: controlSize,
+    disabled: busy || !!aiDoor?.disabled,
+    title: aiDoor?.title,
+    onClick: function () {
+      a.onAddItem(-1, typeState[0], 'ai');
+    },
+    className: "px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm font-semibold disabled:opacity-50"
+  }, busy ? t('quiz.authoring.writing') : t('quiz.authoring.write_for_me'))));
 }
 // The edit bar's add/retype handlers and per-item state from the view's `authoring` bundle.
 function _quizAuthoringActionProps(authoring, questionIdx) {
@@ -10332,10 +10587,48 @@ function AssessmentItemActions(p) {
     "data-assess-item-actions": true,
     role: "group",
     "aria-label": questionLabel,
-    className: "mb-3 rounded-lg border border-indigo-200 bg-indigo-50/60 p-2 space-y-2"
-  }, /*#__PURE__*/React.createElement("div", {
+    className: "my-3 rounded-lg border border-indigo-200 bg-indigo-50/60 p-2 space-y-2"
+  }, currentType === 'mcq' && Array.isArray(q.options) && /*#__PURE__*/React.createElement("div", {
+    "data-assess-mcq-key": true,
+    className: "grid grid-cols-1 sm:grid-cols-2 gap-2"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "text-xs font-semibold text-slate-700"
+  }, t('quiz.authoring.correct_answer'), /*#__PURE__*/React.createElement("select", {
+    style: controlSize,
+    value: _quizMcqCorrectAnswer(q) ?? '',
+    onChange: function (event) {
+      var select = event.target;
+      var patch = {
+        correctAnswer: select.value
+      };
+      if (Object.prototype.hasOwnProperty.call(q, 'correctIndex')) patch.correctIndex = select.selectedIndex > 0 ? select.selectedIndex - 1 : null;
+      action(p.questionIdx, 'patch', patch);
+    },
+    className: "block w-full mt-1 text-xs border-slate-300 rounded p-1.5 bg-white"
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, t('quiz.authoring.choose_answer')), q.options.map(function (option, index) {
+    return /*#__PURE__*/React.createElement("option", {
+      key: index,
+      value: option,
+      disabled: !String(option ?? '').trim()
+    }, String.fromCharCode(65 + index), ". ", String(option ?? '').trim() ? _quizPlain(option) : t('quiz.authoring.option_n', {
+      n: index + 1
+    }));
+  }))), /*#__PURE__*/React.createElement("label", {
+    className: "text-xs font-semibold text-slate-700"
+  }, t('quiz.authoring.concept_label'), /*#__PURE__*/React.createElement("input", {
+    style: controlSize,
+    value: q.conceptLabel || '',
+    onChange: function (event) {
+      action(p.questionIdx, 'patch', {
+        conceptLabel: event.target.value
+      });
+    },
+    className: "block w-full mt-1 text-xs border-slate-300 rounded p-1.5 bg-white"
+  }))), /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-2 flex-wrap"
-  }, /*#__PURE__*/React.createElement("button", {
+  }, p.verifyAction, /*#__PURE__*/React.createElement("button", {
     type: "button",
     style: controlSize,
     disabled: structureDisabled || p.questionIdx <= 0,
@@ -10534,40 +10827,7 @@ function AssessmentItemActions(p) {
     className: "text-xs text-slate-600"
   }, t('quiz.authoring.add_help')), aiOff && /*#__PURE__*/React.createElement(QuizAiSetupNotice, {
     t: t
-  })), currentType === 'mcq' && Array.isArray(q.options) && /*#__PURE__*/React.createElement("div", {
-    className: "grid grid-cols-1 sm:grid-cols-2 gap-2"
-  }, /*#__PURE__*/React.createElement("label", {
-    className: "text-xs font-semibold text-slate-700"
-  }, t('quiz.authoring.correct_answer'), /*#__PURE__*/React.createElement("select", {
-    style: controlSize,
-    value: _quizMcqCorrectAnswer(q) || '',
-    onChange: function (event) {
-      action(p.questionIdx, 'patch', {
-        correctAnswer: event.target.value
-      });
-    },
-    className: "block w-full mt-1 text-xs border-slate-300 rounded p-1.5 bg-white"
-  }, /*#__PURE__*/React.createElement("option", {
-    value: ""
-  }, t('quiz.authoring.choose_answer')), q.options.map(function (option, index) {
-    return /*#__PURE__*/React.createElement("option", {
-      key: index,
-      value: option
-    }, option ? _quizPlain(option) : t('quiz.authoring.option_n', {
-      n: index + 1
-    }));
-  }))), /*#__PURE__*/React.createElement("label", {
-    className: "text-xs font-semibold text-slate-700"
-  }, t('quiz.authoring.concept_label'), /*#__PURE__*/React.createElement("input", {
-    style: controlSize,
-    value: q.conceptLabel || '',
-    onChange: function (event) {
-      action(p.questionIdx, 'patch', {
-        conceptLabel: event.target.value
-      });
-    },
-    className: "block w-full mt-1 text-xs border-slate-300 rounded p-1.5 bg-white"
-  }))));
+  })));
 }
 function AssessmentCoreFields(p) {
   var q = p.q || {};
@@ -12946,6 +13206,21 @@ function _quizAssessmentItemSignature(question, legacy) {
   }
   return 'assess-item-v1:' + (hash >>> 0).toString(36);
 }
+function _quizPracticeEvidence(question, item, settings, keysWithheld) {
+  if (!item) return {};
+  var evidence = {};
+  if (Array.isArray(item.practiceAttempts)) evidence.practice = item.practiceAttempts;
+  if (keysWithheld || typeof item.transferResponse !== 'string' || !item.transferResponse.trim()) return evidence;
+  var delivery = _quizNormalizeDeliverySettings(settings);
+  if (delivery.feedbackTiming === 'immediate' && !delivery.quickCheckMode && _quizTransferAvailable(question) && item.transferVersion === _quizTransferVersion(question)) {
+    evidence.transferResponse = item.transferResponse;
+    evidence.transferScored = false;
+    if (typeof question.transferPrompt === 'string' && question.transferPrompt.trim()) {
+      evidence.transferPrompt = question.transferPrompt.trim();
+    }
+  }
+  return evidence;
+}
 function _quizResponseSnapshot(data, items, meta) {
   var questions = data && Array.isArray(data.questions) ? data.questions : [];
   var responses = items && typeof items === 'object' ? items : {};
@@ -12979,12 +13254,7 @@ function _quizResponseSnapshot(data, items, meta) {
       response: response,
       answer: answer,
       confidence: _quizAttemptConfidence(question, i, responses),
-      ...(Array.isArray(responses['q-' + i]?.practiceAttempts) ? {
-        practice: responses['q-' + i].practiceAttempts
-      } : {}),
-      ...(typeof responses['q-' + i]?.transferResponse === 'string' ? {
-        transferResponse: responses['q-' + i].transferResponse
-      } : {})
+      ..._quizPracticeEvidence(question, responses['q-' + i], data.deliverySettings, data.answerKeysWithheld)
     };
   });
   return Object.assign({
@@ -13060,7 +13330,11 @@ function _quizProjectResponseCandidate(data, record, context) {
       answer = row.answer,
       item = {};
     items['q-' + index] = item;
-    if (typeof row.transferResponse === 'string') item.transferResponse = row.transferResponse;
+    if (typeof row.transferResponse === 'string') {
+      item.transferResponse = row.transferResponse;
+      // Older files carry the prompt, not our local practice version.
+      if (typeof row.transferPrompt === 'string' && row.transferPrompt.trim() && typeof q.transferPrompt === 'string' && row.transferPrompt.trim() === q.transferPrompt.trim()) item.transferVersion = _quizTransferVersion(q);
+    }
     if (Array.isArray(row.practice)) item.practiceAttempts = row.practice.filter(entry => entry && typeof entry.response === 'string').slice(0, 10).map(entry => ({
       response: entry.response,
       confidence: ['knew', 'guessed', 'no-idea'].includes(entry.confidence) ? entry.confidence : null,
@@ -13245,9 +13519,9 @@ function _quizReleaseKeyObject(q) {
   });
   return key;
 }
-// Fingerprint of the grading key alone (not explanations). Drafts ignore the
-// key; a release stays valid only for the key it carried.
-var _QUIZ_GRADING_KEY_FIELDS = ['correctAnswer', 'correctAnswers', 'correctIndex', 'correctEvidence', 'expectedFill', 'acceptableAlternatives', 'expectedAnswer', 'exemplarAnswer', 'sampleAnswer', 'modelAnswer', 'referenceAnswer', 'rubric', 'correctValue', 'tolerance', 'acceptableUnits', 'correctOrder', 'correctSequence', 'intentionallyWrongIndex', 'orderingPrinciple', 'wrongPairIndex', 'correctPartnerForWrong'];
+// Bind the release to the key and its choice-specific practice. Editing
+// either requires a new release without displacing the learner's draft.
+var _QUIZ_GRADING_KEY_FIELDS = ['correctAnswer', 'correctAnswers', 'correctIndex', 'correctEvidence', 'expectedFill', 'acceptableAlternatives', 'expectedAnswer', 'exemplarAnswer', 'sampleAnswer', 'modelAnswer', 'referenceAnswer', 'rubric', 'correctValue', 'tolerance', 'acceptableUnits', 'correctOrder', 'correctSequence', 'intentionallyWrongIndex', 'orderingPrinciple', 'wrongPairIndex', 'correctPartnerForWrong', 'optionFeedback', 'transferPrompt', 'transferCriteria'];
 function _quizReleaseKeyVersion(data) {
   var text = JSON.stringify((data && Array.isArray(data.questions) ? data.questions : []).map(function (q) {
       var key = _quizReleaseKeyObject(q),
@@ -13486,11 +13760,136 @@ function _quizEvaluateSubmittedItem(q, index, responses, scoringPolicy) {
     answer: answer
   };
 }
+// Released follow-up writing is private to this tab. It must never enter the
+// submitted response, the working draft, the portfolio or the live delivery queue.
+function _quizReviewPracticeKey(namespace, i) {
+  return 'alloflow_assess_practice_v1:' + namespace + ':q-' + i;
+}
+function _quizReviewPracticeContext(namespace, receipt, q, i) {
+  var prompt = typeof q.transferPrompt === 'string' ? q.transferPrompt.trim() : '';
+  var criteria = _quizTransferCriteria(q);
+  var version = _quizAssessmentItemSignature(q) + ':' + _quizTransferVersion(q);
+  var owner = receipt?.attemptId || receipt?.submittedAt;
+  var key = namespace && owner && !namespace.startsWith('assess-preview:') ? _quizReviewPracticeKey(namespace, i) : '';
+  var scope = JSON.stringify([namespace, owner, receipt?.submittedAt, i, version]);
+  return {
+    key: key,
+    scope: scope,
+    prompt: prompt,
+    criteria: criteria
+  };
+}
+function _quizReadReviewPractice(ctx) {
+  if (ctx.key) {
+    try {
+      var stored = window.sessionStorage.getItem(ctx.key);
+      if (stored) {
+        var row = JSON.parse(stored);
+        if (row && row.scope === ctx.scope && typeof row.text === 'string' && Number.isFinite(row.updatedAt) && Date.now() - row.updatedAt <= _QUIZ_DRAFT_MAX_AGE_MS) return {
+          text: row.text,
+          status: 'saved'
+        };
+      }
+      return {
+        text: '',
+        status: 'ready'
+      };
+    } catch (_) {}
+  }
+  return {
+    text: '',
+    status: 'memory'
+  };
+}
+function AssessmentReviewPractice(p) {
+  var ctx = p.context;
+  var fieldId = React.useId();
+  var [draft, setDraft] = React.useState(function () {
+    return p.cache.current.get(ctx.scope) || _quizReadReviewPractice(ctx);
+  });
+  var DictationBtn = typeof window !== 'undefined' && (window.AlloModules?.DictationButton || window.AlloDictationButton);
+  var useVoiceBtn = typeof window !== 'undefined' && !!window.AlloFlowVoice;
+  var prompt = ctx.prompt || _quizGradedCopy("quiz.ui.write_a_different_example_of", "Write a different example of") + " " + (p.q.conceptLabel || _quizGradedCopy("quiz.ui.this_idea", "this idea")) + " " + _quizGradedCopy("quiz.ui.practice_explain_link", "in your own words. How does your example show the idea?");
+  function edit(text) {
+    var next = {
+      text: text,
+      status: 'memory'
+    };
+    // Save synchronously on input so a filter change, navigation or refresh cannot lose the last character.
+    if (ctx.key) {
+      try {
+        var storage = window.sessionStorage;
+        if (text) {
+          var record = JSON.stringify({
+            scope: ctx.scope,
+            updatedAt: Date.now(),
+            text: text
+          });
+          storage.setItem(ctx.key, record);
+          if (storage.getItem(ctx.key) === record) next.status = 'saved';
+        } else {
+          storage.removeItem(ctx.key);
+          next.status = storage.getItem(ctx.key) === null ? 'cleared' : 'error';
+        }
+      } catch (_) {
+        next.status = 'error';
+      }
+    }
+    p.cache.current.set(ctx.scope, next);
+    setDraft(next);
+  }
+  var status = draft.status === 'saved' ? _quizGradedCopy("quiz.ui.practice_saved_tab", "Draft saved in this tab only.") : draft.status === 'ready' ? _quizGradedCopy("quiz.ui.practice_ready_tab", "Your practice draft stays in this tab.") : draft.status === 'cleared' ? _quizGradedCopy("quiz.ui.practice_cleared", "Practice draft cleared.") : !draft.text && draft.status === 'error' ? _quizGradedCopy("quiz.ui.practice_clear_failed", "Storage is unavailable. An older draft may still appear when you reopen this tab.") : _quizGradedCopy("quiz.ui.practice_memory", "Only on this screen. Copy your example before leaving.");
+  return /*#__PURE__*/React.createElement("details", {
+    "data-assessment-review-practice": p.index,
+    className: "rounded-lg border border-indigo-200 bg-indigo-50/60 p-3 text-sm text-indigo-950"
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "min-h-11 cursor-pointer content-center font-bold"
+  }, _quizGradedCopy("quiz.ui.apply_this_idea_to_a_new_2", "Apply this idea to a new example (unscored practice)")), /*#__PURE__*/React.createElement("p", {
+    id: fieldId + '-prompt',
+    className: "mt-2 whitespace-pre-wrap break-words"
+  }, prompt), /*#__PURE__*/React.createElement(QuizListenButton, {
+    text: prompt,
+    label: _quizGradedCopy("quiz.ui.listen_to_example", "Listen to the new example"),
+    callTTS: p.callTTS
+  }), /*#__PURE__*/React.createElement("label", {
+    htmlFor: fieldId,
+    className: "mt-3 block font-semibold"
+  }, _quizGradedCopy("quiz.ui.practice_example_for_question", "Practice example for question") + " " + (p.index + 1)), /*#__PURE__*/React.createElement("textarea", {
+    id: fieldId,
+    rows: 3,
+    value: draft.text,
+    onChange: event => edit(event.target.value),
+    "aria-describedby": fieldId + '-prompt' + (ctx.criteria.length ? ' ' + fieldId + '-criteria' : '') + ' ' + fieldId + '-notice',
+    className: "mt-1 block w-full rounded border border-slate-400 bg-white p-2 text-base text-slate-900"
+  }), p.allowDictation !== false && (useVoiceBtn ? /*#__PURE__*/React.createElement(QuizVoiceInputButton, {
+    value: draft.text,
+    onChange: edit,
+    allowDictation: p.allowDictation,
+    label: _quizGradedCopy("quiz.ui.dictate_new_example", "Dictate new example")
+  }) : DictationBtn ? /*#__PURE__*/React.createElement(QuizFallbackDictation, {
+    component: DictationBtn,
+    label: _quizGradedCopy("quiz.ui.dictate_new_example", "Dictate new example"),
+    value: draft.text,
+    onChange: edit
+  }) : null), ctx.criteria.length > 0 && /*#__PURE__*/React.createElement(AssessmentExampleChecklist, {
+    id: fieldId + '-criteria',
+    criteria: ctx.criteria,
+    response: draft.text,
+    callTTS: p.callTTS
+  }), /*#__PURE__*/React.createElement("p", {
+    id: fieldId + '-notice',
+    className: "mt-2 text-sm"
+  }, _quizGradedCopy("quiz.ui.practice_private", "This draft is private. It does not change your submission or score.")), /*#__PURE__*/React.createElement("p", {
+    role: "status",
+    "data-review-practice-status": draft.status,
+    className: "mt-1 text-sm font-semibold"
+  }, status));
+}
 function AssessmentAttemptFeedback(p) {
   var tr = typeof p.copy === 'function' ? p.copy : _quizPlainCopy;
   var [filter, setFilter] = React.useState('all');
   var [explainers, setExplainers] = React.useState({});
-  var [practiceDrafts, setPracticeDrafts] = React.useState({});
+  var practiceDrafts = React.useRef(new Map());
   var explainerReqRef = React.useRef({});
   var questions = Array.isArray(p.data && p.data.questions) ? p.data.questions : [];
   var responses = p.receipt && p.receipt.responses || {};
@@ -13750,7 +14149,10 @@ function AssessmentAttemptFeedback(p) {
     };
     var isReviewItem = entry.status === 'needs-review' || entry.status === 'partial' || entry.status === 'idk' || entry.status === 'unanswered';
     var mcqDisputed = keyCheck && keyCheck.status === 'disputed';
-    var pickedOptionFeedback = (q.type || 'mcq') === 'mcq' && !mcqDisputed && entry.answer && typeof entry.answer.optionIdx === 'number' && Array.isArray(q.optionFeedback) ? q.optionFeedback[entry.answer.optionIdx] : '';
+    var canPractice = !p.gradedMode && !p.hideAnswerGuides && !q.keyWithheld && !mcqDisputed && keyCheck?.status !== 'stale';
+    var priorExample = canPractice && responses['q-' + i]?.transferResponse;
+    var practiceContext = canPractice && isReviewItem ? _quizReviewPracticeContext(p.practiceNamespace, p.receipt, q, i) : null;
+    var pickedOptionFeedback = (q.type || 'mcq') === 'mcq' && !p.gradedMode && !p.hideAnswerGuides && !mcqDisputed ? _quizChoiceFeedback(q, entry.answer?.optionIdx) : '';
     return /*#__PURE__*/React.createElement("article", {
       key: i,
       id: 'assessment-feedback-item-' + (i + 1),
@@ -13808,7 +14210,14 @@ function AssessmentAttemptFeedback(p) {
     })), explanation && /*#__PURE__*/React.createElement("div", {
       "data-assessment-explanation": true,
       className: "mt-3 text-sm"
-    }, _quizRichBlock(explanation)), isReviewItem && /*#__PURE__*/React.createElement("div", {
+    }, _quizRichBlock(explanation)), typeof priorExample === 'string' && priorExample.trim() && /*#__PURE__*/React.createElement("div", {
+      "data-assessment-prior-example": true,
+      className: "mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm"
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "font-semibold"
+    }, responses['q-' + i].transferVersion === _quizTransferVersion(q) ? _quizGradedCopy("quiz.ui.practice_previous", "Your earlier example (unscored)") : _quizGradedCopy("quiz.ui.practice_earlier_label", "Earlier example for a different or unverified prompt (unscored)")), /*#__PURE__*/React.createElement("p", {
+      className: "mt-1 whitespace-pre-wrap break-words"
+    }, priorExample)), isReviewItem && /*#__PURE__*/React.createElement("div", {
       className: "mt-3 pt-3 border-t border-slate-200 space-y-2"
     }, aiExplainerReady && !expState.open && /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -13855,26 +14264,15 @@ function AssessmentAttemptFeedback(p) {
         _quizSpeakAloud(expState.text, p.callTTS);
       },
       className: "mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900"
-    }, _quizGradedCopy("quiz.ui.read_aloud", "🔊 Read aloud"))), /*#__PURE__*/React.createElement("details", {
-      className: "rounded-lg border border-indigo-200 bg-indigo-50/60 p-3 text-sm text-indigo-950"
-    }, /*#__PURE__*/React.createElement("summary", {
-      className: "cursor-pointer font-bold text-xs"
-    }, _quizGradedCopy("quiz.ui.apply_this_idea_to_a_new_2", "Apply this idea to a new example (unscored practice)")), /*#__PURE__*/React.createElement("p", {
-      className: "mt-2 text-xs"
-    }, q.transferPrompt || _quizGradedCopy("quiz.ui.write_a_different_example_of", "Write a different example of") + " " + (q.conceptLabel || _quizGradedCopy("quiz.ui.this_idea", "this idea")) + (" " + _quizGradedCopy("quiz.ui.in_your_own_words_this_stays", "in your own words. This stays private for practice and does not change your submitted responses."))), /*#__PURE__*/React.createElement("textarea", {
-      "aria-label": _quizGradedCopy("quiz.ui.practice_example_for_question", "Practice example for question") + " " + (i + 1),
-      rows: 2,
-      value: practiceDrafts[i] || '',
-      onChange: function (ev) {
-        var val = ev.target.value;
-        setPracticeDrafts(function (prev) {
-          return Object.assign({}, prev, {
-            [i]: val
-          });
-        });
-      },
-      className: "mt-2 block w-full rounded border border-slate-300 bg-white p-2 text-xs text-slate-800"
-    }))));
+    }, _quizGradedCopy("quiz.ui.read_aloud", "🔊 Read aloud"))), practiceContext && /*#__PURE__*/React.createElement(AssessmentReviewPractice, {
+      key: practiceContext.scope,
+      context: practiceContext,
+      cache: practiceDrafts,
+      index: i,
+      q: q,
+      callTTS: p.callTTS,
+      allowDictation: p.allowDictation
+    })));
   }), savedReflections.length > 0 && /*#__PURE__*/React.createElement("div", {
     "data-assessment-saved-reflections": true,
     className: "rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 text-slate-800 space-y-2"
@@ -14316,7 +14714,7 @@ function _ensureQuizViewA11yCss() {
   if (document.getElementById('allo-quiz-view-a11y-css')) return;
   var style = document.createElement('style');
   style.id = 'allo-quiz-view-a11y-css';
-  style.textContent = '[data-quiz-view="true"] button,[data-quiz-view="true"] a,[data-quiz-view="true"] summary,[data-quiz-view="true"] [role="button"],[data-quiz-view="true"] [role="tab"],[data-quiz-view="true"] input,[data-quiz-view="true"] select,[data-quiz-view="true"] textarea,[data-quiz-view="true"] label{touch-action:manipulation}' + '[data-quiz-view="true"] [data-quiz-pres-indent]{margin-inline-start:0}' + '[data-quiz-view="true"] [data-quiz-tools-pad]{padding-inline-end:5rem}' + '@media (min-width:768px){[data-quiz-view="true"] [data-quiz-pres-indent]{margin-inline-start:3.5rem}[data-quiz-view="true"] [data-quiz-tools-pad]{padding-inline-end:0}[data-quiz-view="true"] [data-assessment-submit-footer]{padding-inline-end:1rem}}' + '[data-quiz-view="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #fbbf24 !important;outline-offset:2px !important}' + ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}' + '@media screen {' + /* Wave 27A: Quiz & Assessment Hub full Reading-Theme (tinted/dim), Dark & High-Contrast parity */
+  style.textContent = '[data-quiz-view="true"] button,[data-quiz-view="true"] a,[data-quiz-view="true"] summary,[data-quiz-view="true"] [role="button"],[data-quiz-view="true"] [role="tab"],[data-quiz-view="true"] input,[data-quiz-view="true"] select,[data-quiz-view="true"] textarea,[data-quiz-view="true"] label{touch-action:manipulation}' + '[data-quiz-view="true"] [data-quiz-pres-indent]{margin-inline-start:0}' + '[data-quiz-view="true"] [id^="assessment-question-"]{scroll-margin-block-start:1rem}' + '[data-quiz-view="true"] :is(button,input,select,textarea,[tabindex],[role="button"]){scroll-margin-block-end:min(30vh,var(--alloflow-fab-stack-clear,6rem))}' + '[data-quiz-view="true"] :is([data-assess-mcq-prompt],[data-assess-mcq-choice])::placeholder{color:#475569;opacity:1;font-weight:400}' + '[data-quiz-view="true"] [data-assess-mcq-choice]{field-sizing:content;min-height:44px;max-height:16em}' + '[data-quiz-view="true"] [data-assessment-skip]{display:inline-flex;align-items:center;min-block-size:44px;padding:.5rem .875rem;border-radius:.75rem;background:#4338ca;color:white;font-weight:700}' + '[data-quiz-view="true"] [data-quiz-tools-pad]{padding-inline-end:5rem}' + 'body:not(:has(.alloflow-student-tools-launcher)) [data-quiz-view="true"] [data-assessment-learner-flow] [data-quiz-tools-pad]{padding-inline-end:0}' + '@media (max-width:639px){' + ' [data-assessment-learner-flow] [data-assessment-student-view]{padding:.5rem;overflow-wrap:anywhere}' + ' [data-assessment-student-view] [data-quiz-tools-pad]:first-child > div:first-child{flex:1 1 5rem}' + ' [data-assessment-student-view] [data-quiz-tools-pad]:first-child button{padding-inline:.625rem}' + ' [data-assessment-student-view] [data-assessment-jump] summary{font-size:.75rem}' + ' [data-assessment-student-view] [data-assessment-jump][open]{flex-basis:100%}' + ' [data-assessment-student-view] [data-assessment-draft-status]{min-width:0;max-width:100%}' + ' [data-assessment-student-view] [data-quiz-tools-pad] [data-assessment-compact-save]{flex:1 1 8rem;text-align:end}' + ' [data-assessment-learner-flow] [data-quiz-karaoke-bar]{margin-block-end:.5rem}' + '}' + '[data-assessment-choice-practice]:has(> [data-assessment-transfer="authored"][open]) > [data-assessment-choice-review]{display:none}' + '[data-quiz-view="true"] [data-assessment-progress-line]{display:none;pointer-events:none}' + '@media (min-width:768px) and (min-height:38rem){[data-quiz-view="true"] [data-assessment-progress-line]{display:block;position:sticky;top:0;inline-size:100%;block-size:4px;accent-color:#4338ca}}' + '@media (max-width:479px){[data-quiz-view="true"] [data-assessment-learner-flow] [id^="assessment-question-"]{padding:1rem .875rem;min-width:0;overflow-wrap:anywhere}}' + '@media (min-width:768px){[data-quiz-view="true"] [data-quiz-pres-indent]{margin-inline-start:3.5rem}[data-quiz-view="true"] [data-quiz-tools-pad]{padding-inline-end:0}[data-quiz-view="true"] [data-assessment-submit-footer]{padding-inline-end:1rem}}' + '[data-quiz-view="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #fbbf24 !important;outline-offset:2px !important}' + ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}' + '@media screen {' + /* Wave 27A: Quiz & Assessment Hub full Reading-Theme (tinted/dim), Dark & High-Contrast parity */
   '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(div,section,article,aside,header,footer,details,summary,table,tr,th,td,label,p,span)[class*="bg-white"],' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(div,section,article,aside,details,summary,tr,th,td,p,span):is([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-rose-50"],[class*="bg-rose-100"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-sky-50"],[class*="bg-sky-100"],[class*="bg-teal-50"],[class*="bg-teal-100"],[class*="bg-purple-50"],[class*="bg-purple-100"],[class*="bg-orange-50"],[class*="bg-orange-100"]){background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(thead tr,th){background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,em,li,summary,label,th,td,div){color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] [class*="bg-indigo-900"][class*="bg-indigo-900"] :is(h1,h2,h3,h4,p,span,div){color:#ffffff !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:var(--allo-rt-control,#fffaf5) !important;border:1px solid var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled) :where(span,div,svg){color:#ffffff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)){color-scheme:dark;color:#f1f5f9;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,header,footer,details,summary,table,tr,th,td,label,p,span)[class*="bg-white"]{background-color:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,details,summary,tr,th,td,p,span):is([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-slate-200"]){background-color:#0f172a !important;border-color:#475569 !important;color:#f1f5f9 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,summary,p,span):is([class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-sky-50"],[class*="bg-sky-100"],[class*="bg-purple-50"],[class*="bg-purple-100"]){background-color:#1e1b4b !important;border-color:#818cf8 !important;color:#e0e7ff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,summary,p,span):is([class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-teal-50"],[class*="bg-teal-100"]){background-color:#064e3b !important;border-color:#34d399 !important;color:#d1fae5 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,summary,p,span):is([class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-orange-50"],[class*="bg-orange-100"]){background-color:#451a03 !important;border-color:#fbbf24 !important;color:#fef3c7 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,summary,p,span):is([class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-rose-50"],[class*="bg-rose-100"]){background-color:#450a0a !important;border-color:#f87171 !important;color:#fecaca !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,h5,p,strong,em,li,summary,label,th,td,div){color:#f1f5f9 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-slate-600,.text-slate-700,.text-slate-800,.text-slate-900){color:#e2e8f0 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-indigo-900,.text-indigo-950,.text-sky-700,.text-blue-700,.text-blue-800){color:#c7d2fe !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-emerald-700,.text-emerald-800,.text-emerald-900,.text-green-700,.text-green-800,.text-green-900,.text-teal-700,.text-teal-800){color:#86efac !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-amber-800,.text-amber-900,.text-yellow-800,.text-yellow-900,.text-orange-800,.text-orange-900){color:#fde68a !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-red-700,.text-red-800,.text-red-900,.text-rose-700,.text-rose-800,.text-rose-900){color:#fecaca !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:#0f172a !important;border:1px solid #64748b !important;color:#f8fafc !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(input,textarea)::placeholder{color:#94a3b8 !important;opacity:1 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"]):not(:disabled){background-color:#4338ca !important;border-color:#a5b4fc !important;color:#ffffff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-green-100"]):not(:disabled){background-color:#065f46 !important;border-color:#34d399 !important;color:#ecfdf5 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([class*="bg-rose-700"],[class*="bg-red-100"]):not(:disabled){background-color:#991b1b !important;border-color:#fca5a5 !important;color:#fef2f2 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"]):not(:disabled) :where(span,div,p,strong,em,svg){color:#ffffff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled{background-color:#0f172a !important;border:1px dashed #475569 !important;color:#94a3b8 !important;opacity:1 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled :where(span,div,svg){color:#94a3b8 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)){color-scheme:dark;color:#ffff00;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,header,footer,details,summary,table,tr,th,td,label,p,span):is([class*="bg-white"],[class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-slate-200"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-indigo-800"],[class*="bg-indigo-900"],[class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-rose-50"],[class*="bg-rose-100"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-sky-50"],[class*="bg-sky-100"],[class*="bg-teal-50"],[class*="bg-teal-100"],[class*="bg-purple-50"],[class*="bg-purple-100"],[class*="bg-orange-50"],[class*="bg-orange-100"],[role=dialog]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,h5,p,span,strong,em,li,summary,label,th,td,div,a){color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where([data-quiz-key-check="confirmed"],[class*="bg-green-100"],[class*="bg-emerald-100"]){border-color:#00ff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where([data-quiz-key-check="disputed"],[class*="bg-red-100"],[class*="bg-rose-100"]){border-color:#ff8080 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:not([aria-pressed="true"]):not([aria-current="step"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not(:disabled){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:not([aria-pressed="true"]):not([aria-current="step"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not(:disabled) *{color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(input,textarea)::placeholder{color:#cbd5e1 !important;opacity:1 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled){background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled) :where(span,div,p,strong,em,svg){color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled) svg{color:#000000 !important;stroke:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:hover:not(:disabled){background-color:#ffff00 !important;border-color:#ffff00 !important;color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:hover:not(:disabled) :where(span,div,p,strong,em,svg){color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:hover:not(:disabled) svg{color:#000000 !important;stroke:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled{background-color:#000000 !important;border:2px dashed #94a3b8 !important;color:#cbd5e1 !important;opacity:1 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled :where(span,div,svg){color:#cbd5e1 !important;}' + '}' + '@media (forced-colors: active){[data-quiz-view="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-quiz-view="true"] [aria-pressed="true"],[data-quiz-view="true"] [aria-current="step"]{outline:2px solid Highlight !important;border-color:Highlight !important}}' + '@media (prefers-reduced-motion: reduce){[data-quiz-view="true"],[data-quiz-view="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
   document.head.appendChild(style);
 }
@@ -14610,6 +15008,29 @@ function QuizViewContent(props) {
   var earlierWork = earlierWorkState[0];
   var draftNamespace = learnerBaseDraftNamespace && !attemptReceipt ? learnerBaseDraftNamespace : '';
   var [externalWork, setExternalWork] = React.useState(null);
+  var _quizReceiptSig = _quizFeedbackSignature(assessmentData);
+  var _prevAttemptKeyRef = React.useRef(learnerBaseDraftNamespace + '|' + _quizReceiptSig);
+  React.useEffect(function () {
+    var nextKey = learnerBaseDraftNamespace + '|' + _quizReceiptSig;
+    if (_prevAttemptKeyRef.current === nextKey) return;
+    _prevAttemptKeyRef.current = nextKey;
+    setExternalWork(null);
+    if (!learnerBaseDraftNamespace) {
+      setAttemptReceipt(null);
+      return;
+    }
+    if (!props._assessmentPreview) _quizPrepareDraft(learnerBaseDraftNamespace, [{
+      namespace: _quizPreviousDraftNamespace(_quizPreviousStableAssessmentData(assessmentData), activeSessionCode, props.generatedContent?.id) + learnerDraftSuffix,
+      signature: _quizPreviousFeedbackSignature(_quizPreviousStableAssessmentData(assessmentData))
+    }, {
+      namespace: _quizPreviousDraftNamespace(assessmentData, activeSessionCode, props.generatedContent?.id) + learnerDraftSuffix,
+      signature: _quizPreviousFeedbackSignature(assessmentData)
+    }, {
+      namespace: _quizPreviousDraftNamespace(_quizStableAssessmentData(assessmentData), activeSessionCode, props.generatedContent?.id) + learnerDraftSuffix,
+      signature: _quizPreviousFeedbackSignature(_quizStableAssessmentData(assessmentData))
+    }], draftContext);
+    setAttemptReceipt(_quizReadAttemptReceipt(learnerBaseDraftNamespace, _quizReceiptSig));
+  }, [learnerBaseDraftNamespace, _quizReceiptSig]);
   React.useEffect(function () {
     if (!learnerBaseDraftNamespace || props._assessmentPreview) return;
     function receive(event) {
@@ -14646,20 +15067,50 @@ function QuizViewContent(props) {
   var addingState = React.useState({});
   var addingAfter = addingState[0];
   var setAddingAfter = addingState[1];
-  function focusAssessmentItem(index) {
-    setTimeout(function () {
-      var item = document.getElementById('assessment-question-' + index);
-      if (!item) return;
-      if (item.scrollIntoView) item.scrollIntoView({
-        block: 'center',
-        behavior: 'auto'
-      });
-      var field = item.querySelector('textarea');
-      if (field) field.focus({
-        preventScroll: true
-      });
-    }, 60);
+  // An edit card can be taller than the viewport. Reveal the prompt itself
+  // after React inserts it, scoped to this editor (including a second open quiz).
+  var assessmentContentRef = React.useRef(null);
+  var pendingInsertRef = React.useRef(null);
+  // The first speakable word adds the audio bar above the questions. Keep
+  // the author's cursor in place, including when they erase the last word.
+  var showQuizAudioBar = !!(KR && quizAudio && quizAudio.totalCount > 0);
+  var audioBarAnchorRef = React.useRef(null);
+  function captureQuizAudioAnchor(event) {
+    audioBarAnchorRef.current = null;
+    var field = event.target;
+    if (field !== document.activeElement || !field.matches('textarea, input') || !field.closest('[id^="assessment-question-"]')) return;
+    if (showQuizAudioBar && field.value.trim()) return;
+    var pane = field.closest('#allo-resource');
+    if (pane) audioBarAnchorRef.current = {
+      field,
+      pane,
+      shown: showQuizAudioBar,
+      top: field.getBoundingClientRect().top
+    };
   }
+  React.useLayoutEffect(function () {
+    var anchor = audioBarAnchorRef.current;
+    audioBarAnchorRef.current = null;
+    if (!anchor || anchor.shown === showQuizAudioBar || document.activeElement !== anchor.field || !anchor.field.isConnected) return;
+    var shift = anchor.field.getBoundingClientRect().top - anchor.top;
+    if (Math.abs(shift) > 0.5) anchor.pane.scrollTop += shift;
+  }, [showQuizAudioBar, assessmentData.questions]);
+  React.useLayoutEffect(function () {
+    var pending = pendingInsertRef.current;
+    pendingInsertRef.current = null;
+    if (!pending || assessmentData.questions?.length !== pending.count) return;
+    var item = assessmentContentRef.current?.querySelector('#assessment-question-' + pending.index);
+    if (!item) return;
+    var field = item.querySelector('textarea');
+    if (field) field.focus({
+      preventScroll: true
+    });
+    (field || item).scrollIntoView?.({
+      block: 'center',
+      inline: 'nearest',
+      behavior: 'instant'
+    });
+  }, [assessmentData.questions]);
   // Teacher-added items land right after the chosen item; afterIdx -1 adds the first item.
   async function addAssessmentItem(afterIdx, type, mode) {
     if (typeof props.handleQuizQuestionAction !== 'function') return;
@@ -14667,6 +15118,10 @@ function QuizViewContent(props) {
     var label = _quizAuthorTypeLabel(type);
     var placed = afterIdx + 2;
     if (mode !== 'ai') {
+      pendingInsertRef.current = {
+        index: afterIdx + 1,
+        count: questions.length + 1
+      };
       props.handleQuizQuestionAction(afterIdx, 'insert', {
         question: _quizBlankItem(type)
       });
@@ -14674,7 +15129,6 @@ function QuizViewContent(props) {
         type: label,
         n: placed
       }), 'success');
-      focusAssessmentItem(afterIdx + 1);
       return;
     }
     if (!_quizAiOn(props.callGemini, 'text')) return;
@@ -14709,6 +15163,10 @@ function QuizViewContent(props) {
       item.type = type;
       item.id = 'assessment-item-' + Date.now();
       item = _quizBalanceReplacementKeys(currentProps.generatedContent?.data?.questions, -1, _quizAuthoringPayload(item));
+      pendingInsertRef.current = {
+        index: afterIdx + 1,
+        count: (currentProps.generatedContent?.data?.questions || []).length + 1
+      };
       currentProps.handleQuizQuestionAction(afterIdx, 'insert', {
         question: item
       });
@@ -14716,7 +15174,6 @@ function QuizViewContent(props) {
         type: label,
         n: placed
       }), 'success');
-      focusAssessmentItem(afterIdx + 1);
     } catch (error) {
       if (authoringRequests.current(request) && typeof props.addToast === 'function') props.addToast(error && error.message ? error.message : t('quiz.authoring.toast_add_failed'), 'error');
     } finally {
@@ -15205,12 +15662,7 @@ function QuizViewContent(props) {
         type: q.type || 'mcq',
         response: _quizAttemptAnswer(q, i, attemptReceipt.responses || {}),
         confidence: _quizAttemptConfidence(q, i, attemptReceipt.responses || {}),
-        ...(attemptReceipt.responses?.['q-' + i]?.practiceAttempts ? {
-          practice: attemptReceipt.responses['q-' + i].practiceAttempts
-        } : {}),
-        ...(typeof attemptReceipt.responses?.['q-' + i]?.transferResponse === 'string' ? {
-          transferResponse: attemptReceipt.responses['q-' + i].transferResponse
-        } : {})
+        ..._quizPracticeEvidence(q, attemptReceipt.responses?.['q-' + i], deliverySettings, assessmentData.answerKeysWithheld)
       })),
       reflections: attemptReceipt.responses?.root?.reflectionAnswers || {}
     };
@@ -15358,6 +15810,12 @@ function QuizViewContent(props) {
       if (typeof props.addToast === 'function') props.addToast(message, 'error');
       return;
     }
+    // Only a confirmed, successful retake clears the learner's private examples.
+    if (Array.isArray(assessmentData?.questions)) assessmentData.questions.forEach(function (_, i) {
+      try {
+        window.sessionStorage.removeItem(_quizReviewPracticeKey(learnerBaseDraftNamespace, i));
+      } catch (_) {}
+    });
     recordAssessmentResponses('assessmentSubmitted', null);
     var restarted = _quizReadWorkingDraft(learnerBaseDraftNamespace),
       restartedMeta = restarted.items?.root?.attemptMeta || {};
@@ -15925,6 +16383,32 @@ function QuizViewContent(props) {
   var isPresentationMode = canFacilitateAssessment && !!props.isPresentationMode;
   var isReviewGame = canPlayAssessmentGames && !!props.isReviewGame;
   var isEditingQuiz = !!(props.isEditingQuiz && isTeacherMode && !isParentMode && !isIndependentMode);
+  // A software keyboard may shrink only the visual viewport, after insertion
+  // has already focused the prompt. Move this pane by just the clipped amount.
+  React.useEffect(function () {
+    if (!isEditingQuiz || typeof window === 'undefined') return;
+    var viewport = window.visualViewport;
+    function revealActiveField() {
+      var field = document.activeElement;
+      if (!assessmentContentRef.current?.contains(field) || !field.matches('textarea, input, select') || !field.closest('[id^="assessment-question-"]')) return;
+      var pane = field.closest('#allo-resource');
+      if (!pane) return;
+      var bounds = pane.getBoundingClientRect();
+      var box = field.getBoundingClientRect();
+      var inset = parseFloat(window.getComputedStyle(pane).scrollPaddingBlockStart) || 0;
+      var screenTop = viewport?.offsetTop || 0;
+      var top = Math.max(bounds.top + inset, screenTop) + 8;
+      var bottom = Math.min(bounds.bottom, screenTop + (viewport?.height || window.innerHeight)) - 8;
+      if (!box.height || box.height > bottom - top) return; // Leave oversized fields to native caret scrolling.
+      if (box.bottom > bottom) pane.scrollTop += box.bottom - bottom;else if (box.top < top) pane.scrollTop -= top - box.top;
+    }
+    window.addEventListener('resize', revealActiveField);
+    viewport?.addEventListener('resize', revealActiveField);
+    return function () {
+      window.removeEventListener('resize', revealActiveField);
+      viewport?.removeEventListener('resize', revealActiveField);
+    };
+  }, [isEditingQuiz]);
   var [quizGamesOpen, setQuizGamesOpen] = React.useState(false);
   var quizGamesButtonRef = React.useRef(null);
   var quizGamesPanelRef = React.useRef(null);
@@ -16982,6 +17466,13 @@ function QuizViewContent(props) {
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, "📄"), " ", quizCopy('quiz.download_my_portfolio', 'Download my portfolio'))) : null;
+  // Put the first item before optional settings. The live dashboard and
+  // active game views still own their respective screens.
+  var emptyAddPanel = isEditingQuiz && !assessmentData.questions?.length && !(activeSessionCode && sessionData?.quizState?.isActive) && !(escapeRoomState.isActive && !escapeRoomState.livePublished && !(activeSessionCode && (sessionData?.escapeRoomState?.isActive || sessionData?.escapeRoomState?.isGameOver))) ? /*#__PURE__*/React.createElement(AssessmentEmptyAddPanel, {
+    authoring: assessmentAuthoring
+  }, isTeacherMode && !isParentMode && /*#__PURE__*/React.createElement(QuizAiSetupNotice, {
+    t: t
+  })) : null;
   var settingsDrawer = drawerQuality || deliverySettingsPanel || drawerTools ? /*#__PURE__*/React.createElement("section", {
     "data-assessment-settings-drawer": true,
     className: "rounded-xl border border-slate-300 bg-white"
@@ -17078,7 +17569,7 @@ function QuizViewContent(props) {
     };
   }, [draftNamespace, isEditingQuiz, isPresentationMode, isReviewGame, escapeRoomState.isActive, reviewOpen, assessmentQuestionCount, currentQuestionIdx, deliverySettings.allowFlagging, studentMcqAnswers, studentMcqConfidence, quickCheckActive, assessmentData]);
   var reviewProgress = draftNamespace ? _quizBuildAttemptProgress(assessmentData, _quizReadWorkingDraft(draftNamespace)) : null;
-  var studentFeedbackCopy = gradedMode || deliverySettings.feedbackTiming === 'teacher-graded' ? quizT('quiz.graded.feedback_note', 'Graded: answer feedback is withheld until your teacher checks your work.') : quickCheckActive && deliverySettings.feedbackTiming === 'teacher-release' ? 'Quick check mode: answer feedback stays hidden until you submit and your teacher releases it.' : quickCheckActive ? quizT('quiz.quick_check.feedback_note', 'Quick check mode: answer feedback stays hidden until you submit.') : deliverySettings.feedbackTiming === 'immediate' ? 'Practice feedback is available as you check responses.' : deliverySettings.feedbackTiming === 'teacher-release' ? 'Answer feedback stays hidden until you submit and your teacher releases it.' : 'Answer feedback stays hidden until you submit the assessment.';
+  var studentFeedbackCopy = gradedMode || deliverySettings.feedbackTiming === 'teacher-graded' ? quizT('quiz.graded.feedback_note', 'Graded: answer feedback is withheld until your teacher checks your work.') : quickCheckActive && deliverySettings.feedbackTiming === 'teacher-release' ? 'Quick check mode: answer feedback stays hidden until you submit and your teacher releases it.' : quickCheckActive ? quizT('quiz.quick_check.feedback_note', 'Quick check mode: answer feedback stays hidden until you submit.') : deliverySettings.feedbackTiming === 'immediate' ? quizCopy('quiz.feedback_immediate', 'Immediate practice feedback') : deliverySettings.feedbackTiming === 'teacher-release' ? 'Answer feedback stays hidden until you submit and your teacher releases it.' : 'Answer feedback stays hidden until you submit the assessment.';
   var stepperItems = reviewProgress && Array.isArray(reviewProgress.items) ? reviewProgress.items : [];
   var quizProgressPct = reviewProgress && reviewProgress.total > 0 ? Math.round(reviewProgress.answered / reviewProgress.total * 100) : 0;
   var jumpToNextFlagged = function () {
@@ -17106,9 +17597,25 @@ function QuizViewContent(props) {
   // and Review & submit (top row) and Next (progress row) are right-most, so without
   // that clearance the launcher covered them whenever the row scrolled to the
   // bottom of the screen.
+  function skipToAssessmentQuestions(event) {
+    const root = event.currentTarget.closest('[data-quiz-view]');
+    const target = root?.querySelector('[id^="assessment-question-"]');
+    if (!target) return;
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({
+      preventScroll: true
+    });
+    target.scrollIntoView?.({
+      block: 'start',
+      inline: 'nearest',
+      behavior: 'instant'
+    });
+  }
+  var showQuestionNavigation = (deliverySettings.showProgress || oneQuestionAtATime) && assessmentQuestionCount > 0;
+  var compactSaveInNavigation = isStudentShell && !oneQuestionAtATime && showQuestionNavigation && !props._assessmentPreview;
   var learnerAttemptPanel = draftNamespace && !isEditingQuiz && !isPresentationMode && !isReviewGame ? /*#__PURE__*/React.createElement("section", {
     "data-assessment-student-view": !canFacilitateAssessment ? '' : undefined,
-    className: "no-print print:hidden sticky top-2 z-20 rounded-2xl border border-indigo-200 bg-white/95 p-3.5 shadow-sm backdrop-blur-sm space-y-2.5",
+    className: "no-print print:hidden rounded-xl border border-indigo-200 bg-white/95 p-3 space-y-2",
     "aria-label": _quizGradedCopy("quiz.ui.assessment_progress_and_submission", "Assessment progress and submission")
   }, /*#__PURE__*/React.createElement("div", {
     "data-quiz-tools-pad": true,
@@ -17116,7 +17623,7 @@ function QuizViewContent(props) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2 min-w-0"
   }, !canFacilitateAssessment && /*#__PURE__*/React.createElement("h2", {
-    className: "text-sm font-black text-indigo-950"
+    className: "sr-only"
   }, quizCopy('quiz.student_view_title', 'Your assessment')), _showModeBanner && /*#__PURE__*/React.createElement("span", {
     className: "inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-900"
   }, /*#__PURE__*/React.createElement("span", {
@@ -17126,7 +17633,9 @@ function QuizViewContent(props) {
     className: "text-xs text-slate-600"
   }, studentFeedbackCopy)), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
-  }, !props._assessmentPreview && draftStatusPanel, deliverySettings.showProgress && reviewProgress && /*#__PURE__*/React.createElement("span", {
+  }, deliverySettings.showProgress && reviewProgress && /*#__PURE__*/React.createElement("span", {
+    role: "status",
+    "aria-label": quizCopy('quiz.progress_answered', 'answered'),
     "data-assessment-answered-count": true,
     className: "rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-xs font-bold text-indigo-900"
   }, reviewProgress.answered + ' / ' + reviewProgress.total), deliverySettings.showProgress && reviewProgress && reviewProgress.unanswered > 0 && /*#__PURE__*/React.createElement("button", {
@@ -17174,12 +17683,20 @@ function QuizViewContent(props) {
     extensionMinutes: deliverySettings.extensionMinutes,
     onTogglePause: toggleAssessmentTimer,
     onExtend: extendAssessmentTimer
-  }), (deliverySettings.showProgress || oneQuestionAtATime) && assessmentQuestionCount > 0 && /*#__PURE__*/React.createElement("div", {
+  }), showQuestionNavigation && /*#__PURE__*/React.createElement("div", {
     "data-quiz-tools-pad": true,
     className: "flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 pe-20 md:pe-0"
-  }, deliverySettings.showProgress && /*#__PURE__*/React.createElement("span", {
-    className: "text-xs font-bold text-slate-700 shrink-0"
-  }, oneQuestionAtATime ? _quizGradedCopy("quiz.ui.question", "Question") + " " + (currentQuestionIdx + 1) + ' of ' + assessmentQuestionCount : assessmentQuestionCount + ' questions'), deliverySettings.showProgress && stepperItems.length > 0 && stepperItems.length <= 25 && /*#__PURE__*/React.createElement("nav", {
+  }, deliverySettings.showProgress && oneQuestionAtATime && /*#__PURE__*/React.createElement("span", {
+    className: "text-xs font-bold text-slate-700"
+  }, _quizFill(quizCopy('quiz.question_progress', 'Question {current} of {total}'), {
+    current: currentQuestionIdx + 1,
+    total: assessmentQuestionCount
+  })), deliverySettings.showProgress && stepperItems.length > 0 && stepperItems.length <= 25 && /*#__PURE__*/React.createElement("details", {
+    "data-assessment-jump": true,
+    className: "min-w-0 max-w-full"
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "min-h-11 cursor-pointer content-center text-sm font-bold text-indigo-800"
+  }, _quizGradedCopy("quiz.ui.jump_to_question", "Jump to question")), /*#__PURE__*/React.createElement("nav", {
     "aria-label": _quizGradedCopy("quiz.ui.jump_to_question", "Jump to question"),
     "data-assessment-stepper": true,
     className: "flex flex-wrap items-center gap-1"
@@ -17200,7 +17717,7 @@ function QuizViewContent(props) {
     }, "⚑") : item.answered && !(isCurrent && oneQuestionAtATime) ? /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
     }, "✓") : null);
-  })), deliverySettings.showProgress && stepperItems.length > 25 && /*#__PURE__*/React.createElement("label", {
+  }))), deliverySettings.showProgress && stepperItems.length > 25 && /*#__PURE__*/React.createElement("label", {
     className: "inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700"
   }, /*#__PURE__*/React.createElement("span", null, _quizGradedCopy("quiz.ui.jump_to_question", "Jump to question")), /*#__PURE__*/React.createElement("select", {
     "data-assessment-stepper-select": true,
@@ -17237,7 +17754,7 @@ function QuizViewContent(props) {
     },
     disabled: currentQuestionIdx >= assessmentQuestionCount - 1,
     className: "min-h-11 text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-900 hover:bg-indigo-50 disabled:opacity-40 transition-colors motion-reduce:transition-none"
-  }, _quizGradedCopy("quiz.ui.next", "Next"))))) : null;
+  }, _quizGradedCopy("quiz.ui.next", "Next"))), compactSaveInNavigation && draftStatusPanel), !props._assessmentPreview && !compactSaveInNavigation && draftStatusPanel) : null;
   var reviewDialog = /*#__PURE__*/React.createElement(AssessmentReviewDialog, {
     preview: !!props._assessmentPreview,
     open: reviewOpen,
@@ -18439,6 +18956,8 @@ function QuizViewContent(props) {
     }, quizT('quiz.graded.submitted', 'Your responses are saved. Your teacher will check your answers.')) : (attemptReceipt.feedbackTiming || deliverySettings.feedbackTiming) !== 'teacher-release' && deliverySettings.feedbackTiming !== 'teacher-release' || feedbackReleased ? /*#__PURE__*/React.createElement(AssessmentAttemptFeedback, {
       data: releasedData || assessmentData,
       receipt: attemptReceipt,
+      practiceNamespace: props._assessmentPreview || (_quizIsSharedStudentDevice() || window.__alloSharedDevice === true) && !props.user?.uid && !props.learnerResponseScope ? '' : learnerBaseDraftNamespace,
+      allowDictation: allowDictation,
       formatInlineText: formatInlineText,
       copy: quizT,
       callGemini: props.callGemini,
@@ -18492,22 +19011,39 @@ function QuizViewContent(props) {
       className: "min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 font-bold"
     }, quizCopy('common.close', 'Close'))));
   }
+  function renderMcqFactCheck(i, q) {
+    return isTeacherMode && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "aria-label": isFactChecking[i] ? t('quiz.verifying') : q.factCheck ? t('quiz.reverify') : t('quiz.fact_check'),
+      onClick: () => handleFactCheck(i),
+      disabled: isFactChecking[i] || !!_quizAiDoor(t)?.disabled,
+      className: `flex-shrink-0 flex items-center gap-1 text-xs font-bold px-2 py-1 rounded border transition-colors motion-reduce:transition-none ${q.factCheck ? 'text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border-indigo-200' : 'text-teal-800 bg-teal-50 hover:bg-teal-100 border-teal-200'}`,
+      title: _quizAiDoor(t)?.title || t('quiz.verify_tooltip')
+    }, isFactChecking[i] ? /*#__PURE__*/React.createElement(RefreshCw, {
+      size: 12,
+      className: "animate-spin " + quizreducedMotionClass
+    }) : q.factCheck ? /*#__PURE__*/React.createElement(RefreshCw, {
+      size: 12
+    }) : /*#__PURE__*/React.createElement(ShieldCheck, {
+      size: 12
+    }), isFactChecking[i] ? t('quiz.verifying') : q.factCheck ? t('quiz.reverify') : t('quiz.fact_check'));
+  }
   return /*#__PURE__*/React.createElement(QuizKaraokeContext.Provider, {
     value: quizKaraokeCtx
   }, /*#__PURE__*/React.createElement("div", {
-    className: "space-y-6"
-  }, isTeacherMode && !isParentMode && /*#__PURE__*/React.createElement(QuizAiSetupNotice, {
-    t: t
+    className: isStudentShell ? 'space-y-3' : 'space-y-6',
+    ref: assessmentContentRef,
+    onChangeCapture: isEditingQuiz && KR ? captureQuizAudioAnchor : undefined,
+    "data-assessment-learner-flow": isStudentShell || undefined
+  }, isStudentShell && learnerAttemptPanel && deliverySettings.showProgress && reviewProgress && reviewProgress.total > 0 && /*#__PURE__*/React.createElement("progress", {
+    "data-assessment-progress-line": true,
+    "aria-hidden": "true",
+    value: reviewProgress.answered,
+    max: reviewProgress.total
   }), !isEditingQuiz && Array.isArray(assessmentData.questions) && assessmentData.questions.length > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-assessment-skip": true,
-    onClick: function () {
-      var target = document.querySelector('[id^="assessment-question-"]');
-      if (!target) return;
-      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-      target.focus();
-    },
-    className: "sr-only focus:not-sr-only focus:inline-block focus:rounded focus:bg-indigo-700 focus:px-3 focus:py-2 focus:font-bold focus:text-white"
+    onClick: skipToAssessmentQuestions
   }, quizCopy('quiz.skip_to_questions', 'Skip to the questions')), boardSetupOpen && canPlayAssessmentGames && (isTeacherMode || !activeSessionCode) && (boardSetup.ready && window.AlloModules?.LessonBoardSetup ? /*#__PURE__*/React.createElement(window.AlloModules.LessonBoardSetup, {
     history: props.history,
     callImagen: props.callImagen,
@@ -18632,7 +19168,7 @@ function QuizViewContent(props) {
   }, feedbackReleased ? _quizGradedCopy("quiz.ui.feedback_released", "Feedback released") : feedbackReleaseBusy ? _quizGradedCopy("quiz.ui.releasing_feedback", "Releasing feedback...") : _quizGradedCopy("quiz.ui.release_feedback_to_students", "Release feedback to students")), feedbackReleaseError && /*#__PURE__*/React.createElement("p", {
     role: "alert",
     className: "mt-2 text-sm text-red-800"
-  }, feedbackReleaseError)), learnerAttemptPanel, !isPresentationMode && !isReviewGame && /*#__PURE__*/React.createElement(React.Fragment, null, (!learnerAttemptPanel || canFacilitateAssessment) && modeBanner, explainerPanel, assessmentAudit.ready ? null : qualityReviewPanel, settingsDrawer, learnerPortfolioButton), !canFacilitateAssessment && !isPresentationMode && !isReviewGame && !learnerAttemptPanel && /*#__PURE__*/React.createElement("p", {
+  }, feedbackReleaseError)), learnerAttemptPanel, !isPresentationMode && !isReviewGame && /*#__PURE__*/React.createElement(React.Fragment, null, (!learnerAttemptPanel || canFacilitateAssessment) && modeBanner, explainerPanel, emptyAddPanel, assessmentAudit.ready ? null : qualityReviewPanel, settingsDrawer, !learnerAttemptPanel && learnerPortfolioButton), !canFacilitateAssessment && !isPresentationMode && !isReviewGame && !learnerAttemptPanel && /*#__PURE__*/React.createElement("p", {
     "data-assessment-feedback-note": true,
     className: "rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-800"
   }, studentFeedbackCopy), !props._assessmentPreview && !learnerAttemptPanel && draftStatusPanel, earlierWork && /*#__PURE__*/React.createElement("section", {
@@ -19889,16 +20425,14 @@ function QuizViewContent(props) {
     className: "space-y-6"
   }, !canPlayAssessmentGames && canToggleTranslations && /*#__PURE__*/React.createElement("div", {
     className: "no-print flex justify-end"
-  }, translationToggle('min-h-11 flex items-center gap-2 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50')), KR && quizAudio && quizAudio.totalCount > 0 && /*#__PURE__*/React.createElement("div", {
+  }, translationToggle('min-h-11 flex items-center gap-2 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50')), showQuizAudioBar && /*#__PURE__*/React.createElement("div", {
     "data-quiz-karaoke-bar": "true",
     className: "no-print flex flex-wrap items-center justify-end gap-2"
   }, /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
     audio: quizAudio,
     isTeacherMode: Boolean(isTeacherMode && !isParentMode),
     t: t
-  })), isEditingQuiz && !(generatedContent?.data?.questions || []).length && /*#__PURE__*/React.createElement(AssessmentEmptyAddPanel, {
-    authoring: assessmentAuthoring
-  }), (Array.isArray(generatedContent?.data?.questions) ? generatedContent.data.questions : []).map((q, i) => oneQuestionAtATime && i !== currentQuestionIdx ? null : !q ? null : q.type && q.type !== 'mcq' ? /*#__PURE__*/React.createElement("div", {
+  })), (Array.isArray(generatedContent?.data?.questions) ? generatedContent.data.questions : []).map((q, i) => oneQuestionAtATime && i !== currentQuestionIdx ? null : !q ? null : q.type && q.type !== 'mcq' ? /*#__PURE__*/React.createElement("div", {
     key: i,
     "data-karaoke-active": quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'true' : undefined,
     className: quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'rounded-xl ring-2 ring-amber-400' : undefined
@@ -20001,10 +20535,12 @@ function QuizViewContent(props) {
   }, i + 1), /*#__PURE__*/React.createElement("div", {
     className: "flex-grow min-w-0 space-y-2"
   }, isEditingQuiz ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("textarea", {
-    "aria-label": t('quiz.edit_question') || 'Edit question',
+    "data-assess-mcq-prompt": true,
+    "aria-label": (t('quiz.edit_question') || 'Edit question') + ' ' + (i + 1),
+    placeholder: _quizGradedCopy('quiz.authoring.prompt_placeholder', 'Write your question'),
     value: q.question,
     onChange: e => handleQuizChange(i, 'question', e.target.value),
-    className: "w-full font-bold text-slate-800 bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-slate-50 focus:ring-2 focus:ring-indigo-200 rounded px-2 py-1  resize-none transition-all motion-reduce:transition-none",
+    className: "w-full font-bold text-slate-800 bg-white border border-slate-500 hover:border-indigo-600 focus:border-indigo-500 focus:bg-slate-50 focus:ring-2 focus:ring-indigo-200 rounded px-2 py-1 resize-y transition-colors motion-reduce:transition-none",
     rows: getRows(q.question)
   }), q.question_en !== undefined && /*#__PURE__*/React.createElement(QuizTranslationText, {
     as: "textarea",
@@ -20061,40 +20597,19 @@ function QuizViewContent(props) {
       } catch (e) {}
     },
     className: "mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900"
-  }, _quizGradedCopy("quiz.ui.read_aloud", "🔊 Read aloud")))))), /*#__PURE__*/React.createElement("div", {
+  }, _quizGradedCopy("quiz.ui.read_aloud", "🔊 Read aloud")))))), !isEditingQuiz && /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-1.5 max-w-full flex-wrap justify-end"
-  }, !isEditingQuiz && /*#__PURE__*/React.createElement(QuizListenButton, {
+  }, /*#__PURE__*/React.createElement(QuizListenButton, {
     q: q,
     questionIdx: i,
     itemNumber: i + 1,
     callTTS: props.callTTS
-  }), !isEditingQuiz && deliverySettings.allowFlagging && /*#__PURE__*/React.createElement(AssessmentQuestionFlagButton, {
+  }), deliverySettings.allowFlagging && /*#__PURE__*/React.createElement(AssessmentQuestionFlagButton, {
     flagged: !!flaggedQuestions[i],
     onToggle: function () {
       toggleQuestionFlag(i);
     }
-  }), isTeacherMode && /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    "aria-label": isFactChecking[i] ? t('quiz.verifying') : q.factCheck ? t('quiz.reverify') : t('quiz.fact_check'),
-    onClick: () => handleFactCheck(i),
-    disabled: isFactChecking[i] || !!_quizAiDoor(t)?.disabled,
-    className: `flex-shrink-0 flex items-center gap-1 text-xs font-bold px-2 py-1 rounded border transition-colors motion-reduce:transition-none ${q.factCheck ? 'text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border-indigo-200' : 'text-teal-800 bg-teal-50 hover:bg-teal-100 border-teal-200'}`,
-    title: _quizAiDoor(t)?.title || t('quiz.verify_tooltip')
-  }, isFactChecking[i] ? /*#__PURE__*/React.createElement(RefreshCw, {
-    size: 12,
-    className: "animate-spin " + quizreducedMotionClass
-  }) : q.factCheck ? /*#__PURE__*/React.createElement(RefreshCw, {
-    size: 12
-  }) : /*#__PURE__*/React.createElement(ShieldCheck, {
-    size: 12
-  }), isFactChecking[i] ? t('quiz.verifying') : q.factCheck ? t('quiz.reverify') : t('quiz.fact_check')))), isEditingQuiz && /*#__PURE__*/React.createElement(AssessmentItemActions, _extends({
-    q: q,
-    questionIdx: i,
-    totalQuestions: generatedContent.data.questions.length,
-    onAction: props.handleQuizQuestionAction,
-    onRegenerate: regenerateAssessmentQuestion,
-    regenerating: !!regeneratingQuestions[i]
-  }, _quizAuthoringActionProps(assessmentAuthoring, i))), !isEditingQuiz && !isTeacherMode && !isParentMode && !deferFeedback && !quickCheckActive && _modeStrat?.render?.allowConfidenceRating && /*#__PURE__*/React.createElement("div", {
+  }), renderMcqFactCheck(i, q))), !isEditingQuiz && !isTeacherMode && !isParentMode && !deferFeedback && !quickCheckActive && _modeStrat?.render?.allowConfidenceRating && /*#__PURE__*/React.createElement("div", {
     role: "group",
     "aria-label": _quizGradedCopy('quiz.student.confidence_before', 'Before checking: how sure are you?'),
     className: "mb-3 ms-0 sm:ms-9 flex items-center gap-2 flex-wrap text-xs",
@@ -20152,14 +20667,18 @@ function QuizViewContent(props) {
   }, "✓ ", quizCopy('quiz.selected_choice', 'Selected')), /*#__PURE__*/React.createElement("div", {
     className: "flex items-start gap-2"
   }, /*#__PURE__*/React.createElement("span", {
-    className: "mt-1.5 text-slate-600"
+    className: "shrink-0 whitespace-nowrap text-slate-600"
   }, String.fromCharCode(65 + optIdx), "."), /*#__PURE__*/React.createElement("div", {
-    className: "flex-grow"
+    className: "flex-grow min-w-0"
   }, isEditingQuiz ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("textarea", {
-    "aria-label": t('quiz.edit_option') || 'Edit answer option',
+    "data-assess-mcq-choice": optIdx,
+    "aria-label": (t('quiz.edit_option') || 'Edit answer option') + ' ' + String.fromCharCode(65 + optIdx) + ' · ' + _quizGradedCopy('quiz.review.question_number', 'Question {number}', {
+      number: i + 1
+    }),
+    placeholder: _quizGradedCopy('quiz.authoring.choice_placeholder', 'Enter a choice'),
     value: opt,
     onChange: e => handleQuizChange(i, 'option', e.target.value, optIdx),
-    className: `w-full bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 rounded px-1 py-0.5  resize-none transition-all motion-reduce:transition-none ${showQuizAnswers && (isTeacherMode || isParentMode) && _quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) ? 'text-green-800 font-medium' : 'text-slate-600'}`,
+    className: `block w-full bg-white border border-slate-500 hover:border-indigo-600 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 rounded px-2 py-1 resize-y transition-colors motion-reduce:transition-none ${showQuizAnswers && (isTeacherMode || isParentMode) && _quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) ? 'text-green-800 font-medium' : 'text-slate-600'}`,
     rows: getRows(opt, 30)
   }), q.options_en && /*#__PURE__*/React.createElement(QuizTranslationText, {
     as: "textarea",
@@ -20240,7 +20759,15 @@ function QuizViewContent(props) {
       }));
     },
     className: "inline-flex min-h-11 items-center gap-1 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
-  }, _quizGradedCopy("quiz.ui.add_choice", "+ Add choice"))), isEditingQuiz && /*#__PURE__*/React.createElement(AssessmentLearningOptions, {
+  }, _quizGradedCopy("quiz.ui.add_choice", "+ Add choice"))), isEditingQuiz && /*#__PURE__*/React.createElement(AssessmentItemActions, _extends({
+    verifyAction: renderMcqFactCheck(i, q),
+    q: q,
+    questionIdx: i,
+    totalQuestions: generatedContent.data.questions.length,
+    onAction: props.handleQuizQuestionAction,
+    onRegenerate: regenerateAssessmentQuestion,
+    regenerating: !!regeneratingQuestions[i]
+  }, _quizAuthoringActionProps(assessmentAuthoring, i))), isEditingQuiz && /*#__PURE__*/React.createElement(AssessmentLearningOptions, {
     q: q,
     patch: changes => props.handleQuizQuestionAction?.(i, 'patch', changes)
   }), !isEditingQuiz && !isTeacherMode && !isParentMode && deferFeedback && !quickCheckActive && _modeStrat?.render?.allowConfidenceRating && /*#__PURE__*/React.createElement("label", {
@@ -20499,7 +21026,7 @@ function QuizViewContent(props) {
       setReviewOpen(true);
     },
     className: "min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-800"
-  }, _quizGradedCopy('quiz.student.review_submit', 'Review & submit'))))));
+  }, _quizGradedCopy('quiz.student.review_submit', 'Review & submit'))), learnerAttemptPanel && learnerPortfolioButton)));
 }
 QuizView.voiceBoundary = Object.freeze({
   controlEvent: QUIZ_VOICE_CONTROL_EVENT,

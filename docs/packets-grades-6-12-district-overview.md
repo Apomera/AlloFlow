@@ -1,7 +1,7 @@
 # AlloFlow Packets (Grades 6–12 Literacy): District & Special Education Overview
 
 > **One-page brief for Special Education Coordinators, Interventionists, Principals, and District IT / Privacy Officers**
-> Free • Zero Student Accounts • Offline-First (`connect-src 'none'`) • Zero Runtime AI • WCAG 2.2 AA • Custom Tier 1 Alignment
+> Free • Standalone student files without accounts or runtime AI • Offline practice • Curriculum alignment
 
 ---
 
@@ -9,22 +9,22 @@
 
 **AlloFlow Packets** provides a free, self-contained **Grades 6–12 adolescent literacy intervention and self-paced reading suite** structured around the three evidence-aligned secondary reading strands—**Word Study & Morphology**, **Grammar & Academic Syntax**, and **Guided Reading Comprehension**—paired with a 3-strand informal placement check, **72 structured weekly playlists** (Grades 6–8 and Grades 9–12), live teacher-led Direct Instruction studios, printable `.docx` worksheets, and an offline **My Reading Progress** dashboard for students.
 
-Every student activity compiles into a single portable HTML file (or offline ZIP bundle) that runs locally in any browser—no vendor login, no cloud student database, and no per-seat subscription.
+Teachers can distribute a standalone HTML file or an offline ZIP bundle. Test the exact saved file on the school device before distribution. Creating a link, opening an online resource or using a connected submission service can require internet access and school setup.
 
 ---
 
-## Five Reasons Special Education & District Teams Adopt It
+## Five questions for a school review
 
-1. **Custom Tier 1 Curriculum Alignment & 1-Click 3-Strand Tier 1 Bundle (.zip)**
-   Commercial literacy software locks students into closed, generic passages that rarely connect to tomorrow's Biology lab or History primary source. In AlloFlow Packets, teachers can paste **real classroom texts (up to 6,000 characters)** into `packets-comprehension.html`, automatically extract **Tier 3 multisyllabic vocabulary** offline, auto-draft CCSS/IEP starter questions with a clickable paragraph/sentence evidence picker, and click **Build 3-Strand Tier 1 Bundle (.zip)** to generate a matched Comprehension packet, Morphology Word-Study packet, Grammar & Syntax packet, **printable `.docx` Guided Reading & Word-Parts Paper Worksheet + Answer Key**, and printable Teacher Guide in seconds—or send words straight to Morphology Maker. Resource and co-taught teams can align IEP reading goals directly to Tier 1 classes.
-2. **Zero-DPA / Zero-PII Privacy Architecture (10-Minute IT Verification)**
-   Standalone student packets enforce `default-src 'none'; connect-src 'none'; form-action 'none'` in browser Content Security Policy. No student accounts, emails, trackers, or cloud uploads are required, and **no AI runs in student files**. School IT can audit any packet locally in 10 minutes on **Look inside a file** (`packets-verify.html` / `packets-it.html`) or deploy an air-gapped `--offline-only` site (`packets-district-setup.html`).
-3. **22-Language Offline Bilingual Access for Dual-Identified EL + IEP Students**
-   Includes offline home-language directions across **22 languages** (including right-to-left scripts such as Arabic, Dari/Farsi, Pashto, and Urdu), home-language sound bridges, bilingual glossaries, and tiered writing frames—without sending student text to third-party cloud translation APIs.
-4. **Live Teacher Direct Instruction + Printable `.docx` Parity**
-   Digital practice is paired with live on-screen teacher modeling studios (`packets-morphology-teach.html`, `packets-sentence-teach.html`, plus 12 additional DI studios), interactive non-scored **Pre-Lesson Rule & Worked Model** cards inside Practice packets, and 1-click **`.docx` worksheet export** for paraprofessionals, paper accommodations, or low-device settings.
-5. **Embedded UDL & WCAG 2.2 AA Accessibility**
-   Every student packet embeds **Lexend** and **Atkinson Hyperlegible** fonts, adjustable sizing/spacing/contrast, sentence-synced highlighted read-aloud (`0.85x / 1.0x / 1.15x`), keyboard and switch auto-scan support, and non-color-only grammar/clause badges (`[SUBJ]`, `[VERB]`, `[DEP]`, `[MOD]`).
+1. **Can students work with their own class text?**
+   Teachers can paste a passage into `packets-comprehension.html`, review suggested vocabulary and questions, and select the paragraph or sentence that supports each answer. **Build 3-Strand Tier 1 Bundle (.zip)** groups comprehension, word study and sentence work with a printable worksheet, answer key and teacher guide. Check the questions and keep teacher materials separate.
+2. **What stays on the device?**
+   A standalone offline student packet can run without a student account or a cloud upload. Check the actual file with **Look inside a file** (`packets-verify.html`) and the school IT checklist (`packets-it.html`). Answers, saved files and a class list can identify students. Use code names, review shared-device storage and decide where to keep or delete returns. Review connected services separately.
+3. **Which language supports are available?**
+   Some activities include offline home-language directions, sound comparisons, bilingual glossaries or writing supports. Coverage varies by activity and language. Check the [language audit](packets-localization-audit-2026-12-11.md) and ask a fluent reviewer to try the actual instructions, examples, spoken prompts and return steps.
+4. **Can a teacher model the skill and offer a paper route?**
+   Direct instruction studios such as `packets-morphology-teach.html` and `packets-sentence-teach.html` support teacher modeling. Preview the printable version alongside the digital activity. Arrange equivalent access to directions, examples and feedback.
+5. **Which access needs have been checked?**
+   Available supports include adjustable text, contrast, read-aloud and keyboard navigation. Test the selected activity, delivery method and assistive technology together. The [accessibility report](../VPAT-2.5-WCAG-AlloFlow.md) documents component checks. Formal WCAG 2.2 AA determinations are pending. Use the [manual test plan](accessibility-manual-test-plan.md#student-lesson-and-return-check) to record remaining barriers.
 
 ---
 
@@ -44,11 +44,11 @@ Every student activity compiles into a single portable HTML file (or offline ZIP
 | Dimension | AlloFlow Packets (Grades 6–12) | Lexia PowerUp Literacy |
 | :--- | :--- | :--- |
 | **License & Cost** | **Free / open-source**, unlimited students, zero per-seat cost | Commercial per-student / site license |
-| **Privacy & Student Data** | **Zero accounts, offline HTML (`connect-src 'none'`), zero DPA required** for standalone files | Cloud SaaS account & roster; district DPA required |
+| **Privacy & Student Data** | Standalone files run locally without an account. Review returns, storage and sharing with district IT. | Confirm the selected service's account and data requirements with the district. |
 | **3-Strand Architecture** | Word Study (24 sets), Grammar (24 units), Comprehension (54 passages + 54 organizers + 6 paired texts) | Word Study, Grammar, Comprehension (3-strand adaptive sequence) |
 | **In-Session Scaffolding & Adaptive Loop** | Pre-lesson worked models, 2-step rule/look-back hints, **in-packet 2-miss step-down rescue**, delayed transfer checks, 3-tier follow-up routing (`advance` / `parallel` / `reteach`) | Auto-branching 3-step Guided Practice -> Direct Instruction -> Standard adaptive loop |
 | **Custom Tier 1 Curriculum Input** | **Built-in**: paste real ELA/Science/Social Studies texts, custom Tier 3 words, and custom grammar items | Closed proprietary library (no custom curriculum ingestion) |
-| **Bilingual / EL Access** | **22 offline languages** (incl. RTL), home-language sound bridges, bilingual glossaries | Limited native-language audio/directions |
+| **Bilingual / EL Access** | Verify offline directions, sound supports, glossaries and reading order in the selected language and activity. | Check the same tasks in the edition offered to the school. |
 | **Live Teaching & Print Parity** | Live on-screen DI studios + 1-click `.docx` worksheets + printable offline certificates | Printable Skill Builders & Lexia Lessons PDFs |
 | **Centralized Cloud Admin & Normed Benchmarks** | **Intentionally omitted in offline mode** (teachers combine CSV/JSON/sealed QR on `packets-results.html` or optional school-owned Google Apps Script Mailbox) | **Strength**: centralized myLexia district dashboards, automated longitudinal growth norms, and published ESSA efficacy studies |
 
@@ -56,11 +56,11 @@ Every student activity compiles into a single portable HTML file (or offline ZIP
 
 ## Honest Research & Compliance Boundaries
 
-In alignment with **What Packets is based on** (`packets-research.html`):
+See [What Packets is based on](../packets-research.html) for the instructional background.
 
-* **Design alignment, not an independent efficacy study:** Instructional routines reflect recommendations from U.S. Department of Education What Works Clearinghouse (IES) practice guides (*Reading Interventions for Students in Grades 4–9*, 2022; *Improving Adolescent Literacy*, 2008; *Foundational Skills K–3*, 2016/2019), but **AlloFlow Packets itself has not been independently studied**.
-* **Informal monitoring only:** Placement and weekly checks are classroom planning tools—**not standardized tests, normed benchmarks, grade-level placement instruments, or special education eligibility/diagnostic evaluations**.
-* **Teacher instruction remains essential:** Offline packets reinforce explicit skills and free up educator time; they do not replace live oral reading feedback, academic discussion, Socratic dialogue, or coached essay revision.
+* **Evidence scope** — The research page describes the instructional design. A school trial can document feasibility, time and access barriers.
+* **Classroom use** — Use placement and weekly checks to plan instruction. Keep formal placement, diagnosis and eligibility decisions separate.
+* **Teacher review** — Pair independent practice with teacher modeling, oral reading feedback and a check on a new passage. The [one-class pilot guide](packets-rti-pilot.md) includes a staff rehearsal and a weekly tally.
 
 ---
 

@@ -65,6 +65,11 @@ describe('Learning Hub with runtime AI blocked', () => {
     for (const id of AI_ONLY) { expect(shell(id).hidden, id).toBe(true); expect(shell(id).getAttribute('aria-hidden')).toBe('true'); }
     for (const id of KEEP) expect(shell(id).hidden, id).toBe(false);
     expect(host.querySelector('[data-hub-ai-hidden-note]').textContent).toContain('turned off for students');
+    const choices = [...host.querySelectorAll('[data-help-key="learning_hub_recommended"] button')];
+    expect(choices.map((button) => button.querySelector('strong')?.textContent)).toEqual(['Read a book', 'Explore a lab']);
+    expect(choices[0].textContent).toMatch(/Reading Library/);
+    expect(choices[1].textContent).toMatch(/STEAM Lab/);
+    expect(choices.every((button) => !button.disabled && button.querySelector('svg[aria-hidden=true]'))).toBe(true);
     expect(visibleIds()).not.toEqual(expect.arrayContaining(AI_ONLY));
   });
 

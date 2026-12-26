@@ -81,6 +81,23 @@ afterEach(async () => {
 });
 
 describe('SkySchool WebGL failure fallback', () => {
+  it('uses the shared loader on a cold start before rendering 3D terrain', async () => {
+    const renderer = workingRenderer();
+    const lab = window.StemLab;
+    lab.loadScriptResilient = vi.fn(async () => {
+      window.THREE = { ...Three, WebGLRenderer: function() { return renderer; } };
+      return window.THREE;
+    });
+    lab.ensureThree = vi.fn(function () { return this.loadScriptResilient(); });
+    await mount(undefined);
+    expect(lab.ensureThree).toHaveBeenCalledWith({ orbit: false });
+    expect(lab.loadScriptResilient).toHaveBeenCalledTimes(1);
+    await frame();
+    expect(renderer.render).toHaveBeenCalled();
+    expect(status().textContent).toContain('3D terrain');
+    expect(errors).not.toHaveBeenCalled();
+  });
+
   it('tries unsupported context creation once per flight and keeps Canvas flight evidence and pause working', async () => {
     const WebGLRenderer = vi.fn(function() { throw new Error('Error creating WebGL context'); });
     await mount({ WebGLRenderer });

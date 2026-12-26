@@ -9,19 +9,19 @@ narrative lives in `FEATURE_INVENTORY.md`; this file is the count-and-name layer
 
 | Registry | Count |
 | --- | ---: |
-| commands | 416 |
+| commands | 417 |
 | panels | 34 |
 | resourceTypes | 26 |
 | sidebarControls | 18 |
 | stemTools | 152 |
 | selTools | 72 |
 | alloPacks | 101 |
-| hubCards | 82 |
-| appsScripts | 7 |
+| hubCards | 86 |
+| appsScripts | 8 |
 | modules | 246 |
 | langPacks | 63 |
-| unitTestFiles | 10943 |
-| e2eSpecs | 1965 |
+| unitTestFiles | 11220 |
+| e2eSpecs | 1973 |
 
 ## Command palette
 
@@ -183,6 +183,7 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | open_history | Open history | all |  |  |
 | open_it_coach | Coach me through another website | all |  |  |
 | open_jigsaw_builder | Build a jigsaw activity |  |  |  |
+| open_keyboard_shortcuts | Show keyboard shortcuts | all |  |  |
 | open_leadership_hub | Open the Leadership Hub | teacher |  |  |
 | open_learning_hub | Open the Learning Hub | all | learningHub |  |
 | open_learning_web_explorer | Open Learning Web: Explore | all | learningWebExplorer |  |
@@ -854,9 +855,9 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 
 ## Hub cards
 
-### Educator Hub (22)
+### Educator Hub (26)
 
-lesson (Help me build a lesson), lumen (Lumen), document (Document Hub), whiteboard (Whiteboard), throughline (Learning Web: Unit Path), page-designer (Page Designer), video-studio (Video Studio), symbol-studio (Symbol Studio), allosheet (AlloSheet), polls-signups (Polls &amp; Sign-ups), assessment-center (Assessment Center), dynamic-assessment (Dynamic Assessment), behavior-lens (BehaviorLens), report-writer (Report Writer), pdf-accessibility (PDF Accessibility), accessibility-lab (Accessibility Lab), community-catalog (Community Catalog), research-suite (Research Suite), professional-development (Professional Development), leadership-hub (Leadership Hub), school-rewards (School Rewards & Store), communications-studio (Communications Studio)
+lesson (Help me build a lesson), lumen (Lumen), document (Document Hub), whiteboard (Whiteboard), throughline (Learning Web: Unit Path), page-designer (Page Designer), video-studio (Video Studio), symbol-studio (Symbol Studio), allosheet (AlloSheet), directions (Lesson Directions), teaching-workspace (Teaching Workspace), polls-signups (Polls &amp; Sign-ups), teacher-dashboard (Teacher Dashboard), assessment-center (Assessment Center), dynamic-assessment (Dynamic Assessment), behavior-lens (BehaviorLens), report-writer (Report Writer), pdf-accessibility (PDF Accessibility), accessibility-lab (Accessibility Lab), community-catalog (Community Catalog), research-suite (Research Suite), professional-development (Professional Development), leadership-hub (Leadership Hub), school-rewards (School Rewards & Store), communications-studio (Communications Studio), family-bridge (Family Bridge)
 
 ### Learning Hub (16)
 
@@ -878,12 +879,13 @@ choose_practice_set, foundations (Foundations), general, id, list_practice_sets,
 
 | script | version | web app | scopes | actions |
 | --- | --- | --- | --- | --- |
+| district_progress_hub |  | no manifest |  | (portal, no wire actions) |
 | educator_evaluation |  | DOMAIN / USER_DEPLOYING | userinfo.email, spreadsheets, documents, drive, script.send_mail | (portal, no wire actions) |
 | educator_evaluation_share |  | MYSELF / USER_DEPLOYING | userinfo.email, drive | (portal, no wire actions) |
 | leadership_hub_backup |  | ANYONE_ANONYMOUS / USER_DEPLOYING | drive.file | (portal, no wire actions) |
 | packets_domain_portal |  | DOMAIN / USER_DEPLOYING | userinfo.email, drive.file | (portal, no wire actions) |
 | school_rewards |  | DOMAIN / USER_DEPLOYING | userinfo.email, spreadsheets, drive, script.send_mail, script.scriptapp | (portal, no wire actions) |
-| session_mailbox | 35 | ANYONE_ANONYMOUS / USER_DEPLOYING | userinfo.email, drive.file, script.external_request | activityupsert, auth, claim, clonepack, closeall, ddel, deliver, deliverform, delpack, dget, dpatch, dset, end, extendpack, fetchpage, getactivityadmin, getactivitysummary, getpack, getsubmission, hello, join, joinactivity, listsubmissions, marksubmissions, moderateactivity, mysessions, open, putpack, putsubmission, recv, rotateadmin, send |
+| session_mailbox | 36 | ANYONE_ANONYMOUS / USER_DEPLOYING | userinfo.email, drive.file, script.external_request | activityupsert, auth, checkdrive, claim, clonepack, closeall, ddel, deliver, deliverform, delpack, dget, dpatch, dset, end, extendpack, fetchpage, getactivityadmin, getactivitysummary, getpack, getsubmission, hello, join, joinactivity, listsubmissions, marksubmissions, moderateactivity, mysessions, open, putpack, putsubmission, recv, rotateadmin, send |
 | walkthrough_records |  | ANYONE_ANONYMOUS / USER_DEPLOYING | userinfo.email, drive.file, script.send_mail | (portal, no wire actions) |
 
 ## Export formats (Document Builder)
@@ -903,5 +905,5 @@ accessibility_evidence_module.js, accessibility_lab_module.js, adaptive_controll
 
 ## Tests
 
-- Unit test files: 10943
-- End-to-end specs: 1965
+- Unit test files: 11220
+- End-to-end specs: 1973

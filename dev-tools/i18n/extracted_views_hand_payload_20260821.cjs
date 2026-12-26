@@ -10,6 +10,8 @@
 // literal cannot be omitted from the handoff. Translators may replace null
 // values with reviewed strings while preserving the placeholder contract.
 const {
+  ASSIGNMENT_KEYS,
+  DIRECTION_KEYS,
   EXTRACTED_VIEW_ADDITIONS,
   EXTRACTED_VIEW_KEYS,
   EXTRACTED_VIEW_PLACEHOLDERS,
@@ -53,7 +55,7 @@ module.exports = {
   translations,
   worklist,
   notes: [
-    'All 120 share_collect call-site keys and all 25 directions call-site keys are represented.',
+    `All ${ASSIGNMENT_KEYS.length} share_collect call-site keys and all ${DIRECTION_KEYS.length} directions call-site keys are represented.`,
     'Null values are intentional review slots, never English fallback text.',
     'Do not apply until each locale has reviewed values with matching placeholders.',
   ],

@@ -131,6 +131,8 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix desktop/web-app
       - name: Install local-fixture browser
         run: npx playwright install chromium
+      - name: Make the pinned delivery revision available in a shallow checkout
+        run: node dev-tools/fetch_delivery_pin.cjs
       - name: Verify browser delivery policy and actual host loaders
         run: npx vitest run tests/browser_delivery_integrity.test.js tests/browser_delivery_loaders.test.js tests/browser_delivery_global_helpers.test.js tests/optional_browser_delivery_policy.test.js tests/optional_browser_delivery_loaders.test.js tests/browser_delivery_stem_helpers.test.js tests/runtime_graph_delivery_policy.test.js tests/runtime_graph_host.test.js tests/runtime_acquisition_lifecycle_security.test.js tests/tool_private_script_delivery.test.js tests/document_runtime_integrity.test.js tests/pdf_private_runtime_security.test.js tests/service_worker_release_identity.test.js tests/browser_release_cache_security.test.js tests/browser_release_publication.test.js tests/desktop_app_build_parity.test.js --maxWorkers=1
       - name: Verify runtime delivery source and publication gates
@@ -232,6 +234,8 @@ jobs:
         run: npm run verify:sel-parity:ci
       - name: STEM Lab parity across source and present mirrors
         run: npm run verify:stem-parity:ci
+      - name: Make the pinned delivery revision available in a shallow checkout
+        run: node dev-tools/fetch_delivery_pin.cjs
       - name: Browser delivery manifest host parity (AlloFlowANTI.txt)
         run: node dev-tools/build_browser_delivery_manifest.cjs --check --host=AlloFlowANTI.txt
 
@@ -713,3 +717,37 @@ jobs:
         run: npx playwright test tests/e2e/writing_check_golden.spec.ts
       - name: OMML math chain (temml + mathml2omml CDN — Word-native equations)
         run: npx playwright test tests/e2e/omml_math_golden.spec.ts
+
+  # One stable status for a branch rule. Keep the optional diagnostics above
+  # separate. The release verifier also checks each individual job and shard.
+  verification:
+    name: AlloFlow verification
+    if: ${{ always() }}
+    needs:
+      - docs-integrity
+      - packets-gate
+      - remediation-preservation
+      - gate
+      - security
+      - adventure-journey
+      - native-unit
+      - unit
+      - research-integrations
+      - stem-plugin-recovery
+      - tag-tree
+      - verapdf
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Require successful results for all blocking jobs
+        env:
+          CHECKS: ${{ toJSON(needs) }}
+        shell: node {0}
+        run: |
+          const checks = Object.entries(JSON.parse(process.env.CHECKS));
+          const failed = checks.filter(([, check]) => check.result !== 'success');
+          if (checks.length !== 12 || failed.length) {
+            console.error('Missing or unsuccessful checks. Received ' + checks.length + ' of 12.');
+            for (const [name, check] of failed) console.error(name, check.result);
+            process.exitCode = 1;
+          }

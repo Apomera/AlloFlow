@@ -71,6 +71,34 @@ function media(field, stem, values = ['A', 'B', 'C', 'D']) {
 }
 
 describe('assessment authoring keeps choice identity', () => {
+  it.each([
+    ['answerOptions', 'correctAnswer'], ['evidenceOptions', 'correctEvidence'],
+    ['candidatePartners', 'correctPartnerForWrong'], ['principleOptions', 'orderingPrinciple'],
+  ])('does not treat the first empty %s entry as a chosen answer', (field, key) => {
+    const q = { [field]: ['', '', ''], [key]: '' };
+    const patch = api.patch(q, field, ['New text', '', ''], { type: 'edit', index: 0 });
+    expect({ ...q, ...patch }[key]).toBe('');
+  });
+
+  it('retains the keyed MCQ row and its translation, then clears the key if that row is removed', () => {
+    const q = question('mcq', { options: ['A', 'B', 'C', 'D'], correctAnswer: 'B', correctIndex: 1, ...media('options', 'option') });
+    const kept = { ...q, ...api.patch(q, 'options', ['B', 'C', 'D'], { type: 'remove', index: 0 }) };
+    expect(kept).toMatchObject({ correctAnswer: 'B', correctIndex: 0, options_en: ['B translated', 'C translated', 'D translated'] });
+    const removed = { ...kept, ...api.patch(kept, 'options', ['C', 'D'], { type: 'remove', index: 0 }) };
+    expect(removed).toMatchObject({ correctAnswer: '', correctIndex: null });
+    expect(auditCodes(removed)).toContain('mcq-key');
+    expect(q.options).toEqual(['A', 'B', 'C', 'D']);
+  });
+
+  it('does not carry an index-only or a text-only key over to the next MCQ choice', () => {
+    for (const key of [{ correctIndex: 1 }, { correctAnswer: 'B' }]) {
+      const q = question('mcq', { options: ['A', 'B', 'C'], ...key });
+      const after = { ...q, ...api.patch(q, 'options', ['A', 'C'], { type: 'remove', index: 1 }) };
+      expect(after.correctIndex == null).toBe(true);
+      expect(after.correctAnswer).toBe('');
+    }
+  });
+
   it('emits operation metadata for edits, removals and additions', () => {
     const changes = [];
     const element = api.AssessmentTextListEditor({ label: 'Choices', values: ['A', 'B', 'C'], minimum: 2, onChange: (...args) => changes.push(args) });

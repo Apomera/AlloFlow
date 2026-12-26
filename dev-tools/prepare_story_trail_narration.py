@@ -94,6 +94,10 @@ LINKS = {
     "ɐtwˈʌns": "ɐt", "æɾə": "æɾ", "hædtə": "hæd", "ðɛɹwˌɜː": "ðɛɹ", "fɔːɹwˈʌn": "fɔːɹ",
     "aɪɐm": "aɪ", "təbi": "tə", "təbiʲ": "tə", "hædtʊ": "hæd",
     "wʌzðə": "wʌz", "dʌznˌɑːt": "dʌz", "ðætðɪʲ": "ðæt", "fɚðɪʲ": "fɚ",
+    "fɹʌmðɪʲ": "fɹʌm", "əvən": "əv",
+    "ˌaʊɾəv": "ˌaʊɾ", "ðˌæɾə": "ðˌæɾ", "fɚɹɚ": "fɚɹ", "ðɛɹˌɑːɹ": "ðɛɹ",
+    "ˌɪnɐ": "ˌɪn", "ɔnðɪʲ": "ɔn", "həznɑːt": "həz", "ʌvðɪʲ": "ʌv",
+    "əvɚ": "əv", "hˈæzbiːn": "hˈæz", "mˌaɪthɐv": "mˌaɪt", "ðˌænən": "ðˌæn",
 }
 
 
@@ -130,6 +134,29 @@ def _spoken_num_words(n):
 
 def encode(voice, text, rate, length, split=False):
     spoken = text[0].upper() + text[1:]
+    # Keep the US two-syllable pronunciation so the bell buoy cannot be
+    # mistaken for a person in the fog. Each spelling still maps to one cue.
+    spoken = re.sub(r"\bbuoy\b", "booey", spoken)
+    spoken = re.sub(r"\blogbook\b", "log-book", spoken)
+    spoken = spoken.replace("Honeycomb", "Honey-comb").replace("honeycomb","honey-comb")
+    # The isolated answer needs the second consonant. With this voice a
+    # falling statement clipped it, while a small stress keeps it audible.
+    if text == "signal.":
+        spoken = "Signal!"
+    if text == "clue.":
+        spoken = "Clue!"
+    if text == "Is it 18?":
+        spoken = "Is it eigh-teen?"
+    if text == "Close the gate after the last sailor.":
+        spoken = "Cloze the gate after the last sailor."
+    # The sentence-initial verb should end in a voiced consonant.
+    if re.fullmatch(r"Use (6|8|10|12) equal parts\.", text) or text.startswith((
+            "Use the jam crate.", "Use the shape of a jam jar", "Use both hands to knead",
+            "Use this to fasten", "Use green for the bank", "Use the name on each box",
+            "Use a heavy book to", "Use it once more.")):
+        spoken = "Yews" + text[3:]
+    if text == "What clue did you use?":
+        spoken = "What clue did you yews?"
     if text == "Which sense could the friend use?":
         # The local phonemizer reads the noun /juːs/ here. The homophone
         # below supplies the verb /juːz/ without changing the printed word.
@@ -198,6 +225,9 @@ def main():
     parser.add_argument("review_directory", type=Path)
     parser.add_argument("--questions-only", action="store_true", help="Rebuild the separate book and lesson prompts")
     parser.add_argument("--extend", action="store_true", help="Carry over matching, reviewed takes and record just the new lines")
+    parser.add_argument("--harbor-only", action="store_true", help="Record the three ferry adventures")
+    village = ("oren", "bram", "tessa", "linden", "cora")
+    parser.add_argument("--neighbor", choices=(*village, "all"), help="Record one neighbor or all five village adventures")
     args = parser.parse_args()
     args.review_directory.mkdir(parents=True, exist_ok=True)
     scripts = json.loads(subprocess.check_output([
@@ -205,7 +235,11 @@ def main():
     ], cwd=ROOT))
     # Preserve the sequence of the reviewed takes with this version of
     # the local voice. Rebuild in a review directory and audition changes.
-    if args.questions_only:
+    if args.neighbor:
+        scripts = {k: scripts[k] for k in village if args.neighbor in ("all", k)}
+    elif args.harbor_only:
+        scripts = {"harbor": scripts["harbor"]}
+    elif args.questions_only:
         scripts = {k: scripts[k] for k in ("questions", "listeningQuestions", "moments") if k in scripts}
     retakes = {}
     for length, lines in [
@@ -213,7 +247,7 @@ def main():
         (1.11, ["We tested paper clips using a small bar magnet.", "The magnet picked up a pin.",
                 "A magnetic toy can pick up a nail."])
     ]:
-        if args.questions_only or args.extend:
+        if args.questions_only or args.harbor_only or args.neighbor or args.extend:
             break
         voice = voice_from(args.model)
         for text in lines:
@@ -221,7 +255,7 @@ def main():
         del voice
     voice = None
     for key, lines in scripts.items():
-        if voice is None or key == "questions":
+        if voice is None or key == "questions" or key in village:
             voice = None
             voice = voice_from(args.model)
         rate = voice.config.sample_rate

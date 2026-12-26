@@ -104,6 +104,61 @@ if (ONLY) {
   }
 }
 
+// The BirdLab teacher manual documents activities that do not fit in the
+// short directory description. Keep the reviewed guide in the generator so
+// rebuilding the tool page preserves it. See manual-bird-lab.html#tracks.
+const birdLabActivities = `
+    <section class="tool-page-block" aria-labelledby="bird-activities-heading">
+        <h2 id="bird-activities-heading">Activities in BirdLab</h2>
+        <p>Start with a sighting in the 177-species encyclopedia. Explore all 14 Maine bird families covered in BirdLab, including Warblers, Shorebirds, and Waterfowl. The <a href="manual-bird-lab.html#tracks">teacher manual</a> groups activities into five learning tracks.</p>
+        <details>
+            <summary>Identify birds by sound, shape, and behavior</summary>
+            <ul>
+                <li>12-Category Bird Voice Synthesizer &amp; Pattern Quiz</li>
+                <li>Birds By Color + Pattern Quick-ID Quiz</li>
+                <li>Aging &amp; Sexing Plumage Detective Quiz</li>
+                <li>Shape-to-Function Morphology Quiz</li>
+                <li>Ethology &amp; Posture Detective Quiz</li>
+                <li>Dabbler vs. Diver Guild Classifier</li>
+            </ul>
+        </details>
+        <details>
+            <summary>Investigate adaptations and evolution</summary>
+            <ul>
+                <li>Chickadee Caching &amp; Raven Cognition</li>
+                <li>Avian Metabolic Athlete Scaling</li>
+                <li>Dinosaur-to-Bird Evolution Cladogram</li>
+                <li>DDT Biomagnification &amp; Raptor Recovery</li>
+                <li>Avian Epidemiology &amp; Feeder Outbreak SIR Simulator</li>
+                <li>Extinction Vortex &amp; Allee-Threshold Simulator</li>
+            </ul>
+        </details>
+        <details>
+            <summary>Compare counts and migration patterns</summary>
+            <ul>
+                <li>Shannon Biodiversity Calculator</li>
+                <li>Mark&ndash;Recapture Bird Banding</li>
+                <li>Maine CBC 50-Year Effort-Normalization Lab</li>
+                <li>Maine Hawkwatch Wind-Drift Forecaster</li>
+                <li>Winter Finch &amp; Snowy Owl Irruption Forecaster</li>
+                <li>Maine Spring Phenology &amp; Arrival-Wave Simulator</li>
+                <li>Maine Nocturnal Migration Radar &amp; Flight-Call Studio</li>
+            </ul>
+        </details>
+        <details>
+            <summary>Plan a conservation project</summary>
+            <ul>
+                <li>7 Simple Actions Conservation Planner</li>
+                <li>Avian Ecosystem Services Calculator</li>
+                <li>Bird-Safe Wind Siting</li>
+                <li>Window-Collision Engineering &amp; Bird-Safe Yard Audit</li>
+                <li>Urban Noise Masking &amp; City Green-Corridor Simulator</li>
+                <li>Maine Endangered Species Recovery Budget Simulator</li>
+            </ul>
+        </details>
+    </section>
+`;
+
 // ── page ─────────────────────────────────────────────────────────────────────
 function render(tool) {
   const pageUrl = PAGES_BASE + 'tool-' + tool.slug + '.html';
@@ -211,7 +266,7 @@ function render(tool) {
         <p><a href="${esc(dirAnchor)}">See every STEM tool with a shareable link</a>, or
             <a href="tools.html">search the tool finder</a> by topic or classroom goal.</p>
     </section>
-
+${tool.id === 'birdLab' && hasManual ? birdLabActivities : ''}
     <section class="tool-page-block" aria-labelledby="manual-heading">
         <h2 id="manual-heading">${hasManual ? 'Teacher manual' : 'Is there a manual for this tool?'}</h2>
 ${hasManual

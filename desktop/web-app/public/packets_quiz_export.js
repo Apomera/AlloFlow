@@ -10,6 +10,11 @@
   'use strict';
 
   var DRAFT_KIND = 'alloflow-quiz-draft/1';
+  // Older readers clip to 12,000 characters on open. Give longer drafts a
+  // distinct kind so those readers reject them before changing a question.
+  var LONG_DRAFT_KIND = 'alloflow-quiz-draft/2';
+  var DRAFT_BYTES = 2 * 1024 * 1024;
+  var DRAFT_TOO_LARGE = 'This quiz draft exceeds the 2 MB file limit. Split it into smaller quizzes.';
 
   function studioHelpers() {
     return (root && root.AlloPacketStudioHelpers) ? root.AlloPacketStudioHelpers : null;
@@ -638,13 +643,32 @@
     return s.split('|').map(function (p) { return p.trim(); }).filter(Boolean);
   }
 
-  function parseFormLines(text) {
-    var lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+  function readFormLines(text) {
+    var lines = String(text || '').split(/\r\n?|\n/);
+
     var items = [];
-    for (var i = 0; i < lines.length && items.length < 60; i++) {
-      var parts = splitQuizLine(lines[i]);
-      if (!parts.length) continue;
-      var prompt = parts[0].slice(0, 500);
+    function invalid(reason) {
+      return { items: [], error: 'Line ' + (i + 1) + ' — ' + reason };
+    }
+    function splitPreservingAbs(rawLine) {
+      var masked = [];
+      var safe = String(rawLine || '').replace(/(^|[\s(=+\-*/])(\|[^\s|*=\n](?:[^|\n]{0,44}[^\s|\n])?\|)(?=$|[\s)=+\-*/,.;:?!])/g, function (_, pre, tok) {
+        var idx = masked.length;
+        masked.push(tok);
+        return pre + '\uE000ABS' + idx + '\uE001';
+      });
+      return safe.split('|').map(function (s) {
+        var restored = s.replace(/\uE000ABS(\d+)\uE001/g, function (_, k) { return masked[Number(k)] || ''; });
+        return restored.trim();
+      });
+    }
+    for (var i = 0; i < lines.length; i++) {
+      if (!lines[i].trim()) continue;
+      if (items.length >= 60) return invalid('Split the quiz into groups of up to 60 questions.');
+      var parts = splitPreservingAbs(lines[i]);
+      var prompt = parts[0];
+      if (!prompt) return invalid('Add a question before the choices.');
+      if (prompt.length > 500) return invalid('Shorten the question to 500 characters or fewer.');
       if (parts.length === 1) {
         items.push({ type: 'short', prompt: prompt, points: 1 });
         continue;
@@ -667,24 +691,32 @@
           continue;
         }
       }
+      if (parts.length > 13) return invalid('Use up to 12 choices per question.');
       var options = [], correct = '';
-      for (var j = 1; j < parts.length && options.length < 12; j++) {
+      for (var j = 1; j < parts.length; j++) {
         var opt = parts[j];
         if (opt.charAt(0) === '*') {
+          if (correct) return invalid('Mark just one correct choice with *.');
           opt = opt.slice(1).trim();
-          if (opt) correct = opt;
+          correct = opt;
         }
-        if (opt) options.push(opt.slice(0, 200));
+        if (!opt) return invalid('Fill in the empty choice or remove the extra |.');
+        if (opt.length > 200) return invalid('Shorten choice ' + j + ' to 200 characters or fewer.');
+        if (options.some(function (previous) { return cleanPipeText(previous, 200) === cleanPipeText(opt, 200); })) {
+          return invalid('Use distinct choices for this question.');
+        }
+        options.push(opt);
       }
-      if (options.length >= 2) {
-        var entry = { type: 'mc', prompt: prompt, options: options, points: 1 };
-        if (correct) entry.correct = correct;
-        items.push(entry);
-      } else {
-        items.push({ type: 'short', prompt: prompt, points: 1 });
-      }
+      if (options.length < 2) return invalid('Add a second choice or remove the | for a written response.');
+      var entry = { type: 'mc', prompt: prompt, options: options, points: 1 };
+      if (correct) entry.correct = correct;
+      items.push(entry);
     }
-    return items;
+    return { items: items, error: '' };
+  }
+
+  function parseFormLines(text) {
+    return readFormLines(text).items;
   }
 
   function parseFormDraftHash(hashStr) {
@@ -693,18 +725,19 @@
     try {
       var params = new URLSearchParams(raw);
       var title = cleanPipeText(params.get('form-title') || 'Packets Quick Check', 120) || 'Packets Quick Check';
-      var linesText = String(params.get('form-lines') || '').trim().slice(0, 12000);
-      if (!linesText) return null;
-      var items = parseFormLines(linesText);
-      if (!items.length) return null;
-      return { title: title, text: linesText, items: items };
+      var linesText = String(params.get('form-lines') || '');
+      if (!linesText.trim()) return null;
+      if (linesText.length > DRAFT_BYTES || utf8Bytes(linesText).length > DRAFT_BYTES) return { error: DRAFT_TOO_LARGE };
+      var checked = readFormLines(linesText);
+      return { title: title, text: linesText, items: checked.items, error: checked.error };
     } catch (_) {
       return null;
     }
   }
 
   function summarizeFormDraft(text) {
-    var items = parseFormLines(text);
+    var checked = readFormLines(text);
+    var items = checked.items;
     var mcCount = 0;
     var mcAutoCount = 0;
     var numericCount = 0;
@@ -729,7 +762,9 @@
       }
     }
     var message = '';
-    if (!items.length) {
+    if (checked.error) {
+      message = checked.error;
+    } else if (!items.length) {
       message = 'Enter one question per line above (or import from a saved Packet .html).';
     } else {
       var parts = [];
@@ -830,20 +865,13 @@
     });
   }
 
-  function choiceLabelOf(ch) {
-    if (typeof ch === 'string' || typeof ch === 'number') return cleanPipeText(ch, 180);
-    if (ch && typeof ch === 'object') {
-      return cleanPipeText(ch.label || ch.text || ch.word || ch.value || ch.meaning || '', 180);
-    }
-    return '';
+  function packetText(value) {
+    return String(value == null ? '' : value).trim();
   }
 
-  function choiceValueOf(ch) {
-    if (typeof ch === 'string' || typeof ch === 'number') return cleanPipeText(ch, 180);
-    if (ch && typeof ch === 'object') {
-      return cleanPipeText(ch.value != null ? ch.value : (ch.id != null ? ch.id : (ch.label || ch.text || ch.word || '')), 180);
-    }
-    return '';
+  function choiceLabelOf(choice) {
+    if (!choice || typeof choice !== 'object') return packetText(choice);
+    return packetText(choice.label || choice.text || choice.word || (choice.value != null ? choice.value : choice.meaning));
   }
 
   function extractFormFromPacket(htmlText, verifyCore) {
@@ -857,54 +885,54 @@
     }
     var lesson = parsed.lesson;
     var title = cleanPipeText(lesson.title || lesson.lessonTitle || 'Packets Quick Check', 120) || 'Packets Quick Check';
-    var lines = [];
-    var seen = Object.create(null);
-    var skipped = 0;
+    var lines = [], skipped = 0, issue = '';
+
+    function invalid(reason) {
+      if (!issue) issue = 'Question ' + (lines.length + 1) + ' — ' + reason;
+      return '';
+    }
 
     function pushLine(line) {
-      if (!line || lines.length >= 60) return;
-      var k = line.toLowerCase();
-      if (seen[k]) return;
-      seen[k] = true;
+      if (!line || issue) return;
+      if (lines.length >= 60) return invalid('Split the packet into groups of up to 60 questions.');
+      var checked = readFormLines(line);
+      if (checked.error || checked.items.length !== 1) return invalid(checked.error || 'Keep each question on one line.');
       lines.push(line);
     }
 
-    function formatMcLine(prompt, rawChoices, answer) {
-      var p = cleanPipeText(prompt, 400);
+    function formatMcLine(prompt, choices, answer) {
+      var p = packetText(prompt);
       if (!p) return '';
-      var opts = [];
-      var ansClean = cleanPipeText(answer, 180).toLowerCase();
-      var matched = false;
-      for (var i = 0; i < rawChoices.length && opts.length < 10; i++) {
-        var c = rawChoices[i];
-        var lbl = choiceLabelOf(c);
-        var val = choiceValueOf(c);
-        if (!lbl) continue;
-        var isRight = (c && typeof c === 'object' && (c.correct === true || c.isCorrect === true)) ||
-          (ansClean && (lbl.toLowerCase() === ansClean || val.toLowerCase() === ansClean));
-        if (isRight && !matched) {
-          matched = true;
-          opts.push('*' + lbl);
-        } else {
-          opts.push(lbl);
-        }
+      if (choices.length < 2 || choices.length > 12) return invalid('Use 2 to 12 choices.');
+      var opts = choices.map(choiceLabelOf);
+      var key = packetText(answer), exact = [], folded = [], flagged = [];
+      for (var i = 0; i < choices.length; i++) {
+        var c = choices[i], label = opts[i];
+        var value = packetText(c && typeof c === 'object' ? (c.value != null ? c.value : c.id) : c);
+        if (c && (c.correct === true || c.isCorrect === true)) flagged.push(i);
+        if (key && (value === key || label === key)) exact.push(i);
+        if (key && (value.toLowerCase() === key.toLowerCase() || label.toLowerCase() === key.toLowerCase())) folded.push(i);
       }
-      if (opts.length >= 2) return p + ' | ' + opts.join(' | ');
-      return p;
+      var indices = key ? (exact.length ? exact : folded) : flagged;
+      if ((key && indices.length !== 1) || indices.length > 1 || flagged.length > 1 ||
+          (flagged.length && flagged[0] !== indices[0])) return invalid('Check the answer against the original choices.');
+      var item = { type: 'mc', prompt: p, options: opts, correct: opts[indices[0]] };
+      var checked = validateBank([item]);
+      return checked.error ? invalid(checked.error) : formatItemsToPipeText([item]);
     }
 
-    for (var b = 0; b < lesson.blocks.length && lines.length < 60; b++) {
+    for (var b = 0; b < lesson.blocks.length && !issue; b++) {
       var block = lesson.blocks[b];
       if (!block || !Array.isArray(block.items)) continue;
       var act = String(block.activity || '');
-      for (var i = 0; i < block.items.length && lines.length < 60; i++) {
+      for (var i = 0; i < block.items.length && !issue; i++) {
         var it = block.items[i];
         if (!it || typeof it !== 'object') { skipped++; continue; }
         if (Array.isArray(it.blanks) && it.blanks.length) {
-          for (var j = 0; j < it.blanks.length && lines.length < 60; j++) {
+          for (var j = 0; j < it.blanks.length && !issue; j++) {
             var bl = it.blanks[j];
             if (!bl || !Array.isArray(bl.choices) || bl.choices.length < 2) { skipped++; continue; }
-            var ctx = cleanPipeText(bl.sentence || bl.context || ('Blank ' + (j + 1) + ' in ' + title), 360);
+            var ctx = packetText(bl.sentence || bl.context || ('Blank ' + (j + 1) + ' in ' + title));
             var ans = bl.correct != null ? bl.correct : (bl.answer != null ? bl.answer : bl.target);
             pushLine(formatMcLine(ctx, bl.choices, ans));
           }
@@ -914,7 +942,7 @@
           : (Array.isArray(it.options) ? it.options : null);
         var ansVal = it.answer != null ? it.answer
           : (it.correct != null ? it.correct : (it.target != null ? it.target : ''));
-        if (rawChoices && rawChoices.length >= 2) {
+        if (rawChoices && rawChoices.length) {
           var q = it.prompt || it.question || it.sentence || it.clue || it.stem || '';
           if (!q && act === 'vocab_meaning' && it.word) q = 'What does "' + it.word + '" mean?';
           else if (!q && act === 'vocab_word' && it.meaning) q = 'Which word matches: ' + it.meaning;
@@ -962,10 +990,11 @@
           } else {
             skipped++;
           }
+
           continue;
         }
         if (it.prompt || it.question) {
-          var qPrompt = cleanPipeText(it.prompt || it.question, 400);
+          var rawShortPrompt = packetText(it.prompt || it.question);
           var keyedAns = [];
           if (it.type === 'numeric' || (ansVal !== '' && ansVal != null && ansVal !== '?')) {
             var seenK = Object.create(null);
@@ -981,18 +1010,28 @@
             if (Array.isArray(it.accepted)) it.accepted.forEach(addK);
             if (Array.isArray(it.acceptableAnswers)) it.acceptableAnswers.forEach(addK);
           }
-          pushLine(keyedAns.length
-            ? (qPrompt + ' | ' + keyedAns.map(function (a) { return '=' + a; }).join(' | '))
-            : qPrompt);
+          if (keyedAns.length) {
+            pushLine(cleanPipeText(it.prompt || it.question, 400) + ' | ' + keyedAns.map(function (a) { return '=' + a; }).join(' | '));
+          } else {
+            if (/[|\r\n]/.test(rawShortPrompt)) return { ok: false, error: 'A written prompt needs editing before it can be represented as a single quiz line.' };
+            pushLine(rawShortPrompt);
+          }
           continue;
         }
         skipped++;
       }
     }
+    if (issue) return { ok: false, error: issue };
     if (!lines.length) {
       return { ok: false, error: 'No quiz questions or math items were found inside that packet.' };
     }
-    return { ok: true, title: title, lines: lines, text: lines.join('\n'), count: lines.length, skipped: skipped };
+    return { ok: true, title: title, lines: lines, text: lines.join('\n'), count: lines.length, skipped: skipped, teacherReview: lesson.teacherReview === true };
+  }
+
+  function quizItems(input) {
+    var checked = validateBank(input);
+    if (checked.error) throw new Error(checked.error);
+    return checked.items;
   }
 
   function buildQuizDocx(title, items, opts) {
@@ -1001,13 +1040,13 @@
     if (!docxLib || typeof docxLib.buildGeneralHandoutDocx !== 'function') {
       return null;
     }
-    var rawList = Array.isArray(items) ? items : parseFormLines(items);
+    var rawList = quizItems(items);
     var safeTitle = cleanPipeText(title || 'Packets Quick Check', 120) || 'Packets Quick Check';
     var isFormB = o.shuffleChoices === true || String(o.formLabel || '').toLowerCase() === 'form b';
     var list = isFormB ? shuffleQuizChoices(rawList, o.seed || (safeTitle + '|form-b')) : rawList;
     var displayTitle = isFormB && !/\(form\s*b\)/i.test(safeTitle) ? (safeTitle + ' (Form B)') : safeTitle;
     var slug = safeTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 44) || 'packets-quiz';
-    var qItems = list.slice(0, 60).map(function (it) {
+    var qItems = list.map(function (it) {
       var vis = resolveItemVisual(it);
       var rowObj;
       if (it.type === 'mc' && Array.isArray(it.options) && it.options.length) {
@@ -1058,7 +1097,7 @@
 
   function buildPrintableFormQuizHtml(title, items, opts) {
     var o = opts || {};
-    var rawList = Array.isArray(items) ? items : parseFormLines(items);
+    var rawList = quizItems(items);
     var safeTitle = cleanPipeText(title || 'Packets Quick Check', 120) || 'Packets Quick Check';
     var isFormB = o.shuffleChoices === true || String(o.formLabel || '').toLowerCase() === 'form b';
     var list = isFormB ? shuffleQuizChoices(rawList, o.seed || (safeTitle + '|form-b')) : rawList;
@@ -1126,36 +1165,35 @@
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src ' + paperImgSrc + '; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
-      '<title>' + escHtml(safeTitle) + ' — Printable Paper Quiz &amp; Key</title>\n' +
-      '<style>@page{size:letter;margin:14mm}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:18px auto;max-width:760px;line-height:1.45}' +
+      '<title>' + escHtml(safeTitle) + (o.studentOnly ? ' — Student Quiz' : ' — Printable Paper Quiz &amp; Key') + '</title>\n' +
+      '<style>@page{size:letter;margin:14mm}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:18px auto;max-width:760px;line-height:1.45;overflow-wrap:anywhere}' +
       'h1{font-size:1.35rem;margin:0 0 6px}h2{font-size:1.15rem;margin:0 0 8px}.meta{font-size:.92rem;color:#333;margin:0 0 14px}' +
       '.lang-box{border:1.5px solid #124e45;border-radius:8px;padding:8px 12px;background:#eef6f3;margin:0 0 14px;font-size:.94rem}' +
       'ol.q-list{list-style:none;padding:0;margin:0}.q-item{margin:0 0 14px;page-break-inside:avoid}.q-prompt{margin:0 0 6px}' +
       '.q-vis{margin:6px 0 8px 18px}.q-vis img{max-width:340px;max-height:190px;height:auto;display:block;border:1px solid #cbd5e1;border-radius:6px;padding:4px;background:#fff}' +
       '.num-ans{margin:8px 0 4px 18px;display:flex;align-items:flex-end;gap:8px}.num-blank{display:inline-block;width:180px;border-bottom:1.5px solid #222;height:20px}' +
-      'ul.opts{list-style:none;padding:0 0 0 18px;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:4px 12px}' +
+      'ul.opts{list-style:none;padding:0 0 0 18px;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:4px 12px}' +
       '.opt{margin:2px 0}.chk{font-size:1.05em}.line{border-bottom:1.5px solid #555;height:24px;margin:4px 0 4px 18px}' +
       '.key-page{page-break-before:always;margin-top:24px;padding-top:14px;border-top:2px dashed #666}' +
       'table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:6px 8px;text-align:left;vertical-align:top;font-size:.9rem}' +
-      'th{background:#eef3f1}.num{width:2.5rem;text-align:center;font-weight:700}@media print{body{margin:0}.key-page{border-top:none}}' + printMathCss + '</style>\n' +
+      'tr{break-inside:avoid}th{background:#eef3f1}.num{width:2.5rem;text-align:center;font-weight:700}@media print{body{margin:0}.key-page{border-top:none}}' + printMathCss + '</style>\n' +
       '</head>\n<body>\n' +
       '<h1>' + escHtml(safeTitle) + '</h1>\n' +
       '<p class="meta"><strong>Code name:</strong> ________________________ &nbsp;&nbsp; <strong>Date:</strong> ____________ &nbsp;&nbsp; <strong>Items:</strong> ' + list.length + '</p>\n' +
       bannerHtml +
       '<ol class="q-list">\n' + studentRows + '\n</ol>\n' +
-      '<p class="meta">AlloFlow Packets · Offline printable paper backup · Zero AI · Zero scripts · Code names only.</p>\n' +
-      '<section class="key-page">\n' +
+      (o.studentOnly ? '' : '<section class="key-page">\n' +
       '<h2>Teacher Answer Key — ' + escHtml(safeTitle) + '</h2>\n' +
-      '<p class="meta">Generated ' + escHtml(isoDate) + ' · Tear or print page 1 only for students.</p>\n' +
+      '<p class="meta">Generated ' + escHtml(isoDate) + ' · Give students every question page before this answer key. Keep all key pages for the teacher.</p>\n' +
       '<table><thead><tr><th class="num">#</th><th>Question</th><th>Answer</th></tr></thead><tbody>\n' +
       keyRows + '\n</tbody></table>\n' +
-      '</section>\n' +
+      '</section>\n') +
       '</body>\n</html>\n';
   }
 
   function buildOfflineStudentQuizHtml(title, items, opts) {
     var o = opts || {};
-    var rawList = Array.isArray(items) ? items : parseFormLines(items);
+    var rawList = quizItems(items);
     var safeTitle = cleanPipeText(title || 'Packets Quick Check', 120) || 'Packets Quick Check';
     var isFormB = o.shuffleChoices === true || String(o.formLabel || '').toLowerCase() === 'form b';
     var list = isFormB ? shuffleQuizChoices(rawList, o.seed || (safeTitle + '|form-b')) : rawList;
@@ -1181,7 +1219,8 @@
       }
     }
 
-    var isCheckMode = o.checkMode === true || String(o.mode || '').toLowerCase() === 'check';
+    var teacherReview = o.teacherReview === true;
+    var isCheckMode = teacherReview || o.checkMode === true || String(o.mode || '').toLowerCase() === 'check';
     var readAloudOn = o.readAloud === true;
     var quizMode = isCheckMode ? 'check' : 'practice';
     var hasVisuals = false;
@@ -1195,31 +1234,34 @@
       form: isFormB ? 'offline-quiz-b' : 'offline-quiz',
       defaultLearner: defaultLearner,
       homeLang: homeLangCode || (banner && banner.code) || '',
+      teacherReview: teacherReview,
       homeBanner: banner,
       blocks: [{
         activity: 'exit_ticket',
-        items: list.slice(0, 60).map(function (it, idx) {
+        items: list.map(function (it, idx) {
           var rowType = it.type === 'mc' ? 'mc' : (it.type === 'numeric' ? 'numeric' : 'short');
           if (rowType === 'numeric') hasNumeric = true;
           var row = {
             n: idx + 1,
             type: rowType,
-            prompt: cleanPipeText(it.prompt || '', 500)
+            prompt: it.prompt
           };
           if (it.mathKind && typeof it.mathKind === 'string') {
             row.mathKind = cleanPipeText(it.mathKind, 32).toLowerCase();
           }
           if (rowType === 'mc' && Array.isArray(it.options) && it.options.length) {
-            row.choices = it.options.slice(0, 12).map(function (opt) { return cleanPipeText(opt, 200); });
+            row.choices = it.options.slice();
           }
-          if (rowType === 'numeric') {
-            var acc = acceptedListOf(it);
-            if (acc.length) {
-              row.answer = acc[0];
-              if (acc.length > 1) row.accepted = acc;
+          if (!teacherReview) {
+            if (rowType === 'numeric') {
+              var acc = acceptedListOf(it);
+              if (acc.length) {
+                row.answer = acc[0];
+                if (acc.length > 1) row.accepted = acc;
+              }
+            } else if (it.correct) {
+              row.answer = it.correct;
             }
-          } else if (it.correct) {
-            row.answer = cleanPipeText(it.correct, 200);
           }
           var vis = resolveItemVisual(it);
           if (vis) {
@@ -1300,6 +1342,9 @@
       'function speakLocal(txt){if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=="function")return;try{var vs=window.speechSynthesis.getVoices()||[];var loc=vs.filter(function(v){return v&&v.localService===true;});if(vs.length&&!loc.length)return;window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(spokenMath(txt).slice(0,500));if(loc.length){var en=loc.find(function(v){return /^en\\b/i.test(v.lang||"");});u.voice=en||loc[0];}u.rate=0.95;window.speechSynthesis.speak(u);}catch(_){}}'
     ].join('\n')) : '';
 
+
+    // Match saved progress to the selected edition. Only student-visible content is included.
+    payload.quizRevision = hashSeed32(JSON.stringify([payload.form, payload.mode, payload.teacherReview, payload.blocks])).toString(36);
     var scriptBody = [
       '(function(){',
       '"use strict";',
@@ -1309,6 +1354,7 @@
       'var list=(lesson.blocks&&lesson.blocks[0]&&Array.isArray(lesson.blocks[0].items))?lesson.blocks[0].items:[];',
       'var startedAt=Date.now();',
       'var tries=0;',
+      'var lastResult=null;',
       'var firstCorrect={};',
       'var itemDiags={};',
       mrEmbedCode,
@@ -1328,7 +1374,7 @@
       'var hcBtn=document.createElement("button");hcBtn.type="button";hcBtn.className="btn";hcBtn.id="q-contrast";hcBtn.setAttribute("aria-pressed","false");hcBtn.textContent="High contrast";',
       'hcBtn.addEventListener("click",function(){var on=document.body.classList.toggle("q-hc");hcBtn.setAttribute("aria-pressed",String(on));hcBtn.textContent=on?"Standard contrast":"High contrast";});',
       'tools.appendChild(szBtn);tools.appendChild(hcBtn);top.appendChild(tools);app.appendChild(top);',
-      'var meta=document.createElement("p");meta.className="meta";meta.textContent=isCheck?"Offline check (single submission, no answer hints shown) · Zero AI · Zero account · Zero network.":"Offline self-grading quick check · Zero AI · Zero account · Zero network.";app.appendChild(meta);',
+      'var meta=document.createElement("p");meta.className="meta";meta.textContent=lesson.teacherReview?"Single submission. Your teacher will review your answers.":isCheck?"Offline check (single submission, no answer hints shown) · Zero AI · Zero account · Zero network.":"Offline self-grading quick check · Zero AI · Zero account · Zero network.";app.appendChild(meta);',
       'if(lesson.homeBanner&&lesson.homeBanner.text){',
       '  var hb=document.createElement("div");hb.className="q-lang";hb.id="q-home-banner";hb.setAttribute("dir",lesson.homeBanner.dir==="rtl"?"rtl":"ltr");hb.setAttribute("lang",lesson.homeBanner.code||"");',
       '  var hst=document.createElement("strong");hst.textContent=(lesson.homeBanner.heading||lesson.homeBanner.name)+": ";hb.appendChild(hst);',
@@ -1339,7 +1385,13 @@
       'var ll=document.createElement("label");ll.setAttribute("for","q-learner");ll.textContent="Your code name (do not type your real name)";',
       'var li=document.createElement("input");li.type="text";li.id="q-learner";li.maxLength=40;li.autocomplete="off";li.spellcheck=false;li.placeholder="e.g., BlueFox";',
       'function cleanCode(t){var s=String(t||"");try{return s.normalize("NFC").replace(new RegExp("[^\\\\p{L}\\\\p{M}\\\\p{N} ._-]+","gu"),"").replace(/\\s+/g," ").trim().slice(0,40).trim();}catch(_){return s.replace(/[^\\w .-]+/g,"").replace(/\\s+/g," ").trim().slice(0,40).trim();}}',
-      '(function(){var rawH=String((window.location&&window.location.hash)||"").replace(/^#/,"");var pick="";if(rawH){var m=/(?:^|&)(?:learner|code)=([^&]+)/i.exec(rawH);pick=m?m[1]:(rawH.indexOf("=")<0?rawH:"");if(pick){try{pick=decodeURIComponent(pick.replace(/\\+/g," "));}catch(_){}}}var c=cleanCode(pick||lesson.defaultLearner||"");if(c)li.value=c;})();',
+      '(function(){var rawH=String((window.location&&window.location.hash)||"").replace(/^#/,"");var pick="";if(rawH){var m=/(?:^|&)(?:learner|code)=([^&]+)/i.exec(rawH);pick=m?m[1]:(rawH.indexOf("=")<0?rawH:"");if(pick){try{pick=decodeURIComponent(pick.replace(/\\+/g," "));}catch(_){}}}var c=cleanCode(lesson.defaultLearner||pick||"");if(c)li.value=c;if(lesson.defaultLearner)li.readOnly=true;})();',
+      'function validCode(){',
+      '  var raw=li.value.trim().replace(/\\s+/g," "),name=cleanCode(raw);',
+      '  try{raw=raw.normalize("NFC");}catch(_){}',
+      '  if(!name||raw!==name||!name.replace(/[ ._-]/g,""))return false;',
+      '  try{return new RegExp("[\\\\p{L}\\\\p{N}]","u").test(name);}catch(_){return /[a-z0-9]/i.test(name);}',
+      '}',
       'lf.appendChild(ll);lf.appendChild(li);app.appendChild(lf);',
       'var progRow=document.createElement("div");progRow.className="q-prog";',
       'var progTxt=document.createElement("span");progTxt.id="q-progress";progTxt.textContent="Answered 0 of "+list.length;',
@@ -1360,6 +1412,7 @@
       'function pad2(n){return String(n).padStart(2,"0");}',
       'function isoLocal(ms){var d=new Date(ms);return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())+"T"+pad2(d.getHours())+":"+pad2(d.getMinutes())+":"+pad2(d.getSeconds());}',
       'function csvCell(v){var s=String(v==null?"":v);if(/^[ \\t\\r\\n]*[=+\\-@|]|^[\\t\\r]/.test(s))s="\'"+s;if(/[",\\r\\n]/.test(s))return "\\""+s.replace(/"/g,"\\"\\"")+"\\"";return s;}',
+      'function quizValue(value){return value.charAt(0)==="\'"?"\'"+value:value;}',
       'var win=window;',
       'var snapEl=document.getElementById(\'packet-store-snapshot\');',
       'var storeKey="alloflow-take-home:"+(lesson.lessonId||"exit-ticket")+":"+(lesson.revision||"1");',
@@ -1370,11 +1423,17 @@
       '  var ans=controls.map(function(c){return c.getValue();});',
       '  var nextIdx=ans.indexOf("");',
       '  if(nextIdx<0)nextIdx=Math.max(0,ans.length-1);',
-      '  var payload={index:nextIdx,total:list.length,learner:cleanCode(li.value),answers:ans,finishedAt:finished?Date.now():0};',
+      '  var payload={quizRevision:lesson.quizRevision,index:nextIdx,total:list.length,learner:cleanCode(li.value),answers:ans,finishedAt:finished&&lastResult?lastResult.endedAt:0,startedAt:startedAt,sessionId:lastResult&&lastResult.sessionId};',
       '  relaySave({kind:"alloflow-packet-store",key:storeKey,value:JSON.stringify(payload)});',
       '}',
-      'function updateProgress(){var n=0;controls.forEach(function(c){if(c.getValue())n+=1;});progTxt.textContent="Answered "+n+" of "+list.length;progBar.value=n;}',
-      'li.addEventListener("input",function(){persistPlace(false);});',
+      'var pendingPartial="";',
+      'function edited(){',
+      '  if(isCheck&&tries>0)return;',
+      '  if(lastResult){lastResult=null;saveBtn.disabled=true;statusEl.textContent="Answers changed. Check them again before saving.";if(typeof qrBtn!=="undefined"){qrBtn.disabled=true;qrBox.hidden=true;qrBox.replaceChildren();}}',
+      '  updateProgress();persistPlace(false);',
+      '}',
+      'function updateProgress(){if(pendingPartial){pendingPartial="";chkBtn.textContent="Submit my answers";statusEl.textContent="";}var n=0;controls.forEach(function(c){if(c.getValue())n+=1;});progTxt.textContent="Answered "+n+" of "+list.length;progBar.value=n;}',
+      'li.addEventListener("input",edited);',
       'list.forEach(function(it,idx){',
       '  var card=document.createElement("article");card.className="q-card";',
       '  var head=document.createElement("div");head.className="q-card-head";',
@@ -1392,7 +1451,7 @@
       '    it.choices.forEach(function(opt,oi){',
       '      var lbl=document.createElement("label");lbl.className="q-opt";',
       '      var inp=document.createElement("input");inp.type="radio";inp.name=name;inp.value=opt;',
-      '      inp.addEventListener("change",function(){updateProgress();persistPlace(false);});',
+      '      inp.addEventListener("change",edited);',
       '      var sp=document.createElement("span");sp.appendChild(document.createTextNode((letters.charAt(oi)||String(oi+1))+". "));renderQText(sp,opt);',
       '      lbl.appendChild(inp);lbl.appendChild(sp);grp.appendChild(lbl);',
       '    });',
@@ -1403,14 +1462,14 @@
       '    locker=function(){Array.prototype.forEach.call(grp.querySelectorAll("input"),function(el){el.disabled=true;});};',
       '  }else{',
       '    var inp=document.createElement("input");inp.type="text";inp.className=it.type==="numeric"?"q-text q-num":"q-text";inp.maxLength=240;inp.autocomplete="off";inp.spellcheck=false;inp.placeholder=it.type==="numeric"?"Type a number or math answer (e.g., 3/4, 0.5, -2)":"Type your answer";inp.setAttribute("aria-label","Question "+(idx+1)+": "+it.prompt);',
-      '    inp.addEventListener("input",function(){updateProgress();persistPlace(false);});',
+      '    inp.addEventListener("input",edited);',
       '    card.appendChild(inp);',
       '    var padBtns=[];',
       '    if(it.type==="numeric"){',
       '      var pad=document.createElement("div");pad.className="q-math-pad";pad.setAttribute("role","group");pad.setAttribute("aria-label","Math symbols for question "+(idx+1));',
       '      [["\\u2212","-","Minus or negative"],["/","/","Fraction slash"],[".",".","Decimal point"],["^","^","Exponent"],["|","|","Absolute value bar"]].forEach(function(sym){',
       '        var sb=document.createElement("button");sb.type="button";sb.className="btn q-pad-btn";sb.textContent=sym[0];sb.setAttribute("aria-label","Insert "+sym[2]);',
-      '        sb.addEventListener("click",function(){if(inp.disabled)return;var sPos=typeof inp.selectionStart==="number"?inp.selectionStart:inp.value.length;var ePos=typeof inp.selectionEnd==="number"?inp.selectionEnd:inp.value.length;inp.value=inp.value.slice(0,sPos)+sym[1]+inp.value.slice(ePos);try{inp.focus();inp.setSelectionRange(sPos+sym[1].length,sPos+sym[1].length);}catch(_){}updateProgress();persistPlace(false);});',
+      '        sb.addEventListener("click",function(){if(inp.disabled)return;var sPos=typeof inp.selectionStart==="number"?inp.selectionStart:inp.value.length;var ePos=typeof inp.selectionEnd==="number"?inp.selectionEnd:inp.value.length;inp.value=inp.value.slice(0,sPos)+sym[1]+inp.value.slice(ePos);try{inp.focus();inp.setSelectionRange(sPos+sym[1].length,sPos+sym[1].length);}catch(_){}edited();});',
       '        padBtns.push(sb);pad.appendChild(sb);',
       '      });',
       '      card.appendChild(pad);',
@@ -1423,12 +1482,33 @@
       '  card.appendChild(fb);host.appendChild(card);',
       '  controls.push({item:it,getValue:getter,setValue:setter,reset:resetter,lock:locker,fb:fb});',
       '});',
-      'if(snapEl){try{var safeRev=function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;};var snap=JSON.parse(snapEl.textContent||"{}",safeRev);var rawSaved=snap&&snap.items&&snap.items[storeKey];if(typeof rawSaved==="string"&&rawSaved){var sv=JSON.parse(rawSaved,safeRev);if(sv&&typeof sv==="object"){if(!li.value&&typeof sv.learner==="string"){var rc=cleanCode(sv.learner);if(rc)li.value=rc;}if(Array.isArray(sv.answers)){for(var si=0;si<controls.length&&si<sv.answers.length;si++){controls[si].setValue(sv.answers[si]);}}}}}catch(_){}}',
+      'var resume=null;',
+      'if(snapEl){try{',
+      '  var safeRev=function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;};',
+      '  var snap=JSON.parse(snapEl.textContent||"{}",safeRev),stored=snap&&snap.items&&snap.items[storeKey];',
+      '  var sv=typeof stored==="string"&&stored?JSON.parse(stored,safeRev):null;',
+      '  if(sv&&sv.quizRevision===lesson.quizRevision&&Array.isArray(sv.answers)&&sv.answers.length===controls.length){',
+      '    var rc=cleanCode(sv.learner);',
+      '    if(!li.value&&rc)li.value=rc;',
+      '    if(rc===li.value){',
+      '      controls.forEach(function(c,i){c.setValue(sv.answers[i]);});',
+      '      if(isCheck&&validCode()&&sv.finishedAt>0&&sv.startedAt>0&&sv.startedAt<=sv.finishedAt&&/^quiz-[a-z0-9-]+$/.test(sv.sessionId))resume=sv;',
+      '    }',
+      '  }',
+      '}catch(_){}}',
       'updateProgress();',
       'function isItemAutoScored(it){return (it.type==="mc"||it.type==="numeric")&&!!it.answer;}',
       'function isItemRight(val,it){if(it.type==="mc")return val===it.answer;if(it.type==="numeric")return matchNumeric(val,it);return !!val;}',
-      'function evaluate(){',
+      'function evaluate(saved){',
       '  if(isCheck&&tries>0)return;',
+      '  if(isCheck){',
+      '    var values=controls.map(function(c){return c.getValue();});',
+      '    var missing=values.filter(function(v){return !v;}).length;',
+      '    if(missing===values.length){statusEl.textContent="Answer at least one question before submitting.";return;}',
+      '    if(!validCode()){statusEl.textContent="Enter your code name before submitting. Use letters, numbers, spaces, dots, hyphens or underscores.";li.focus();return;}',
+      '    if(!saved&&missing&&pendingPartial!==JSON.stringify(values)){pendingPartial=JSON.stringify(values);statusEl.textContent=missing+" unanswered. You can finish them now or submit once with blanks.";chkBtn.textContent="Submit with blanks";return;}',
+      '    pendingPartial="";chkBtn.textContent="Submitted";li.readOnly=true;',
+      '  }',
       '  tries+=1;',
       '  var scored=0,right=0,answered=0,firstRight=0;',
       '  controls.forEach(function(c,idx){',
@@ -1450,10 +1530,10 @@
       '        c.fb.textContent=ok?"Correct!":(val?"Not quite — try again or review with your teacher.":(c.item.type==="mc"?"Choose an answer above.":"Type your answer above."));',
       '      }',
       '    }else{',
-      '      if(tries===1)firstCorrect[idx]=!!val;',
+      '      if(tries===1)firstCorrect[idx]=false;',
       '      c.fb.hidden=false;',
       '      c.fb.className="q-fb q-note";',
-      '      c.fb.textContent=val?"Response recorded for teacher review.":"Type a short response above.";',
+      '      c.fb.textContent=val?"Response recorded for teacher review.":c.item.type==="mc"?"No answer selected.":isCheck?"No response entered.":"Type a short response above.";',
       '    }',
       '    if(isCheck&&c.lock)c.lock();',
       '  });',
@@ -1463,60 +1543,56 @@
       '  }else{',
       '    statusEl.textContent=scored?("Checked: "+right+" of "+scored+" auto-graded question(s) right ("+answered+" of "+list.length+" answered)."):("Recorded "+answered+" of "+list.length+" response(s).");',
       '  }',
+      '  if(saved)startedAt=saved.startedAt;',
+      '  lastResult=buildResultObj(saved);',
       '  saveBtn.disabled=false;',
       qrSpec ? '  qrBtn.disabled=false;' : '',
-      '  persistPlace(isCheck||(answered===list.length&&list.length>0));',
-      '  if(snapEl){var givenN=scored||list.length;var corrN=scored?right:answered;var firstN=scored?firstRight:controls.reduce(function(acc,_,ii){return acc+(firstCorrect[ii]?1:0);},0);relaySave({kind:"alloflow-packet-progress",summary:{codeName:cleanCode(li.value)||"Student",title:lesson.title||"Packets Quick Check",activities:["exit_ticket"],given:givenN,correct:corrN,firstTry:firstN,date:isoLocal(Date.now()).slice(0,10)}});}',
+      '  if(!saved){',
+      '    persistPlace(isCheck||(answered===list.length&&list.length>0));',
+      '    if(snapEl&&scored)relaySave({kind:"alloflow-packet-progress",summary:{codeName:lastResult.learner,title:lesson.title||"Packets Quick Check",activities:["exit_ticket"],given:scored,correct:right,firstTry:firstRight,date:isoLocal(lastResult.endedAt).slice(0,10)}});',
+      '  }',
       '}',
-      'function buildResultObj(){',
-      '  var now=Date.now();',
+      'function buildResultObj(saved){',
+      '  var now=saved?saved.finishedAt:Date.now();',
       '  var code=cleanCode(li.value)||"Student";',
       '  var durMs=Math.max(1000,now-startedAt);',
-      '  var sid="quiz-"+String(now).slice(-8);',
-      '  var rows=[],doneN=0,firstN=0,retryN=0,missN=0;',
+      '  var sid=saved?saved.sessionId:"quiz-"+now.toString(36)+"-"+Math.random().toString(36).slice(2,8);',
+      '  var rows=[],doneN=0,firstN=0,retryN=0,missN=0,manualN=0;',
       '  controls.forEach(function(c,idx){',
-      '    var val=c.getValue();',
-      '    var isScored=isItemAutoScored(c.item);',
-      '    var ok=isScored?isItemRight(val,c.item):!!val;',
-      '    var ft=!!firstCorrect[idx];',
+      '    var val=c.getValue(),scored=isItemAutoScored(c.item);',
+      '    var ok=scored&&isItemRight(val,c.item),ft=ok&&!!firstCorrect[idx];',
       '    if(val)doneN+=1;',
-      '    if(ok){if(ft)firstN+=1;else retryN+=1;}else missN+=1;',
-      '    var diagTag=itemDiags[idx]||((!ok&&val&&isScored)?detectMathDiag(c.item.prompt,val,c.item.answer||""):"");',
-      '    var rItem={itemId:"exit_ticket-"+pad2(idx+1),activity:"exit_ticket",word:c.item.prompt.slice(0,80),target:c.item.answer||"",responses:val?[val]:[],correct:ok,firstTry:ft,tries:Math.max(1,tries),done:!!val,ms:Math.round(durMs/Math.max(1,controls.length)),flag:ok?"":"review"};',
+      '    if(!scored)manualN+=1;else if(ok){if(ft)firstN+=1;else retryN+=1;}else missN+=1;',
+      '    var diagTag=itemDiags[idx]||((!ok&&val&&scored)?detectMathDiag(c.item.prompt,val,c.item.answer||""):"");',
+      '    var rItem={itemId:"exit_ticket-"+pad2(idx+1),activity:"exit_ticket",word:c.item.prompt,target:c.item.answer||"",responses:val?[val]:[],scored:scored,practice:!scored,correct:ok,firstTry:ft,tries:val?tries:0,done:!!val,ms:Math.round(durMs/Math.max(1,controls.length)),flag:ok?"":"review"};',
       '    if(diagTag)rItem.supports=[diagTag];',
       '    rows.push(rItem);',
       '  });',
-      '  return {format:"alloflow-packet-result/1",sessionId:sid,lessonTitle:lesson.title||"Packets Quick Check",learner:code,startedLocal:isoLocal(startedAt),finishedLocal:isoLocal(now),durationMs:durMs,packet:{id:lesson.lessonId||"exit-ticket",version:"1",mode:isCheck?"check":"practice",form:lesson.form||"offline-quiz"},summary:{items:controls.length,done:doneN,firstTry:firstN,afterRetry:retryN,missed:missN,practised:0},activityTitles:{exit_ticket:"Quick Check"},items:rows};',
+      '  return {format:"alloflow-packet-result/1",sessionId:sid,lessonTitle:lesson.title||"Packets Quick Check",learner:code,endedAt:now,startedLocal:isoLocal(startedAt),finishedLocal:isoLocal(now),durationMs:durMs,packet:{id:lesson.lessonId||"exit-ticket",version:"1",mode:isCheck?"check":"practice",form:lesson.form||"offline-quiz"},summary:{items:controls.length,done:doneN,firstTry:firstN,afterRetry:retryN,missed:missN,practised:manualN},activityTitles:{exit_ticket:"Quick Check"},items:rows};',
       '}',
-      'function buildCsv(){',
-      '  var now=Date.now();',
-      '  var code=cleanCode(li.value)||"Student";',
-      '  var dur=Math.max(1,Math.round((now-startedAt)/1000));',
-      '  var sid="quiz-"+String(now).slice(-8);',
+      'function buildCsv(r){',
+      '  var p=r.packet,dur=Math.round(r.durationMs/1000);',
       '  var hdr=["format","session_id","packet_id","packet_version","form","mode","learner","started_local","finished_local","duration_s","item_n","item_id","activity","activity_title","scored","word","target","responses","correct","first_try","tries","time_ms","supports","flag"];',
       '  var rows=[hdr.join(",")];',
-      '  controls.forEach(function(c,idx){',
-      '    var val=c.getValue();',
-      '    var isScored=isItemAutoScored(c.item);',
-      '    var ok=isScored?isItemRight(val,c.item):!!val;',
-      '    var diagTag=itemDiags[idx]||((!ok&&val&&isScored)?detectMathDiag(c.item.prompt,val,c.item.answer||""):"");',
-      '    var supList=["offline_quiz"];if(lesson.readAloud)supList.push("read_aloud");if(diagTag)supList.push(diagTag);',
-      '    rows.push(["alloflow-packet-result/1",sid,lesson.lessonId||"exit-ticket","1",lesson.form||"offline-quiz",isCheck?"check":"practice",code,isoLocal(startedAt),isoLocal(now),dur,idx+1,"exit_ticket-"+pad2(idx+1),"exit_ticket","Quick Check",isScored?"1":"0",c.item.prompt.slice(0,80),c.item.answer||"",val,ok?"1":"0",firstCorrect[idx]?"1":"0",String(Math.max(1,tries)),String(Math.round((dur*1000)/Math.max(1,controls.length))),supList.join(";"),ok?"":"review"].map(csvCell).join(","));',
+      '  r.items.forEach(function(it,idx){',
+      '    var supList=["offline_quiz"];if(lesson.readAloud)supList.push("read_aloud");if(Array.isArray(it.supports))it.supports.forEach(function(s){if(s)supList.push(s);});supList.push("csv_quote_v1");',
+      '    rows.push([r.format,r.sessionId,p.id,p.version,p.form,p.mode,r.learner,r.startedLocal,r.finishedLocal,dur,idx+1,it.itemId,it.activity,"Quick Check",it.scored?"1":"0",quizValue(it.word),quizValue(it.target),quizValue(it.responses[0]||""),it.correct?"1":"0",it.firstTry?"1":"0",it.tries,it.ms,supList.join(";"),it.flag].map(csvCell).join(","));',
       '  });',
-      '  return {code:code,csv:"\\ufeff"+rows.join("\\r\\n")+"\\r\\n"};',
+      '  return {code:r.learner,csv:"\\ufeff"+rows.join("\\r\\n")+"\\r\\n"};',
       '}',
-      'chkBtn.addEventListener("click",evaluate);',
+      'if(resume)evaluate(resume);',
+      'chkBtn.addEventListener("click",function(){evaluate(null);});',
       isCheckMode ? '' : 'resetBtn.addEventListener("click",function(){',
-      isCheckMode ? '' : '  tries=0;firstCorrect={};itemDiags={};startedAt=Date.now();',
+      isCheckMode ? '' : '  lastResult=null;tries=0;firstCorrect={};itemDiags={};startedAt=Date.now();',
       isCheckMode ? '' : '  controls.forEach(function(c){c.reset();c.fb.hidden=true;c.fb.textContent="";});',
       isCheckMode ? '' : ('  saveBtn.disabled=true;' + (qrSpec ? 'qrBtn.disabled=true;qrBox.hidden=true;qrBox.replaceChildren();' : '') + 'statusEl.textContent="Cleared answers. Ready to start over.";'),
       isCheckMode ? '' : '  updateProgress();',
       isCheckMode ? '' : '  if(snapEl)relaySave({kind:"alloflow-packet-store",key:storeKey,value:null});',
       isCheckMode ? '' : '});',
-      qrSpec ? 'qrBtn.addEventListener("click",function(){if(tries===0)evaluate();try{var resObj=buildResultObj();var sealed=QR.sealResult(resObj,lesson.qr.k);qrBox.replaceChildren();var cap=document.createElement("p");cap.className="meta";cap.textContent="Sealed QR for "+resObj.learner+" (teacher scans on packets-qr.html · key "+lesson.qr.fp+"):";qrBox.appendChild(cap);var img=QR.qrImgEl(document,sealed.code,{label:"Sealed QR result for "+resObj.learner,scale:5});img.id="q-qr-img";img.setAttribute("data-afqr",sealed.code);qrBox.appendChild(img);qrBox.hidden=false;statusEl.textContent="Sealed QR ready for "+resObj.learner+". Show this screen to your teacher to scan.";}catch(e){statusEl.textContent="Could not make a QR code in this browser. Use Save my results (.csv) instead.";}});' : '',
+      qrSpec ? 'qrBtn.addEventListener("click",function(){if(!lastResult)return;try{var resObj=lastResult;var sealed=QR.sealResult(resObj,lesson.qr.k);qrBox.replaceChildren();if(sealed.truncated&&resObj.items.some(function(i){return !i.scored&&i.done;})){qrBox.hidden=true;statusEl.textContent="The QR code might omit answers your teacher needs. Use Save my results (.csv) for this quiz.";return;}var cap=document.createElement("p");cap.className="meta";cap.textContent="Sealed QR for "+resObj.learner+" (teacher scans on packets-qr.html · key "+lesson.qr.fp+"):";qrBox.appendChild(cap);var img=QR.qrImgEl(document,sealed.code,{label:"Sealed QR result for "+resObj.learner,scale:5});img.id="q-qr-img";img.setAttribute("data-afqr",sealed.code);qrBox.appendChild(img);qrBox.hidden=false;statusEl.textContent="Sealed QR ready for "+resObj.learner+". Show this screen to your teacher to scan.";}catch(e){statusEl.textContent="Could not make a QR code in this browser. Use Save my results (.csv) instead.";}});' : '',
       'saveBtn.addEventListener("click",function(){',
-      '  if(tries===0)evaluate();',
-      '  var out=buildCsv();',
+      '  if(!lastResult)return;',
+      '  var out=buildCsv(lastResult);',
       '  var safeFile=out.code.replace(/[^A-Za-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"")||"Student";',
       '  var fname="Packets-quiz-"+safeFile+"-"+isoLocal(Date.now()).slice(0,10)+".csv";',
       '  if(relaySave({kind:"alloflow-packet-save",name:fname,text:out.csv,type:"text/csv;charset=utf-8"})){',
@@ -1527,7 +1603,7 @@
       '  var url=URL.createObjectURL(blob);',
       '  var a=document.createElement("a");a.href=url;a.download=fname;a.hidden=true;',
       '  var okD=false;try{document.body.appendChild(a);a.click();okD=true;}finally{if(a.parentNode)a.parentNode.removeChild(a);setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},okD?10000:0);}',
-      '  if(okD)statusEl.textContent="Saved CSV results for "+out.code+". Turn in that file to your teacher.";',
+      '  if(okD)statusEl.textContent="Download requested for "+out.code+". Check your downloads and turn in the CSV file.";',
       '});',
       readAloudOn ? 'window.addEventListener("pagehide",function(){try{if(window.speechSynthesis&&typeof window.speechSynthesis.cancel==="function")window.speechSynthesis.cancel();}catch(_){}});' : '',
       readAloudOn ? 'document.addEventListener("keydown",function(e){if(!e||e.repeat||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="Escape"){try{if(window.speechSynthesis&&window.speechSynthesis.speaking&&typeof window.speechSynthesis.cancel==="function"){e.preventDefault();window.speechSynthesis.cancel();}}catch(_){}}});' : '',
@@ -1535,6 +1611,9 @@
     ].join('\n');
 
     var core = o.verifyCore || (root && root.AlloPacketVerify);
+    if (!core && typeof require === 'function') {
+      try { core = require('./packets_verify_core.js'); } catch (_) {}
+    }
     var hashB64 = '';
     var hashHex = '';
     if (core && typeof core.sha256 === 'function') {
@@ -1542,7 +1621,8 @@
       if (digest && digest.base64) hashB64 = digest.base64;
       if (digest && digest.hex) hashHex = digest.hex;
     }
-    var scriptSrc = hashB64 ? ("'sha256-" + hashB64 + "'") : "'none'";
+    if (!hashB64 || !hashHex) throw new Error('Offline quiz verification is unavailable. Reload the page before exporting a student file.');
+    var scriptSrc = "'sha256-" + hashB64 + "'";
     var imgSrc = (qrSpec || hasVisuals) ? 'data:' : "'none'";
     var csp = "default-src 'none'; script-src " + scriptSrc + "; style-src 'unsafe-inline'; img-src " + imgSrc + "; connect-src 'none'; form-action 'none'; base-uri 'none'";
     var manifest = {
@@ -1608,17 +1688,55 @@
     return s.slice(0, 40).trim();
   }
 
+  // Use the same identity as Add up results, including its Unicode fallback.
+  function rosterKey(code) {
+    var reader = root && root.AlloPacketResults;
+    if (reader && typeof reader.labelKey === 'function') return reader.labelKey(code);
+    var nonName;
+    try { nonName = new RegExp('[^\\p{L}\\p{N}]+', 'gu'); } catch (_) { nonName = /[^a-z0-9]+/g; }
+    try { code = code.normalize('NFKC'); } catch (_) { /* use original */ }
+    return code.toLowerCase().replace(nonName, '').slice(0, 80);
+  }
+
+  function checkRosterCodes(raw, options) {
+    var list = Array.isArray(raw) ? raw : String(raw || '').split(/[\r\n,;]+/);
+    var positions = Object.create(null), out = [], repeated = 0;
+    var allowRepeated = options && options.repeatedGroups;
+    function reject(reason) { return { ok: false, error: reason, codes: [] }; }
+    for (var i = 0; i < list.length; i++) {
+      var typed = typeof list[i] === 'string' ? list[i].trim() : null;
+      if (typed === '') continue;
+      var c = cleanCodeName(typed);
+      var pos = i + 1;
+      if (!typed || !c || !rosterKey(c)) return reject('Code ' + pos + ' needs a letter or number.');
+      var normalized = typed.replace(/\s+/g, ' ');
+      try { normalized = normalized.normalize('NFC'); } catch (_) {}
+      if (normalized !== c) return reject('Check code ' + pos + '. Use up to 40 characters with letters, numbers, spaces, dots, hyphens or underscores.');
+      var key = rosterKey(c);
+      var earlier = positions[key];
+      if (earlier) {
+        if (allowRepeated && earlier.code === c) { repeated++; continue; }
+        return reject('Codes ' + earlier.pos + ' and ' + pos + ' would share one results record. Give each student a distinct code using different letters or numbers.');
+      }
+      positions[key] = { code: c, pos: pos };
+      out.push(c);
+    }
+    if (out.length > 40) return reject('This list has ' + out.length + ' codes. Split it into groups of up to 40 before downloading.');
+    if (!out.length) return reject('Enter or import at least one student code name first.');
+    return { ok: true, codes: out, repeated: repeated };
+  }
+
+  // Low-level archive callers can inspect separate files even for names that
+  // group together in Results. The download controls require checkRosterCodes.
   function parseRosterCodeList(raw) {
     var list = Array.isArray(raw) ? raw : String(raw || '').split(/[\r\n,;]+/);
-    var seen = Object.create(null);
-    var out = [];
-    for (var i = 0; i < list.length && out.length < 40; i++) {
+    var seen = Object.create(null), out = [];
+    for (var i = 0; i < list.length; i++) {
       var c = cleanCodeName(list[i]);
-      if (!c) continue;
-      var k = c.toLowerCase();
-      if (seen[k]) continue;
-      seen[k] = true;
+      if (!c || seen[c.toLowerCase()]) continue;
+      seen[c.toLowerCase()] = true;
       out.push(c);
+      if (out.length > 40) return [];
     }
     return out;
   }
@@ -1656,11 +1774,10 @@
         if (g && Array.isArray(g.learners)) rawList = rawList.concat(g.learners);
       });
     }
-    var codes = parseRosterCodeList(rawList);
-    if (!codes.length) {
-      return { ok: false, error: 'No student code names were found inside that JSON file.' };
-    }
-    return { ok: true, codes: codes, source: source };
+    if (!rawList.length) return { ok: false, error: 'No student code names were found inside that JSON file.' };
+    var result = checkRosterCodes(rawList, { repeatedGroups: source === 'week' });
+    if (result.ok) result.source = source;
+    return result;
   }
 
   function csvCellSafe(v) {
@@ -1677,8 +1794,9 @@
       try { zipLib = require('./packets_zip.js'); } catch (_) {}
     }
     if (!zipLib || typeof zipLib.create !== 'function') return null;
-    var rawList = Array.isArray(items) ? items : parseFormLines(items);
+    var rawList = quizItems(items);
     var codes = parseRosterCodeList(codesInput);
+    var roster = checkRosterCodes(codesInput);
     if (!rawList.length || !codes.length) return null;
 
     var safeTitle = cleanPipeText(title || 'Packets Quick Check', 120) || 'Packets Quick Check';
@@ -1689,6 +1807,8 @@
       stationBilingual: o.stationBilingual,
       verifyCore: o.verifyCore,
       docxLib: o.docxLib,
+      seed: o.seed,
+      teacherReview: !!o.teacherReview,
       checkMode: o.checkMode === true,
       readAloud: o.readAloud === true,
       qrPublicKey: o.qrPublicKey || '',
@@ -1699,6 +1819,7 @@
     var zip = zipLib.create();
     var files = [];
     var assignments = [];
+    var assignedPaths = Object.create(null);
     function addEntry(name, data) {
       zip.add(name, data);
       files.push(name);
@@ -1710,7 +1831,13 @@
       var formTag = isFormB ? 'Form B' : 'Form A';
       var formSlug = isFormB ? 'form-b' : 'form-a';
       var safeCode = code.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || ('student-' + (idx + 1));
-      var fileName = 'student-quizzes/' + slug + '__' + safeCode + '__' + formSlug + '.html';
+      // Reserve names before adding entries. The ZIP writer also disambiguates
+      // paths, but a later rename would leave the teacher map pointing at a peer.
+      var stem = 'student-quizzes/' + slug + '__' + safeCode + '__' + formSlug;
+      var fileName = stem + '.html';
+      var suffix = 2;
+      while (assignedPaths[fileName.toLowerCase()]) fileName = stem + '-' + suffix++ + '.html';
+      assignedPaths[fileName.toLowerCase()] = true;
       var html = buildOfflineStudentQuizHtml(safeTitle, rawList, Object.assign({}, baseOpts, {
         shuffleChoices: isFormB,
         learnerCode: code
@@ -1737,6 +1864,8 @@
       'Students:        ' + codes.length + ' (code names pre-filled inside each student file)',
       'Form strategy:   ' + (alternate ? 'Auto-alternating Form A / Form B across students' : (o.shuffleChoices ? 'Form B (shuffled choices)' : 'Form A (standard order)')),
       'Privacy:         Zero AI · Zero accounts · connect-src none · Code names only',
+      'Scoring:         ' + (o.teacherReview ? 'Teacher review. Student files contain no key. Keep the map and answer keys private.' : 'Student files include the answers for offline scoring. Written responses need teacher review.'),
+      roster.error ? 'Check the roster before distribution. ' + roster.error : '',
       '',
       'How to distribute:',
       '  - Option 1 (Offline / LMS): Unzip student-quizzes/ and hand each student their matching code-name HTML file.',
@@ -1753,6 +1882,7 @@
       parts: zip.finish(),
       files: files,
       assignments: assignments,
+      assignmentWarning: roster.error || '',
       studentCount: codes.length,
       count: files.length,
       bytes: zip.bytes
@@ -1789,33 +1919,161 @@
         cell += ch;
       }
     }
+    if (inQuotes) return null;
     row.push(cell);
     if (row.some(function (c) { return c.trim() !== ''; })) rows.push(row);
     return rows;
   }
 
   function formatItemsToPipeText(items) {
-    return (Array.isArray(items) ? items : []).slice(0, 60).map(function (it) {
-      var prompt = cleanPipeText(it.prompt || '', 500);
-      if (!prompt) return '';
-      if (it.type === 'mc' && Array.isArray(it.options) && it.options.length >= 2) {
-        var matched = false;
-        var opts = it.options.slice(0, 12).map(function (opt) {
-          var cleanOpt = cleanPipeText(opt, 200);
-          if (!matched && it.correct && cleanOpt === cleanPipeText(it.correct, 200)) {
-            matched = true;
-            return '*' + cleanOpt;
-          }
-          return cleanOpt;
-        }).filter(Boolean);
-        return opts.length >= 2 ? (prompt + ' | ' + opts.join(' | ')) : prompt;
+    return (Array.isArray(items) ? items : []).map(function (it) {
+      if (it.type === 'mc') {
+        return [it.prompt].concat(it.options.map(function (choice) {
+          return (choice === it.correct ? '*' : '') + choice;
+        })).join(' | ');
       }
       if (it.type === 'numeric') {
         var acc = acceptedListOf(it);
-        if (acc.length) return prompt + ' | ' + acc.map(function (a) { return '=' + a; }).join(' | ');
+        if (acc.length) return it.prompt + ' | ' + acc.map(function (a) { return '=' + a; }).join(' | ');
       }
-      return prompt;
-    }).filter(Boolean).join('\n');
+      return it.prompt;
+    }).join('\n');
+  }
+
+  // The editor, ZIPs, Drive and bank exports all need the same lossless
+  // representation. Re-read the proposed text before replacing an open quiz.
+  function validateBank(input) {
+    if (!Array.isArray(input)) return readFormLines(input);
+    function fail(i) {
+      return { items: [], error: 'Question ' + (i + 1) + ' cannot be represented without changing its prompt, choices or key.' };
+    }
+    if (input.length > 60) return { items: [], error: 'Split the quiz into groups of up to 60 questions.' };
+    for (var i = 0; i < input.length; i++) {
+      var item = input[i];
+      if (!item || typeof item.prompt !== 'string' || (item.type !== 'mc' && item.type !== 'short' && item.type !== 'numeric')) return fail(i);
+      if (item.type === 'mc' && (!Array.isArray(item.options) || item.options.length < 2 || item.options.length > 12)) return fail(i);
+    }
+    var parsed = readFormLines(formatItemsToPipeText(input));
+    if (parsed.error) return parsed;
+    if (parsed.items.length !== input.length) return fail(0);
+    for (var j = 0; j < input.length; j++) {
+      var a = input[j], b = parsed.items[j];
+      if (a.type !== b.type || a.prompt !== b.prompt || (a.correct || '') !== (b.correct || '') ||
+          JSON.stringify(a.options || []) !== JSON.stringify(b.options || [])) return fail(j);
+      if (a.type === 'numeric') {
+        if (a.mathKind) b.mathKind = a.mathKind;
+        if (a.visualUri) b.visualUri = a.visualUri;
+        if (a.visualAlt) b.visualAlt = a.visualAlt;
+        if (a.visualSvg) b.visualSvg = a.visualSvg;
+      }
+      if (a.visualUri && !b.visualUri) b.visualUri = a.visualUri;
+      if (a.visualAlt && !b.visualAlt) b.visualAlt = a.visualAlt;
+      if (a.visualSvg && !b.visualSvg) b.visualSvg = a.visualSvg;
+    }
+    return parsed;
+  }
+
+  function importedBank(items, format) {
+    var checked = validateBank(items);
+    if (checked.error || !checked.items.length) return { ok: false, error: checked.error || 'No questions were found under the headers.' };
+    return { ok: true, format: format, items: checked.items, text: formatItemsToPipeText(checked.items), count: checked.items.length };
+  }
+
+  function parseAiken(lines) {
+    var items = [], prompt = [], choices = [], letters = 'ABCDEFGHIJKL';
+    function fail(reason) { return { ok: false, error: 'Aiken question ' + (items.length + 1) + ' — ' + reason }; }
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      if (items.length >= 60) return fail('Split the quiz into groups of up to 60 questions.');
+      if (/^ANSWER\s*:/i.test(line)) {
+        var match = /^ANSWER\s*:\s*([A-L])[.)]?$/i.exec(line);
+        var at = match ? letters.indexOf(match[1].toUpperCase()) : -1;
+        if (!prompt.length || choices.length < 2 || at < 0 || at >= choices.length) return fail('Use one ANSWER letter that matches a listed choice.');
+        items.push({ type: 'mc', prompt: prompt.join(' '), options: choices, correct: choices[at] });
+        prompt = [];
+        choices = [];
+        continue;
+      }
+      var option = /^([A-Z])[.)]\s+(.+)$/.exec(line);
+      if (option && prompt.length) {
+        if (choices.length >= 12 || option[1] !== letters[choices.length]) return fail('List 2 to 12 choices in order starting with A.');
+        choices.push(option[2].trim());
+      } else {
+        if (choices.length) return fail('Add the ANSWER line before the next question.');
+        prompt.push(line);
+      }
+    }
+    if (choices.length || prompt.length) return fail('Complete the question and add its ANSWER line.');
+    return importedBank(items, 'aiken');
+  }
+
+  function parseBankRows(table, hdr, qIdx, ansIdx, optCols, format) {
+    var nativeCol = hdr.indexOf('alloflow csv'), letters = 'ABCDEFGHIJKL', items = [];
+    function fail(message) { return { ok: false, error: 'Row ' + (ri + 1) + ' — ' + message }; }
+    for (var ri = 1; ri < table.length; ri++) {
+      if (items.length >= 60) return fail('Split the quiz into groups of up to 60 questions.');
+      var row = table[ri];
+      var native = nativeCol >= 0;
+      if (native && (row[nativeCol] !== '2' || ansIdx < 0)) return fail('Keep the AlloFlow CSV version and Answer column intact.');
+      if (row.length > hdr.length && row.slice(hdr.length).some(function (v) { return v.trim(); })) return fail('There are more values than columns. Check the separators.');
+      // Reverse spreadsheet protection only for an explicitly marked native row.
+      function value(col) {
+        var v = String(row[col] || '').trim();
+        return native ? v.replace(/^'(?=['=+@|-])/, '') : v;
+      }
+      var prompt = value(qIdx);
+      if (!prompt) return fail('Add a question.');
+      var opts = [], marked = '', positions = Object.create(null);
+      for (var oi = 0; oi < optCols.length; oi++) {
+        var col = optCols[oi], label = value(col);
+        if (!label) continue;
+        if (!native && label[0] === '*') {
+          if (marked) return fail('Mark just one correct answer.');
+          label = label.slice(1).trim();
+          if (!label) return fail('Enter the marked choice.');
+          marked = label;
+        }
+        // Preserve column identity even when a previous choice is blank.
+        var letter = /^(?:(?:choice|option)\s*)?([a-z])$/i.exec(hdr[col]);
+        var slot = letter ? letter[1].toUpperCase().charCodeAt(0) - 65 : oi;
+        if (positions[slot] !== undefined) return fail('Use a unique column for each choice.');
+        positions[slot] = label;
+        opts.push(label);
+      }
+      var answer = ansIdx < 0 ? '' : value(ansIdx);
+      if (opts.length === 1) return fail('Add a second choice.');
+      if (!opts.length) {
+        if (answer) {
+          if (answer.charAt(0) === '=') {
+            var numAcc = answer.split(/\s*(?:\|\||;)\s*/).map(function (a) { return a.replace(/^=/, '').trim(); }).filter(Boolean);
+            if (numAcc.length) {
+              items.push({ type: 'numeric', prompt: prompt, correct: numAcc[0], accepted: numAcc });
+              continue;
+            }
+          }
+          return fail('A written response cannot keep an answer column. Remove the key or add choices.');
+        }
+        items.push({ type: 'short', prompt: prompt });
+        continue;
+      }
+      var correct = marked;
+      if (answer) {
+        var key = /^([A-L])[.)]?$/i.exec(answer);
+        var pos = key ? letters.indexOf(key[1].toUpperCase()) : (!native && /^(?:[1-9]|1[0-2])$/.test(answer) ? Number(answer) - 1 : -1);
+        var byPosition = positions[pos];
+        var matches = native ? [] : opts.filter(function (v) { return v === answer; });
+        if (!native && !matches.length) matches = opts.filter(function (v) { return v.toLowerCase() === answer.toLowerCase(); });
+        if (matches.length > 1 || (matches.length && byPosition && matches[0] !== byPosition)) {
+          return fail('The answer could mean a label or a position. Clear the Answer cell and mark the intended choice with *.');
+        }
+        var resolved = matches[0] || byPosition;
+        if (!resolved || (marked && marked !== resolved)) return fail('The key must identify one listed choice and agree with any * marker.');
+        correct = resolved;
+      }
+      items.push({ type: 'mc', prompt: prompt, options: opts, correct: correct });
+    }
+    return importedBank(items, format);
   }
 
   function parseImportedQuizText(rawText) {
@@ -1824,54 +2082,10 @@
     if (/\bAFSK1[.:]|\bGOCSPX-|PRIVATE KEY/i.test(raw)) {
       return { ok: false, error: 'Refused file: detected private key or credential text.' };
     }
-    var lines = raw.split(/\r?\n/);
-
-    // 1. Aiken format detection (standard textbook/Canvas/Moodle plain text)
-    var hasAikenAns = lines.some(function (l) { return /^ANSWER\s*:\s*[A-L](?:\b|[.)])?/i.test(l.trim()); });
-    var hasAikenOpt = lines.filter(function (l) { return /^[A-L][.)]\s+\S/.test(l.trim()); }).length >= 2;
-    if (hasAikenAns && hasAikenOpt) {
-      var aikenItems = [];
-      var curPrompt = [];
-      var curOpts = [];
-      var curMap = Object.create(null);
-      var flushAiken = function (ansLetter) {
-        var prompt = cleanPipeText(curPrompt.join(' '), 500);
-        if (prompt && curOpts.length >= 2) {
-          var entry = { type: 'mc', prompt: prompt, options: curOpts.slice(0, 12), points: 1 };
-          var key = String(ansLetter || '').toUpperCase();
-          if (key && Object.prototype.hasOwnProperty.call(curMap, key)) entry.correct = curMap[key];
-          aikenItems.push(entry);
-        }
-        curPrompt = [];
-        curOpts = [];
-        curMap = Object.create(null);
-      };
-      for (var ai = 0; ai < lines.length && aikenItems.length < 60; ai++) {
-        var t = lines[ai].trim();
-        if (!t) continue;
-        var am = /^ANSWER\s*:\s*([A-L])(?:\b|[.)])?/i.exec(t);
-        if (am) {
-          flushAiken(am[1]);
-          continue;
-        }
-        var om = /^([A-L])[.)]\s+(.+)$/.exec(t);
-        if (om && curPrompt.length) {
-          var optTxt = cleanPipeText(om[2], 200);
-          if (optTxt) {
-            curOpts.push(optTxt);
-            curMap[om[1].toUpperCase()] = optTxt;
-          }
-          continue;
-        }
-        if (curOpts.length) flushAiken('');
-        curPrompt.push(t);
-      }
-      if (curPrompt.length && curOpts.length >= 2 && aikenItems.length < 60) flushAiken('');
-      if (aikenItems.length) {
-        var aikenText = formatItemsToPipeText(aikenItems);
-        return { ok: true, format: 'aiken', items: parseFormLines(aikenText), text: aikenText, count: aikenItems.length };
-      }
-    }
+    var lines = raw.split(/\r\n?|\n/);
+    var hasAikenAns = lines.some(function (l) { return /^ANSWER\s*:/i.test(l.trim()); });
+    var optionCount = lines.filter(function (l) { return /^[A-Z][.)]\s+\S/.test(l.trim()); }).length;
+    if ((hasAikenAns && optionCount) || (optionCount >= 2 && raw.indexOf('|') < 0)) return parseAiken(lines);
 
     // 2. CSV / TSV spreadsheet table detection
     var firstLine = (lines.find(function (l) { return l.trim() !== ''; }) || '');
@@ -1881,7 +2095,8 @@
     if ((tabCount >= 1 || commaCount >= 2) && pipeCount === 0) {
       var delim = tabCount >= commaCount && tabCount >= 1 ? '\t' : ',';
       var table = parseDelimitedTable(raw, delim);
-      if (table.length >= 2) {
+      if (!table) return { ok: false, error: 'Close the quoted value before importing this file.' };
+      if (table.length) {
         var hdr = table[0].map(function (h) { return String(h || '').trim().toLowerCase().replace(/\s+/g, ' '); });
         var qIdx = -1;
         var ansIdx = -1;
@@ -1889,11 +2104,17 @@
         var skipRe = /^(?:#|id|no\.?|num|number|points?|score|type|standard|skill|notes?)$/;
         var qRe = /^(?:question|prompt|stem|item|question text)$/;
         var ansRe = /^(?:answer|correct|correct answer|key|answer key|solution)$/;
-        var optRe = /^(?:[a-l]|choice\s*[a-l0-9]+|option\s*[a-l0-9]+|distractor\s*[0-9]+|alt\s*[0-9]+)$/;
+        var optRe = /^(?:[a-z]|choice\s*(?:[a-z]|\d+)|option\s*(?:[a-z]|\d+)|distractor\s*[0-9]+|alt\s*[0-9]+)$/;
         for (var hi = 0; hi < hdr.length; hi++) {
           var h = hdr[hi];
-          if (qIdx < 0 && qRe.test(h)) { qIdx = hi; continue; }
-          if (ansIdx < 0 && ansRe.test(h)) { ansIdx = hi; continue; }
+          if (qRe.test(h)) {
+            if (qIdx >= 0) return { ok: false, error: 'Use one question column.' };
+            qIdx = hi; continue;
+          }
+          if (ansRe.test(h)) {
+            if (ansIdx >= 0) return { ok: false, error: 'Use one answer column.' };
+            ansIdx = hi; continue;
+          }
           if (optRe.test(h)) { optCols.push(hi); continue; }
         }
         var hasHeader = qIdx >= 0 || ansIdx >= 0 || optCols.length >= 2;
@@ -1901,77 +2122,18 @@
           if (qIdx < 0) qIdx = 0;
           if (!optCols.length) {
             for (var ci = 0; ci < hdr.length; ci++) {
-              if (ci !== qIdx && ci !== ansIdx && !skipRe.test(hdr[ci])) optCols.push(ci);
+              if (ci !== qIdx && ci !== ansIdx && hdr[ci] !== 'alloflow csv' && !skipRe.test(hdr[ci])) optCols.push(ci);
             }
           }
-          var csvItems = [];
-          var letters = 'ABCDEFGHIJKL';
-          for (var ri = 1; ri < table.length && csvItems.length < 60; ri++) {
-            var r = table[ri];
-            var prompt = cleanPipeText(r[qIdx] || '', 500);
-            if (!prompt) continue;
-            var opts = [];
-            var explicitCorrect = '';
-            for (var oi = 0; oi < optCols.length && opts.length < 12; oi++) {
-              var rawOpt = String(r[optCols[oi]] || '').trim();
-              if (!rawOpt) continue;
-              if (rawOpt.charAt(0) === '*') {
-                rawOpt = rawOpt.slice(1).trim();
-                var cleanStar = cleanPipeText(rawOpt, 200);
-                if (cleanStar) { explicitCorrect = cleanStar; opts.push(cleanStar); }
-              } else {
-                var cleanO = cleanPipeText(rawOpt, 200);
-                if (cleanO) opts.push(cleanO);
-              }
-            }
-            if (opts.length >= 2) {
-              var correct = explicitCorrect;
-              if (!correct && ansIdx >= 0) {
-                var ansRaw = cleanPipeText(r[ansIdx] || '', 200);
-                if (ansRaw) {
-                  var ansLow = ansRaw.toLowerCase();
-                  var exact = opts.find(function (o) { return o.toLowerCase() === ansLow; });
-                  if (exact) {
-                    correct = exact;
-                  } else {
-                    var lm = /^([A-L])[.)]?$/i.exec(ansRaw);
-                    var liIdx = lm ? letters.indexOf(lm[1].toUpperCase()) : -1;
-                    if (liIdx >= 0 && liIdx < opts.length) {
-                      correct = opts[liIdx];
-                    } else if (/^[1-9][0-2]?$/.test(ansRaw)) {
-                      var numIdx = Number(ansRaw) - 1;
-                      if (numIdx >= 0 && numIdx < opts.length) correct = opts[numIdx];
-                    }
-                  }
-                }
-              }
-              var rowObj = { type: 'mc', prompt: prompt, options: opts, points: 1 };
-              if (correct) rowObj.correct = correct;
-              csvItems.push(rowObj);
-            } else {
-              var numAnsRaw = ansIdx >= 0 ? cleanPipeText(r[ansIdx] || '', 200) : '';
-              if (numAnsRaw) {
-                var numAcc = numAnsRaw.split(/\s*(?:\|\||;)\s*/).map(function (a) { return a.replace(/^=/, '').trim(); }).filter(Boolean);
-                if (numAcc.length) {
-                  csvItems.push({ type: 'numeric', prompt: prompt, correct: numAcc[0], accepted: numAcc, points: 1 });
-                } else {
-                  csvItems.push({ type: 'short', prompt: prompt, points: 1 });
-                }
-              } else {
-                csvItems.push({ type: 'short', prompt: prompt, points: 1 });
-              }
-            }
-          }
-          if (csvItems.length) {
-            var csvText = formatItemsToPipeText(csvItems);
-            return { ok: true, format: delim === '\t' ? 'tsv' : 'csv', items: parseFormLines(csvText), text: csvText, count: csvItems.length };
-          }
+          return parseBankRows(table, hdr, qIdx, ansIdx, optCols, delim === '\t' ? 'tsv' : 'csv');
         }
       }
     }
 
     // 3. Native pipe-separated format fallback
-    var pipeItems = parseFormLines(raw);
+    var nativeText = readFormLines(raw);
+    if (nativeText.error) return { ok: false, error: nativeText.error };
+    var pipeItems = nativeText.items;
     if (!pipeItems.length) {
       return { ok: false, error: 'Could not find quiz questions in that file. Supported: CSV/TSV with Question/A/B/C/Answer headers, Aiken (.txt), or pipe-separated lines.' };
     }
@@ -1980,54 +2142,63 @@
   }
 
   function exportQuizAsAiken(itemsInput) {
-    var list = Array.isArray(itemsInput) ? itemsInput : parseFormLines(itemsInput);
-    var letters = 'ABCDEFGHIJKL';
-    var blocks = [];
-    var skipped = 0;
-    list.slice(0, 60).forEach(function (it) {
-      if (!it || it.type !== 'mc' || !Array.isArray(it.options) || it.options.length < 2) {
-        skipped += 1;
-        return;
-      }
-      var lines = [cleanPipeText(it.prompt || '', 500)];
-      var ansLetter = 'A';
-      it.options.slice(0, 12).forEach(function (opt, idx) {
-        var letter = letters.charAt(idx) || String(idx + 1);
-        var cleanO = cleanPipeText(opt, 200);
-        lines.push(letter + '. ' + cleanO);
-        if (it.correct && cleanO === cleanPipeText(it.correct, 200)) ansLetter = letter;
-      });
-      lines.push('ANSWER: ' + ansLetter);
+    var checked = validateBank(itemsInput);
+    var selected = [], blocks = [], skippedShort = [], skippedUnkeyed = [];
+    checked.items.forEach(function (item, i) {
+      if (item.type !== 'mc') { skippedShort.push(i + 1); return; }
+      var key = item.options.indexOf(item.correct);
+      if (key < 0) { skippedUnkeyed.push(i + 1); return; }
+      var lines = [item.prompt];
+      item.options.forEach(function (opt, idx) { lines.push('ABCDEFGHIJKL'[idx] + '. ' + opt); });
+      lines.push('ANSWER: ' + 'ABCDEFGHIJKL'[key]);
       blocks.push(lines.join('\n'));
+      selected.push(item);
     });
+    var output = blocks.length ? blocks.join('\n\n') + '\n' : '';
+    var issue = checked.error;
+    if (output) {
+      var back = parseImportedQuizText(output);
+      if (!back.ok || back.format !== 'aiken' || !sameQuiz(selected, back.items)) issue = back.error || 'Check the Aiken question and answer labels before exporting.';
+    }
     return {
-      text: blocks.length ? (blocks.join('\n\n') + '\n') : '',
-      exportedCount: blocks.length,
-      skippedShortCount: skipped
+      text: issue ? '' : output, error: issue, requestedCount: checked.items.length, exportedCount: issue ? 0 : blocks.length,
+      skippedShortCount: skippedShort.length, skippedUnkeyedCount: skippedUnkeyed.length,
+      skippedShort: skippedShort, skippedUnkeyed: skippedUnkeyed
     };
   }
 
-  function exportQuizAsCsv(itemsInput) {
-    var list = Array.isArray(itemsInput) ? itemsInput : parseFormLines(itemsInput);
-    var maxOpts = 4;
-    list.slice(0, 60).forEach(function (it) {
-      if (it && it.type === 'mc' && Array.isArray(it.options) && it.options.length > maxOpts) {
-        maxOpts = Math.min(12, it.options.length);
-      }
+  function sameQuiz(items, imported) {
+    return items.length === imported.length && items.every(function (a, i) {
+      var b = imported[i];
+      return a.type === b.type && a.prompt === b.prompt && (a.correct || '') === (b.correct || '') &&
+        JSON.stringify(a.options || []) === JSON.stringify(b.options || []);
     });
+  }
+
+  function exportQuizAsCsv(itemsInput) {
+    var checked = validateBank(itemsInput);
+    if (checked.error) throw new Error(checked.error);
+    var list = checked.items;
+    var maxOpts = list.reduce(function (n, item) { return Math.max(n, item.options ? item.options.length : 0); }, 4);
     var letters = 'ABCDEFGHIJKL';
     var header = ['Question'];
     for (var i = 0; i < maxOpts; i++) header.push('Choice ' + (letters.charAt(i) || String(i + 1)));
     header.push('Answer');
+    // Keep the standard Answer column and mark our letter keys and escaping
+    // convention explicitly. A literal apostrophe must survive a round trip.
+    header.push('AlloFlow CSV');
+    function quizCell(v) {
+      return csvCellSafe(/^'/.test(v) ? "'" + v : v);
+    }
     var rows = [header.map(csvCellSafe).join(',')];
-    list.slice(0, 60).forEach(function (it) {
-      var row = [cleanPipeText(it.prompt || '', 500)];
+    list.forEach(function (it) {
+      var row = [it.prompt];
       var ansCell = '';
       if (it.type === 'mc' && Array.isArray(it.options)) {
         for (var j = 0; j < maxOpts; j++) {
-          var opt = j < it.options.length ? cleanPipeText(it.options[j], 200) : '';
+          var opt = j < it.options.length ? it.options[j] : '';
           row.push(opt);
-          if (it.correct && opt && opt === cleanPipeText(it.correct, 200)) ansCell = letters.charAt(j) || opt;
+          if (it.correct && opt === it.correct) ansCell = letters.charAt(j);
         }
       } else {
         for (var k = 0; k < maxOpts; k++) row.push('');
@@ -2036,43 +2207,64 @@
           ansCell = accCsv.join(' ; ');
         }
       }
-      row.push(ansCell);
-      rows.push(row.map(csvCellSafe).join(','));
+      row.push(ansCell, '2');
+      rows.push(row.map(quizCell).join(','));
     });
-    return '\ufeff' + rows.join('\r\n') + '\r\n';
+    var output = '\ufeff' + rows.join('\r\n') + '\r\n';
+    if (list.length) {
+      var back = parseImportedQuizText(output);
+      if (!back.ok || back.format !== 'csv' || !sameQuiz(list, back.items)) {
+        throw new Error(back.error || 'The CSV changed a question or answer. Save a draft to keep the original.');
+      }
+    }
+    return output;
   }
 
   function buildQuizDraftObject(opts) {
     var o = opts || {};
-    return {
-      kind: DRAFT_KIND,
-      version: 1,
+    var text = String(o.text || '');
+    if (text.length > DRAFT_BYTES) throw new RangeError(DRAFT_TOO_LARGE);
+    var longDraft = text.length > 12000 || !!o.teacherReview;
+    var draft = {
+      kind: longDraft ? LONG_DRAFT_KIND : DRAFT_KIND,
+      version: longDraft ? 2 : 1,
       title: cleanPipeText(o.title || 'Packets Quick Check', 120) || 'Packets Quick Check',
       homeLang: cleanPipeText(o.homeLang || '', 16).toLowerCase(),
       shuffleChoices: !!o.shuffleChoices,
       checkMode: !!o.checkMode,
+      teacherReview: !!o.teacherReview,
       readAloud: !!o.readAloud,
-      text: String(o.text || '').trim().slice(0, 12000)
+      text: text
     };
+    if (utf8Bytes(serializeDraft(draft)).length > DRAFT_BYTES) throw new RangeError(DRAFT_TOO_LARGE);
+    return draft;
+  }
+
+  function serializeDraft(draft) {
+    return JSON.stringify(draft, null, 2) + '\n';
   }
 
   function parseQuizDraftFile(rawText) {
     var parsed = null;
     try {
-      parsed = parseJsonStrict(String(rawText || ''));
+      var json = String(rawText || '');
+      if (json.length > DRAFT_BYTES || utf8Bytes(json).length > DRAFT_BYTES) return { ok: false, error: DRAFT_TOO_LARGE };
+      parsed = parseJsonStrict(json);
     } catch (_) {
       return { ok: false, error: 'Could not read that file as valid JSON.' };
     }
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || parsed.kind !== DRAFT_KIND || typeof parsed.text !== 'string') {
-      return { ok: false, error: 'Choose a saved AlloFlow Quiz Draft (.json) file.' };
+    var known = parsed && ((parsed.kind === DRAFT_KIND && (parsed.version == null || parsed.version === 1))
+      || (parsed.kind === LONG_DRAFT_KIND && parsed.version === 2));
+    if (!known || typeof parsed.text !== 'string') {
+      return { ok: false, error: 'Choose a supported AlloFlow Quiz Draft (.json) file.' };
     }
-    var draft = buildQuizDraftObject(parsed);
-    var items = parseFormLines(draft.text);
-    if (!items.length) {
-      return { ok: false, error: 'That quiz draft contains no questions.' };
-    }
-    draft.itemsCount = items.length;
-    return { ok: true, draft: draft };
+    var draft;
+    try { draft = buildQuizDraftObject(parsed); }
+    catch (_) { return { ok: false, error: DRAFT_TOO_LARGE }; }
+    if (!draft.text.trim()) return { ok: false, error: 'That quiz draft contains no questions.' };
+    var checked = readFormLines(draft.text);
+    draft.itemsCount = checked.items.length;
+    return { ok: true, draft: draft, warning: checked.error };
   }
 
   function resolveQrPublicKeyAsync(opts) {
@@ -2108,7 +2300,7 @@
       try { zipLib = require('./packets_zip.js'); } catch (_) {}
     }
     if (!zipLib || typeof zipLib.create !== 'function') return null;
-    var rawList = Array.isArray(items) ? items : parseFormLines(items);
+    var rawList = quizItems(items);
     if (!rawList.length) return null;
     var safeTitle = cleanPipeText(title || 'Packets Quick Check', 120) || 'Packets Quick Check';
     var slug = safeTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 44) || 'packets-quiz';
@@ -2117,6 +2309,8 @@
       stationBilingual: o.stationBilingual,
       verifyCore: o.verifyCore,
       docxLib: o.docxLib,
+      seed: o.seed,
+      teacherReview: !!o.teacherReview,
       checkMode: o.checkMode === true,
       readAloud: o.readAloud === true,
       qrPublicKey: o.qrPublicKey || '',
@@ -2134,6 +2328,7 @@
 
     var letters = 'ABCDEFGHIJKL';
     var listB = shuffleQuizChoices(rawList, o.seed || (safeTitle + '|form-b'));
+    var studentMode = o.teacherReview ? 'Teacher scoring, no key in student file' : 'Offline scoring, key included';
     var readmeLines = [
       'AlloFlow Packets — Classroom Quiz Kit (Form A + Form B + Paper + Word)',
       '======================================================================',
@@ -2142,8 +2337,8 @@
       'Privacy:    Zero AI · Zero accounts · Code names only · connect-src none',
       '',
       'Included files:',
-      '  1. ' + slug + '-form-a-student-quiz.html  (Offline self-grading digital quiz, Form A)',
-      '  2. ' + slug + '-form-b-student-quiz.html  (Offline self-grading digital quiz, Form B shuffled choices)',
+      '  1. ' + slug + '-form-a-student-quiz.html  (' + studentMode + ', Form A)',
+      '  2. ' + slug + '-form-b-student-quiz.html  (' + studentMode + ', Form B shuffled choices)',
       '  3. ' + slug + '-form-a-paper-and-key.html (Printable zero-script paper backup + detached key, Form A)',
       '  4. ' + slug + '-form-b-paper-and-key.html (Printable zero-script paper backup + detached key, Form B)'
     ];
@@ -2160,7 +2355,7 @@
       } else if (it.type === 'numeric' && it.correct) {
         readmeLines.push('  Q' + (idx + 1) + ': ' + formatNumericKeyDisplay(it) + ' (auto-graded numeric/math)');
       } else {
-        readmeLines.push('  Q' + (idx + 1) + ': Teacher review (short answer)');
+        readmeLines.push('  Q' + (idx + 1) + (it.type === 'mc' ? ': No key marked' : ': Teacher review (short answer)'));
       }
     });
     readmeLines.push('', 'Import student Results CSV files into packets-results.html (Add up results).', '');
@@ -2218,6 +2413,21 @@
     if (!doc || !doc.getElementById('qe-items')) return;
     var $ = function (id) { return doc.getElementById(id); };
     var langSel = $('qe-home-lang');
+    function requestDownload(name, data, type, detail) {
+      try {
+        if (downloadBlob(doc, win, name, data, type)) {
+          $('qe-status').textContent = 'Download requested for ' + name + '. ' + detail;
+          return;
+        }
+      } catch (_) {}
+      $('qe-status').textContent = 'The download could not start. Your questions are still here.';
+    }
+    function showGradingMode() {
+      var check = $('qe-check-mode'), review = $('qe-teacher-review');
+      if (check && review) check.disabled = review.checked;
+    }
+    if ($('qe-teacher-review')) $('qe-teacher-review').addEventListener('change', showGradingMode);
+    showGradingMode();
     if (langSel && win.AlloPacketStationBilingual && Array.isArray(win.AlloPacketStationBilingual.ALL_LANGUAGES)) {
       win.AlloPacketStationBilingual.ALL_LANGUAGES.forEach(function (code) {
         if (code === 'en') return;
@@ -2248,7 +2458,13 @@
       });
     }
 
+    var pendingAiken = '';
+    function clearAiken() {
+      if (pendingAiken && $('qe-export-aiken')) $('qe-export-aiken').textContent = 'Export Aiken (.txt)';
+      pendingAiken = '';
+    }
     function updateHint() {
+      clearAiken();
       var sum = summarizeFormDraft($('qe-items').value);
       $('qe-parse-hint').textContent = sum.message;
     }
@@ -2257,10 +2473,12 @@
     if (win.location && win.location.hash && win.location.hash.indexOf('form-lines=') >= 0) {
       var draft = parseFormDraftHash(win.location.hash);
       try { win.history.replaceState(null, '', win.location.pathname + (win.location.search || '')); } catch (_) {}
-      if (draft) {
+      if (draft && !draft.text) {
+        $('qe-status').textContent = draft.error;
+      } else if (draft) {
         $('qe-title').value = draft.title;
         $('qe-items').value = draft.text;
-        $('qe-status').textContent = 'Loaded ' + draft.items.length + ' question(s) ("' + draft.title + '"). Download as an offline student quiz or printable paper backup below.';
+        $('qe-status').textContent = draft.error || 'Loaded ' + draft.items.length + ' question(s) ("' + draft.title + '"). Download as an offline student quiz or printable paper backup below.';
       }
     }
     updateHint();
@@ -2273,8 +2491,10 @@
         title: title,
         shuffleChoices: shuffle,
         checkMode: !!($('qe-check-mode') && $('qe-check-mode').checked),
+        teacherReview: !!($('qe-teacher-review') && $('qe-teacher-review').checked),
         readAloud: !!($('qe-read-aloud') && $('qe-read-aloud').checked),
         slug: slug + (shuffle ? '-form-b' : ''),
+        alternateForms: !$('qe-alternate-forms') || !!$('qe-alternate-forms').checked,
         homeLang: langSel ? langSel.value : '',
         stationBilingual: win.AlloPacketStationBilingual,
         verifyCore: win.AlloPacketVerify,
@@ -2287,6 +2507,10 @@
 
     function withResolvedQr(cb) {
       var o = getDraftOpts();
+      if (!o.verifyCore || typeof o.verifyCore.sha256 !== 'function') {
+        $('qe-status').textContent = 'Offline quiz verification is unavailable. Reload the page before exporting a student file.';
+        return;
+      }
       var pub = String(o.qrPublicKey || '').trim();
       var pass = String(o.qrPassword || '').trim();
       if (!pub && !pass) {
@@ -2323,8 +2547,8 @@
       });
     }
 
-    function buildCurrentOfflineQuizFile(extraOpts) {
-      var items = parseFormLines($('qe-items').value);
+    function buildCurrentOfflineQuizFile(extraOpts, capturedItems) {
+      var items = capturedItems || parseFormLines($('qe-items').value);
       if (!items.length) return null;
       var o = extraOpts || getDraftOpts();
       var html = buildOfflineStudentQuizHtml(o.title, items, o);
@@ -2391,8 +2615,14 @@
           }
           $('qe-title').value = got.title;
           $('qe-items').value = got.text;
+          if (got.teacherReview && $('qe-teacher-review')) {
+            $('qe-teacher-review').checked = true;
+            showGradingMode();
+          }
           updateHint();
-          $('qe-status').textContent = 'Imported ' + got.count + ' question(s) from "' + got.title + '" completely offline.';
+          $('qe-status').textContent = 'Imported ' + got.count + ' question(s) from "' + got.title + '".' +
+            (got.teacherReview ? ' This student copy contains no key. Use the teacher draft to restore answers.' : '') +
+            (got.skipped ? ' Skipped ' + got.skipped + ' unsupported items.' : '');
         }, function () {
           $('qe-status').textContent = 'Could not read that HTML file.';
         });
@@ -2401,55 +2631,71 @@
 
     $('qe-download-offline').addEventListener('click', function () {
       var items = parseFormLines($('qe-items').value);
-      if (!items.length) { $('qe-status').textContent = 'Enter at least one question above first.'; return; }
+      if (!items.length) { $('qe-status').textContent = readFormLines($('qe-items').value).error || 'Enter at least one question above first.'; return; }
       withResolvedQr(function (o) {
-        var built = buildCurrentOfflineQuizFile(o);
+        var built = buildCurrentOfflineQuizFile(o, items);
         if (!built) return;
-        downloadBlob(doc, win, built.name, built.html, 'text/html;charset=utf-8');
-        $('qe-status').textContent = 'Downloaded ' + built.name + ' (' + built.itemsCount + ' self-grading offline questions' + (built.shuffleChoices ? ', Form B shuffled choices' : '') + (built.sealedQr ? ', Sealed QR AFQR1 enabled' : '') + ', SHA-256 CSP, exports Results CSV).';
+        requestDownload(built.name, built.html, 'text/html;charset=utf-8', built.itemsCount + ' questions. ' +
+          (o.teacherReview ? 'Teacher scoring. No key in the student file.' : 'Offline scoring. The file contains answers.') +
+          (built.shuffleChoices ? ' Form B.' : '') + (built.sealedQr ? ' Sealed QR enabled.' : ''));
       });
     });
 
-    $('qe-download-paper').addEventListener('click', function () {
-      var items = parseFormLines($('qe-items').value);
-      if (!items.length) { $('qe-status').textContent = 'Enter at least one question above first.'; return; }
+    function downloadPaper(studentOnly) {
+      var checked = readFormLines($('qe-items').value);
+      if (!checked.items.length) { $('qe-status').textContent = checked.error || 'Enter at least one question above first.'; return; }
       var o = getDraftOpts();
-      var html = buildPrintableFormQuizHtml(o.title, items, o);
-      var fname = o.slug + '-paper-quiz-and-key.html';
-      downloadBlob(doc, win, fname, html, 'text/html;charset=utf-8');
-      $('qe-status').textContent = 'Downloaded ' + fname + ' (' + items.length + ' questions' + (o.shuffleChoices ? ', Form B shuffled' : '') + ' + detached teacher answer key).';
-    });
+      o.studentOnly = studentOnly;
+      var html = buildPrintableFormQuizHtml(o.title, checked.items, o);
+      var fname = o.slug + (studentOnly ? '-student-print.html' : '-paper-quiz-and-key.html');
+      requestDownload(fname, html, 'text/html;charset=utf-8', checked.items.length + ' questions. ' +
+        (studentOnly ? 'Student pages only.' : 'Includes a separate teacher key. Give students all question pages before the key.'));
+    }
+    $('qe-download-paper').addEventListener('click', function () { downloadPaper(false); });
+    if ($('qe-student-print')) $('qe-student-print').addEventListener('click', function () { downloadPaper(true); });
 
     if ($('qe-download-docx')) {
       $('qe-download-docx').addEventListener('click', function () {
         var items = parseFormLines($('qe-items').value);
-        if (!items.length) { $('qe-status').textContent = 'Enter at least one question above first.'; return; }
+        if (!items.length) { $('qe-status').textContent = readFormLines($('qe-items').value).error || 'Enter at least one question above first.'; return; }
         var o = getDraftOpts();
         var docxRes = buildQuizDocx(o.title, items, o);
         if (!docxRes || !win.AlloPacketDocx || !win.AlloPacketDocx.downloadDocx(docxRes, win, doc)) {
           $('qe-status').textContent = 'Word (.docx) export is unavailable in this browser.';
           return;
         }
-        $('qe-status').textContent = 'Downloaded ' + docxRes.filename + ' (editable Word quiz + detached teacher answer key).';
+        $('qe-status').textContent = 'Download requested for ' + docxRes.filename + ' (editable Word quiz + detached teacher answer key).';
       });
     }
 
     if ($('qe-save-json')) {
       $('qe-save-json').addEventListener('click', function () {
-        var items = parseFormLines($('qe-items').value);
-        if (!items.length) { $('qe-status').textContent = 'Enter at least one question above before saving a draft.'; return; }
+        var source = $('qe-items').value;
+        if (!source.trim()) { $('qe-status').textContent = 'Enter at least one question above before saving a draft.'; return; }
         var o = getDraftOpts();
-        var draft = buildQuizDraftObject({
-          title: o.title,
-          homeLang: o.homeLang,
-          shuffleChoices: o.shuffleChoices,
-          checkMode: o.checkMode,
-          readAloud: o.readAloud,
-          text: $('qe-items').value
-        });
         var fname = o.slug + '-quiz-draft.json';
-        downloadBlob(doc, win, fname, JSON.stringify(draft, null, 2) + '\n', 'application/json;charset=utf-8');
-        $('qe-status').textContent = 'Saved reusable draft ' + fname + ' (' + items.length + ' question(s), zero PII).';
+        var status = $('qe-status');
+        try {
+          var draft = buildQuizDraftObject({
+            title: o.title,
+            homeLang: o.homeLang,
+            shuffleChoices: o.shuffleChoices,
+            checkMode: o.checkMode,
+            teacherReview: o.teacherReview,
+            readAloud: o.readAloud,
+            text: source
+          });
+          if (!downloadBlob(doc, win, fname, serializeDraft(draft), 'application/json;charset=utf-8')) {
+            status.textContent = 'Draft download unavailable. Copy your questions before closing this page.';
+            return;
+          }
+          var checked = readFormLines(source);
+          status.textContent = 'Draft download requested for ' + fname + '. ' +
+            (checked.error || checked.items.length + ' question(s).') +
+            (draft.version === 2 ? ' Open this draft in an updated version of AlloFlow.' : '');
+        } catch (e) {
+          status.textContent = e && e.message === DRAFT_TOO_LARGE ? DRAFT_TOO_LARGE : 'Draft download failed. Your questions are still here.';
+        }
       });
     }
 
@@ -2479,9 +2725,11 @@
           if (langSel) langSel.value = got.draft.homeLang || '';
           if ($('qe-shuffle')) $('qe-shuffle').checked = !!got.draft.shuffleChoices;
           if ($('qe-check-mode')) $('qe-check-mode').checked = !!got.draft.checkMode;
+          if ($('qe-teacher-review')) $('qe-teacher-review').checked = !!got.draft.teacherReview;
+          showGradingMode();
           if ($('qe-read-aloud')) $('qe-read-aloud').checked = !!got.draft.readAloud;
           updateHint();
-          $('qe-status').textContent = 'Loaded draft "' + got.draft.title + '" (' + got.draft.itemsCount + ' question(s)).';
+          $('qe-status').textContent = got.warning || 'Loaded draft "' + got.draft.title + '" (' + got.draft.itemsCount + ' question(s)).';
         }, function () {
           $('qe-status').textContent = 'Could not read that JSON file.';
         });
@@ -2491,41 +2739,52 @@
     if ($('qe-export-csv')) {
       $('qe-export-csv').addEventListener('click', function () {
         var items = parseFormLines($('qe-items').value);
-        if (!items.length) { $('qe-status').textContent = 'Enter at least one question above first.'; return; }
+        if (!items.length) { $('qe-status').textContent = readFormLines($('qe-items').value).error || 'Enter at least one question above first.'; return; }
         var o = getDraftOpts();
-        var csvText = exportQuizAsCsv(items);
-        var fname = o.slug + '-question-bank.csv';
-        downloadBlob(doc, win, fname, csvText, 'text/csv;charset=utf-8');
-        $('qe-status').textContent = 'Exported ' + fname + ' (' + items.length + ' question(s), spreadsheet-ready CSV).';
+        try {
+          var csvText = exportQuizAsCsv(items);
+          requestDownload(o.slug + '-question-bank.csv', csvText, 'text/csv;charset=utf-8', items.length + ' questions verified with their answer keys.');
+        } catch (error) {
+          $('qe-status').textContent = error.message || 'Check the CSV choices before saving.';
+        }
       });
     }
 
     if ($('qe-export-aiken')) {
       $('qe-export-aiken').addEventListener('click', function () {
         var items = parseFormLines($('qe-items').value);
-        if (!items.length) { $('qe-status').textContent = 'Enter at least one question above first.'; return; }
+        if (!items.length) { $('qe-status').textContent = readFormLines($('qe-items').value).error || 'Enter at least one question above first.'; return; }
         var o = getDraftOpts();
         var aiken = exportQuizAsAiken(items);
+        if (aiken.error) { $('qe-status').textContent = aiken.error; return; }
+        var omissions = [];
+        if (aiken.skippedShort.length) omissions.push('Written responses at ' + aiken.skippedShort.join(', ') + '.');
+        if (aiken.skippedUnkeyed.length) omissions.push('Missing keys at ' + aiken.skippedUnkeyed.join(', ') + '.');
+        var summary = aiken.exportedCount + ' of ' + aiken.requestedCount + ' questions. ' + omissions.join(' ');
         if (!aiken.exportedCount) {
-          $('qe-status').textContent = 'Aiken format requires at least one multiple-choice question (use Export CSV for short-answer items).';
+          $('qe-status').textContent = summary + ' Aiken requires one keyed choice per question. Use CSV to keep all items.';
           return;
         }
-        var fname = o.slug + '-aiken.txt';
-        downloadBlob(doc, win, fname, aiken.text, 'text/plain;charset=utf-8');
-        $('qe-status').textContent = 'Exported ' + fname + ' (' + aiken.exportedCount + ' multiple-choice question(s) in Moodle/Canvas Aiken format' + (aiken.skippedShortCount ? ('; ' + aiken.skippedShortCount + ' short-answer skipped') : '') + ').';
+        if (omissions.length && pendingAiken !== $('qe-items').value) {
+          pendingAiken = $('qe-items').value;
+          $('qe-export-aiken').textContent = 'Export ' + aiken.exportedCount + ' keyed questions only';
+          $('qe-status').textContent = summary + ' Confirm the smaller export or use CSV to keep all items.';
+          return;
+        }
+        clearAiken();
+        requestDownload(o.slug + '-aiken.txt', aiken.text, 'text/plain;charset=utf-8', summary);
       });
     }
 
     if ($('qe-download-zip')) {
       $('qe-download-zip').addEventListener('click', function () {
         var items = parseFormLines($('qe-items').value);
-        if (!items.length) { $('qe-status').textContent = 'Enter at least one question above first.'; return; }
+        if (!items.length) { $('qe-status').textContent = readFormLines($('qe-items').value).error || 'Enter at least one question above first.'; return; }
         withResolvedQr(function (o) {
           o.zipLib = win.AlloPacketZip;
           var kit = buildQuizClassroomZip(o.title, items, o);
           if (!kit) { $('qe-status').textContent = 'Classroom Quiz Kit (.zip) is unavailable in this browser.'; return; }
-          downloadBlob(doc, win, kit.filename, kit.parts, 'application/zip');
-          $('qe-status').textContent = 'Downloaded ' + kit.filename + ' (' + kit.count + ' files: Form A + Form B student HTML' + (o.qrPublicKey ? ' with Sealed QR' : '') + ', paper backups, editable Word .docx & teacher README).';
+          requestDownload(kit.filename, kit.parts, 'application/zip', 'Teacher kit with ' + kit.count + ' files. Share only the student HTML files.');
         });
       });
     }
@@ -2562,16 +2821,16 @@
     if ($('qe-download-class-zip')) {
       $('qe-download-class-zip').addEventListener('click', function () {
         var items = parseFormLines($('qe-items').value);
-        if (!items.length) { $('qe-status').textContent = 'Enter at least one question above first.'; return; }
-        var codes = parseRosterCodeList($('qe-roster-codes') ? $('qe-roster-codes').value : '');
-        if (!codes.length) { $('qe-status').textContent = 'Enter or import at least one student code name first.'; return; }
+        if (!items.length) { $('qe-status').textContent = readFormLines($('qe-items').value).error || 'Enter at least one question above first.'; return; }
+        var roster = checkRosterCodes($('qe-roster-codes') ? $('qe-roster-codes').value : '');
+        if (!roster.ok) { $('qe-status').textContent = roster.error; return; }
         withResolvedQr(function (o) {
           o.zipLib = win.AlloPacketZip;
-          o.alternateForms = !$('qe-alternate-forms') || !!$('qe-alternate-forms').checked;
-          var kit = buildPersonalizedQuizClassZip(o.title, items, codes, o);
+          var kit = buildPersonalizedQuizClassZip(o.title, items, roster.codes, o);
           if (!kit) { $('qe-status').textContent = 'Personalized Class Quiz Pack (.zip) is unavailable in this browser.'; return; }
-          downloadBlob(doc, win, kit.filename, kit.parts, 'application/zip');
-          $('qe-status').textContent = 'Downloaded ' + kit.filename + ' (' + kit.studentCount + ' personalized student HTML quizzes' + (o.alternateForms ? ', alternating Form A / Form B' : '') + (o.qrPublicKey ? ', Sealed QR enabled' : '') + ' + paper backups, Word .docx & assignment map CSV).';
+          requestDownload(kit.filename, kit.parts, 'application/zip', kit.studentCount + ' personalized student HTML quizzes, ' +
+            (o.alternateForms ? 'alternating Form A / Form B' : o.shuffleChoices ? 'all Form B' : 'all Form A') +
+            '. Use the assignment map and keep the key pages private.');
         });
       });
     }
@@ -2582,7 +2841,7 @@
         win.AlloPacketHandoff.mountAddToPlaylistButton(handoffRow, function () {
           var built = buildCurrentOfflineQuizFile();
           if (!built) {
-            $('qe-status').textContent = 'Enter at least one question above first.';
+            $('qe-status').textContent = readFormLines($('qe-items').value).error || 'Enter at least one question above first.';
             return null;
           }
           return { name: built.name, bytes: built.bytes };
@@ -2597,7 +2856,7 @@
         win.AlloPacketHandoff.mountSendToDriveButton(handoffRow, function () {
           var built = buildCurrentOfflineQuizFile();
           if (!built) {
-            $('qe-status').textContent = 'Enter at least one question above first.';
+            $('qe-status').textContent = readFormLines($('qe-items').value).error || 'Enter at least one question above first.';
             return null;
           }
           return { name: built.name, bytes: built.bytes };
@@ -2613,6 +2872,7 @@
 
   var api = {
     DRAFT_KIND: DRAFT_KIND,
+    LONG_DRAFT_KIND: LONG_DRAFT_KIND,
     STARTER_TEMPLATES: STARTER_TEMPLATES,
     areMathAnswersEquivalent: areMathAnswersEquivalent,
     detectMathMisconception: detectMathMisconception,
@@ -2633,6 +2893,9 @@
     buildQuizDocx: buildQuizDocx,
     buildQuizClassroomZip: buildQuizClassroomZip,
     parseRosterCodeList: parseRosterCodeList,
+    checkRosterCodes: checkRosterCodes,
+    readFormLines: readFormLines,
+    downloadQuizFile: downloadBlob,
     extractCodeNamesFromRoster: extractCodeNamesFromRoster,
     buildPersonalizedQuizClassZip: buildPersonalizedQuizClassZip,
     buildPrintableFormQuizHtml: buildPrintableFormQuizHtml,

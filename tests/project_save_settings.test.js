@@ -172,6 +172,19 @@ describe('project JSON saves', () => {
     expect(saved.completedActivities).toEqual([['lesson-1', 100]]);
   });
 
+  it.each([' Teacher-Graded ', 'TEACHER-RELEASE', 'teacher_only'])('keeps the key and a provisional percentage out of a student save for %s', async feedbackTiming => {
+    const deps = makeSaveDeps();
+    const quiz = deps.history.find(item => item.type === 'quiz');
+    quiz.data.deliverySettings = { feedbackTiming };
+    Object.assign(quiz.data.questions[0], { optionFeedback: ['First clue', 'Second clue'], transferPrompt: 'Extra prompt' });
+    await PhaseKHelpers.executeSaveFile(deps);
+    const saved = await lastSavedJson();
+    const copy = saved.history.find(item => item.type === 'quiz');
+    expect(copy.data.answerKeysWithheld).toBe(true);
+    expect(JSON.stringify(copy)).not.toMatch(/correctAnswer|First clue|Extra prompt/);
+    expect(saved.studentProgressSummary.academic).toMatchObject({ quizCount: 0, quizzesAnswered: 1 });
+  });
+
   it('preserves rich student state and honors privacy cancellation', async () => {
     window.__alloflowSelStations = [{ id: 'station-1', quests: [{ id: 'quest-1' }] }];
     window.__alloflowSelProgress = { 'station-1': { 'quest-1': { completed: true } } };

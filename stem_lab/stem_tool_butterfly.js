@@ -971,6 +971,28 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     );
   }
 
+  // Tiny plot portraits share the same planting data as the meadow and comparison table.
+  function plantingPortrait(h,p){
+    var weed=p.host,flower=p.nectar&&(!weed||p.id!=='milkweed');
+    function stem(x,y,tilt,milkweed){
+      return h('g',{transform:'translate('+x+' '+y+') rotate('+tilt+')'},
+        h('path',{d:'M0 33Q3 18 0 0',stroke:'#355d41',fill:'none',strokeWidth:1.45}),
+        h('path',{d:milkweed?'M1 24Q-1 11 -13 14Q-10 22 1 24M1 19Q3 8 14 8Q12 16 1 19M1 13Q-3 4 -11 6Q-7 13 1 13':'M1 24Q-4 16 -10 15Q-6 22 1 24M1 17Q3 10 11 8Q9 15 1 17M1 10L-7 4Q-4 11 1 10',fill:milkweed?'#41784c':'#5c8142',stroke:'#345c3d',strokeWidth:.6}),
+        milkweed?h('g',{fill:'#ce7295',stroke:'#8b435f',strokeWidth:.6},
+          [[-5,0],[4,0],[0,-4],[-2,2],[5,-4],[-5,-4],[0,0]].map(function(pt,i){return h('circle',{key:i,cx:pt[0],cy:pt[1],r:i===6?2.7:3,fill:i%3?'#edaac2':'#cc7998'});}))
+          :h('g',null,h('path',{d:'M0 3Q-5 2 -10 -5L-4 -3L-5 -10L0 -6L3 -11L4 -4L10 -6Q8 0 0 3Z',fill:'#ae80d0',stroke:'#684082',strokeWidth:.8}),h('circle',{r:2.8,fill:'#664978'})));
+    }
+    return h('svg',{className:'bf-portrait',viewBox:'0 0 88 56',width:88,height:56,'aria-hidden':true,focusable:false},
+      h('rect',{width:88,height:56,rx:8,fill:'#d6e9e4'}),
+      h('circle',{cx:66,cy:15,r:10,fill:'#fff4c9'}),
+      h('path',{d:'M0 31Q16 20 46 29T88 23V48H0Z',fill:'#a8c59e'}),
+      h('path',{d:'M0 38Q22 45 49 35T88 34V48Q88 56 80 56H8Q0 56 0 48Z',fill:'#80a261'}),
+      weed?stem(flower?25:42,14,-6,true):null,weed&&!flower?stem(24,21,6,true):null,
+      flower?stem(56,16,-7,false):null,flower?stem(72,23,5,false):null,flower&&!weed?stem(30,20,7,false):null,
+      h('path',{d:'M6 48q4 -4 3 -9m4 9l4 -6m4 10l1 -6m12 2l-3 -6m8 9l4 -4m11 2l1 -6m7 4l-3 -4m16 6l4 -7',stroke:'#3f693d',strokeWidth:1.7,strokeLinecap:'round',fill:'none'}),
+      !p.nectar?h('path',{d:'M5 39l18 -2m10 5l17 -1m7 -5l24 -3m-60 16l42 -3',stroke:'#b9cf82',strokeWidth:2.4,strokeLinecap:'round'}):null,
+      p.id==='restoration'?h('path',{d:'M9 42V12L22 17 9 22',fill:'#f1a348',stroke:'#5d442c',strokeWidth:1.5}):null);
+  }
   function bfIcon(h,kind,size){
     var k=0,ink='#1f2a22';
     function el(tag,attrs){attrs.key=k++;return h(tag,attrs);}
@@ -1549,6 +1571,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   function cameraPose(s,view,detail,reduced){
     if(detail){var p=detail.point;return {position:[p.x+5.4,p.y+3.2,p.z+8.5],target:[p.x,p.y,p.z],fov:48};}
     if(view==='meadow')return {position:[105,125,145],target:[0,0,0],fov:52};
+    // A still opening view puts the wing pattern in reach on small screens.
+    if(!s.landed&&(reduced||view==='follow'&&s.paused&&!s.target))return {position:[s.x+5.5,s.y+4.4,s.z+8.4],target:[s.x,s.y+1.4,s.z-1],fov:48};
     if(view==='wing'&&!reduced){var sin=Math.sin(s.yaw),cos=Math.cos(s.yaw);return {position:[s.x+sin*12+cos*4,s.y+4.8,s.z+cos*12-sin*4],target:[s.x-sin*9,s.y+.5,s.z-cos*9],fov:62};}
     if(s.controlMode==='steer'&&!reduced&&!s.landed){var sin=Math.sin(s.yaw),cos=Math.cos(s.yaw);return {position:[s.x+sin*17+cos*3.5,s.y+7,s.z+cos*17-sin*3.5],target:[s.x-sin*7,s.y+.5,s.z-cos*7],fov:56};}
     return {position:[s.x+13,s.y+11,s.z+22],target:[s.x+(reduced?0:s.vx*.18),s.y+.7,s.z-3+(reduced?0:s.vz*.18)],fov:54};
@@ -2589,7 +2613,7 @@ function createMonarch(T, kit, feeding, lowDetail) {
         // Continuous colour through the membrane avoids concentric painted
         // bands. Ventral forewings retain orange while hindwings stay paler.
         var warmth=Math.max(0,Math.min(1,.12+(x-.25)/6.7*.83+.08*Math.sin(z*.68+x*.37)+.045*Math.cos(z*.35)));
-        c=color(face===1?0xa65124:(fore?0xb15c28:0xaf7a49)).clone().lerp(color(face===1?0xe99f4a:(fore?0xe9a65a:0xdcb67f)),warmth);
+        c=color(face===1?0xa65124:(fore?0xb15c28:0xaf7a49)).clone().lerp(color(face===1?0xef8b33:(fore?0xe9a65a:0xdcb67f)),warmth);
       }
       // The underside keeps the same cell pattern in a quieter, warm pigment.
       if(face<0&&hex===ink)c=color(0x3c3529);
@@ -2607,7 +2631,7 @@ function createMonarch(T, kit, feeding, lowDetail) {
     }
     var rings=[0,.28,.64,.84,.902,1];
     [1,-1].forEach(function(face) {
-      var palette = face===1 ? [0xf5a641,0xf39228,0xef7d1a,0xd96516,ink] : [0xf5c883,0xeeb265,0xe7a65b,0xc98b4c,ink];
+      var palette = face===1 ? [0xf6982c,0xf5821c,0xef6611,0xd2520c,ink] : [0xf5c883,0xeeb265,0xe7a65b,0xc98b4c,ink];
       for(var i=0;i<boundary.length;i++) {
         var next=(i+1)%boundary.length;
         for(var band=0;band<rings.length-1;band++) {
@@ -3104,7 +3128,7 @@ function createMeadowButterfly(T,kit,speciesId,lowDetail){
 function buildWorld(T,kit) {
     // Haze is set per camera in draw(): close views keep a soft distance, the
     // overview pushes it back so the whole meadow reads as a map.
-    var scene=new T.Scene();scene.background=new T.Color(0xdde3d1);scene.fog=new T.Fog(0xdde3d1,125,360);
+    var scene=new T.Scene();scene.background=new T.Color(0xbbdcd8);scene.fog=new T.Fog(0xbbdcd8,125,360);
     // A broad sky fill keeps shaded foliage readable; the softer sun still
     // models the flowers and wings without making vegetation look hard-edged.
     var skyFill=new T.HemisphereLight(0xe3edf3,0x62714d,.82);skyFill.name='meadow-sky-fill';scene.add(skyFill);
@@ -3250,7 +3274,7 @@ function buildWorld(T,kit) {
     function contactShade(x,z,width,depth,parent,height){var shadeY=width*1.28>=12?-.055:.031,shade=mesh(plane,shadeMaterial,x,shadeY,z,width*1.28,depth*1.28,height||.5,parent);shade.rotation.x=-Math.PI/2;return shade;}
     // A texture-free sky retains a soft horizon at every camera angle.
     var sky=new T.Mesh(new T.SphereGeometry(470,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,
-      uniforms:{zenith:{value:linear(0x75b6d9)},horizon:{value:linear(0xeee6d1)},cloud:{value:linear(0xfff8e7)},sunDirection:{value:new T.Vector3(-90,115,-55).normalize()},skyClock:breeze},
+      uniforms:{zenith:{value:linear(0x398ac4)},horizon:{value:linear(0xc4e0e4)},cloud:{value:linear(0xfff8e7)},sunDirection:{value:new T.Vector3(-90,115,-55).normalize()},skyClock:breeze},
       vertexShader:'varying vec3 vSky;void main(){vSky=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
       fragmentShader:'uniform vec3 zenith;uniform vec3 horizon;uniform vec3 cloud;uniform vec3 sunDirection;uniform float skyClock;varying vec3 vSky;float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}void main(){vec3 d=normalize(vSky);float y=max(d.y,0.);vec3 c=mix(horizon,zenith,pow(y,.44));vec2 p=d.xz/(.18+y)*2.5+vec2(skyClock*.008,skyClock*.003);float n=.56*noise(p)+.28*noise(p*2.12)+.16*noise(p*4.03);float banks=smoothstep(.49,.76,n)*smoothstep(.008,.1,y)*(1.-smoothstep(.38,.8,y));float wisps=smoothstep(.63,.84,noise(p*vec2(.7,3.8)))*smoothstep(.13,.3,y)*(1.-smoothstep(.6,.96,y));float cloudLight=.86+.14*noise(p+vec2(1.7,-.4));c=mix(c,cloud*cloudLight,banks*.8+wisps*.15);float sun=max(dot(d,sunDirection),0.);c+=vec3(1.,.74,.39)*pow(sun,18.)*.15+vec3(1.,.9,.69)*pow(sun,1000.)*.7;gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}'
     }));sky.name='meadow-sky';sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky);
@@ -3265,11 +3289,11 @@ function buildWorld(T,kit) {
       sun.color.setHex(golden?0xffc88b:0xfff1dc);sun.intensity=golden?1.1:1;sun.position.set(-90,golden?48:115,-55);
       shadowCast.value.set(-sun.position.x/sun.position.y,-sun.position.z/sun.position.y);shadowStrength.value=golden?.94:1;shadowColor.value.copy(linear(golden?0x414b3b:0x3c4f36));
       reflectedLight.color.setHex(golden?0xc8d5e7:0xd8e7e9);reflectedLight.intensity=golden?.22:.18;
-      sky.material.uniforms.zenith.value.copy(linear(golden?0x7fa5c1:0x75b6d9));sky.material.uniforms.horizon.value.copy(linear(golden?0xf5d9b2:0xeee6d1));sky.material.uniforms.cloud.value.copy(linear(golden?0xffe3bb:0xfff8e7));sky.material.uniforms.sunDirection.value.copy(sun.position).normalize();
-      scene.fog.color.setHex(golden?0xe6d4b7:0xdde3d1);scene.background.copy(scene.fog.color);
+      sky.material.uniforms.zenith.value.copy(linear(golden?0x7fa5c1:0x398ac4));sky.material.uniforms.horizon.value.copy(linear(golden?0xf5d9b2:0xc4e0e4));sky.material.uniforms.cloud.value.copy(linear(golden?0xffe3bb:0xfff8e7));sky.material.uniforms.sunDirection.value.copy(sun.position).normalize();
+      scene.fog.color.setHex(golden?0xe6d4b7:0xbbdcd8);scene.background.copy(scene.fog.color);
     }
     setLight('daylight');
-    function groundColor(x,z){var t=.5+.23*Math.sin(x*.045+z*.024)+.16*Math.cos(z*.083-x*.019)+.1*Math.sin(x*.3)*Math.cos(z*.29);return linear(0x354d2b).lerp(linear(0x61713b),Math.max(0,Math.min(1,t)));}
+    function groundColor(x,z){var t=.5+.23*Math.sin(x*.045+z*.024)+.16*Math.cos(z*.083-x*.019)+.1*Math.sin(x*.3)*Math.cos(z*.29);return linear(0x314b29).lerp(linear(0x5c7739),Math.max(0,Math.min(1,t)));}
     var ground=new T.PlaneGeometry(620,620,40,40),groundColors=[],gp=ground.attributes.position;
     // Stretch only the outer ground rows beneath the distant hills. The central
     // meadow retains its exact grid, while buried hill bases remain occluded.
@@ -5260,6 +5284,98 @@ function buildWorld(T,kit) {
     .bfl[data-reduced-motion="true"] button{transition:none}.bfl[data-reduced-motion="true"] .bf-badges li,.bfl[data-reduced-motion="true"] .bf-mission-stamp{animation:none}.bfl[data-reduced-motion="true"] .bf-stick-thumb{transition:none}
     @media(forced-colors:active){.bf-scene-motion,.bf-subject-badge,.bf-telemetry-pill,.bfl .bf-quick-chip,.bf-case-whynot,.bf-restore-check,.bf-restore-comparison,.bf-restore-badge,.bf-restore-metrics li,.bf-restore-whynot{background:Canvas;color:CanvasText;border-color:CanvasText}}
     @media(forced-colors:active){.bf-scene-dock{--bf-panel:Canvas;--bf-ink:CanvasText;--bf-muted:CanvasText;--bf-line:CanvasText;--bf-accent:LinkText}.bfl .bf-scene-dock .bf-lens-caption{border-left-color:CanvasText}}
+    /* Compact field book. The activity stays mounted so notes, focus and the WebGL context survive a switch. */
+    .bfl[data-bf-activity]{padding:clamp(10px,1.4vw,20px);container:butterfly / inline-size;overflow-wrap:anywhere}
+    .bfl[data-bf-activity]>[hidden],.bfl .bf-aside [hidden]{display:none!important}
+    .bfl .bf-masthead,.bf-byline,.bf-navigation,.bf-picker,.bf-route{display:flex;align-items:center;gap:10px;min-width:0}
+    .bfl .bf-masthead{justify-content:space-between;flex-wrap:wrap;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--bf-line)}
+    .bf-byline{flex:1 1 320px}
+    .bfl .bf-byline .bf-botanical-plate{width:clamp(82px,11cqi,150px);flex:none;max-height:80px;margin:0}
+    .bfl .bf-byline h2{font:400 clamp(24px,3cqi,34px)/1.09 Georgia,serif;letter-spacing:-.03em;text-wrap:balance}
+    .bfl .bf-byline .bf-eyebrow{color:var(--bf-gold);font-size:11px;letter-spacing:.1em;margin-bottom:5px}
+    .bfl .bf-navigation{flex-wrap:wrap;gap:7px}
+    .bfl .bf-navigation button,.bfl .bf-picker select,.bfl .bf-options summary,.bfl .bf-quick-nav summary{font-size:14px;font-weight:650;min-height:44px;cursor:pointer;white-space:normal}
+    .bfl .bf-navigation button{padding:8px 12px}
+    .bfl .bf-picker{gap:8px;font-size:14px;font-weight:650;flex:1 1 auto}
+    .bfl .bf-overlay[hidden]{display:none!important}.bfl .bf-picker select,.bfl select{white-space:nowrap!important;text-overflow:ellipsis;appearance:auto!important;background-image:none!important}.bfl .bf-picker select{width:180px;max-width:100%;min-width:0;padding:7px 8px;border-radius:9px;border:1px solid var(--bf-control-border);background:var(--bf-panel);color:var(--bf-ink)}
+    .bfl .bf-layout{gap:15px;grid-template-columns:minmax(0,1fr) clamp(290px,30%,352px)}
+    .bfl .bf-route{justify-content:space-between;border-radius:13px;background:var(--bf-wash);border:1px solid var(--bf-line);padding:10px 12px;margin:10px 0}
+    .bf-route>div{display:grid;gap:2px;font-size:14px;line-height:1.35}
+    .bf-route b{color:var(--bf-accent);font-size:13px}
+    .bfl .bf-route .bf-primary{scroll-margin-block:12px;flex:none;max-width:48%;font-size:15px;line-height:1.35;font-weight:700}
+    .bfl .bf-viewport{height:clamp(324px,46vh,530px)}
+    .bfl .bf-scene-dock{padding:12px 14px}
+    .bfl .bf-status-row{margin:10px 0;flex-wrap:wrap;align-items:center}
+    .bfl .bf-status-row .bf-status{flex:1 1 185px;min-height:auto}
+    .bfl .bf-toolbar{margin:10px 0;gap:6px}
+    .bfl .bf-options{background:var(--bf-panel);border:1px solid var(--bf-line);border-radius:12px;margin-top:10px;padding:0 13px}
+    .bfl .bf-options[open]{padding-bottom:12px}
+    .bfl .bf-options summary,.bfl .bf-quick-nav summary{color:var(--bf-accent);padding:11px 0;line-height:1.45}
+    .bfl .bf-panel .bf-help,.bfl .bf-options p.bf-help,.bfl .bf-aside .bf-journal p{font-size:14px;line-height:1.5}
+    .bfl .bf-aside .bf-panel{padding:14px}
+    .bfl .bf-aside .bf-destinations h3{margin:0}
+    .bfl .bf-destination-row{margin-top:8px}
+    .bfl .bf-destination-row[data-bf-here="true"]{outline:2px solid var(--bf-accent);outline-offset:1px}
+    .bfl .bf-destination{grid-template-columns:70px minmax(0,1fr);gap:1px 10px;padding:8px!important}
+    .bfl .bf-destination .bf-portrait{grid-row:1/3;width:70px;height:auto;max-width:100%;border-radius:7px}
+    .bfl .bf-destination span{font-size:14px}
+    .bfl .bf-destination small{font-size:13px}
+    .bfl .bf-design-choices button{display:block;overflow:auto;text-align:start}
+    .bfl .bf-design-choices .bf-portrait{display:block;float:inline-start;margin-inline-end:12px;width:76px;height:auto;max-width:32%}
+    .bfl .bf-design-choices small{font-weight:450;font-size:14px}
+    .bfl .bf-observations{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;text-align:center;margin:12px 0}
+    .bfl .bf-observations caption{font-weight:700;text-align:start;padding-bottom:6px}
+    .bfl .bf-observations th,.bfl .bf-observations td{padding:7px 3px;border-bottom:1px solid var(--bf-line);line-height:1.35}
+    .bfl .bf-observations th:first-child{width:38%;text-align:start}
+    .bfl .bf-observations td[data-found="true"]{background:var(--bf-wash);color:var(--bf-accent);font-weight:750}
+    .bfl .bf-about{display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;margin:15px 0}
+    .bfl .bf-about>div{flex:1 1 365px}
+    .bfl .bf-about .bf-quick-nav{margin:0}
+    .bfl .bf-about svg{max-width:100%}
+    .bfl .bf-about .bf-telemetry-pill{font-size:13px}
+    .bfl .bf-panel,.bfl .bf-guide,.bfl .bf-stage{scroll-margin-block:10px}
+    .bfl .bf-footer-steps{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:12px}
+    .bfl .bf-footer-steps button{max-width:100%;font-size:14px}
+    .bfl .bf-glossary summary:before{content:'+';margin-inline-end:10px;font-weight:700}
+    .bfl .bf-glossary[open] summary:before{content:'−'}
+    .bfl[data-contrast="true"] .bf-masthead,.bfl[data-contrast="true"] .bf-route,.bfl[data-contrast="true"] .bf-options{background:#000;color:#fff;border-color:#fff}
+    .bfl[data-contrast="true"] :is(.bf-route b,.bf-options summary,.bf-guide-link,.bf-masthead .bf-eyebrow){color:#ff0}
+    @container butterfly (max-width:880px){
+      .bfl .bf-layout{grid-template-columns:minmax(0,1fr)}
+      .bfl .bf-aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,278px),1fr));gap:12px}
+      .bfl .bf-aside .bf-panel+.bf-panel{margin-top:0}
+      .bfl .bf-navigation{width:100%}
+      .bfl .bf-picker select{flex:1;width:100px}
+    }
+    @container butterfly (max-width:520px){
+      .bfl .bf-masthead{gap:8px;padding-bottom:9px;margin-bottom:10px}
+      .bfl .bf-byline{gap:5px}
+      .bfl .bf-byline h2{font-size:22px}
+      .bfl .bf-byline .bf-eyebrow,.bfl .bf-picker>span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+      .bfl .bf-navigation{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+      .bfl .bf-navigation button,.bfl .bf-picker select{font-size:14px;padding:6px}
+      .bfl .bf-navigation .bf-guide-link{grid-column:2;grid-row:1}
+      .bfl .bf-navigation .bf-simpler{grid-column:1/-1}.bfl:not([data-bf-activity="explore"]):not([data-bf-activity="all"]) .bf-byline{display:none}
+      .bfl .bf-route{padding:8px;gap:7px;flex-wrap:wrap}
+      .bfl .bf-route>div{flex:1 1 130px;font-size:14px}
+      .bfl .bf-route .bf-primary{flex:1 1 105px;max-width:100%;font-size:14px;padding:9px 7px}
+      .bfl .bf-viewport{height:clamp(252px,36svh,370px)}
+      .bfl .bf-scene-dock{gap:8px;padding:10px}
+      .bfl .bf-scene-dock .bf-scene-bottom strong{font-size:19px}
+      .bfl .bf-toolbar button,.bfl .bf-toolbar .bf-primary{flex:1 1 28%;min-width:0;max-width:100%;padding:7px 5px}
+      .bfl .bf-panel,.bfl .bf-guide{padding:12px}
+      .bfl .bf-aside .bf-panel{padding:11px}
+      .bfl .bf-design-choices{grid-template-columns:1fr}
+      .bfl .bf-design-steps,.bfl .bf-cycle-steps,.bfl .bf-season-steps,.bfl .bf-notebook-grid,.bfl .bf-bottom{grid-template-columns:1fr}
+      .bfl .bf-design-steps>*,.bfl .bf-cycle-steps>*,.bfl .bf-season-steps>*,.bfl .bf-notebook-grid>*{min-width:0}
+      .bfl .bf-footer-steps button{flex:1 1 140px}
+    }
+    @container (min-width:290px) and (max-width:520px){
+      .bfl .bf-navigation{grid-template-columns:minmax(0,1fr) auto minmax(76px,88px)}
+      .bfl .bf-navigation .bf-simpler{grid-column:3;line-height:1.1}
+      .bfl .bf-simpler span{display:none}
+    }
+    @media(forced-colors:active){.bfl .bf-stage .bf-viewport .bf-overlay{background:transparent!important}.bfl .bf-byline svg,.bfl .bf-byline svg *,.bfl .bf-destination-row svg,.bfl .bf-destination-row svg *{forced-color-adjust:none!important}.bfl .bf-route,.bfl .bf-options,.bfl .bf-picker select{border:1px solid ButtonText}.bfl .bf-destination-row[data-bf-here="true"]{outline-color:Highlight}}
 `;
 
   // An optional, locally synthesized soundscape. Its clock belongs to Web Audio,
@@ -5432,7 +5548,7 @@ function buildWorld(T,kit) {
       document.addEventListener('focusin',cancel);document.addEventListener('pointerdown',cancel,true);window.addEventListener('blur',cancel);document.addEventListener('visibilitychange',hidden);
       return function(){sceneActionFocus.current=null;document.removeEventListener('focusin',cancel);document.removeEventListener('pointerdown',cancel,true);window.removeEventListener('blur',cancel);document.removeEventListener('visibilitychange',hidden);};
     },[]);
-    function queueSceneFocus(block){sceneActionFocus.current={origin:document.activeElement,block:block===undefined?'nearest':block};}
+    function queueSceneFocus(block){setActivity(function(current){return current==='all'?current:'explore';});sceneActionFocus.current={origin:document.activeElement,block:block===undefined?'nearest':block};}
     var workflowFocus=R.useRef(null);
     R.useEffect(function(){var pending=workflowFocus.current;if(!pending)return;workflowFocus.current=null;var target=pending.target,active=document.activeElement;if(target&&target.isConnected&&(active===pending.trigger||active===document.body)){target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',behavior:'instant'});}});
     function queueWorkflowFocus(event,scopeSelector,targetSelector){var trigger=event&&event.detail===0&&event.currentTarget===document.activeElement&&event.currentTarget.tagName==='BUTTON'?event.currentTarget:null,scope=trigger&&trigger.closest(scopeSelector),target=scope&&scope.querySelector(targetSelector);if(target)workflowFocus.current={trigger:trigger,target:target};}
@@ -5457,6 +5573,24 @@ function buildWorld(T,kit) {
     var answerPair=R.useState(''),answer=answerPair[0],setAnswer=answerPair[1];
     var claimPair=R.useState(s.notebook.claim),pickedClaim=claimPair[0],setPickedClaim=claimPair[1];
     var sections=R.useRef({});
+    var primaryStep=R.useRef(null);
+    // The app opens a single activity. A standalone document can also show the full field book.
+    var activityState=R.useState(ctx.hostOwnsBack||ctx.embedded?'explore':'all');
+    var activity=activityState[0],setActivity=activityState[1],fullBook=activity==='all';
+    var nextSectionFocus=R.useRef(null),sceneVisible=R.useRef(true);
+    sceneVisible.current=fullBook||activity==='explore';
+    function outside(id){return !fullBook&&activity!==id;}
+    R.useEffect(function(){
+      sceneMotion.current.reset=true;
+      syncMeadowSound();
+      if(sceneVisible.current&&api.current){api.current.resize();api.current.resume();}
+      var id=nextSectionFocus.current;nextSectionFocus.current=null;
+      var node=id&&sections.current[id];
+      if(node&&node.isConnected&&!node.hidden){
+        node.focus({preventScroll:true});
+        if(node.scrollIntoView)node.scrollIntoView({block:'start',behavior:'instant'});
+      }
+    },[activity]);
     var retryPair=R.useState(0),retry=retryPair[0],setRetry=retryPair[1];
     var planPair=R.useState(s.restoration.design),plan=planPair[0],setPlan=planPair[1];
     var guessPair=R.useState(s.restoration.prediction||''),guess=guessPair[0],setGuess=guessPair[1];
@@ -5644,7 +5778,7 @@ function buildWorld(T,kit) {
     }
     function update(){refresh(function(n){return n+1;});if(api.current)api.current.draw();}
     function announce(text){statusRevision.current++;setMessage(text);update();}
-    function syncMeadowSound(){var sound=meadowSound.current;if(sound.engine)sound.engine.set(sound.enabled&&!sound.muted&&!isButterflyGlobalMuted()&&!sceneMotion.current.paused&&!document.hidden,sound.volume/100);}
+    function syncMeadowSound(){var sound=meadowSound.current;if(sound.engine)sound.engine.set(sceneVisible.current&&sound.enabled&&!sound.muted&&!isButterflyGlobalMuted()&&!sceneMotion.current.paused&&!document.hidden,sound.volume/100);}
     R.useEffect(function(){
       function onMuteChanged(){
         syncMeadowSound();
@@ -5748,7 +5882,23 @@ function buildWorld(T,kit) {
       }
       persistWithMilestones(milestones);update();
     }
-    function jumpTo(id){var node=id==='explore'?stage.current:sections.current[id];if(!node)return;feedMotion.current.playing=false;s.paused=true;s.target=null;stopFlight(s);lifeMotion.current.playing=false;clearFlightInput();update();if(id==='explore')queueSceneFocus('start');else{node.focus({preventScroll:true});node.scrollIntoView({block:'start',behavior:'auto'});}}
+    function jumpTo(id,fromPicker){
+      var node=id==='explore'?stage.current:sections.current[id];
+      if(!node&&id!=='all')return;
+      feedMotion.current.playing=false;lifeMotion.current.playing=false;
+      s.paused=true;s.target=null;stopFlight(s);clearFlightInput();
+      if(fromPicker){
+        setActivity(id);update();return;
+      }
+      if(id==='explore')queueSceneFocus('start');
+      else if(outside(id)){
+        nextSectionFocus.current=id;
+        setActivity(id);
+      }else if(node){
+        node.focus({preventScroll:true});node.scrollIntoView({block:'start',behavior:'instant'});
+      }
+      update();
+    }
     function closeLens(){lensRef.current=null;setLens(null);}
     function closeFeed(){feedRef.current=false;setFeedWatch(false);feedMotion.current.playing=false;}
     function showFeed(phase,focusScene,restart){leavePollinatorView();
@@ -5816,7 +5966,7 @@ function buildWorld(T,kit) {
     function toggle(){leavePollinatorView();closeFeed();closeLife();closeLens();s.paused=sceneMotion.current.paused?false:!s.paused;if(!s.paused)resumeMotion();stopFlight(s);clearFlightInput();if(!s.paused&&s.landed){s.landed=null;s.y=Math.max(6,s.y);}announce(s.paused?__alloT('stem.butterfly.ui_flight_paused_ambient','Flight paused. The meadow keeps moving. Use Pause all motion to freeze the whole scene.'):s.controlMode==='steer'?__alloT('stem.butterfly.ui_direct_flight_active','You have the controls. W / up flies forward; A / D or left / right turns; S / down brakes. E / Q change height, G glides, and Space pauses.'):__alloT('stem.butterfly.ui_flight_active','Flight active. Steer with the direction controls, or choose a habitat. G switches between wingbeats and gliding.'));if(!s.paused)queueSceneFocus(null);}
     function toggleGlide(){if(s.paused||s.landed||sceneMotion.current.paused)return;s.gliding=!s.gliding;s.target=null;announce(s.gliding?__alloT('stem.butterfly.ui_gliding_on','Gliding. Your wings stay open as you move forward and gently lose height. Steer as usual; press G again for wingbeats.'):__alloT('stem.butterfly.ui_gliding_off','Wingbeats resumed. Release the direction controls to slow to a hover.'));}
     function travel(id){leavePollinatorView();closeFeed();closeLife();closeLens();resumeMotion();stopFlight(s);s.landed=null;s.y=Math.max(6,s.y);s.target=id;s.paused=false;clearFlightInput();announce(__alloFill(__alloT('stem.butterfly.ui_guided_flight_to','Guided flight to {value1}. You will slow down near the patch. Steer to take control.'),{value1:patch(id,s).name}));}
-    function visitDirect(id){leavePollinatorView();var p=patch(id,s);if(!p)return;closeFeed();closeLife();closeLens();clearFlightInput();stopFlight(s);s.target=null;s.landed=null;s.paused=true;s.x=p.x;s.z=p.z;s.y=6;announce(__alloFill(__alloT('stem.butterfly.ui_arrived_without_flying','Arrived at {value1} without flying. Choose Land here, then Examine patch to record your evidence.'),{value1:p.name}));queueSceneFocus('center');}
+    function visitDirect(id,keepFocus){leavePollinatorView();var p=patch(id,s);if(!p)return;closeFeed();closeLife();closeLens();clearFlightInput();stopFlight(s);s.target=null;s.landed=null;s.paused=true;s.x=p.x;s.z=p.z;s.y=6;announce(__alloFill(__alloT('stem.butterfly.ui_arrived_without_flying','Arrived at {value1} without flying. Choose Land here, then Examine patch to record your evidence.'),{value1:p.name}));if(!keepFocus)queueSceneFocus('center');}
     function landing(){leavePollinatorView();closeFeed();closeLife();closeLens();clearFlightInput();if(s.landed){resumeMotion();stopFlight(s);s.landed=null;s.y=Math.max(6,s.y);s.paused=false;announce(__alloT('stem.butterfly.ui_airborne','Airborne. Choose your next habitat.'));}else announce(land(s).message);}
     function examine(){
       var wasRestorationTrial=s.landed==='restoration'&&!!s.restoration.prediction;
@@ -5871,7 +6021,7 @@ function buildWorld(T,kit) {
         g.fillStyle='#24382e';g.font='700 11px system-ui';g.textAlign='center';g.fillText(__alloT('stem.butterfly.ui_minimap_north','N'),c,13);
       }
       function draw(){
-        if(!alive)return;
+        if(!alive||!sceneVisible.current)return;
         var isRed=motionIsReduced();
         lastMapMode=mapModeRef.current;lastView=viewRef.current;lastLens=lensRef.current;lastLifeWatch=lifeRef.current;lastFeedWatch=feedRef.current;
         var generation=lifecycleVisual(s),watched=lifeRef.current&&generation,feeding=feedRef.current?feedingVisual(s):null;
@@ -5949,7 +6099,7 @@ function buildWorld(T,kit) {
         }
         node.dataset.clock=s.clock.toFixed(3);node.dataset.position=[s.x,s.y,s.z].map(function(v){return v.toFixed(2);}).join(',');
       }
-      function resize(){width=Math.max(1,viewport.clientWidth);height=Math.max(1,viewport.clientHeight);var dpr=_bfClampedDpr();cv.width=Math.round(width*dpr);cv.height=Math.round(height*dpr);if(gl){gl.setPixelRatio(dpr);gl.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();}draw();}
+      function resize(){if(!sceneVisible.current||!viewport.clientWidth||!viewport.clientHeight)return;width=Math.max(1,viewport.clientWidth);height=Math.max(1,viewport.clientHeight);var dpr=_bfClampedDpr();cv.width=Math.round(width*dpr);cv.height=Math.round(height*dpr);if(gl){gl.setPixelRatio(dpr);gl.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();}draw();}
       function disposeWorld(){
         if(world){if(world.watchVisitor)world.watchVisitor(null);var geometries=new Set(),materials=new Set();world.scene.traverse(function(o){if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){materials.add(m);});});geometries.forEach(function(g){g.dispose();});materials.forEach(function(m){m.dispose();});world=null;}
         if(gl){var old=gl;gl=null;old.domElement.removeEventListener('webglcontextlost',lost);old.dispose();if(window.StemLab.releaseGl)window.StemLab.releaseGl(old);old.domElement.remove();}
@@ -5998,7 +6148,7 @@ function buildWorld(T,kit) {
       function keydown(e){if(!flightShortcut(e)||!node.contains(document.activeElement)||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName))return;if(keyMap[e.code]){e.preventDefault();if(!sceneMotion.current.paused&&!lifeRef.current&&!feedRef.current)keys.current[keyMap[e.code]]=true;}if(e.code==='Space'&&!e.repeat){e.preventDefault();toggleSceneMotion();}if(e.code==='KeyG'&&!e.repeat){e.preventDefault();toggleGlide();}}
       function keyup(e){if(keyMap[e.code])delete keys.current[keyMap[e.code]];}
       // Keep idle controls current even when a browser delays the preference notification.
-      function frame(now){if(!alive)return;var isRed=motionIsReduced();if(lastMotionReduced!==isRed)motionPreferenceChanged();var wasPaused=s.paused,scenery=sceneMotion.current,halted=scenery.paused||document.hidden,dt=last&&!scenery.reset?Math.max(0,(now-last)/1000):0,motion=lifeMotion.current,wasMoving=motion.playing,feedingMotion=feedMotion.current,wasFeeding=feedingMotion.playing;
+      function frame(now){if(!alive)return;if(!sceneVisible.current){last=0;raf=0;return;}var isRed=motionIsReduced();if(lastMotionReduced!==isRed)motionPreferenceChanged();var wasPaused=s.paused,scenery=sceneMotion.current,halted=scenery.paused||document.hidden,dt=last&&!scenery.reset?Math.max(0,(now-last)/1000):0,motion=lifeMotion.current,wasMoving=motion.playing,feedingMotion=feedMotion.current,wasFeeding=feedingMotion.playing;
         if(!halted&&motion.playing){if(!lifeRef.current||isRed){motion.playing=false;}else{motion.progress=Math.min(1,motion.progress+dt*motion.speed/3.6);if(motion.progress>=1)motion.playing=false;}}
         if(!halted&&feedingMotion.playing){if(!feedRef.current||isRed){feedingMotion.playing=false;feedingMotion.progress=1;}else{feedingMotion.progress=Math.min(1,feedingMotion.progress+dt*feedingMotion.speed/5);if(feedingMotion.progress>=1)feedingMotion.playing=false;}}
         if(!halted)advanceFrame(s,dt,keys.current);
@@ -6017,7 +6167,7 @@ function buildWorld(T,kit) {
         if(s.paused!==wasPaused||wasMoving!==motion.playing||wasFeeding!==feedingMotion.playing||(!halted&&(!s.paused||motion.playing||feedingMotion.playing)&&now-lastUI>250)){refresh(function(n){return n+1;});lastUI=now;}
         raf=requestAnimationFrame(frame);
       }
-      api.current={draw:draw,checkReturnFocus:checkReturnFocus};resize();observer=new ResizeObserver(resize);observer.observe(viewport);
+      api.current={draw:draw,resize:resize,resume:function(){if(alive&&!raf)raf=requestAnimationFrame(frame);},checkReturnFocus:checkReturnFocus};resize();observer=new ResizeObserver(resize);observer.observe(viewport);
       window.addEventListener('blur',pauseForFocus);window.addEventListener('focus',returned);document.addEventListener('visibilitychange',hidden);document.addEventListener('focusin',focusChanged);document.addEventListener('pointerdown',cancelReturnFocus,true);node.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);reduced.addEventListener('change',motionPreferenceChanged);
       setRenderer('loading');
       Promise.all([
@@ -6026,7 +6176,7 @@ function buildWorld(T,kit) {
       ]).then(function(deps){
         if(!alive)return;var T=deps[0];
         try{gl=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});gl.setPixelRatio(_bfClampedDpr());gl.outputEncoding=T.sRGBEncoding;gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=.95;
-          gl.domElement.className='bf-gl';gl.domElement.setAttribute('aria-hidden','true');gl.domElement.addEventListener('webglcontextlost',lost);viewport.insertBefore(gl.domElement,cv);world=buildWorld(T,deps[1]);camera=new T.PerspectiveCamera(52,1,.1,600);setRenderer('three');resize();
+          gl.domElement.className='bf-gl';gl.domElement.setAttribute('aria-label',__alloT('stem.butterfly.ux_scene','Three-dimensional monarch habitat'));gl.domElement.setAttribute('aria-hidden','true');gl.domElement.addEventListener('webglcontextlost',lost);viewport.insertBefore(gl.domElement,cv);world=buildWorld(T,deps[1]);camera=new T.PerspectiveCamera(52,1,.1,600);setRenderer('three');resize();
         }catch(error){fallback();}
       }).catch(function(){if(alive)fallback();});
       raf=requestAnimationFrame(frame);
@@ -6059,11 +6209,16 @@ function buildWorld(T,kit) {
     var journey=investigationSteps(s),citations=notebookEvidence(s),notebook=s.notebook,mission=missionStatus(s);
     var seasonRevealed=!!(seasonPatch&&seasonRunFor(s,seasonSite,mowPlan)),practice=casesSummary(s),caseAnswers=cleanCases(s.cases).answers;
     var watchHabitats=habitats(s).filter(function(p){return p.nectar;}),watchIndex=watchedVisitorIndex(watchHabitats,watchPatch,watchSpecies),watchedSpecies=meadowSpecies(VISITOR_SPECIES[watchIndex]),watchSite=visitorPatch(watchHabitats,watchIndex);
+    R.useEffect(function(){
+      var node=primaryStep.current;
+      if(node&&node.ownerDocument&&node.ownerDocument.activeElement===node&&node.scrollIntoView)
+        node.scrollIntoView({block:'nearest',inline:'nearest'});
+    },[s.landed,remaining,s.restoration.trials.length]);
     function button(label,onClick,extra){return h('button',Object.assign({type:'button',onClick:onClick},extra||{}),label);}
     // Playback availability changes while a learner may still be on the button.
     // Keep that focus, omit unavailable commands from Tab order, and guard all activation.
     function playbackButton(label,onClick,extra){var attrs=Object.assign({},extra),unavailable=!!attrs.disabled;delete attrs.disabled;attrs.className=(attrs.className?attrs.className+' ':'')+'bf-playback-command';attrs['aria-disabled']=unavailable;attrs.tabIndex=unavailable?-1:0;return button(label,function(event){if(unavailable){event.preventDefault();event.stopPropagation();return;}onClick(event);},attrs);}
-    var padVisible=s.controlMode==='steer'&&!observing&&!watchingPollinators&&!detail&&!landed;
+    var padVisible=(fullBook||!s.paused)&&s.controlMode==='steer'&&!observing&&!watchingPollinators&&!detail&&!landed;
     function flightPadControls(){
       if(!padVisible)return null;
       var disabled=allMotionPaused||s.paused;
@@ -6078,7 +6233,7 @@ function buildWorld(T,kit) {
         h('div',{className:'bf-pilot-altitude'},hold(h(R.Fragment,null,h('span',{'aria-hidden':true},'↑'),h('span',{className:'bf-altitude-label'},__alloT('stem.butterfly.bar_hold_rise','Rise'))),'rise',__alloT('stem.butterfly.pad_rise','Rise while flying')),hold(h(R.Fragment,null,h('span',{'aria-hidden':true},'↓'),h('span',{className:'bf-altitude-label'},__alloT('stem.butterfly.bar_hold_lower','Lower'))),'lower',__alloT('stem.butterfly.pad_lower','Lower while flying'))),
         h('span',{className:'bf-pilot-hint'},allMotionPaused?__alloT('stem.butterfly.pad_paused','Motion paused'):disabled?__alloT('stem.butterfly.pad_ready','Take flight to steer'):s.gliding?__alloT('stem.butterfly.pad_glide_release','Gliding continues on release'):__alloT('stem.butterfly.pad_release','Release to hover')));
     }
-    function returnToGuide(){return h('div',{className:'bf-return'},button(__alloT('stem.butterfly.ui_back_to_guide','Back to investigation guide'),function(){jumpTo('guide');}));}
+    function returnToGuide(){if(!fullBook)return null;return h('div',{className:'bf-return'},button(__alloT('stem.butterfly.ui_back_to_guide','Back to investigation guide'),function(){jumpTo('guide');}));}
     // Assistive activation does not include the pointer/key hold sequence.
     // Give it one bounded step; native holds keep their existing input path.
     function activateFlightStep(event,key,spoken){
@@ -6095,55 +6250,98 @@ function buildWorld(T,kit) {
     var isContrast=!!(ctx.isContrast||ctx.theme==='contrast');
     var isDark=!isContrast&&!!(ctx.isDark||ctx.theme==='dark');
     var restoreCompRows=DESIGNS.map(function(d){var hId=restoreCommitments[d.id];return hId?{design:d,cmp:compareRestorePrediction(s,d.id,hId)}:null;}).filter(Boolean);
-    return h('section',{className:'bfl','data-butterfly-root':true,'data-dark':isDark,'data-contrast':isContrast,'data-reduced-motion':String(motionReduced),'data-embedded':ctx.embedded?'true':undefined,'aria-label':__alloT('stem.butterfly.a11y_butterfly_habitat_lab',"Butterfly Habitat Lab")},
+    function meadowPrompt(){
+      if(fullBook||remaining||s.restoration.trials.length)return null;
+      return h('div',{className:'bf-route'},
+        h('p',null,__alloT('stem.butterfly.ux_prerequisite','Examine a patch first to use it here.')),
+        button(__alloT('stem.butterfly.ux_go','Go to meadow'),function(){jumpTo('explore');},{className:'bf-primary'}));
+    }
+    var pickerLabels={
+      design:__alloT('stem.butterfly.ux_plot','Plot design'), season:__alloT('stem.butterfly.ux_mowing','Mowing'),
+      notebook:__alloT('stem.butterfly.ux_notes','Notebook'), facts:__alloT('stem.butterfly.ux_claims','Claims'),
+      cases:__alloT('stem.butterfly.ux_case','Cases'), report:__alloT('stem.butterfly.ux_summary','Report'),
+      guide:__alloT('stem.butterfly.ux_guide','Guide'), all:__alloT('stem.butterfly.ux_book','Full book')
+    };
+    var stations=[
+      ['explore',__alloT('stem.butterfly.ux_meadow','Meadow')],
+      ['design',__alloT('stem.butterfly.nav_restoration','Restoration plot')],
+      ['cycle',__alloT('stem.butterfly.nav_lifecycle','Life cycle')],
+      ['season',__alloT('stem.butterfly.nav_season','Mowing timing')],
+      ['notebook',__alloT('stem.butterfly.nav_notebook','Field notebook')],
+      ['facts',__alloT('stem.butterfly.ux_facts','Facts and claims')],
+      ['cases',__alloT('stem.butterfly.ux_cases','Field cases')],
+      ['report',__alloT('stem.butterfly.a11y_field_report','Field report')],
+      ['guide',__alloT('stem.butterfly.a11y_investigation_guide','Investigation guide')],
+      ['all',__alloT('stem.butterfly.ux_all','All activities')]
+    ];
+    // Each press performs just one existing field action. Only Examine records evidence.
+    function fieldRoute(){
+      var next=s.restoration.prediction?patch('restoration',s):PLANTS.find(function(p){return !evidenceRecorded(s,p);});
+      var nearby=near.distance<=14?near.plant:null,action,label,step,caption;
+      if(!landed&&nearby){
+        step='land';action=landing;label=__alloT('stem.butterfly.bar_land_here','Land here');
+        caption=__alloFill(__alloT('stem.butterfly.ux_arrival','Above {site}'),{site:nearby.name});
+      }else if(landed&&!recorded&&(landed.id!=='restoration'||s.restoration.prediction)){
+        step='record';action=examine;label=__alloT('stem.butterfly.bar_examine_patch','Examine patch');
+        caption=__alloT('stem.butterfly.ux_examine','Look for flowers and leaves.');
+      }else if(landed&&landed.id==='restoration'&&!recorded){
+        step='design';action=function(){jumpTo('design');};label=__alloT('stem.butterfly.ux_plan','Choose a plan');
+        caption=__alloT('stem.butterfly.ux_predict','Predict before you record this plot.');
+      }else if(next){
+        step='visit';action=function(){visitDirect(next.id,true);};
+        label=__alloFill(__alloT('stem.butterfly.ux_visit','Visit {site}'),{site:next.name});
+        caption=landed&&recorded?__alloFill(__alloT('stem.butterfly.ux_logged','Recorded · {site}'),{site:landed.name}):
+          next.id==='restoration'?__alloT('stem.butterfly.ux_test','Check your planting prediction.'):__alloT('stem.butterfly.ux_start','Visit without flying, then land and look closely.');
+      }else{
+        var dest=journey.next?journey.next.id:'report';
+        step='continue';action=function(){jumpTo(dest);};
+        label=stations.find(function(row){return row[0]===dest;})[1];
+        caption=__alloT('stem.butterfly.ux_all_sites','All three reference patches recorded.');
+      }
+      return h('div',{className:'bf-route','data-bf-action':step},
+        h('div',{id:'bf-route-prompt'},
+          h('b',null,__alloFill(__alloT('stem.butterfly.ux_log','Field notes · {n} of 3'),{n:remaining})),
+          h('span',null,caption)),
+        button(label,action,{ref:primaryStep,className:'bf-primary','aria-describedby':'bf-route-prompt'}));
+    }
+    function comparisonTable(){
+      function result(yes){return h('td',{'data-found':yes},h('span',{'aria-hidden':true},yes?'✓ ':'– '),yes?__alloT('stem.butterfly.ux_yes','Yes'):__alloT('stem.butterfly.ux_no','No'));}
+      return h('table',{className:'bf-observations'},
+        h('caption',null,__alloT('stem.butterfly.ux_recorded','Resources you observed')),
+        h('thead',null,h('tr',null,
+          h('th',{scope:'col'},__alloT('stem.butterfly.cyc_col_patch','Patch')),
+          h('th',{scope:'col'},__alloT('stem.butterfly.ux_nectar','Nectar')),
+          h('th',{scope:'col'},__alloT('stem.butterfly.ux_leaves','Milkweed leaves')))),
+        h('tbody',null,PLANTS.filter(function(p){return evidenceRecorded(s,p);}).map(function(p){
+          return h('tr',{key:p.id,'data-bf-observed':p.id},h('th',{scope:'row'},p.name),result(p.nectar),result(p.host));
+        })));
+    }
+    return h('section',{className:'bfl','data-butterfly-root':true,'data-bf-activity':activity,'data-dark':isDark,'data-contrast':isContrast,'data-reduced-motion':String(motionReduced),'data-embedded':ctx.embedded?'true':undefined,'aria-label':__alloT('stem.butterfly.a11y_butterfly_habitat_lab',"Butterfly Habitat Lab")},
       h('style',null,CSS),
-      h('header',{className:'bf-header'},
-        h('div',{className:'bf-header-copy'},
-          h('div',{className:'bf-workbench-bar'},
-            bfFieldEmblem(h),
-            h('span',{className:'bf-subject-badge'},__alloT('stem.butterfly.subject_badge','Biology · Monarch Ecology')),
-            h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.top_eyebrow','Field study 01 · Mid-Atlantic, North America · Summer'))
-          ),
-          h('h2',null,__alloT('stem.butterfly.top_title','A meadow through butterfly eyes')),
-          h('p',null,plain(__alloT('stem.butterfly.top_intro_diverse','Fly as a monarch, meet three other meadow butterflies, and discover how flowers and leaves support different stages of life.'),__alloT('stem.butterfly.top_intro_diverse_simple','Fly as a monarch and meet other butterflies. Visit flowers and look at leaves to find out what a monarch needs as it grows.'))),
-          h('div',{className:'bf-telemetry-pills',role:'group','aria-label':__alloT('stem.butterfly.a11y_field_telemetry','Field study telemetry')},
-            h('span',{className:'bf-telemetry-pill'},__alloT('stem.butterfly.pill_patches','Patches'),': ',h('strong',null,habitats(s).filter(function(p){return evidenceRecorded(s,p);}).length+'/4')),
-            h('span',{className:'bf-telemetry-pill'},__alloT('stem.butterfly.pill_energy','Energy'),': ',h('strong',null,Math.round(clamp(s.energy,0,100))+'%')),
-            h('span',{className:'bf-telemetry-pill'},__alloT('stem.butterfly.pill_plot','Plot'),': ',h('strong',null,(design(s.restoration.design)||DESIGNS[0]).short)),
-            h('span',{className:'bf-telemetry-pill'},__alloT('stem.butterfly.pill_broods','Broods'),': ',h('strong',null,String(s.lifecycle.broods.length)))
-          ),
-          h('div',{className:'bf-header-tools'},
-            button(h(R.Fragment,null,h('span',{'aria-hidden':true},__alloT('stem.butterfly.top_simpler_icon','Aa')+' '),__alloT('stem.butterfly.top_simpler_words','Simpler words')),toggleSimpler,{'aria-pressed':simpler,className:'bf-simpler'}),
-            button(__alloT('stem.butterfly.top_guide_eyebrow','Your field investigation'),function(){jumpTo('guide');},{className:'bf-guide-link'})
-          ),
-          h('nav',{className:'bf-quick-nav','aria-label':__alloT('stem.butterfly.a11y_quick_stations','Jump to lab stations')},
-            h('details',{'data-bf-quick-stations':'true',style:{width:'100%'}},
-              h('summary',{style:{cursor:'pointer',fontSize:12,fontWeight:700,listStylePosition:'outside',color:'var(--bf-ink)'}},__alloT('stem.butterfly.a11y_quick_stations','Jump to lab stations')),
-              h('div',{style:{display:'flex',flexWrap:'wrap',gap:6,marginTop:8}},
-                button(__alloT('stem.butterfly.nav_restoration','Restoration plot'),function(){jumpTo('design');},{className:'bf-quick-chip'}),
-                button(__alloT('stem.butterfly.nav_lifecycle','Life cycle'),function(){jumpTo('cycle');},{className:'bf-quick-chip'}),
-                button(__alloT('stem.butterfly.nav_season','Mowing timing'),function(){jumpTo('season');},{className:'bf-quick-chip'}),
-                button(__alloT('stem.butterfly.nav_notebook','Field notebook'),function(){jumpTo('notebook');},{className:'bf-quick-chip'})
-              )
-            )
-          )
-        ),
-        h('div',{className:'bf-header-visual'},
+      h('header',{className:'bf-masthead'},
+        h('div',{className:'bf-byline'},
           bfBotanicalPlate(h),
-          bfHabitatTelemetrySvg(h,s,habitats(s))
-        )
-      ),
-      h('div',{className:'bf-layout',ref:function(node){sections.current.explore=node;},tabIndex:-1},h('div',null,
+          h('div',null,
+            h('span',{className:'bf-eyebrow'},__alloT('stem.butterfly.ux_place','Mid-Atlantic meadow · Summer')),
+            h('h2',null,__alloT('stem.butterfly.top_title','A meadow through butterfly eyes')))),
+        h('div',{className:'bf-navigation'},
+          h('label',{className:'bf-picker'},h('span',null,__alloT('stem.butterfly.ux_activity','Activity')),
+            h('select',{value:activity,'data-bf-picker':true,'aria-label':__alloT('stem.butterfly.ux_activity','Activity'),onChange:function(e){jumpTo(e.target.value,true);}},
+              stations.map(function(item){return h('option',{key:item[0],value:item[0]},pickerLabels[item[0]]||item[1]);}))),
+          button(__alloT('stem.butterfly.ux_guide','Guide')+' '+journey.completed+'/5',function(){jumpTo('guide');},{className:'bf-guide-link','aria-pressed':activity==='guide'}),
+          button(h(R.Fragment,null,h('span',{'aria-hidden':true},__alloT('stem.butterfly.top_simpler_icon','Aa')+' '),__alloT('stem.butterfly.top_simpler_words','Simpler words')),toggleSimpler,{'aria-pressed':simpler,'aria-label':__alloT('stem.butterfly.top_simpler_words','Simpler words'),className:'bf-simpler'}))),
+      h('div',{className:'bf-layout',hidden:outside('explore'),ref:function(node){sections.current.explore=node;},tabIndex:-1},h('div',{className:'bf-flight-workspace'},
         h('div',{className:'bf-stage',ref:stage,role:'region',tabIndex:0,'aria-describedby':'bf-scene-caption','aria-label':watchingPollinators?__alloT('stem.butterfly.watch_scene','Watching a meadow butterfly. Space pauses or resumes the whole scene.'):feeding?__alloFill(__alloT('stem.butterfly.hud_stage_aria_feeding','Feeding and pollination close-up. {value1}. Space pauses motion. Read the observation and controls below.'),{value1:feedingStep.title}):watching?__alloFill(__alloT('stem.butterfly.hud_stage_aria_life','Life cycle close-up. {value1} at {value2}. Space pauses stage motion. Read the stage notes and controls below.'),{value1:specimenStage.name,value2:specimen.name}):s.controlMode==='steer'?__alloT('stem.butterfly.a11y_direct_flight_area','Butterfly flight area. W or up to fly forward. A D or left right to turn. S or down to brake. E to rise, Q to lower, G to glide, Space to pause.'):__alloT('stem.butterfly.a11y_butterfly_flight_area_arrow_keys_or_w_a_s_d_to_move_',"Butterfly flight area. Arrow keys or W A S D to move, E to rise, Q to lower, G to glide, Space to pause."),'data-bf-paused':String(s.paused||allMotionPaused),'data-bf-motion-paused':String(allMotionPaused),'data-bf-meadow-clock':sceneMotion.current.clock.toFixed(3),'data-bf-renderer':mapMode?'map':renderer,'data-bf-landed':s.landed||'','data-bf-design':s.restoration.design,'data-bf-pad-visible':String(padVisible)},
           h('div',{className:'bf-viewport'},
-          h('canvas',{className:'bf-map',ref:map,'aria-hidden':true}),
-          h('canvas',{className:'bf-minimap',ref:miniRef,width:150,height:150,'aria-hidden':true}),
+          h('canvas',{className:'bf-map',ref:map,'aria-label':__alloT('stem.butterfly.ux_map','Illustrated habitat map'),'aria-hidden':true}),
+          h('canvas',{className:'bf-minimap',ref:miniRef,'aria-label':__alloT('stem.butterfly.ux_locator','Location in the meadow'),width:150,height:150,'aria-hidden':true}),
           habitats(s).map(function(p,index){return h('div',{key:p.id,className:'bf-place-label','aria-hidden':true,'data-place':p.id,ref:function(node){placeLabels.current[p.id]=node;}},h('span',{className:'bf-place-index'},index+1),h('span',{className:'bf-place-name'},p.name),h('small',null,evidenceRecorded(s,p)?__alloT('stem.butterfly.hud_place_examined','✓ examined'):__alloT('stem.butterfly.hud_place_not_examined','not examined yet')));}),
           feeding?['tube','pollen','surface'].map(function(id){return h('div',{key:id,className:'bf-feed-label','aria-hidden':true,ref:feedLabelRefs[id]},h('i',null),h('span',null,id==='tube'?__alloT('stem.butterfly.hud_feed_tube','Drinking tube'):id==='pollen'?__alloT('stem.butterfly.hud_feed_pollen_leg','Pollen on leg'):feedResult.received?__alloT('stem.butterfly.hud_feed_pollen_received','Pollen received'):__alloT('stem.butterfly.hud_feed_pollen_transfer','Pollen in transfer')));}):null,
-          h('div',{className:'bf-overlay'},h('div',{className:'bf-scene-badge','aria-hidden':true},watchingPollinators?__alloT('stem.butterfly.watch_badge','MEADOW VISITOR · UP CLOSE'):feeding?(mapMode||renderer==='map'?__alloT('stem.butterfly.hud_badge_feed_map','ILLUSTRATED POLLINATION'):__alloT('stem.butterfly.hud_badge_feed','NECTAR & POLLEN · CLOSE UP')):watching?(mapMode||renderer==='map'?__alloT('stem.butterfly.hud_badge_life_map','ILLUSTRATED LIFE CYCLE'):__alloT('stem.butterfly.hud_badge_life','LIFE CYCLE · ON THE PLANT')):mapMode||renderer==='map'?__alloT('stem.butterfly.hud_badge_map','HABITAT MAP · SAME EXPLORATION'):__alloT('stem.butterfly.hud_badge_meadow','MONARCH HABITAT · SUMMER MEADOW')))),
+          h('div',{className:'bf-overlay',hidden:!fullBook&&!watchingPollinators&&!observing&&!mapMode&&renderer==='three'},h('div',{className:'bf-scene-badge','aria-hidden':true},watchingPollinators?__alloT('stem.butterfly.watch_badge','MEADOW VISITOR · UP CLOSE'):feeding?(mapMode||renderer==='map'?__alloT('stem.butterfly.hud_badge_feed_map','ILLUSTRATED POLLINATION'):__alloT('stem.butterfly.hud_badge_feed','NECTAR & POLLEN · CLOSE UP')):watching?(mapMode||renderer==='map'?__alloT('stem.butterfly.hud_badge_life_map','ILLUSTRATED LIFE CYCLE'):__alloT('stem.butterfly.hud_badge_life','LIFE CYCLE · ON THE PLANT')):mapMode||renderer==='map'?__alloT('stem.butterfly.hud_badge_map','HABITAT MAP · SAME EXPLORATION'):__alloT('stem.butterfly.hud_badge_meadow','MONARCH HABITAT · SUMMER MEADOW')))),
           h('div',{className:'bf-scene-dock'},
             landed&&!observing&&!watchingPollinators?h('div',{className:'bf-lens-tools',role:'group','aria-label':__alloT('stem.butterfly.a11y_field_lens_controls',"Field lens controls")},button(__alloT('stem.butterfly.hud_lens_flowers','Flowers'),function(){chooseLens('flowers');},{'aria-pressed':lens==='flowers'}),button(__alloT('stem.butterfly.hud_lens_leaves','Leaves'),function(){chooseLens('leaves');},{'aria-pressed':lens==='leaves'}),button(__alloT('stem.butterfly.hud_lens_wide','Wide view'),function(){chooseLens(null);},{'aria-pressed':!lens})):null,
             h('div',{className:'bf-scene-bottom'+(detail?' bf-lens-caption':''),id:'bf-scene-caption','aria-live':'off'},allMotionPaused?h('span',{className:'bf-scene-motion'},__alloT('stem.butterfly.bar_readout_all_paused','All motion paused')):null,feeding?h('div',{className:'bf-eyebrow'},feeding.species==='milkweed'?__alloT('stem.butterfly.hud_species_milkweed','Common milkweed'):__alloT('stem.butterfly.hud_species_bergamot','Wild bergamot')):watching?h('div',{className:'bf-eyebrow'},specimen.name):detail?h('div',{className:'bf-eyebrow'},__alloFill(__alloT('stem.butterfly.hud_field_lens_species','Field lens · {value1}'),{value1:detail.species})):null,h('strong',null,watchingPollinators?watchedSpecies.name:feeding?feedingStep.title:watching?specimenStage.ordinal+' · '+specimenStage.name:detail?detail.part:landed?__alloFill(__alloT('stem.butterfly.hud_landed_at','Landed · {value1}'),{value1:landed.name}):s.target?__alloFill(__alloT('stem.butterfly.hud_guided_flight','Guided flight · {value1}'),{value1:patch(s.target,s).name}):s.paused?(near.distance<=14?__alloFill(__alloT('stem.butterfly.hud_ready_to_land','Ready to land · {value1}'),{value1:near.plant.name}):__alloT('stem.butterfly.hud_ready','Ready when you are')):__alloT('stem.butterfly.hud_exploring','Exploring the meadow')),h('small',{ref:watchingPollinators?watchCaption:null},watchingPollinators?__alloT('stem.butterfly.watch_caption','A quiet moment with a meadow visitor'):feeding?__alloT('stem.butterfly.hud_feed_caption','Enlarged nectar and pollen cues · same-species flowers'):watching?(specimen.recorded?__alloT('stem.butterfly.hud_life_recorded','Recorded generation · review'):specimen.blocked?__alloT('stem.butterfly.hud_life_blocked','No milkweed food here'):__alloT('stem.butterfly.hud_life_caption','One enlarged specimen · time compressed')):detail?(detail.present?__alloT('stem.butterfly.hud_resource_present','Resource present'):__alloT('stem.butterfly.hud_resource_absent','Resource absent'))+' · '+(detail.kind==='flowers'?__alloT('stem.butterfly.hud_resource_adult_nectar','Adult nectar'):__alloT('stem.butterfly.hud_resource_host_leaves','Monarch host leaves')):landed?(recorded?__alloT('stem.butterfly.hud_landed_recorded','Evidence recorded. Look closer, or choose your next habitat.'):__alloT('stem.butterfly.hud_landed_compare','Compare flowers and leaves above, then examine this patch.')):near.distance<=14?__alloT('stem.butterfly.hud_within_range','Within landing range · Land here to investigate'):__alloFill(__alloT('stem.butterfly.hud_distance_away','{value1} · {value2} scene units away'),{value1:near.plant.name,value2:Math.round(near.distance)}))),flightPadControls())),
+        !fullBook&&s.paused&&!observing&&!watchingPollinators?fieldRoute():null,
         habitatMapVisible?h('section',{className:'bf-map-key','aria-labelledby':'bf-map-key-title'},h('h3',{id:'bf-map-key-title'},__alloT('stem.butterfly.map_key_title','Habitat map key')),h('p',{className:'bf-help'},__alloT('stem.butterfly.map_key_help','Numbers identify the habitats. Use the habitat controls to fly or visit without flying.')),h('ol',{role:'list'},habitats(s).map(function(p,index){return h('li',{key:p.id,'data-map-place':p.id},h('span',{className:'bf-map-number'},index+1),h('div',null,h('strong',null,p.name),h('small',null,evidenceRecorded(s,p)?__alloT('stem.butterfly.hud_place_examined','✓ examined'):__alloT('stem.butterfly.hud_place_not_examined','not examined yet'))));}))):null,
         feeding?h('section',{className:'bf-feed-watch bf-life-watch','aria-label':__alloT('stem.butterfly.a11y_feeding_and_pollination_observation', 'Feeding and pollination observation')},
           h('div',{className:'bf-life-watch-head'},h('div',null,h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.fw_eyebrow','A flower visit, up close')),h('h3',null,feedingStep.title)),h('span',{className:'bf-life-stage-label'},({sip:'01',carry:'02',deposit:'03'})[feedingStep.id]+' / 03')),
@@ -6191,8 +6389,18 @@ function buildWorld(T,kit) {
           h('p',{className:'bf-help',id:'bf-life-progress-help'},lifeCanAnimate?(motionReduced?(watchingMeal?__alloT('stem.butterfly.lw_help_reduced_feeding','Reduced motion: this illustration stays still. Drag Stage illustration progress or use its arrow keys to inspect leaf feeding without automatic playback.'):watchingMaturation?__alloT('stem.butterfly.lw_help_reduced_maturation','Reduced motion: this illustration stays still. Drag Stage illustration progress or use its arrow keys to inspect chrysalis appearance without automatic playback.'):__alloT('stem.butterfly.lw_help_reduced_growth','Reduced motion: this illustration stays still. Drag Stage illustration progress or use its arrow keys to inspect growth and wing expansion without automatic playback.')):(watchingMeal?__alloT('stem.butterfly.lw_help_motion_feeding','Drag Stage illustration progress to pause at any moment. Continue resumes there; Replay starts this feeding sequence again. The slider illustrates changes, not elapsed time.'):watchingMaturation?__alloT('stem.butterfly.lw_help_motion_maturation','Drag Stage illustration progress to pause at any moment. Continue resumes there; Replay starts this appearance sequence again. The slider illustrates changes, not elapsed time.'):__alloT('stem.butterfly.lw_help_motion_stage','Drag Stage illustration progress to pause at any moment. Continue resumes there; Replay starts this stage again. The slider illustrates changes, not elapsed time.'))):specimen.blocked?__alloT('stem.butterfly.lw_help_blocked','This caterpillar stays small because it has no milkweed food. Close-ups remain available; there is no growth playback.'):__alloT('stem.butterfly.lw_help_still','This stage is shown still. Use the close-ups to inspect its visible structure; development inside the egg or chrysalis is not shown.')),
           h('p',{className:'bf-help'},__alloT('stem.butterfly.lw_model_note','One specimen represents the generation; sizes are enlarged. Development takes days to weeks, not seconds. Inspection controls do not advance the generation. Next stage changes the model; only Record saves the result.')),
           button(__alloT('stem.butterfly.lw_back','Back to life cycle investigation'),function(){lifeMotion.current.playing=false;jumpTo('cycle');},{className:'bf-life-back'})):null,
-        h('div',{className:'bf-toolbar'},button(s.paused||allMotionPaused?__alloT('stem.butterfly.bar_take_flight','Take flight'):__alloT('stem.butterfly.bar_pause_flight','Pause flight'),toggle,{className:'bf-primary','data-bf-play':true}),button(allMotionPaused?__alloT('stem.butterfly.bar_resume_motion','Resume motion'):__alloT('stem.butterfly.bar_pause_all_motion','Pause all motion'),toggleSceneMotion,{'data-bf-motion-toggle':true}),button(__alloT('stem.butterfly.bar_glide','Glide'),toggleGlide,{'data-bf-glide':true,'aria-pressed':s.gliding,disabled:allMotionPaused||s.paused||!!landed}),button(landed?__alloT('stem.butterfly.bar_lift_off','Lift off'):__alloT('stem.butterfly.bar_land_here','Land here'),landing,{disabled:observing||(!landed&&near.distance>14),'aria-describedby':'bf-scene-caption'}),button(__alloT('stem.butterfly.bar_examine_patch','Examine patch'),examine,{disabled:observing||!landed}),h('span',{className:'bf-spacer'}),playbackButton(__alloT('stem.butterfly.bar_map','Map'),function(){setMapMode(!mapMode);},{'aria-pressed':mapMode||renderer!=='three',disabled:renderer!=='three','aria-describedby':renderer!=='three'?'bf-renderer-help':undefined})),
+        h('div',{className:'bf-toolbar'},button(s.paused||allMotionPaused?__alloT('stem.butterfly.bar_take_flight','Take flight'):__alloT('stem.butterfly.bar_pause_flight','Pause flight'),toggle,{className:'bf-primary','data-bf-play':true}),button(allMotionPaused?__alloT('stem.butterfly.bar_resume_motion','Resume motion'):__alloT('stem.butterfly.bar_pause_all_motion','Pause all motion'),toggleSceneMotion,{'data-bf-motion-toggle':true}),fullBook||!s.paused?button(__alloT('stem.butterfly.bar_glide','Glide'),toggleGlide,{'data-bf-glide':true,'aria-pressed':s.gliding,disabled:allMotionPaused||s.paused||!!landed}):null,fullBook||!s.paused||observing||watchingPollinators?h(R.Fragment,null,button(landed?__alloT('stem.butterfly.bar_lift_off','Lift off'):__alloT('stem.butterfly.bar_land_here','Land here'),function(){landing();if(!fullBook&&s.landed)queueSceneFocus('center');},{disabled:observing||(!landed&&near.distance>14),'aria-describedby':'bf-scene-caption'}),button(__alloT('stem.butterfly.bar_examine_patch','Examine patch'),examine,{disabled:observing||!landed})):landed&&recorded?button(__alloT('stem.butterfly.ux_repeat','Examine again'),examine):null,h('span',{className:'bf-spacer'}),playbackButton(__alloT('stem.butterfly.bar_map','Map'),function(){setMapMode(!mapMode);},{'aria-pressed':mapMode||renderer!=='three',disabled:renderer!=='three','aria-describedby':renderer!=='three'?'bf-renderer-help':undefined})),
+        h('div',{className:'bf-status-row'},h('div',{className:'bf-status',role:'status','aria-live':'polite'},h('p',{key:statusRevision.current},message)),listen(function(){return message;},__alloT('stem.butterfly.bar_listen_latest_message','latest message'))),
+        detail?h('section',{className:'bf-field-card','aria-label':__alloT('stem.butterfly.a11y_field_lens_reading',"Field lens reading")},h('div',{className:'bf-field-head'},h('div',{className:'bf-eyebrow'},detail.kind==='flowers'?__alloT('stem.butterfly.bar_card_flower_lens','Flower lens · Adult stage'):__alloT('stem.butterfly.bar_card_leaf_lens','Leaf lens · Caterpillar stage')),h('span',{className:'bf-resource-tag'},detail.present?__alloT('stem.butterfly.hud_resource_present','Resource present'):__alloT('stem.butterfly.hud_resource_absent','Resource absent'))),h('h3',null,detail.title),h('p',null,detail.note),h('p',{className:'bf-help'},(mapMode||renderer==='map'?__alloT('stem.butterfly.bar_card_map_note','The outlined map patch is the habitat being studied.'):__alloT('stem.butterfly.bar_card_model_note','The ring points to a part of the illustrative plant model.'))+' '+(recorded?__alloT('stem.butterfly.bar_card_recorded','Evidence is already in your journal or planting comparisons.'):__alloT('stem.butterfly.bar_card_examine','Use Examine patch to record this visit.')))):null,
+        !observing&&(fullBook||landed)?h('div',{className:'bf-feed-invite bf-life-invite'},h('p',null,landed?(landed.nectar?__alloT('stem.butterfly.fw_invite_nectar','Follow a monarch from a nectar sip to pollen transfer between flowers.'):__alloT('stem.butterfly.fw_invite_mown','This mown patch has no flowers to feed from. Visit milkweed or bergamot to watch pollination.')):__alloT('stem.butterfly.fw_invite_land','Land on milkweed or bergamot to watch feeding and pollination.')),button(__alloT('stem.butterfly.fw_invite_button','Watch feeding & pollination'),function(){showFeed('sip',true);},{disabled:!landed||!landed.nectar})):null,
+        h('details',{className:'bf-options',open:fullBook},
+          h('summary',null,__alloT('stem.butterfly.ux_steer','Flight controls and keyboard help')),
         h('div',{className:'bf-light-controls bf-flight-controls',role:'group','aria-label':__alloT('stem.butterfly.controls_group','Flight controls')},h('span',null,__alloT('stem.butterfly.controls_label','Fly your butterfly')),button(__alloT('stem.butterfly.controls_direct','Butterfly steering'),function(){chooseFlightControls('steer');},{'aria-pressed':s.controlMode==='steer',disabled:observing||watchingPollinators}),button(__alloT('stem.butterfly.controls_map','Map directions'),function(){chooseFlightControls('map');},{'aria-pressed':s.controlMode==='map',disabled:observing||watchingPollinators})),
+        h('p',{className:'bf-help'},s.gliding?(s.controlMode==='steer'?__alloT('stem.butterfly.bar_direct_glide_help','Gliding continues forward and gently downward after you release the flight pad or keys. Drag sideways or hold A / D or ← / → to turn; drag down or hold S / ↓ to brake. E / Q change height. Press G or turn Glide off for wingbeats, then release the controls to hover. Space pauses everything. Reduced motion keeps the camera steady.'):__alloT('stem.butterfly.bar_map_glide_help','Focus the scene: W A S D or arrows steer, and E / Q change height. Gliding continues forward and gently downward when you release the controls. Press G or turn Glide off to return to wingbeats; Space pauses. Directions follow the map in every camera view.')):s.controlMode==='steer'?__alloT('stem.butterfly.bar_direct_keys_help','Drag the flight pad up to fly, sideways to turn, or down to brake. Release to hover. Or hold W / ↑ to flap forward, A / D or ← / → to turn, and S / ↓ to brake. Release forward to hover. E / Q change height, G glides, and Space pauses everything. The follow camera stays behind you; reduced motion keeps the camera steady.'):__alloT('stem.butterfly.bar_keys_help','Focus the scene: W A S D or arrows steer, E / Q change height, G glides, and Space pauses. Hold a direction to accelerate; release to slow. Directions follow the map in every camera view. Reduced motion keeps a steady camera and still vegetation.')),
+        h('p',{className:'bf-help'},__alloT('stem.butterfly.hold_activation_help','Hold a direction button to keep moving. Activating it with voice or switch controls takes one short step, then returns to a hover.')),
+        h('div',{className:'bf-touch',role:'group','aria-label':__alloT('stem.butterfly.a11y_flight_direction_controls',"Flight direction controls")},hold(s.controlMode==='steer'?__alloT('stem.butterfly.hold_turn_left','← Turn left'):__alloT('stem.butterfly.bar_hold_left','← Left'),'left',s.controlMode==='steer'?__alloT('stem.butterfly.turn_left_spoken','Turn left'):__alloT('stem.butterfly.bar_hold_left_spoken','Fly left')),hold(s.controlMode==='steer'?__alloT('stem.butterfly.hold_flap_forward','↑ Flap forward'):__alloT('stem.butterfly.bar_hold_forward','↑ Forward'),'forward',s.controlMode==='steer'?__alloT('stem.butterfly.flap_forward_spoken','Flap forward'):__alloT('stem.butterfly.bar_hold_forward_spoken','Fly forward')),hold(s.controlMode==='steer'?__alloT('stem.butterfly.hold_brake','↓ Brake'):__alloT('stem.butterfly.bar_hold_back','↓ Back'),'back',s.controlMode==='steer'?__alloT('stem.butterfly.brake_spoken','Brake'):__alloT('stem.butterfly.bar_hold_back_spoken','Fly back')),hold(s.controlMode==='steer'?__alloT('stem.butterfly.hold_turn_right','→ Turn right'):__alloT('stem.butterfly.bar_hold_right','→ Right'),'right',s.controlMode==='steer'?__alloT('stem.butterfly.turn_right_spoken','Turn right'):__alloT('stem.butterfly.bar_hold_right_spoken','Fly right')),hold(__alloT('stem.butterfly.bar_hold_rise','Rise'),'rise'),hold(__alloT('stem.butterfly.bar_hold_lower','Lower'),'lower'))),
+        h('details',{className:'bf-options',open:fullBook},
+          h('summary',null,__alloT('stem.butterfly.ux_camera','Camera, pollinators, light and sound')),
         h('div',{className:'bf-camera-tools',role:'group','aria-label':__alloT('stem.butterfly.a11y_camera_views','Camera views')},h('span',null,__alloT('stem.butterfly.bar_camera','Camera')),['follow','wing','meadow','pollinators'].map(function(id){return button(id==='follow'?__alloT('stem.butterfly.bar_view_follow','Follow view'):id==='wing'?__alloT('stem.butterfly.bar_view_wing','Wing view'):id==='meadow'?__alloT('stem.butterfly.bar_view_meadow','Meadow view'):__alloT('stem.butterfly.watch_button','Watch pollinators'),function(){chooseView(id);},{key:id,'aria-pressed':!observing&&!detail&&view===id,disabled:mapMode||renderer!=='three'});}),h('small',{className:'bf-flight-readout'},allMotionPaused?__alloT('stem.butterfly.bar_readout_all_paused','All motion paused'):feeding?__alloT('stem.butterfly.bar_readout_feeding','Observing a flower visit'):watching?__alloT('stem.butterfly.bar_readout_life','Observing a generation'):landed?__alloT('stem.butterfly.bar_readout_perched','Perched'):s.paused?__alloT('stem.butterfly.bar_readout_paused','Flight paused'):s.target?__alloT('stem.butterfly.bar_readout_guided','Guided approach'):s.gliding?__alloT('stem.butterfly.bar_readout_gliding','Gliding · gently descending'):Math.hypot(s.vx,s.vz)>.4?__alloT('stem.butterfly.bar_readout_steering','Wingbeats · steering'):__alloT('stem.butterfly.bar_readout_hovering','Hovering'))),
         watchingPollinators?h('div',{className:'bf-watch-panel',role:'group','aria-label':__alloT('stem.butterfly.watch_group','Pollinator watching')},
           h('div',{className:'bf-watch-heading'},h('span',{className:'bf-eyebrow'},__alloT('stem.butterfly.watch_eyebrow','Life among the flowers')),h('strong',{ref:visitorReadout,'aria-live':'off'},__alloT('stem.butterfly.watch_caption','A quiet moment with a meadow visitor'))),
@@ -6205,23 +6413,44 @@ function buildWorld(T,kit) {
           h('div',{className:'bf-sound-copy'},h('strong',null,__alloT('stem.butterfly.sound_title','Listen to the meadow')),h('span',{id:'bf-sound-status',role:'status'},soundStatus)),
           button(h(R.Fragment,null,h('svg',{viewBox:'0 0 24 24',width:19,height:19,fill:'none',stroke:'currentColor',strokeWidth:1.6,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:'M11 5 6 9H3v6h3l5 4Z'}),h('path',{d:soundQuiet?'m16 9 6 6m0-6-6 6':'M15 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14'})),sound.error||!sound.enabled?__alloT('stem.butterfly.sound_enable','Enable meadow sounds'):sound.muted?__alloT('stem.butterfly.sound_unmute','Unmute meadow sounds'):__alloT('stem.butterfly.sound_mute','Mute meadow sounds')),toggleMeadowSound,{disabled:!soundSupported,'aria-describedby':'bf-sound-status','data-bf-sound-toggle':true}),
           h('label',{className:'bf-sound-volume'},h('span',null,__alloT('stem.butterfly.sound_volume_label','Volume')),h('input',{type:'range',min:0,max:100,step:1,value:sound.volume,onChange:changeMeadowVolume,disabled:!soundSupported,'aria-describedby':'bf-sound-status','aria-label':__alloT('stem.butterfly.sound_volume','Meadow volume'),'aria-valuetext':sound.volume+'%'}),h('span',{'aria-hidden':true},sound.volume+'%'))),
-        h('p',{className:'bf-help'},motionReduced?__alloT('stem.butterfly.bar_meadow_reduced','Reduced motion keeps the meadow still. Flight and inspection remain available.'):__alloT('stem.butterfly.bar_meadow_motion','The meadow moves even while you rest. Pause all motion or press Space in the scene to freeze everything; press again to resume.')),
-        !observing?h('div',{className:'bf-feed-invite bf-life-invite'},h('p',null,landed?(landed.nectar?__alloT('stem.butterfly.fw_invite_nectar','Follow a monarch from a nectar sip to pollen transfer between flowers.'):__alloT('stem.butterfly.fw_invite_mown','This mown patch has no flowers to feed from. Visit milkweed or bergamot to watch pollination.')):__alloT('stem.butterfly.fw_invite_land','Land on milkweed or bergamot to watch feeding and pollination.')),button(__alloT('stem.butterfly.fw_invite_button','Watch feeding & pollination'),function(){showFeed('sip',true);},{disabled:!landed||!landed.nectar})):null,
-        h('div',{className:'bf-status-row'},h('div',{className:'bf-status',role:'status','aria-live':'polite'},h('p',{key:statusRevision.current},message)),listen(function(){return message;},__alloT('stem.butterfly.bar_listen_latest_message','latest message'))),
-        detail?h('section',{className:'bf-field-card','aria-label':__alloT('stem.butterfly.a11y_field_lens_reading',"Field lens reading")},h('div',{className:'bf-field-head'},h('div',{className:'bf-eyebrow'},detail.kind==='flowers'?__alloT('stem.butterfly.bar_card_flower_lens','Flower lens · Adult stage'):__alloT('stem.butterfly.bar_card_leaf_lens','Leaf lens · Caterpillar stage')),h('span',{className:'bf-resource-tag'},detail.present?__alloT('stem.butterfly.hud_resource_present','Resource present'):__alloT('stem.butterfly.hud_resource_absent','Resource absent'))),h('h3',null,detail.title),h('p',null,detail.note),h('p',{className:'bf-help'},(mapMode||renderer==='map'?__alloT('stem.butterfly.bar_card_map_note','The outlined map patch is the habitat being studied.'):__alloT('stem.butterfly.bar_card_model_note','The ring points to a part of the illustrative plant model.'))+' '+(recorded?__alloT('stem.butterfly.bar_card_recorded','Evidence is already in your journal or planting comparisons.'):__alloT('stem.butterfly.bar_card_examine','Use Examine patch to record this visit.')))):null,
-        h('p',{className:'bf-help'},s.gliding?(s.controlMode==='steer'?__alloT('stem.butterfly.bar_direct_glide_help','Gliding continues forward and gently downward after you release the flight pad or keys. Drag sideways or hold A / D or ← / → to turn; drag down or hold S / ↓ to brake. E / Q change height. Press G or turn Glide off for wingbeats, then release the controls to hover. Space pauses everything. Reduced motion keeps the camera steady.'):__alloT('stem.butterfly.bar_map_glide_help','Focus the scene: W A S D or arrows steer, and E / Q change height. Gliding continues forward and gently downward when you release the controls. Press G or turn Glide off to return to wingbeats; Space pauses. Directions follow the map in every camera view.')):s.controlMode==='steer'?__alloT('stem.butterfly.bar_direct_keys_help','Drag the flight pad up to fly, sideways to turn, or down to brake. Release to hover. Or hold W / ↑ to flap forward, A / D or ← / → to turn, and S / ↓ to brake. Release forward to hover. E / Q change height, G glides, and Space pauses everything. The follow camera stays behind you; reduced motion keeps the camera steady.'):__alloT('stem.butterfly.bar_keys_help','Focus the scene: W A S D or arrows steer, E / Q change height, G glides, and Space pauses. Hold a direction to accelerate; release to slow. Directions follow the map in every camera view. Reduced motion keeps a steady camera and still vegetation.')),
-        h('p',{className:'bf-help'},__alloT('stem.butterfly.hold_activation_help','Hold a direction button to keep moving. Activating it with voice or switch controls takes one short step, then returns to a hover.')),
-        h('div',{className:'bf-touch',role:'group','aria-label':__alloT('stem.butterfly.a11y_flight_direction_controls',"Flight direction controls")},hold(s.controlMode==='steer'?__alloT('stem.butterfly.hold_turn_left','← Turn left'):__alloT('stem.butterfly.bar_hold_left','← Left'),'left',s.controlMode==='steer'?__alloT('stem.butterfly.turn_left_spoken','Turn left'):__alloT('stem.butterfly.bar_hold_left_spoken','Fly left')),hold(s.controlMode==='steer'?__alloT('stem.butterfly.hold_flap_forward','↑ Flap forward'):__alloT('stem.butterfly.bar_hold_forward','↑ Forward'),'forward',s.controlMode==='steer'?__alloT('stem.butterfly.flap_forward_spoken','Flap forward'):__alloT('stem.butterfly.bar_hold_forward_spoken','Fly forward')),hold(s.controlMode==='steer'?__alloT('stem.butterfly.hold_brake','↓ Brake'):__alloT('stem.butterfly.bar_hold_back','↓ Back'),'back',s.controlMode==='steer'?__alloT('stem.butterfly.brake_spoken','Brake'):__alloT('stem.butterfly.bar_hold_back_spoken','Fly back')),hold(s.controlMode==='steer'?__alloT('stem.butterfly.hold_turn_right','→ Turn right'):__alloT('stem.butterfly.bar_hold_right','→ Right'),'right',s.controlMode==='steer'?__alloT('stem.butterfly.turn_right_spoken','Turn right'):__alloT('stem.butterfly.bar_hold_right_spoken','Fly right')),hold(__alloT('stem.butterfly.bar_hold_rise','Rise'),'rise'),hold(__alloT('stem.butterfly.bar_hold_lower','Lower'),'lower')),
+        h('p',{className:'bf-help'},motionReduced?__alloT('stem.butterfly.bar_meadow_reduced','Reduced motion keeps the meadow still. Flight and inspection remain available.'):__alloT('stem.butterfly.bar_meadow_motion','The meadow moves even while you rest. Pause all motion or press Space in the scene to freeze everything; press again to resume.'))),
         renderer!=='three'?h('p',{className:'bf-help',id:'bf-renderer-help'},renderer==='map'?__alloT('stem.butterfly.bar_3d_unavailable','3D is unavailable. All habitat visits and journal activities work on this map.')+' ':__alloT('stem.butterfly.map_loading','Preparing the 3D meadow. You can use the habitat map while you wait.'),renderer==='map'?button(__alloT('stem.butterfly.bar_retry_3d','Retry 3D'),function(event){s.paused=true;clearFlightInput();if(event.detail===0&&event.currentTarget===document.activeElement)queueSceneFocus();setRetry(retry+1);}):null):null
       ),h('aside',{className:'bf-aside'},
-        h('section',{className:'bf-panel','aria-label':__alloT('stem.butterfly.a11y_habitat_destinations',"Habitat destinations")},h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.side_dest_eyebrow','Choose a place to explore')),h('h3',null,__alloT('stem.butterfly.side_dest_title','Explore, then redesign.')),h('p',{className:'bf-help'},__alloT('stem.butterfly.side_dest_help','Choose a patch for guided flight, or visit without flying. Both routes use the same Land here and Examine patch actions.')),habitats(s).map(function(p,i){return h('div',{key:p.id,className:'bf-destination-row','data-habitat':p.id},h('button',{type:'button',className:'bf-destination','aria-pressed':s.target===p.id,onClick:function(){travel(p.id);}},bfIcon(h,p.id==='milkweed'?'host':p.id==='bergamot'?'nectar':p.id==='lawn'?'cut':'plot',44),h('span',null,(evidenceRecorded(s,p)?'✓ ':('0'+(i+1)+' · '))+p.name),h('small',null,p.latin)),button(__alloT('stem.butterfly.side_visit_direct','Visit without flying'),function(){visitDirect(p.id);},{className:'bf-visit-direct','aria-label':__alloT('stem.butterfly.side_visit_direct','Visit without flying')+' · '+p.name}));}),h('div',{className:'bf-meter'},h('label',{htmlFor:'bf-flight-energy',id:'bf-flight-energy-label'},__alloFill(__alloT('stem.butterfly.side_energy_label','Flight energy · {value1}%'),{value1:Math.round(s.energy)})),h('meter',{id:'bf-flight-energy','aria-labelledby':'bf-flight-energy-label',min:0,max:100,value:s.energy,'aria-valuetext':Math.round(s.energy)+'%','aria-describedby':'bf-flight-energy-help'}),h('p',{id:'bf-flight-energy-help'},__alloT('stem.butterfly.side_energy_note','A simplified activity meter. Examine a flowering patch to replenish it.')))),
+        h('section',{className:'bf-panel bf-destinations','aria-label':__alloT('stem.butterfly.a11y_habitat_destinations',"Habitat destinations")},h('h3',null,__alloT('stem.butterfly.side_dest_eyebrow','Choose a place to explore')),h('p',{className:'bf-help'},__alloT('stem.butterfly.side_dest_help','Choose a patch for guided flight, or visit without flying. Both routes use the same Land here and Examine patch actions.')),habitats(s).map(function(p,i){return h('div',{key:p.id,className:'bf-destination-row','data-habitat':p.id,'data-bf-here':String((landed&&landed.id===p.id)||(!landed&&near.distance<=14&&near.plant.id===p.id))},h('button',{type:'button',className:'bf-destination','aria-pressed':s.target===p.id,onClick:function(){travel(p.id);if(!fullBook)queueSceneFocus('start');}},plantingPortrait(h,p),h('span',null,(evidenceRecorded(s,p)?'✓ ':('0'+(i+1)+' · '))+p.name),h('small',null,p.latin)),button(__alloT('stem.butterfly.side_visit_direct','Visit without flying'),function(){visitDirect(p.id);},{className:'bf-visit-direct','aria-label':__alloT('stem.butterfly.side_visit_direct','Visit without flying')+' · '+p.name}));}),h('div',{className:'bf-meter'},h('label',{htmlFor:'bf-flight-energy',id:'bf-flight-energy-label'},__alloFill(__alloT('stem.butterfly.side_energy_label','Flight energy · {value1}%'),{value1:Math.round(s.energy)})),h('meter',{id:'bf-flight-energy','aria-labelledby':'bf-flight-energy-label',min:0,max:100,value:s.energy,'aria-valuetext':Math.round(s.energy)+'%','aria-describedby':'bf-flight-energy-help'}),h('p',{id:'bf-flight-energy-help'},__alloT('stem.butterfly.side_energy_note','A simplified activity meter. Examine a flowering patch to replenish it.')))),
         h('section',{className:'bf-panel','aria-label':__alloT('stem.butterfly.a11y_field_journal',"Field journal")},h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.side_journal_eyebrow','Reference field journal')),h('h3',null,__alloFill(__alloT('stem.butterfly.side_journal_count','{value1} of 3 patches investigated'),{value1:remaining})),h('div',{className:'bf-progress','aria-hidden':true},PLANTS.map(function(p){return h('i',{key:p.id,'data-done':s.observations.indexOf(p.id)>=0});})),
-          remaining?h('ul',{className:'bf-journal'},s.observations.map(function(id){var p=patch(id);return h('li',{key:id},h('strong',null,p.name),h('p',null,p.note));})):h('p',{className:'bf-help'},__alloT('stem.butterfly.side_journal_empty','Record the three reference patches here. Your restoration comparisons appear in the design activity below.'))),
-        h('section',{className:'bf-panel bf-pollination-notes','aria-label':__alloT('stem.butterfly.a11y_pollination_field_notes', 'Pollination field notes')},h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.side_poll_eyebrow','Nectar visits · saved observations')),h('h3',null,__alloFill(flowerVisits.length===1?__alloT('stem.butterfly.side_poll_count_one','{value1} flower visit recorded'):__alloT('stem.butterfly.side_poll_count_other','{value1} flower visits recorded'),{value1:flowerVisits.length})),
+          remaining?comparisonTable():null,
+          remaining?h('ul',{className:'bf-journal'},s.observations.map(function(id){var p=patch(id);return h('li',{key:id},h('strong',null,p.name),h('p',null,p.note));})):h('p',{className:'bf-help'},!fullBook?__alloT('stem.butterfly.ux_journal','Examine each patch to add its nectar and milkweed to your notes.'):__alloT('stem.butterfly.side_journal_empty','Record the three reference patches here. Your restoration comparisons appear in the design activity below.'))),
+        h('section',{className:'bf-panel bf-pollination-notes',hidden:!fullBook&&!flowerVisits.length&&!feeding,'aria-label':__alloT('stem.butterfly.a11y_pollination_field_notes', 'Pollination field notes')},h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.side_poll_eyebrow','Nectar visits · saved observations')),h('h3',null,__alloFill(flowerVisits.length===1?__alloT('stem.butterfly.side_poll_count_one','{value1} flower visit recorded'):__alloT('stem.butterfly.side_poll_count_other','{value1} flower visits recorded'),{value1:flowerVisits.length})),
           flowerVisits.length?h(R.Fragment,null,h('ul',{className:'bf-journal'},flowerVisits.map(function(row){var current=pollinationIsCurrent(s,row),p=patch(row.patch,s);return h('li',{key:row.patch+':'+(row.plan||'')+':'+row.contact,'data-bf-pollination-record':row.patch+':'+(row.plan?row.plan+':':'')+(row.contact?'contact':'miss'),'data-current':String(current)},h('strong',null,p.name),h('span',{className:'bf-pollination-species'},row.species==='milkweed'?__alloT('stem.butterfly.hud_species_milkweed','Common milkweed'):__alloT('stem.butterfly.hud_species_bergamot','Wild bergamot')),row.plan?h('span',{className:'bf-pollination-species'},(current?design(row.plan).short:__alloFill(__alloT('stem.butterfly.side_poll_replanted','{value1} · replanted since'),{value1:design(row.plan).short}))):null,h('p',null,row.contact?__alloT('stem.butterfly.side_poll_contact','Contact: nectar feeding and pollen transfer.'):__alloT('stem.butterfly.side_poll_miss','Missed contact: nectar feeding without pollen transfer.')));})),h('p',{className:'bf-help'},__alloT('stem.butterfly.side_poll_help','Saved model visits can be cited in your notebook. Earlier planting records stay here and in the report.')),button(__alloT('stem.butterfly.side_poll_use','Use pollination evidence'),explainPollination)):
             h('p',{className:'bf-help'},__alloT('stem.butterfly.side_poll_empty','Watch a flower visit, inspect contact and missed contact, then record each completed case. Your saved comparison will appear here.'))))),
-      h('nav',{className:'bf-guide',ref:function(node){sections.current.guide=node;},tabIndex:-1,'aria-label':__alloT('stem.butterfly.a11y_investigation_guide','Investigation guide')},
+      h('nav',{className:'bf-guide',hidden:outside('guide'),ref:function(node){sections.current.guide=node;},tabIndex:-1,'aria-label':__alloT('stem.butterfly.a11y_investigation_guide','Investigation guide')},
         h('div',{className:'bf-guide-head'},h('div',null,h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.top_guide_eyebrow','Your field investigation')),h('h3',null,__alloT('stem.butterfly.top_guide_title','What helps a monarch habitat work?'))),h('span',{className:'bf-guide-count'},__alloFill(__alloT('stem.butterfly.top_guide_count','{value1} of 5 steps complete'),{value1:journey.completed}))),
+        h('div',{className:'bf-about'},
+          h('div',null,
+          h('div',{className:'bf-workbench-bar'},
+            h('span',{className:'bf-subject-badge'},__alloT('stem.butterfly.subject_badge','Biology · Monarch Ecology')),
+            h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.top_eyebrow','Field study 01 · Mid-Atlantic, North America · Summer'))
+          ),
+          h('p',null,plain(__alloT('stem.butterfly.top_intro_diverse','Fly as a monarch, meet three other meadow butterflies, and discover how flowers and leaves support different stages of life.'),__alloT('stem.butterfly.top_intro_diverse_simple','Fly as a monarch and meet other butterflies. Visit flowers and look at leaves to find out what a monarch needs as it grows.'))),
+          h('div',{className:'bf-telemetry-pills',role:'group','aria-label':__alloT('stem.butterfly.a11y_field_telemetry','Field study telemetry')},
+            h('span',{className:'bf-telemetry-pill'},__alloT('stem.butterfly.pill_patches','Patches'),': ',h('strong',null,habitats(s).filter(function(p){return evidenceRecorded(s,p);}).length+'/4')),
+            h('span',{className:'bf-telemetry-pill'},__alloT('stem.butterfly.pill_energy','Energy'),': ',h('strong',null,Math.round(clamp(s.energy,0,100))+'%')),
+            h('span',{className:'bf-telemetry-pill'},__alloT('stem.butterfly.pill_plot','Plot'),': ',h('strong',null,(design(s.restoration.design)||DESIGNS[0]).short)),
+            h('span',{className:'bf-telemetry-pill'},__alloT('stem.butterfly.pill_broods','Broods'),': ',h('strong',null,String(s.lifecycle.broods.length)))
+          ),
+          bfHabitatTelemetrySvg(h,s,habitats(s))),
+          h('nav',{className:'bf-quick-nav','aria-label':__alloT('stem.butterfly.a11y_quick_stations','Jump to lab stations')},
+            h('details',{'data-bf-quick-stations':'true',open:!fullBook||undefined,style:{width:'100%'}},
+              h('summary',{style:{cursor:'pointer',fontSize:12,fontWeight:700,listStylePosition:'outside',color:'var(--bf-ink)'}},__alloT('stem.butterfly.a11y_quick_stations','Jump to lab stations')),
+              h('div',{style:{display:'flex',flexWrap:'wrap',gap:6,marginTop:8}},
+                button(__alloT('stem.butterfly.nav_restoration','Restoration plot'),function(){jumpTo('design');},{className:'bf-quick-chip'}),
+                button(__alloT('stem.butterfly.nav_lifecycle','Life cycle'),function(){jumpTo('cycle');},{className:'bf-quick-chip'}),
+                button(__alloT('stem.butterfly.nav_season','Mowing timing'),function(){jumpTo('season');},{className:'bf-quick-chip'}),
+                button(__alloT('stem.butterfly.nav_notebook','Field notebook'),function(){jumpTo('notebook');},{className:'bf-quick-chip'}),
+                stations.slice(5,8).map(function(item){return button(item[1],function(){jumpTo(item[0]);},{key:item[0],className:'bf-quick-chip'});})
+              )
+            )
+          )),
         h('div',{className:'bf-mission','data-bf-mission':mission.state},bfIcon(h,'plot',56),h('div',null,h('strong',null,__alloT('stem.butterfly.top_mission_title','Your mission: plan the restoration plot')),mission.state==='supported'?h('span',{className:'bf-mission-stamp'},__alloT('stem.butterfly.top_mission_stamp','✓ Plan backed by your records')):null,
           h('p',null,missionIntro()),
           h('ul',{className:'bf-mission-checks'},mission.checks.map(function(c){return h('li',{key:c.id,'data-done':String(c.done)},h('span',{'aria-hidden':true},c.done?'✓ ':'○ '),c.label);})),
@@ -6230,11 +6459,11 @@ function buildWorld(T,kit) {
         h('div',{className:'bf-guide-steps'},journey.steps.map(function(item,i){return button(h(R.Fragment,null,bfIcon(h,GUIDE_ICONS[item.id],34),h('span',null,(i+1)+'. '+item.name),h('small',null,item.progress)),function(){jumpTo(item.id);},{key:item.id,'data-bf-step':item.id,'data-complete':String(item.done),'aria-current':journey.next&&journey.next.id===item.id?'step':undefined});})),
         h('div',{className:'bf-guide-next'},h('p',null,journey.next?journey.next.prompt:__alloT('stem.butterfly.top_guide_done','Your investigation includes observations, comparisons, and your explanation. Review the field report to take it with you.')),button(journey.next?__alloFill(__alloT('stem.butterfly.top_guide_continue','Continue: {value1}'),{value1:journey.next.name}):__alloT('stem.butterfly.top_review_report','Review field report'),function(){jumpTo(journey.next?journey.next.id:'report');},{className:'bf-primary'})),
         h('p',{className:'bf-guide-note'},__alloT('stem.butterfly.top_guide_note','Follow the suggested path or open any investigation. Progress reflects records you made, not a score.'))),
-      h('section',{className:'bf-panel bf-design',ref:function(node){sections.current.design=node;},tabIndex:-1,'aria-label':__alloT('stem.butterfly.a11y_habitat_design_activity',"Habitat design activity")},
+      h('section',{className:'bf-panel bf-design',hidden:outside('design'),ref:function(node){sections.current.design=node;},tabIndex:-1,'aria-label':__alloT('stem.butterfly.a11y_habitat_design_activity',"Habitat design activity")},
         h('div',{className:'bf-design-head'},h('div',null,h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.dsg_eyebrow','Your next investigation · Predict → Plant → Observe')),h('h3',null,__alloT('stem.butterfly.dsg_heading','What could this patch become?')),h('p',{className:'bf-help'},plain(__alloT('stem.butterfly.dsg_intro','Redesign the fourth patch and test what it offers a monarch. Each plan shows an established summer planting in bloom; real plants need time to grow.'),__alloT('stem.butterfly.dsg_intro_simple','Choose what to grow in the fourth patch, then go and check what it gives a monarch. (Real plants take time to grow.)')))),h('span',{className:'bf-design-current'},__alloFill(__alloT('stem.butterfly.dsg_in_the_meadow','In the meadow: {value1}'),{value1:design(s.restoration.design).short}))),
-        h('div',{className:'bf-design-steps'},h('fieldset',null,h('legend',null,__alloT('stem.butterfly.dsg_step1_choose_plan','1. Choose a planting plan')),h('div',{className:'bf-design-choices'},DESIGNS.map(function(d){return button(h(R.Fragment,null,d.name,h('small',null,d.detail)),function(){choosePlan(d.id);},{key:d.id,id:'bf-design-plan-'+d.id,'aria-pressed':plan===d.id});}))),
-          h('div',null,h('label',null,__alloT('stem.butterfly.dsg_step2_predict_resources','2. Predict the resources available'),h('select',{id:'bf-design-guess','aria-describedby':'bf-design-plan-'+plan,value:guess,onChange:function(e){setGuess(e.target.value);}},h('option',{value:''},__alloT('stem.butterfly.dsg_choose_your_prediction','Choose your prediction')),PREDICTIONS.map(function(p){return h('option',{key:p.id,value:p.id},p.label);}))),
-            h('div',{className:'bf-design-actions'},button(__alloT('stem.butterfly.dsg_apply_plan','Apply habitat plan'),applyDesign,{className:'bf-primary',disabled:!guess}),button(__alloT('stem.butterfly.dsg_visit_restoration_plot','Visit restoration plot'),function(){travel('restoration');queueSceneFocus('center');})),
+        h('div',{className:'bf-design-steps'},h('fieldset',null,h('legend',null,__alloT('stem.butterfly.dsg_step1_choose_plan','1. Choose a planting plan')),h('div',{className:'bf-design-choices'},DESIGNS.map(function(d){return button(h(R.Fragment,null,plantingPortrait(h,d),d.name,h('small',null,d.detail)),function(){choosePlan(d.id);},{key:d.id,id:'bf-design-plan-'+d.id,'aria-pressed':plan===d.id});}))),
+          h('div',null,h('label',{id:'bf-design-guess-label',htmlFor:'bf-design-guess'},__alloT('stem.butterfly.dsg_step2_predict_resources','2. Predict the resources available'),h('select',{id:'bf-design-guess','aria-labelledby':'bf-design-guess-label','aria-describedby':'bf-design-plan-'+plan,value:guess,onChange:function(e){setGuess(e.target.value);}},h('option',{value:''},__alloT('stem.butterfly.dsg_choose_your_prediction','Choose your prediction')),PREDICTIONS.map(function(p){return h('option',{key:p.id,value:p.id},p.label);}))),
+            h('div',{className:'bf-design-actions'},button(__alloT('stem.butterfly.dsg_apply_plan','Apply habitat plan'),applyDesign,{className:'bf-primary',disabled:!guess}),button(__alloT('stem.butterfly.dsg_visit_restoration_plot','Visit restoration plot'),function(){if(motionReduced||allMotionPaused)visitDirect('restoration');else{travel('restoration');queueSceneFocus('center');}})),
             h('p',{className:'bf-help'},s.restoration.prediction?__alloT('stem.butterfly.dsg_help_prediction_saved','Prediction saved. Land at the restoration plot and examine it to record a result.'):__alloT('stem.butterfly.dsg_help_apply_then_visit','Apply a plan, then visit and examine it. Changing plants alone does not count as evidence.')))),
         h('fieldset',{className:'bf-restore-check','data-bf-restore-check':'true'},
           h('legend',null,t('stem.butterfly.dsg_check_legend','Optional: commit a full-cycle expectation before applying')),
@@ -6264,18 +6493,19 @@ function buildWorld(T,kit) {
               cmp.whyNot?h('p',{className:'bf-restore-whynot','data-bf-restore-whynot':'true'},h('strong',null,t('stem.butterfly.dsg_cmp_whynot_label','Why the records differ: ')),cmp.whyNot):null);
           })):null,
         h('p',{className:'bf-help'},__alloT('stem.butterfly.dsg_help_comparison_limits','Each row keeps your latest examined plan. Resource availability is one part of habitat quality; this comparison does not estimate butterfly numbers or survival.')),returnToGuide()),
-      h('section',{className:'bf-panel bf-cycle',ref:function(node){sections.current.cycle=node;},tabIndex:-1,'aria-label':__alloT('stem.butterfly.a11y_life_cycle_investigation',"Life cycle investigation"),'data-bf-cycle-patch':s.lifecycle.patch||'','data-bf-cycle-stage':s.lifecycle.stage||''},
+      h('section',{className:'bf-panel bf-cycle',hidden:outside('cycle'),ref:function(node){sections.current.cycle=node;},tabIndex:-1,'aria-label':__alloT('stem.butterfly.a11y_life_cycle_investigation',"Life cycle investigation"),'data-bf-cycle-patch':s.lifecycle.patch||'','data-bf-cycle-stage':s.lifecycle.stage||''},
         h('div',{className:'bf-cycle-head'},h('div',null,h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.cyc_eyebrow','Follow a generation · Predict → Lay → Observe')),h('h3',null,__alloT('stem.butterfly.cyc_heading','What happens to the next generation here?')),h('p',{className:'bf-help'},plain(__alloT('stem.butterfly.cyc_intro','You fly the adult. Place eggs on a patch you have already examined, then follow the generation one stage at a time and see how far it gets.'),__alloT('stem.butterfly.cyc_intro_simple','You are the adult butterfly. Lay eggs on a patch you have examined. Then watch what happens, one stage at a time.')))),
           h('span',{className:'bf-cycle-current'},!cycleSite?__alloT('stem.butterfly.cyc_no_generation_started','No generation started'):s.lifecycle.stage?__alloFill(__alloT('stem.butterfly.cyc_generation_at','Generation at: {value1}'),{value1:cycleSite.name}):__alloFill(__alloT('stem.butterfly.cyc_last_followed','Last followed: {value1}'),{value1:cycleSite.name}))),
+        meadowPrompt(),
         h('div',{className:'bf-life-invite'},h('p',null,specimen?__alloFill(__alloT('stem.butterfly.cyc_invite_look_closely','Look closely at the {value1} on {value2}. The camera follows this generation, wherever your flying adult is.'),{value1:specimenStage.inline,value2:specimen.name}):__alloT('stem.butterfly.cyc_invite_after_laying','After you lay eggs, a close-up will show the followed specimen on its plant. Watch it hatch, grow, pupate, and emerge one step at a time.')),button(__alloT('stem.butterfly.cyc_watch_on_plant','Watch on plant'),function(){showLife(false,true);},{disabled:!specimen})),
         h('div',{className:'bf-cycle-steps'},
-          h('div',null,h('label',{htmlFor:'bf-egg-site'},__alloT('stem.butterfly.cyc_step1_where_to_lay','1. Choose where to lay eggs')),
-            h('select',{id:'bf-egg-site','aria-describedby':'bf-egg-site-help',value:eggSite,onChange:function(e){setEggSite(e.target.value);},disabled:!!s.lifecycle.stage},
+          h('div',null,h('label',{id:'bf-egg-site-label',htmlFor:'bf-egg-site'},__alloT('stem.butterfly.cyc_step1_where_to_lay','1. Choose where to lay eggs')),
+            h('select',{id:'bf-egg-site','aria-labelledby':'bf-egg-site-label','aria-describedby':'bf-egg-site-help',value:eggSite,onChange:function(e){setEggSite(e.target.value);},disabled:!!s.lifecycle.stage},
               h('option',{value:''},__alloT('stem.butterfly.cyc_choose_a_patch','Choose a patch')),
               habitats(s).map(function(p){return h('option',{key:p.id,value:p.id,disabled:!evidenceRecorded(s,p)},evidenceRecorded(s,p)?p.name:__alloFill(__alloT('stem.butterfly.cyc_patch_examine_first','{value1} · examine first'),{value1:p.name}));})),
             h('p',{className:'bf-help',id:'bf-egg-site-help'},__alloT('stem.butterfly.cyc_help_only_recorded','Only patches with recorded evidence are available. Examine a patch to unlock it.'))),
-          h('div',null,h('label',{htmlFor:'bf-brood-guess'},__alloT('stem.butterfly.cyc_step2_predict_how_far','2. Predict how far it gets')),
-            h('select',{id:'bf-brood-guess',value:broodGuess,onChange:function(e){setBroodGuess(e.target.value);},disabled:!!s.lifecycle.stage},
+          h('div',null,h('label',{id:'bf-brood-guess-label',htmlFor:'bf-brood-guess'},__alloT('stem.butterfly.cyc_step2_predict_how_far','2. Predict how far it gets')),
+            h('select',{id:'bf-brood-guess','aria-labelledby':'bf-brood-guess-label',value:broodGuess,onChange:function(e){setBroodGuess(e.target.value);},disabled:!!s.lifecycle.stage},
               h('option',{value:''},__alloT('stem.butterfly.dsg_choose_your_prediction','Choose your prediction')),
               OUTCOMES.map(function(o){return h('option',{key:o.id,value:o.id},o.label);})),
             h('div',{className:'bf-cycle-actions'},
@@ -6308,20 +6538,21 @@ function buildWorld(T,kit) {
               h('td',null,b?outcome(b.prediction).label:__alloT('stem.butterfly.cyc_not_followed','Not followed')),
               h('td',null,b?outcome(b.result).label:__alloT('stem.butterfly.cyc_not_followed','Not followed'),b?h('span',null,b.prediction===b.result?__alloT('stem.butterfly.cyc_matched_your_prediction','Matched your prediction'):__alloT('stem.butterfly.cyc_differed_from_your_prediction','Differed from your prediction')):null));}))),
         h('p',{className:'bf-help'},__alloT('stem.butterfly.cyc_help_stages_not_timed','Stages are developmental steps, not a timed simulation. This activity shows whether a patch offers what each stage needs; it does not model how many eggs survive, weather, predators, or disease.')),returnToGuide()),
-      h('section',{className:'bf-panel bf-season',ref:function(node){sections.current.season=node;},tabIndex:-1,'aria-label':__alloT('stem.butterfly.a11y_mowing_and_timing_investigation',"Mowing and timing investigation"),'data-bf-season-patch':seasonSite||'','data-bf-season-mowing':mowPlan},
+      h('section',{className:'bf-panel bf-season',hidden:outside('season'),ref:function(node){sections.current.season=node;},tabIndex:-1,'aria-label':__alloT('stem.butterfly.a11y_mowing_and_timing_investigation',"Mowing and timing investigation"),'data-bf-season-patch':seasonSite||'','data-bf-season-mowing':mowPlan},
         h('div',{className:'bf-season-head'},h('div',null,h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.ssn_eyebrow','Time the mowing · Predict → Run → Compare')),h('h3',null,__alloT('stem.butterfly.ssn_heading','Does it matter WHEN the patch is cut?')),
           h('p',{className:'bf-help'},plain(__alloT('stem.butterfly.ssn_intro','A patch can hold the right plants and still lose the generation, if it is cut before a stage gets to use them. Run one patch under different mowing plans and compare.'),__alloT('stem.butterfly.ssn_intro_simple','A patch can have the right plants and still fail if it is mowed too soon. Try one patch with different mowing plans.')))),
           h('span',{className:'bf-season-current'},__alloFill(__alloT('stem.butterfly.ssn_current_plan','Plan: {value1}'),{value1:mowing(mowPlan).short}))),
+        meadowPrompt(),
         h('div',{className:'bf-season-steps'},
-          h('div',null,h('label',{htmlFor:'bf-season-site'},__alloT('stem.butterfly.ssn_step1_choose_examined_patch','1. Choose a patch you have examined')),
-            h('select',{id:'bf-season-site','aria-describedby':'bf-season-site-help',value:seasonSite,onChange:function(e){setSeasonSite(e.target.value);setSeasonFeedback('');}},
+          h('div',null,h('label',{id:'bf-season-site-label',htmlFor:'bf-season-site'},__alloT('stem.butterfly.ssn_step1_choose_examined_patch','1. Choose a patch you have examined')),
+            h('select',{id:'bf-season-site','aria-labelledby':'bf-season-site-label','aria-describedby':'bf-season-site-help',value:seasonSite,onChange:function(e){setSeasonSite(e.target.value);setSeasonFeedback('');}},
               h('option',{value:''},__alloT('stem.butterfly.cyc_choose_a_patch','Choose a patch')),
               habitats(s).filter(function(p){return evidenceRecorded(s,p);}).map(function(p){return h('option',{key:p.id,value:p.id},p.name);})),
-            h('label',{htmlFor:'bf-season-mow'},__alloT('stem.butterfly.ssn_step2_when_mown','2. Choose when it gets mown')),
-            h('select',{id:'bf-season-mow',value:mowPlan,onChange:function(e){setMowPlan(e.target.value);setSeasonFeedback('');}},
+            h('label',{id:'bf-season-mow-label',htmlFor:'bf-season-mow'},__alloT('stem.butterfly.ssn_step2_when_mown','2. Choose when it gets mown')),
+            h('select',{id:'bf-season-mow','aria-labelledby':'bf-season-mow-label',value:mowPlan,onChange:function(e){setMowPlan(e.target.value);setSeasonFeedback('');}},
               MOWINGS.map(function(m){return h('option',{key:m.id,value:m.id},m.label);}))),
-          h('div',null,h('label',{htmlFor:'bf-season-guess'},__alloT('stem.butterfly.ssn_step3_predict','3. Predict what happens to the generation')),
-            h('select',{id:'bf-season-guess',value:seasonGuess,onChange:function(e){setSeasonGuess(e.target.value);}},
+          h('div',null,h('label',{id:'bf-season-guess-label',htmlFor:'bf-season-guess'},__alloT('stem.butterfly.ssn_step3_predict','3. Predict what happens to the generation')),
+            h('select',{id:'bf-season-guess','aria-labelledby':'bf-season-guess-label',value:seasonGuess,onChange:function(e){setSeasonGuess(e.target.value);}},
               h('option',{value:''},__alloT('stem.butterfly.dsg_choose_your_prediction','Choose your prediction')),
               h('option',{value:'complete'},__alloT('stem.butterfly.ssn_opt_runs_whole_cycle','It runs the whole cycle')),
               h('option',{value:'stop'},__alloT('stem.butterfly.ssn_opt_stops_before_adult','It stops before an adult'))),
@@ -6354,7 +6585,7 @@ function buildWorld(T,kit) {
         timingPairs(s).length?h('p',{className:'bf-help','data-bf-timing-pair':'1'},__alloT('stem.butterfly.ssn_timing_pair_note','You have run the same patch under two mowing plans and got two different results. That comparison is what shows timing mattered, not the plants alone.')):null,
         h('p',{className:'bf-help'},__alloT('stem.butterfly.ssn_help_stage_days','Stage days are typical summer timing from Monarch Joint Venture; cool weather slows development, and real mowing dates vary by region. This activity models whether plants are present and still standing — not how many monarchs survive.')),
         h('div',{className:'bf-why bf-real'},h('strong',null,__alloT('stem.butterfly.ssn_real_world_heading','Out in the real world')),h('p',null,plain(__alloT('stem.butterfly.ssn_real_world','Mowers can kill monarch eggs, caterpillars and chrysalises. Monarch Joint Venture advises land managers to avoid mowing habitat while monarchs are present, to mow less often, and not to mow a whole habitat at once.'),__alloT('stem.butterfly.ssn_real_world_simple','Mowers can kill monarch eggs, caterpillars and chrysalises. Experts say: do not mow while monarchs are there, mow less often, and leave some areas unmowed.'))),h('small',null,__alloT('stem.butterfly.ssn_real_world_source','Source: Monarch Joint Venture, mowing and management best practices'))),returnToGuide()),
-      h('div',{className:'bf-bottom'},h('section',{className:'bf-panel bf-life-card'},h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.lc_eyebrow','One species · changing needs')),h('h3',null,__alloT('stem.butterfly.lc_heading','A life beyond the wings')),
+      h('div',{className:'bf-bottom',hidden:outside('facts'),ref:function(node){sections.current.facts=node;},tabIndex:-1},h('section',{className:'bf-panel bf-life-card'},h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.lc_eyebrow','One species · changing needs')),h('h3',null,__alloT('stem.butterfly.lc_heading','A life beyond the wings')),
         h('div',{className:'bf-life-panel'},lifeWheel(h,s.lifecycle.stage,null),
           h('ol',{className:'bf-uses'},STAGES.map(function(st){return h('li',{key:st.id,'data-you':String(st.id==='adult')},bfIcon(h,st.id,42),h('div',null,h('b',null,st.ordinal+' · '+st.name),h('span',null,STAGE_USES[st.id])));}))),
         h('p',{className:'bf-help'},__alloT('stem.butterfly.lc_help_you_play_adult','You play the adult stage. Follow a generation in the investigation above to see which patches can support the other three.')),
@@ -6371,29 +6602,30 @@ function buildWorld(T,kit) {
               h('ul',{className:'bf-evidence'},verdict.evidence.lines.map(function(line,i){return h('li',{key:i,'data-evidence':line.kind},line.text);}))
             ):h('p',{className:'bf-help'},__alloT('stem.butterfly.q_nothing_recorded_yet','You have not recorded anything yet. Examine a patch to begin.'))):null,
           h('div',{role:'status','aria-live':'polite'},answer||(verdict?verdict.verdict+' '+verdict.why:'')))),
-      h('section',{className:'bf-panel bf-notebook',ref:function(node){sections.current.notebook=node;},tabIndex:-1,'aria-label':__alloT('stem.butterfly.a11y_investigation_notebook','Investigation notebook')},
+      h('section',{className:'bf-panel bf-notebook',hidden:outside('notebook'),ref:function(node){sections.current.notebook=node;},tabIndex:-1,'aria-label':__alloT('stem.butterfly.a11y_investigation_notebook','Investigation notebook')},
+        remaining?comparisonTable():null,
         h('div',{className:'bf-notebook-head'},h('div',null,h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.nb_eyebrow','Claim · Evidence · Reasoning')),h('h3',null,__alloT('stem.butterfly.nb_heading','Make the evidence your own')),h('p',{className:'bf-help'},plain(__alloT('stem.butterfly.nb_intro','Your notes save with this lab and appear in the field report. Explain what you think; the lab does not grade your writing.'),__alloT('stem.butterfly.nb_intro_simple','Your notes are saved and go in your field report. Write what you think. The lab does not grade your writing.')))),
           h('span',{className:'bf-notebook-status',role:'status','aria-live':'polite','aria-atomic':true,'data-bf-notebook-ready':String(notebookReady(s))},h('span',{className:'bf-sr'},__alloT('stem.butterfly.nb_status_context','Notebook: ')),notebookReady(s)?__alloT('stem.butterfly.nb_status_conclusion_assembled','Conclusion assembled'):__alloT('stem.butterfly.nb_status_work_in_progress','Work in progress'))),
         h('div',{className:'bf-notebook-grid'},h('div',null,
-          h('label',{htmlFor:'bf-notebook-claim'},__alloT('stem.butterfly.nb_step1_choose_claim','1. Choose a claim to investigate')),
-          h('select',{id:'bf-notebook-claim',value:notebook.claim,onChange:function(e){writeNotebook({claim:e.target.value});}},h('option',{value:''},__alloT('stem.butterfly.nb_choose_a_claim','Choose a claim')),CLAIMS.map(function(c){return h('option',{key:c.id,value:c.id},c.label);})),
-          h('label',{htmlFor:'bf-notebook-interpretation'},__alloT('stem.butterfly.nb_step2_records_suggest','2. What do your records suggest?')),
-          h('select',{id:'bf-notebook-interpretation',value:notebook.interpretation,onChange:function(e){writeNotebook({interpretation:e.target.value});}},h('option',{value:''},__alloT('stem.butterfly.nb_choose_interpretation','Choose your interpretation')),INTERPRETATIONS.map(function(item){return h('option',{key:item.id,value:item.id},item.label);})),
+          h('label',{id:'bf-notebook-claim-label',htmlFor:'bf-notebook-claim'},__alloT('stem.butterfly.nb_step1_choose_claim','1. Choose a claim to investigate')),
+          h('select',{id:'bf-notebook-claim','aria-labelledby':'bf-notebook-claim-label',value:notebook.claim,onChange:function(e){writeNotebook({claim:e.target.value});}},h('option',{value:''},__alloT('stem.butterfly.nb_choose_a_claim','Choose a claim')),CLAIMS.map(function(c){return h('option',{key:c.id,value:c.id},c.label);})),
+          h('label',{id:'bf-notebook-interpretation-label',htmlFor:'bf-notebook-interpretation'},__alloT('stem.butterfly.nb_step2_records_suggest','2. What do your records suggest?')),
+          h('select',{id:'bf-notebook-interpretation','aria-labelledby':'bf-notebook-interpretation-label',value:notebook.interpretation,onChange:function(e){writeNotebook({interpretation:e.target.value});}},h('option',{value:''},__alloT('stem.butterfly.nb_choose_interpretation','Choose your interpretation')),INTERPRETATIONS.map(function(item){return h('option',{key:item.id,value:item.id},item.label);})),
           verdict?h('div',{className:'bf-notebook-check'},h('strong',null,verdict.tested?__alloT('stem.butterfly.nb_check_model_evidence_available','Model evidence is available for this claim'):__alloT('stem.butterfly.nb_check_keep_investigating','Keep investigating this claim')),h('p',null,verdict.why)):null,
           h('fieldset',{ref:citationTarget,tabIndex:-1,'aria-describedby':'bf-citation-help bf-citation-count'},h('legend',null,__alloT('stem.butterfly.nb_step3_cite_records','3. Cite records from your investigation')),h('p',{className:'bf-help',id:'bf-citation-help'},__alloT('stem.butterfly.nb_help_cite_records','Select at least two records to compare (up to eight). Only evidence you actually recorded is offered.')),
             h('p',{className:'bf-help',id:'bf-citation-count'},__alloFill(__alloT('stem.butterfly.nb_citation_count','{value1} of 8 citations selected.'),{value1:notebook.evidence.length})+(notebook.evidence.length>=8?' '+(citations.missing.length?__alloT('stem.butterfly.nb_citation_limit_review','Remove unavailable citations or uncheck a citation to choose another.'):__alloT('stem.butterfly.nb_citation_limit_clear','Uncheck a citation to choose another.')):'')),
-            citations.available.length?h('div',{className:'bf-citation-list',tabIndex:0},citations.available.map(function(line){var checked=notebook.evidence.indexOf(line.id)>=0;return h('label',{className:'bf-citation',key:line.id},h('input',{type:'checkbox',checked:checked,disabled:!checked&&notebook.evidence.length>=8,'data-bf-citation':line.id,onChange:function(e){writeNotebook({evidence:e.target.checked?notebook.evidence.concat([line.id]):notebook.evidence.filter(function(id){return id!==line.id;})});}}),h('span',null,h('small',null,line.kind==='patch'?__alloT('stem.butterfly.nb_kind_patch_observation','Patch observation'):line.kind==='brood'?__alloT('stem.butterfly.nb_kind_generation_result','Generation result'):line.kind==='season'?__alloT('stem.butterfly.nb_kind_season_result','Season result'):line.kind==='pollination'?__alloT('stem.butterfly.nb_kind_model_flower_visit','Model flower visit'):__alloT('stem.butterfly.nb_kind_timing_comparison','Timing comparison')),line.text));})):h('p',{className:'bf-help'},__alloT('stem.butterfly.nb_no_records_yet','No records yet. Examine a patch or record a completed flower visit to begin.')),
+            citations.available.length?h('div',{className:'bf-citation-list',tabIndex:0},citations.available.map(function(line){var checked=notebook.evidence.indexOf(line.id)>=0;return h('label',{className:'bf-citation',key:line.id},h('input',{type:'checkbox','aria-labelledby':'bf-evidence-'+line.id,checked:checked,disabled:!checked&&notebook.evidence.length>=8,'data-bf-citation':line.id,onChange:function(e){writeNotebook({evidence:e.target.checked?notebook.evidence.concat([line.id]):notebook.evidence.filter(function(id){return id!==line.id;})});}}),h('span',{id:'bf-evidence-'+line.id},h('small',null,line.kind==='patch'?__alloT('stem.butterfly.nb_kind_patch_observation','Patch observation'):line.kind==='brood'?__alloT('stem.butterfly.nb_kind_generation_result','Generation result'):line.kind==='season'?__alloT('stem.butterfly.nb_kind_season_result','Season result'):line.kind==='pollination'?__alloT('stem.butterfly.nb_kind_model_flower_visit','Model flower visit'):__alloT('stem.butterfly.nb_kind_timing_comparison','Timing comparison')),line.text));})):h('p',{className:'bf-help'},__alloT('stem.butterfly.nb_no_records_yet','No records yet. Examine a patch or record a completed flower visit to begin.')),
             citations.missing.length?h('div',{className:'bf-notebook-review',role:'status'},citations.missing.length===1?__alloT('stem.butterfly.nb_missing_citations_one','1 cited record no longer describes the current planting. Earlier results remain in your field report; choose current records for this explanation.'):__alloFill(__alloT('stem.butterfly.nb_missing_citations_other','{value1} cited records no longer describe the current planting. Earlier results remain in your field report; choose current records for this explanation.'),{value1:citations.missing.length}),button(__alloT('stem.butterfly.nb_remove_unavailable_citations','Remove unavailable citations'),function(){citationFocus.current=true;writeNotebook({evidence:citations.selected.map(function(line){return line.id;})});})):null)),
-          h('div',null,h('label',{htmlFor:'bf-notebook-reasoning'},__alloT('stem.butterfly.nb_step4_connect_evidence','4. How does the evidence connect to your claim?')),
+          h('div',null,h('label',{id:'bf-notebook-reasoning-label',htmlFor:'bf-notebook-reasoning'},__alloT('stem.butterfly.nb_step4_connect_evidence','4. How does the evidence connect to your claim?')),
             h('p',{className:'bf-help',id:'bf-notebook-writing-help'},__alloT('stem.butterfly.nb_writing_frame','Try: “When I compared … with …, I noticed … . This supports / challenges my claim because … .”')),
-            h('textarea',{id:'bf-notebook-reasoning',rows:7,maxLength:1600,value:notebook.reasoning,'aria-describedby':'bf-notebook-writing-help bf-notebook-reasoning-count',onChange:function(e){writeNotebook({reasoning:e.target.value});}}),
+            h('textarea',{id:'bf-notebook-reasoning','aria-labelledby':'bf-notebook-reasoning-label',rows:7,maxLength:1600,value:notebook.reasoning,'aria-describedby':'bf-notebook-writing-help bf-notebook-reasoning-count',onChange:function(e){writeNotebook({reasoning:e.target.value});}}),
             h('p',{className:'bf-writing-count',id:'bf-notebook-reasoning-count'},__alloFill(__alloT('stem.butterfly.nb_count_reasoning','{value1} / 1600 characters'),{value1:notebook.reasoning.length})),
-            h('label',{htmlFor:'bf-notebook-question'},__alloT('stem.butterfly.nb_step5_next_question','5. What would you investigate next? (optional)')),
-            h('textarea',{id:'bf-notebook-question','aria-describedby':'bf-notebook-question-count',rows:3,maxLength:600,value:notebook.question,onChange:function(e){writeNotebook({question:e.target.value});}}),
+            h('label',{id:'bf-notebook-question-label',htmlFor:'bf-notebook-question'},__alloT('stem.butterfly.nb_step5_next_question','5. What would you investigate next? (optional)')),
+            h('textarea',{id:'bf-notebook-question','aria-labelledby':'bf-notebook-question-label','aria-describedby':'bf-notebook-question-count',rows:3,maxLength:600,value:notebook.question,onChange:function(e){writeNotebook({question:e.target.value});}}),
             h('p',{className:'bf-writing-count',id:'bf-notebook-question-count'},__alloFill(__alloT('stem.butterfly.nb_count_question','{value1} / 600 characters'),{value1:notebook.question.length})),
             h('p',{className:'bf-help'},__alloT('stem.butterfly.nb_help_completed_notebook','A completed notebook means you have assembled an explanation, not that the model has proved your idea. Include what your comparison can and cannot show.')),
             button(__alloT('stem.butterfly.nb_review_field_report','Review my field report'),function(){jumpTo('report');},{className:'bf-primary'}))),returnToGuide()),
-      h('section',{className:'bf-panel bf-cases',ref:function(node){sections.current.cases=node;},tabIndex:-1,'aria-labelledby':'bf-cases-title','data-bf-cases-checked':String(practice.checked)},
+      h('section',{className:'bf-panel bf-cases',hidden:outside('cases'),ref:function(node){sections.current.cases=node;},tabIndex:-1,'aria-labelledby':'bf-cases-title','data-bf-cases-checked':String(practice.checked)},
         h('div',{className:'bf-cases-head'},h('div',null,h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.cs_eyebrow','Apply it · Six new places')),h('h3',{id:'bf-cases-title'},__alloT('stem.butterfly.cs_heading','Where would the generation stop?')),
           h('p',{className:'bf-help'},plain(__alloT('stem.butterfly.cs_intro','Each card names what grows in a place you have not visited and when it is mown. Work out what each stage would find there, predict where a monarch generation stops and why, then check with the lab’s model. These are practice cases, not evidence about this meadow.'),__alloT('stem.butterfly.cs_intro_simple','Each card is a new place. Read what grows there and when it is mowed. Guess where the monarch life cycle stops and why, then check. These are for practice, not evidence about this meadow.')))),
           h('span',{className:'bf-cases-score'},__alloFill(__alloT('stem.butterfly.cs_score','{value1} of {value2} checked · {value3} matched'),{value1:practice.checked,value2:practice.total,value3:practice.matched}))),
@@ -6427,7 +6659,7 @@ function buildWorld(T,kit) {
             h('dd',null,g.definition),
             h('dd',{className:'bf-gloss-here'},g.here));
         }))),
-      h('section',{className:'bf-panel bf-report',ref:function(node){sections.current.report=node;},tabIndex:-1,'aria-label':__alloT('stem.butterfly.a11y_field_report',"Field report"),'data-bf-report-copied':copyPending?'pending':copyState||''},
+      h('section',{className:'bf-panel bf-report',hidden:outside('report'),ref:function(node){sections.current.report=node;},tabIndex:-1,'aria-label':__alloT('stem.butterfly.a11y_field_report',"Field report"),'data-bf-report-copied':copyPending?'pending':copyState||''},
         h('div',{className:'bf-report-head'},h('div',null,h('div',{className:'bf-eyebrow'},__alloT('stem.butterfly.rpt_eyebrow','Take your evidence with you')),h('h3',null,__alloT('stem.butterfly.rpt_heading','Field report')),
           h('p',{className:'bf-help'},reportEmpty?__alloT('stem.butterfly.rpt_help_empty','Your observations, experiments, and notebook writing collect here as text you can copy.'):__alloT('stem.butterfly.rpt_help_filled','Your recorded results and learner notes, together as plain text. Your interpretation is labeled separately from the model evidence.'))),
           h('div',{className:'bf-report-actions'},
@@ -6436,6 +6668,10 @@ function buildWorld(T,kit) {
         reportEmpty?null:h('pre',{'data-bf-report':'1',tabIndex:0,'aria-label':__alloT('stem.butterfly.a11y_field_report_text',"Field report text")},reportText),
         manualCopy?h('textarea',{readOnly:true,value:reportText,rows:10,'aria-label':__alloT('stem.butterfly.a11y_field_report_text_to_copy_manually',"Field report text to copy manually"),
           onFocus:function(e){e.target.select();},onCopy:manualReportCopied}):null,returnToGuide()),
+      !fullBook?h('div',{className:'bf-footer-steps'},
+        activity!=='explore'?button(__alloT('stem.butterfly.ux_return','Back to meadow'),function(){jumpTo('explore');}):button(__alloT('stem.butterfly.ux_facts','Facts and claims'),function(){jumpTo('facts');}),
+        activity!=='guide'?button(__alloT('stem.butterfly.ux_choose','Choose an activity'),function(){jumpTo('guide');}):null,
+        journey.next&&journey.next.id!==activity?button(__alloFill(__alloT('stem.butterfly.top_guide_continue','Continue: {value1}'),{value1:journey.next.name}),function(){jumpTo(journey.next.id);},{className:'bf-primary'}):null):null,
       h('details',{className:'bf-sources'},h('summary',null,__alloT('stem.butterfly.src_summary','Science notes & sources')),h('p',null,__alloT('stem.butterfly.src_note_diverse_model_scope','The learner and life-cycle investigation follow the monarch (Danaus plexippus). Adult meadow visitors also include eastern tiger swallowtail, painted lady, and introduced cabbage white. Nectar use does not imply a shared caterpillar host plant; cabbage whites visit milkweed here, while the other visitors can use both flower patches. This summer scene represents a Mid-Atlantic habitat investigation. Plants and wing patterns are illustrative and enlarged. Guided routes, flight speed, distances, and energy are teaching choices, not field measurements. The generation you follow is a teaching model of one outcome, not a population simulation: it turns on whether milkweed is present, and it deliberately leaves out weather, predators, parasites, disease, how many eggs are laid, and how many survive — all of which matter in a real meadow, where most eggs do not reach adulthood even on good milkweed. Real development also takes weeks and depends on temperature; the stages here advance when you choose, in a fixed order. Other butterfly species can have different host plants.')),
         h('p',null,__alloT('stem.butterfly.src_note_experiments','In these experiments you place model eggs on any examined patch to test what happens; real female monarchs choose milkweed. An egg does not feed, so a patch without host leaves first blocks the feeding caterpillar stage. The mowing experiment keeps the chrysalis inside the patch and assumes cutting removes its support. Real caterpillars often leave their milkweed plant to find a secure place to pupate.')),h('ul',null,
         h('li',null,h('a',{href:'https://www.monarchwatch.org/milkweed/',target:'_blank',rel:'noopener noreferrer'},__alloT('stem.butterfly.src_link_monarch_watch_pollen','Monarch Watch · Milkweed pollen packets and transfer'))),

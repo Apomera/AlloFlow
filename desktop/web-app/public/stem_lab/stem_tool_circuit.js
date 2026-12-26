@@ -9619,7 +9619,7 @@ function CircuitActiveLessonLab(props) {
       rect(-211,-222,422,4,'#d04e5f',2),rect(-211,215,422,4,'#2e77b4',2),
       mark(-220,-196,'+','plus','#b52b40'),mark(-220,206,'−','minus','#175c9e'),
       Array.from({length:14},(_,i)=>mark((i-6.5)*30,5,i+1,i)),
-      [...'ABCDEFGHIJ'].map((s,i)=>mark(-220,(i<5?i-5:i-4)*30+5,s)),
+      [...'ABCDEFGHIJ'].map((s,i)=>mark(-220,(i<5?i-5:i-4)*30+5,s,s)),
       !mini&&CF_HOLES.filter(v=>v.name.startsWith('A')||v.name.startsWith('F')||v.name==='+1'||v.name==='-1').map(v=>{
         const rail=v.name[0]==='+'||v.name[0]==='-',hot=highlight===p.id+':'+v.strip||lit?.has(p.id+':'+v.strip);
         return rect(v.x-12,v.y-12,rail?414:24,rail?24:144,hot?'#61debc':peek?'#eac06e':'#d4dfe6',8,v.name);
@@ -16017,23 +16017,27 @@ function CircuitActiveLessonLab(props) {
     return h('svg',{width:size,height:size,viewBox:'0 0 24 24','aria-hidden':true,focusable:false,fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},
       h('path',{d:CF_ICONS[name]}));
   }
+  // A decorative idea bulb, kept outside the drawing, export and hit-test layers.
   function cfWelcome(h,uid){
-    // A few open traces are an invitation, never a template or drop target.
-    const wire=(d,color)=>h('path',{d,stroke:color,strokeWidth:4,fill:'none',strokeLinecap:'round',strokeLinejoin:'round'});
-    const dot=(x,y,fill)=>h('circle',{cx:x,cy:y,r:7,stroke:fill,strokeWidth:3,fill:'#0e293b'});
-    return h('g',{pointerEvents:'none',textAnchor:'middle'},
-      h('defs',null,h('radialGradient',{id:uid+'halo'},h('stop',{offset:0,stopColor:'#2b9490',stopOpacity:.38}),h('stop',{offset:1,stopColor:'#2b9490',stopOpacity:0}))),
-      h('ellipse',{cx:500,cy:255,rx:350,ry:190,fill:'url(#'+uid+'halo)'}),
-      h('g',{opacity:.88},
-        wire('M434 245h-34l-26 -26h-53','#53d8bc'),dot(321,219,'#53d8bc'),
-        wire('M434 263h-61l-18 18h-79','#4389a5'),dot(276,281,'#4389a5'),
-        wire('M566 245h61l24 -24h66','#4389a5'),dot(717,221,'#4389a5'),
-        wire('M566 263h38l22 22h48','#ffbb6e'),dot(674,285,'#ffbb6e')),
-      h('circle',{cx:500,cy:254,r:63,fill:'#0d2c3b',stroke:'#326177',strokeWidth:2}),
-      h('circle',{cx:500,cy:254,r:53,fill:'#154550',stroke:'#64e2cb',strokeWidth:2}),
-      h('path',{d:'M511 215L473 260H497L489 292L527 247H502Z',stroke:'#ffecc1',strokeWidth:2,strokeLinejoin:'round',fill:'#ffbf65'}),
-      h('text',{className:'cf-welcome-title',x:500,y:367,fill:'#f3faff',fontSize:34,fontWeight:720,letterSpacing:-1},'What will you build?'),
-      h('text',{className:'cf-welcome-sub',x:500,y:404,fill:'#b6d6e7',fontSize:20},'Tap anywhere to add a part, drag one in or draw a wire.'));
+    const paint=id=>'url(#'+uid+id+')';
+    const trace=(d,stroke)=>h('path',{d,stroke,strokeWidth:2.4,fill:'none',strokeLinecap:'round',strokeLinejoin:'round'});
+    const spark=(x,y,size)=>h('path',{transform:'translate('+x+' '+y+') scale('+size+')',d:'M0 -10Q1 -1 9 0Q1 1 0 10Q-1 1 -9 0Q-1 -1 0 -10',fill:'#90f6df'});
+    return h('svg',{viewBox:'0 0 380 156',focusable:false,'aria-hidden':true},
+      h('defs',null,
+        h('radialGradient',{id:uid+'idea'},h('stop',{stopColor:'#ffba52',stopOpacity:.46}),h('stop',{offset:1,stopColor:'#ffad35',stopOpacity:0})),
+        h('linearGradient',{id:uid+'glass',x2:'.35',y2:'1'},h('stop',{stopColor:'#fff3b6'}),h('stop',{offset:'.58',stopColor:'#ffc253'}),h('stop',{offset:1,stopColor:'#f48a34'}))),
+      h('ellipse',{cx:190,cy:73,rx:145,ry:77,fill:paint('idea')}),
+      h('g',{opacity:.86},
+        trace('M12 83h44l18 -18h33l19 19h12M59 114h34l14 -14h27','#52c4bc'),
+        trace('M242 84h30l19 -19h27l15 15h35M251 102h40l14 14h27','#52c4bc'),
+        spark(93,39,.83),spark(286,35,1),spark(137,122,.57),spark(265,91,.47)),
+      trace('M190 6v11M153 15l6 10M126 39l11 6M227 15l-6 10M254 39l-11 6','#ffdf87'),
+      h('path',{d:'M171 110C171 96 149 90 149 68a41 41 0 0 1 82 0c0 22-22 28-22 42Z',fill:paint('glass'),stroke:'#ffefb6',strokeWidth:3}),
+      trace('M161 62q4 -17 22 -22','#fffce6'),
+      h('path',{d:'M182 111l-7 -40 10 8 5 -9 5 9 10 -8 -7 40',fill:'none',stroke:'#92451b',strokeWidth:3,strokeLinecap:'round',strokeLinejoin:'round'}),
+      h('path',{d:'M179 135h22a11 11 0 0 1-22 0Z',fill:'#65d9c5'}),
+      h('rect',{x:169,y:109,width:42,height:27,rx:8,fill:'#124255',stroke:'#bbf4ee',strokeWidth:2.5}),
+      trace('M174 119l32 -3M174 128l32 -3','#9fece0'));
   }
   function CircuitGapEditor({React,board,wire,anchor,steady,schematic,openGap}){
     const h=React.createElement,id='break'+React.useId().replace(/[^a-zA-Z0-9]/g,'');
@@ -22154,8 +22158,9 @@ function CircuitActiveLessonLab(props) {
         junction&&!ui.wire&&ui.probe==null&&h('rect',{x:-12,y:13,width:24,height:12,rx:4,fill:'#41677e',stroke:'#98b6cb',style:{cursor:'move'},onPointerDown:e=>start(e,'part',junction)}),
         h('circle',{r:junction?14:narrow?22:19,fill:'transparent'}),
         ui.hotPin===k&&h('circle',{r:17,fill:'#fcd27e33',stroke:'#ffe18b',strokeWidth:2}),
+      (active||ui.hotPin===k)&&h('path',{d:'M-20 0h5M15 0h5M0 -20v5M0 15v5',fill:'none',stroke:'#fff0af',strokeWidth:3,strokeLinecap:'round',pointerEvents:'none'}),
         h('circle',{r:active?12:9,fill:junction?.loose&&looseLead(k)?'#ffd282':connected?'#74ebd2':'#112535',stroke:active||marks?.pins.has(k)||traced&&traced===result.nets[k]?'#ffcb5f':ui.layer==='Nodes'?netColor(k):'#d1edf6',strokeWidth:3}),
-        h('circle',{r:3,fill:connected?'#0a2631':'#a6c6cf'}),
+      connected?h('path',{d:'M-4 0l3 3 5 -6',fill:'none',stroke:'#092b31',strokeWidth:2.5,strokeLinecap:'round',strokeLinejoin:'round'}):h('circle',{r:3,fill:'#a6c6cf'}),
         caption&&h('g',{className:'cf-caption','data-node-label':junction.id,pointerEvents:'none',transform:'translate('+(caption.x-v.x)+' '+(caption.y-v.y)+')'+(turned?' rotate(-90)':'')+' scale('+caption.scale+')'},
           h('rect',{x:-caption.w,y:-11,width:caption.w*2,height:22,rx:6,fill:'#0a2638',stroke:'#487f8b'}),
           h('text',{y:5,textAnchor:'middle',fontSize:15,fontWeight:700,fill:'#9bf6d9'},caption.text)));
@@ -23297,7 +23302,6 @@ function CircuitActiveLessonLab(props) {
       onPointerUp:e=>{touchEnd(e);finish(e);},onPointerCancel:abortGesture,onLostPointerCapture:abortGesture},
       h('defs',null,h('pattern',{id:uid+'dot',patternUnits:'userSpaceOnUse',width:ui.snap?pitch*2:20,height:ui.snap?pitch*2:20},h('circle',{cx:ui.snap?pitch:10,cy:ui.snap?pitch:10,r:ui.snap&&pitch===5?.95:1.35,fill:'#577a90',opacity:.56}))),
       h('rect',{width:1000,height:600,fill:'url(#'+uid+'dot)'}),
-      !parts.length&&!targeted&&!ui.quick&&h('g',{transform:turned?'rotate(-90 500 300)':undefined},cfWelcome(h,uid)),
       h('g',{id:uid+'drawing'},
       parts.filter(p=>p.type==='breadboard').map(p=>h('g',{key:p.id,'data-part':p.id,style:{cursor:'grab'},onPointerDown:e=>start(e,'part',p)},
         cfBreadboard(h,p,sockets[nearHole||ui.hoverPin||ui.firstHole||ui.wire?.from],selected(p),ui.peek||ui.schematic,false,marks?.strips,turned))),
@@ -23364,16 +23368,17 @@ function CircuitActiveLessonLab(props) {
       button(cfIcon(h,'pencil',16),pencil,{'aria-pressed':!!((ui.arm||ui.wire)&&usingPencil),'aria-label':'Draw freehand',
         title:usingPencil&&(ui.arm||ui.wire)?'Use straight segments · Shift + W':'Draw freehand · Shift + W',className:'cf-pencil'}));
     const stripButton=Object.keys(sockets).length>0&&button('Show strips',()=>preference({peek:!ui.peek}),{'aria-pressed':!!ui.peek});
-    const displayOptions=h('div',{className:'cf-views'+(ui.layers?' cf-shown':'')},
-        button(cfIcon(h,'search'),()=>openFinder('find'),{'aria-label':'Find on board','aria-haspopup':'dialog',title:'Search parts, wires, terminals and sockets · /',className:'cf-find-tool'}),
-        button(h(React.Fragment,null,cfIcon(h,'layers'),h('span',null,'Pick')),pickPosition,
-          {'aria-label':'Choose at point','aria-pressed':!!ui.pick,disabled:!!ui.paste,className:'cf-pick-tool',title:'Choose a part, wire or terminal under other items · U'}),
+    const displayOptions=h('div',{className:'cf-views'+(ui.layers?' cf-shown':''),id:uid+'views'},
         dropdown('Visualization',ui.layer,['Current','Electrons','Voltage','Power','Nodes','Off'].map(x=>[x,x]),layer=>{preference({layer});patch({notice:''});}),
         button('Schematic',()=>{preference({schematic:!ui.schematic});patch({solid:false,notice:''});},{'aria-pressed':!!ui.schematic}),
-        button(h(React.Fragment,null,cfIcon(h,'cube',15),'3D'),()=>{if(ui.schematic)preference({schematic:false});patch({solid:!ui.solid,quick:null,notice:'',layers:false});},{'aria-pressed':!!ui.solid,'aria-label':'3D',title:'Build in three dimensions'}),
-        button('Aa',()=>preference({hideLabels:!ui.hideLabels}),{'aria-pressed':!ui.hideLabels,'aria-label':'Show part labels',title:'Show part labels'}),
-        button(h(React.Fragment,null,cfIcon(h,'snap',14),h('span',null,'Snap')),()=>preference({snap:!ui.snap}),{'aria-label':'Snap','aria-pressed':ui.snap,title:'Snap to '+(ui.spacing||10)+'-unit grid'}),
-        ui.snap&&dropdown('Grid spacing',String(ui.spacing||10),[['5','5 units'],['10','10 units'],['20','20 units']],v=>preference({spacing:Number(v)})));
+        button(h(React.Fragment,null,cfIcon(h,'cube',15),'3D'),()=>{if(ui.schematic)preference({schematic:false});patch({solid:!ui.solid,quick:null,notice:''});},{'aria-pressed':!!ui.solid,'aria-label':'3D',title:'Build in three dimensions'}),
+      h('div',{className:'cf-settings'},
+          button(h(React.Fragment,null,cfIcon(h,'search'),'Find'),()=>openFinder('find'),{'aria-label':'Find on board','aria-haspopup':'dialog',title:'Search parts, wires, terminals and sockets · /',className:'cf-find-tool'}),
+          button(h(React.Fragment,null,cfIcon(h,'layers'),h('span',null,'Choose at point')),pickPosition,
+            {'aria-label':'Choose at point','aria-pressed':!!ui.pick,disabled:!!ui.paste,className:'cf-pick-tool',title:'Choose a part, wire or terminal under other items · U'}),
+          button('Show part labels',()=>preference({hideLabels:!ui.hideLabels}),{'aria-pressed':!ui.hideLabels,'aria-label':'Show part labels',title:'Show part labels'}),
+          button(h(React.Fragment,null,cfIcon(h,'snap',14),h('span',null,'Snap')),()=>preference({snap:!ui.snap}),{'aria-label':'Snap','aria-pressed':ui.snap,title:'Snap to '+(ui.spacing||10)+'-unit grid'}),
+          ui.snap&&dropdown('Grid spacing',String(ui.spacing||10),[['5','5 units'],['10','10 units'],['20','20 units']],v=>preference({spacing:Number(v)}))));
     const mapButton=ui.zoom>1&&button(cfIcon(h,'map',16),()=>patch({map:!ui.map}),{'aria-label':'Board map','aria-pressed':!!ui.map,title:'Pan with the board map · M',className:'cf-map-tool'});
     const zoomBox=h('div',{className:'cf-zoom'},
         ui.zoom>1&&button(cfIcon(h,'pan',16),panTool,{'aria-label':'Pan view','aria-pressed':!!hand,title:'Pan once over any part · H'}),
@@ -23383,7 +23388,7 @@ function CircuitActiveLessonLab(props) {
     const header=h('header',null,
       h('div',{className:'cf-brand'},h('div',null,cfIcon(h,'bench',23)),h('h2',null,'Circuit Builder')),historyBox,labNav,screenButton);
     const bar=h('div',{className:'cf-row cf-bar'},wireButton,stripButton,
-      button('View',()=>patch({layers:!ui.layers}),{'aria-expanded':!!ui.layers,className:'cf-view-toggle'}),displayOptions,mapButton,zoomBox);
+      button('View',()=>patch({layers:!ui.layers}),{'aria-expanded':!!ui.layers,'aria-controls':uid+'views',className:'cf-view-toggle'}),displayOptions,mapButton,zoomBox);
     const status=h('div',{className:'cf-state'+(broken?' cf-warn':result.flow?' cf-active':''),role:'status','aria-live':trial.playing?'off':'polite'},h('i',null),viewName);
     const meterDisplay=!focusedReading&&(ui.probes.some(Boolean)||ui.probe!=null||!part&&!line&&!targeted&&!chosen.length);
     const stepHere=probePath?.steps[pathStep];
@@ -23433,6 +23438,12 @@ function CircuitActiveLessonLab(props) {
       h('div',null,h('small',null,hovering?'Preview · tap to keep':seenProbes.filter(Boolean).length===2&&meter==null?'No common reference':!seenProbes.some(Boolean)?'Choose two points':'Red minus black')));
     const probeLabel=(k,i)=>h('div',{className:'cf-probe-name',key:i},h('i',null,i?'−':'+'),h('span',null,labels[k]||'Unplaced'));
     const freshBoard=!parts.length&&!targeted&&!ui.drawer&&ui.probe==null&&!goal;
+    // Start the regular placement preview. The learner chooses where to put
+    // the bulb and can still cancel without creating an edit or a wire.
+    const welcome=freshBoard&&!wires.length&&!kit&&!ui.quick&&!ui.pick&&!ui.multi&&!ui.solid&&!hand&&!panel&&!ui.box&&
+      h('div',{className:'cf-start'},cfWelcome(h,uid),
+        button(__alloT('stem.circuit.start_with_a_bulb','Start with a bulb'),()=>aim({placing:'bulb',angle:0,variant:'bulb',template:null})),
+        h('span',null,'Or tap the grid to choose a part.'));
     const dock=freshBoard&&!ui.blankTools&&kit?h('div',{className:'cf-dock cf-kit-dock',role:'region','aria-label':__alloT('stem.circuit.free_bench_controls_aria', 'Bench controls')},
       h('div',{className:'cf-dock-title'},cfIcon(h,'bench',20),h('h3',null,'Your parts')),
       h('p',null,'The set remembers the original settings. Use any pieces, add more from the full tray or start with a wire.'),
@@ -23654,7 +23665,7 @@ function CircuitActiveLessonLab(props) {
             atEnd(el.scrollLeft>0&&el.clientWidth+el.scrollLeft>=el.scrollWidth-3);
           }},shelf,
             button(h(React.Fragment,null,cfIcon(h,'bench',26),h('span',null,'Examples')),e=>drawer('ideas',e),{className:'cf-ideas','aria-label':'Browse examples'}))),
-        h('div',{className:'cf-main'},!studio&&bar,h('div',{className:'cf-surface','data-pan':hand||undefined,'data-pick':!!ui.pick||undefined},solid||canvas,ui.solid&&layerMark(),ui.solid&&leadLabels(),locate,overview,palette),previewStrip,!studio&&guide,!studio&&ui.drawer&&(!timeBar||canEditTime&&ui.timeEdit)&&!previewing&&!testPreview&&!wireTrial&&(!beside||part||line||targeted||tracing&&ui.probes.some(Boolean))&&dock),
+        h('div',{className:'cf-main'},!studio&&bar,h('div',{className:'cf-surface','data-pan':hand||undefined,'data-pick':!!ui.pick||undefined},solid||canvas,welcome,ui.solid&&layerMark(),ui.solid&&leadLabels(),locate,overview,palette),previewStrip,!studio&&guide,!studio&&ui.drawer&&(!timeBar||canEditTime&&ui.timeEdit)&&!previewing&&!testPreview&&!wireTrial&&(!beside||part||line||targeted||tracing&&ui.probes.some(Boolean))&&dock),
         !ui.drawer&&dock,(!studio||ui.drawer||panel==='controls')&&divider,
         modal&&h('div',{className:'cf-shield','aria-hidden':true,onPointerDown:e=>{e.preventDefault();dismiss();}}),
         ui.drawer&&h('aside',{ref:focusTools,key:String(ui.drawer),role:modal?'dialog':'complementary','aria-modal':modal||undefined,'aria-label':__alloT('stem.circuit.free_lab_tools_aria', 'Lab tools')},
@@ -23711,13 +23722,6 @@ function CircuitActiveLessonLab(props) {
   }
   @container cf-space (min-width:851px){
     .cf-studio .cf-lab .cf-bar{container-name:cf-strip;container-type:inline-size}
-  }
-  @container cf-strip (min-width:585px) and (max-width:660px){
-    .cf-studio .cf-lab .cf-bar .cf-view-toggle{display:none}
-    .cf-studio .cf-lab .cf-bar .cf-views{display:contents}
-    .cf-studio .cf-lab .cf-bar button,.cf-studio .cf-lab .cf-bar select{font-size:12px;padding-inline:5px;flex:0 0 auto}
-    .cf-studio .cf-lab .cf-bar select{padding-right:18px}
-    .cf-studio .cf-lab .cf-bar button[aria-label=Snap] span{display:none}
   }
   @container cf-space (min-width:916px) and (max-width:980px){
     .cf-studio .cf-lab:not(.cf-wide) nav .cf-nav svg{display:none}
@@ -23821,12 +23825,25 @@ function CircuitActiveLessonLab(props) {
   .cf-tray-header{justify-content:space-between}.cf-tray-header strong{font-size:16px;color:var(--cf-ink)}.cf-tray-header span{font-size:12px;color:var(--cf-muted)}
   .cf-lab .cf-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-content:start;padding:0 9px 11px}
   .cf-lab .cf-shelf button{display:grid;place-items:center;gap:2px;padding:6px 1px;touch-action:none;font-size:12px;background:linear-gradient(#1a3549,#132c40);border-color:#29495d;border-radius:10px;cursor:grab}
-  .cf-lab .cf-shelf button[aria-pressed=true]{border-color:var(--cf-mint);background:#14434a}.cf-lab .cf-shelf button:hover{background:#214459;border-color:#5c9aab}
+  .cf-lab .cf-shelf button[aria-pressed=true]{border-color:var(--cf-mint);background:#14434a;box-shadow:inset 0 -3px var(--cf-mint);text-decoration:underline;text-underline-offset:3px}.cf-lab .cf-shelf button:hover{background:#214459;border-color:#5c9aab}
   .cf-shelf svg{width:64px;height:41px;filter:drop-shadow(0 3px 3px #010b1259);pointer-events:none}.cf-shelf span{pointer-events:none}
-  .cf-lab .cf-bar .cf-view-toggle{display:none}.cf-views{display:contents}
+  .cf-views,.cf-settings{display:contents}
+  .cf-lab .cf-bar .cf-settings{display:none}
+  .cf-lab .cf-bar .cf-shown .cf-settings{display:flex;order:2;width:100%;flex-wrap:wrap;gap:6px;padding-top:6px;border-top:1px solid var(--cf-edge)}
+  .cf-lab .cf-bar .cf-shown .cf-settings button[aria-label=Snap] span{display:inline}
+  .cf-lab .cf-bar .cf-view-toggle::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin-inline:3px}
+  .cf-lab .cf-bar .cf-view-toggle[aria-expanded=true]{background:#164549;color:#acffe9;border-color:#51c6aa}
+  .cf-lab .cf-bar .cf-view-toggle[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
   .cf-lab .cf-bar{padding:8px 11px;gap:6px;border-bottom:1px solid var(--cf-edge);background:#0f2233}
-  .cf-lab .cf-bar button,.cf-lab .cf-bar select{min-height:33px}.cf-lab .cf-bar .cf-zoom button{min-height:27px}.cf-zoom{margin-left:auto}
+  .cf-lab .cf-bar button,.cf-lab .cf-bar select{min-height:38px}.cf-lab .cf-bar .cf-zoom button{min-height:32px;min-width:32px}.cf-zoom{margin-left:auto}
   .cf-lab .cf-bar .cf-wire-tool{background:#4a3925;border-color:#96673b;color:#ffdb98}.cf-lab .cf-bar .cf-wire-tool[aria-pressed=true]{background:#ffc671;border-color:#ffe6ba;color:#37210b}
+  .cf-start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;pointer-events:none;text-align:center;padding:6px;user-select:none;background:radial-gradient(ellipse at center,#134254a8,transparent 70%)}
+  .cf-start svg{min-height:0;width:min(85%,400px);height:43%;max-height:175px}
+  .cf-lab .cf-start button{flex-shrink:0;min-height:46px;max-width:100%;padding:9px 20px;background:#85eed4;color:#082433;border-color:#b2ffed;box-shadow:0 4px 12px #0004;font-size:16px;font-weight:700;white-space:normal;pointer-events:auto}
+  .cf-lab .cf-start button:hover{background:#b1f8e4;color:#082433}
+  .cf-lab .cf-start button:focus-visible{outline-offset:3px}
+  .cf-start span{color:#d2e9f7;font-size:14px;line-height:1.4}
+  @media print{.cf-start{display:none}}
   .cf-surface{position:relative;isolation:isolate;background:radial-gradient(ellipse at 46% 35%,#102f42,#081929 89%);display:grid;align-items:center;border-bottom:1px solid var(--cf-edge);box-shadow:inset 0 5px 24px #01091466}
   .cf-board{display:block;width:100%;max-height:67vh;height:auto;touch-action:none;user-select:none;cursor:crosshair;outline:none}
   .cf-lab.cf-wide .cf-board{max-height:calc(100dvh - 170px)}.cf-lab .cf-board:focus-visible{outline:2px solid #8be1d0;outline-offset:-3px}
@@ -24041,7 +24058,7 @@ function CircuitActiveLessonLab(props) {
   .cf-files input[type=checkbox]{width:24px;height:24px;min-height:24px;flex-shrink:0;accent-color:#75e6c5;vertical-align:middle}
   .cf-files input[type=file]{display:block;width:100%;margin:8px 0;line-height:2}
   .cf-project-preview svg,.cf-lab .cf-learning svg{display:block;width:100%;height:auto;border:1px solid #375567;border-radius:10px}
-  .cf-list{border-top:1px solid #2a4659;padding:10px 16px;color:#b7d0de}.cf-list summary{cursor:pointer;font-weight:600}.cf-list p{margin:9px 0}
+  .cf-list{border-top:1px solid #2a4659;padding:0 16px;color:#b7d0de}.cf-list summary{cursor:pointer;min-height:44px;padding-block:11px;font-weight:600}.cf-list p{margin:9px 0}
   @keyframes cf-charge{to{stroke-dashoffset:-24}}@media(prefers-reduced-motion:no-preference){.cf-flow{animation:cf-charge 1s linear infinite}}
   @container(max-width:950px){
     .cf-lab header{padding:8px 10px;gap:8px}.cf-lab .cf-brand h2{font-size:18px}.cf-lab .cf-nav{padding:5px 7px;font-size:12px}
@@ -24066,15 +24083,17 @@ function CircuitActiveLessonLab(props) {
     .cf-quick{max-height:min(385px,60vh);overflow:auto}
   }
   @container(max-width:660px){
-    .cf-lab .cf-bar .cf-view-toggle{display:inline-flex}.cf-lab .cf-views{display:none}
-    .cf-lab .cf-views.cf-shown{display:flex;order:2;width:100%;flex-wrap:wrap;gap:5px;padding-top:4px}
+    .cf-lab .cf-bar .cf-views{display:none}
+    .cf-lab .cf-bar .cf-views.cf-shown{display:flex;order:2;width:100%;flex-wrap:wrap;gap:5px;padding-top:4px}
+    .cf-lab .cf-bar .cf-shown .cf-settings{display:contents}
     .cf-lab .cf-views.cf-shown select{flex:1}.cf-lab .cf-bar button[aria-label=Snap] span{display:inline}
     .cf-lab .cf-bar button{flex:1 0 auto}
     .cf-lab .cf-bar .cf-wire-tool{min-width:0}
     .cf-lab .cf-zoom button{min-width:25px}
     .cf-lab .cf-bar .cf-zoom button{padding:3px}
-    .cf-lab .cf-surface .cf-welcome-sub{display:none}
-    .cf-lab .cf-surface .cf-welcome-title{font-size:42px}
+    .cf-start{gap:6px}
+    .cf-start span{font-size:13px}
+    .cf-lab .cf-start button{font-size:15px;min-height:44px}
   }
   @container(max-width:560px){
     .cf-lab header{padding:7px;gap:6px}.cf-lab .cf-brand{gap:6px}.cf-lab .cf-brand h2{font-size:17px}.cf-brand>div{width:30px;height:30px}
@@ -24494,7 +24513,12 @@ function CircuitActiveLessonLab(props) {
     .cf-lab .cf-bar .cf-wire-tool svg,.cf-lab .cf-brand>div{display:none}.cf-lab nav .cf-nav{flex:1 1 auto;font-size:11px;line-height:1.2}
     .cf-lab .cf-shelf{grid-auto-columns:calc((100% - 10px)/3)}.cf-lab .cf-history button{min-width:26px}
   }
-  .cf-divider{position:absolute;z-index:7;top:0;bottom:0;right:calc(var(--cf-dock) - 5px);width:11px;display:grid;align-items:center;justify-items:center;cursor:ew-resize;touch-action:none;user-select:none}
+  .cf-divider{position:absolute;z-index:7;top:0;bottom:0;right:calc(var(--cf-dock) - 12px);width:24px;pointer-events:none;display:grid;align-items:center;justify-items:center;cursor:ew-resize;touch-action:none;user-select:none}
+  /* Keep the narrow drag strip along the entire edge. Give the visible
+     handle a larger target without covering the controls on either side. */
+  .cf-divider::before,.cf-divider::after{content:"";position:absolute;pointer-events:auto}
+  .cf-divider::before{inset:0 7px}
+  .cf-divider::after{width:100%;height:72px;top:calc(50% - 36px);left:0}
   .cf-divider i{height:54px;width:5px;background:#40647b;border:1px solid #12293b;border-radius:4px}
   .cf-divider:focus-visible i,.cf-divider:hover i,.cf-divider:active i{background:#81eacb}
   @container(max-width:1139px){.cf-divider{display:none}}
@@ -24662,7 +24686,6 @@ function CircuitActiveLessonLab(props) {
   .cf-lab .cf-focus-menu nav .cf-nav{flex:auto}
   .cf-canvas-mode:not([data-panel=parts]) .cf-tray,.cf-canvas-mode:not([data-panel=controls]) .cf-work>.cf-dock{display:none}
   .cf-focus-lab{max-height:42dvh;overflow:auto;flex:none;overscroll-behavior:contain;scrollbar-width:thin}
-  .cf-focus-lab .cf-list{padding-block:7px}
   .cf-focus-lab .cf-focus-extra{max-height:none;overflow:visible}
   .cf-canvas-mode .cf-fast-state{display:none;text-align:center;font-size:12px;line-height:1.2;font-weight:680;color:#96ebd5;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cf-canvas-mode .cf-fast-state.cf-warn{color:#ffcc77}
@@ -25212,8 +25235,6 @@ function CircuitActiveLessonLab(props) {
   .cf-lab .cf-pick-row[data-current] button:first-child{border-color:#f3ca67}
   .cf-surface[data-pick] .cf-board,.cf-surface[data-pick] .cf-board *,.cf-surface[data-pick] .cf-solid canvas{cursor:crosshair!important}
   .cf-lab .cf-pick-guide{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;z-index:1}
-  .cf-lab .cf-bar .cf-pick-tool span{display:none}
-  .cf-lab .cf-views.cf-shown .cf-pick-tool span{display:block}
   .cf-surface[data-pan] .cf-board,.cf-surface[data-pan] .cf-board *,.cf-surface[data-pan] .cf-solid canvas{cursor:grab!important}
   .cf-surface[data-pan]:active .cf-board,.cf-surface[data-pan]:active .cf-board *,.cf-surface[data-pan]:active .cf-solid canvas{cursor:grabbing!important}
   .cf-lab .cf-zoom button[aria-pressed=true]{color:#102c35;background:#8af2d7}

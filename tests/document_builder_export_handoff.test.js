@@ -55,12 +55,12 @@ describe('Document Builder export handoff', () => {
   });
 
   it('closes through the supplied canonical setter after print handoff succeeds', async () => {
-    const popup = { document: { write: vi.fn(), close: vi.fn() }, print: vi.fn() };
+    const popup = { document: { doctype: {}, replaceChild: vi.fn() }, print: vi.fn() };
     const open = vi.spyOn(window, 'open').mockReturnValue(popup);
     const d = deps();
     const ok = await executeExportFromPreview(d);
     expect(ok).toBe(true);
-    expect(popup.document.write).toHaveBeenCalled();
+    expect(popup.document.replaceChild).toHaveBeenCalled();
     expect(d.setShowExportPreview).toHaveBeenCalledWith(false);
     open.mockRestore();
   });
@@ -76,7 +76,7 @@ describe('Document Builder export handoff', () => {
     };
     const popup = {
       document: {
-        write: vi.fn(),
+        doctype: {}, replaceChild: vi.fn(),
         close: vi.fn(),
         readyState: 'complete',
         fonts: { ready: new Promise((resolve) => { resolveFonts = resolve; }) },
@@ -105,7 +105,7 @@ describe('Document Builder export handoff', () => {
     let imageError;
     const popup = {
       document: {
-        write: vi.fn(),
+        doctype: {}, replaceChild: vi.fn(),
         close: vi.fn(),
         readyState: 'complete',
         fonts: { ready: Promise.resolve() },

@@ -1,10 +1,6 @@
 'use strict';
 
-/**
- * Before/After Screen-Reader Transcript Generator for AlloFlow MCP.
- * Deterministically builds a side-by-side HTML comparison showing what NVDA/VoiceOver
- * announces on an untagged source document vs. the remediated semantic HTML/PDF/UA-2.
- */
+/** Simulated reading preview from extracted source text and remediated HTML. */
 
 function escHtml(s) {
   return String(s || '')
@@ -65,11 +61,25 @@ function extractInlineAnnouncements(innerHtml, lines, maxLines) {
 
 const VOID_HTML_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 
-function stripAriaHiddenElements(html) {
+// Read whole attributes. A label containing the word "hidden" is still visible.
+function hiddenElement(tag, attrs) {
+  const attr = /([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+)))?/g;
+  let match;
+  while ((match = attr.exec(attrs))) {
+    const name = match[1].toLowerCase();
+    const value = (match[2] ?? match[3] ?? match[4] ?? '').trim();
+    if (name === 'hidden' || (name === 'aria-hidden' && /^true$/i.test(value))) return true;
+    if (tag === 'input' && name === 'type' && /^(?:hidden|password|file)$/i.test(value)) return true;
+    if (name === 'style' && /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\b/i.test(value)) return true;
+  }
+  return false;
+}
+
+function stripHiddenElements(html) {
   // Single linear pass: match balanced open/close tags so nested aria-hidden containers strip cleanly,
   // and unclosed aria-hidden="true" opening tags never wipe out subsequent real document content.
   const src = String(html || '');
-  const tagRe = /<(\/?)([a-z][a-z0-9-]*)(\b[^>]*?)(\/?)>/gi;
+  const tagRe = /<(\/?)([a-z][a-z0-9-]*)(\b(?:[^<>"']|"[^"]*"|'[^']*')*?)(\/?)>/gi;
   const tokens = [];
   let m;
   while ((m = tagRe.exec(src)) !== null) {
@@ -83,7 +93,7 @@ function stripAriaHiddenElements(html) {
       isClose,
       tag,
       selfClose,
-      ariaHidden: !isClose && /\baria-hidden\s*=\s*(?:"true"|'true'|true)(?=[\s/>]|$)/i.test(attrs),
+      ariaHidden: !isClose && hiddenElement(tag, attrs),
     });
   }
   const hiddenRanges = [];
@@ -173,7 +183,7 @@ function buildLabelForMap(html) {
 function buildAfterScreenReaderLines(remediatedHtml, maxLines = 5000, _labelMap = null) {
   const html = _labelMap
     ? String(remediatedHtml || '')
-    : stripAlloChromeBlocks(stripAriaHiddenElements(
+    : stripAlloChromeBlocks(stripHiddenElements(
       String(remediatedHtml || '')
         .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
         .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
@@ -291,25 +301,55 @@ function buildAfterScreenReaderLines(remediatedHtml, maxLines = 5000, _labelMap 
   return lines;
 }
 
-function buildBeforeScreenReaderLines(originalText, findings = [], maxLines = 12) {
+const ORIGINAL_WARNINGS = Object.freeze({
+  'not-provided': 'No original was provided. Only the remediated reading preview is available.',
+  unavailable: 'Original unavailable. Text extraction failed or returned unreadable characters. Check the source directly.',
+  'image-only': 'The original appears to be a scan with no readable text layer. Run OCR and check the page images.',
+  empty: 'The original yielded no text. Its contents and tagging could not be determined.',
+  partial: 'The original text preview is partial. Check the source for pages or content missing from the preview.',
+});
+
+function originalPreview(extracted) {
+  if (!extracted) return { originalStatus: 'not-provided', originalText: '' };
+  let text = typeof extracted.text === 'string' ? extracted.text : '';
+  if (extracted.kind === 'html') {
+    text = stripTags(stripHiddenElements(text.replace(/<(head|script|style|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ')));
+  }
+  text = text.trim();
+  if (extracted.method === 'failed' || extracted.unmappedGlyphRatio >= 0.2 ||
+      (!text && (extracted.error || extracted.pageErrors > 0))) {
+    return { originalStatus: 'unavailable', originalText: '' };
+  }
+  if (!text) return { originalStatus: extracted.isScanned === true ? 'image-only' : 'empty', originalText: '' };
+  const partial = extracted.error || extracted.isScanned || extracted.pageErrors > 0 || text.length > 64000 ||
+    extracted.truncatedRows > 0 || extracted.truncatedColumns > 0 || extracted.partial;
+  return { originalStatus: partial ? 'partial' : 'readable', originalText: text.slice(0, 64000) };
+}
+
+function previewEvidence({ originalText, originalStatus }) {
+  const status = originalStatus || (String(originalText || '').trim() ? 'readable' : 'not-provided');
+  const warning = ORIGINAL_WARNINGS[status];
+  return {
+    originalStatus: status, simulated: true, reviewRequired: Boolean(warning), humanReviewRequired: true,
+    deliveryStatus: warning ? 'review-required' : 'preview', warnings: warning ? [warning] : [],
+  };
+}
+
+function buildBeforeScreenReaderLines(originalText, findings = [], maxLines = 12, originalStatus) {
   const lines = [];
   if (Array.isArray(findings) && findings.length) {
-    lines.push(`[Document Warning] ${findings.slice(0, 4).join('; ')}`);
-  } else {
-    lines.push('[Document Warning] Untagged or flat text layer — no heading navigation, table headers, or reading landmarks.');
+    lines.push('[Reported findings] ' + findings.slice(0, 4).join('. '));
   }
+  const { warnings } = previewEvidence({ originalText, originalStatus });
+  if (warnings.length) lines.push('[Source] ' + warnings[0]);
   const raw = String(originalText || '').replace(/\r/g, '').trim();
-  if (!raw) {
-    lines.push('[Blank / Image-Only Page] Screen reader announces: "Empty page" or "Graphic, unlabelled".');
-    return lines;
-  }
+  if (!raw) return lines;
+  if (!lines.length) lines.push('[Source] Extracted text alone does not establish tagging or reading order.');
   const chunks = raw.split(/\n+/).map((s) => s.trim()).filter(Boolean);
-  const shownCount = Math.max(0, maxLines - 1);
-  for (const ch of chunks.slice(0, shownCount)) {
-    lines.push(`[Unstructured text] ${ch.slice(0, 140)}`);
-  }
+  const shownCount = Math.max(0, maxLines - lines.length);
+  for (const ch of chunks.slice(0, shownCount)) lines.push('[Source text] ' + ch.slice(0, 140));
   if (chunks.length > shownCount) {
-    lines.push(`[Preview truncated] ${chunks.length - shownCount} additional unstructured line(s) omitted (showing first ${shownCount} of ${chunks.length}).`);
+    lines.push('[Preview truncated] ' + (chunks.length - shownCount) + ' additional line(s) omitted (showing first ' + shownCount + ' of ' + chunks.length + ').');
   }
   return lines;
 }
@@ -350,7 +390,7 @@ function generateBeforeAfterHtml(opts = {}) {
   const title = String(opts.title || 'Accessible Document Transformation');
   const maxBeforeLines = Math.max(1, Math.trunc(Number(opts.maxBeforeLines) || 12));
   const maxAfterLines = Math.max(1, Math.trunc(Number(opts.maxAfterLines) || 5000));
-  const beforeLines = buildBeforeScreenReaderLines(opts.originalText, opts.originalFindings, maxBeforeLines);
+  const beforeLines = buildBeforeScreenReaderLines(opts.originalText, opts.originalFindings, maxBeforeLines, opts.originalStatus);
   const rawAfterLines = buildAfterScreenReaderLines(opts.remediatedHtml, maxAfterLines + 1);
   const afterTruncated = rawAfterLines.length > maxAfterLines;
   const afterLines = afterTruncated ? rawAfterLines.slice(0, maxAfterLines) : rawAfterLines;
@@ -362,13 +402,9 @@ function generateBeforeAfterHtml(opts = {}) {
   const ua2Badge = ua2SummaryRaw
     ? `PDF/UA-2: ${escHtml(ua2SummaryRaw)}`
     : 'Accessible Semantic HTML (Unverified — Human Review Required)';
-  let badgeStatus = 'unverified';
-  if (opts.badgeStatus === 'pass' || opts.badgeStatus === 'fail' || opts.badgeStatus === 'unverified') {
-    badgeStatus = opts.badgeStatus;
-  } else if (ua2SummaryRaw) {
-    if (/[1-9]\d*\s+failed/i.test(ua2SummaryRaw)) badgeStatus = 'fail';
-    else if (/\b0\s+failed\b/i.test(ua2SummaryRaw) && !/\b0\s+passed\b/i.test(ua2SummaryRaw) && !/unavailable|unverified/i.test(ua2SummaryRaw)) badgeStatus = 'pass';
-  }
+  // Summary prose alone cannot establish a pass. Only the verified caller can.
+  const badgeStatus = opts.badgeStatus === 'pass' && ua2SummaryRaw ? 'pass'
+    : opts.badgeStatus === 'fail' ? 'fail' : 'unverified';
 
   const statPills = [
     `${stats.headings} Headings`,
@@ -403,7 +439,7 @@ function generateBeforeAfterHtml(opts = {}) {
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Before &amp; After Screen-Reader Comparison — ${escHtml(title)}</title>
+<title>Simulated reading preview — ${escHtml(title)}</title>
 <style>
   :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
   *{box-sizing:border-box}
@@ -443,24 +479,25 @@ function generateBeforeAfterHtml(opts = {}) {
 <body>
 <a class="skip-link" href="#comparison-main">Skip to comparison</a>
 <header>
-  <h1>Before &amp; After Screen-Reader Comparison</h1>
+  <h1>Before and after · Simulated reading preview</h1>
   <p style="margin:0;opacity:0.9">${escHtml(title)}</p>
   <div class="stats" aria-label="Remediated semantic structure counts">
     ${statPills.map((p) => `<span class="stat-pill">${escHtml(p)}</span>`).join('\n    ')}
   </div>
 </header>
 <main id="comparison-main">
+  <p>This preview uses extracted text and HTML structure. Actual announcements vary by reader and settings. Test the files with assistive technology before sharing.</p>
   <div class="grid">
     <section class="panel before" aria-labelledby="before-h">
       <span class="badge">Original Document (Before)</span>
-      <h2 id="before-h">What NVDA / VoiceOver Hears Before Remediation</h2>
+      <h2 id="before-h">Original text preview</h2>
       <ul class="transcript">
         ${beforeLines.map((l) => `<li>${escHtml(l)}</li>`).join('\n        ')}
       </ul>
     </section>
     <section class="panel after" aria-labelledby="after-h">
       <span class="badge ${badgeStatus}">${ua2Badge}</span>
-      <h2 id="after-h">What NVDA / VoiceOver Hears After AlloFlow</h2>
+      <h2 id="after-h">Simulated reading after remediation</h2>
       ${filterChips.length > 1 ? `<div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
         ${filterChips.map(([k, lbl, cnt], i) => `<button type="button" class="chip-btn" data-kind="${escHtml(k)}" aria-pressed="${i === 0 ? 'true' : 'false'}">${escHtml(lbl)} (${cnt})</button>`).join('\n        ')}
         <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing ${afterLines.length} of ${afterLines.length}</span>
@@ -498,6 +535,9 @@ function generateBeforeAfterHtml(opts = {}) {
 }
 
 module.exports = {
+  stripHiddenElements,
+  originalPreview,
+  previewEvidence,
   buildBeforeScreenReaderLines,
   buildAfterScreenReaderLines,
   summarizeAfterLines,

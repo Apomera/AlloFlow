@@ -39,7 +39,7 @@ function makeGsSandbox({ now = Date.now } = {}) {
             svc.createTextOutput = s => { const o = { _c: s, setMimeType: () => o, getContent: () => o._c }; return o; };
             return svc;
         })(),
-        DriveApp: { getFoldersByName: () => ({ hasNext: () => true, next: () => folder }), createFolder: () => folder },
+        mbRootFolder_: folder,
         Session: {
             getActiveUser: () => ({ getEmail: () => 'owner@fixture.test' }),
             getEffectiveUser: () => ({ getEmail: () => 'owner@fixture.test' }),

@@ -6,8 +6,8 @@ import { GlHarness } from './helpers/stem_gl_harness';
  *
  * WCAG 2.5.7 (dragging movements) and 2.1.1 (keyboard). Two tools shipped
  * palettes whose only affordance was dragging, so a keyboard-only student could
- * not build an expression or match a theorem at all. Both were given the ARIA
- * button pattern — role + tabIndex + onKeyDown.
+ * not build an expression or match a theorem at all. Logic Lab uses native
+ * draggable buttons. The theorem chips use the ARIA button pattern.
  *
  * WHY THIS SPEC EXISTS RATHER THAN A STATIC CHECK
  * The static audit can confirm the SHAPE of that pattern and nothing more. It
@@ -37,15 +37,14 @@ test.describe.configure({ timeout: 180_000 });
 const SNAPSHOT = () => JSON.stringify((window as any).__toolData || {});
 
 /**
- * Candidate controls: anything draggable, plus anything already wearing the ARIA
- * button pattern. Native button/a/input are excluded — the browser guarantees
- * their activation, so counting them would inflate the pass rate with cases that
- * cannot fail.
+ * Include the native expression tiles alongside custom drag controls. Exclude
+ * unrelated form controls so ordinary navigation cannot mask a missing palette.
  */
 const CANDIDATES = `
   window.__dragControls = function () {
     var all = document.querySelectorAll('#wrap [draggable="true"], #wrap [role="button"]');
     return Array.prototype.filter.call(all, function (el) {
+      if (el.matches('[data-logic-expression-builder] button[draggable="true"]')) return true;
       return ['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'].indexOf(el.tagName) === -1;
     });
   };
@@ -131,7 +130,7 @@ for (const tool of TOOLS) {
           const problems: string[] = [];
           if (el.tabIndex < 0) problems.push('not focusable');
           if (!name) problems.push('no accessible name');
-          if (el.getAttribute('draggable') === 'true' && el.getAttribute('role') !== 'button') {
+          if (el.tagName !== 'BUTTON' && el.draggable && el.getAttribute('role') !== 'button') {
             problems.push('draggable without role=button');
           }
           if (problems.length) {
@@ -148,6 +147,27 @@ for (const tool of TOOLS) {
     });
 
     test('pressing Enter on a drag control actually changes state', async ({ page }) => {
+      if (tool.id === 'logicLab') {
+        // Dispatching an untrusted KeyboardEvent cannot activate a native button.
+        const editor = page.locator('[data-logic-expression-builder]');
+        const tiles = editor.locator('button[draggable="true"]');
+        const input = editor.locator('input');
+        await expect(tiles).toHaveCount(12);
+        const symbols = new Set<string>();
+        for (const tile of await tiles.all()) {
+          await expect(tile).toHaveAccessibleName(/\S/);
+          const symbol = (await tile.innerText()).trim()[0];
+          symbols.add(symbol);
+          for (const key of ['Enter', 'Space']) {
+            await input.fill('');
+            await tile.press(key);
+            await expect.poll(async () => (await input.inputValue()).trim()).toBe(symbol);
+            await expect(tile).toBeFocused();
+          }
+        }
+        expect(symbols).toEqual(new Set('PQRS()∧∨¬→↔⊕'));
+        return;
+      }
       const result = await page.evaluate(async (seed: Record<string, unknown>) => {
         const snap = () => JSON.stringify((window as any).__toolData || {});
         const settle = (ms: number) => new Promise(r => setTimeout(r, ms));

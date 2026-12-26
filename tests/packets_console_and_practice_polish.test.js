@@ -82,7 +82,7 @@ describe('1. District / RTI Console polish: search, quick status filters, MTSS b
     expect(csp).toContain("script-src 'self'");
     expect(csp).toContain("style-src 'self'");
     expect(doc.querySelector('noscript')).toBeTruthy();
-    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('nine');
+    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('eleven');
     for (const node of doc.querySelectorAll('*')) {
       for (const attr of node.attributes) {
         expect(/^on|^style$/i.test(attr.name), `${node.tagName} ${attr.name}`).toBe(false);
@@ -277,7 +277,7 @@ describe('1. District / RTI Console polish: search, quick status filters, MTSS b
     exportBtn.click();
     expect(downloads.length).toBe(1);
     const fullCsv = downloads[0].body;
-    expect(fullCsv).toContain('learner_code,current_step,weekly_minutes');
+    expect(fullCsv).toContain('learner_code,domain,current_step,weekly_minutes');
     expect(fullCsv).toContain('"\'=CMD(""calc"")"');
     expect(fullCsv).toContain("'+2+3,");
     expect(fullCsv).toContain("'-10,");
@@ -375,8 +375,8 @@ describe('1. District / RTI Console polish: search, quick status filters, MTSS b
     $('dc-export-csv').click();
     expect(downloads.length).toBe(1);
     const csv = downloads[0].body;
-    expect(csv).toContain('MapleOwl9,4,46,45,met,78,72');
-    expect(csv).toContain('\n,5,30,45,on_track,84,88,');
+    expect(csv).toContain('MapleOwl9,reading,4,46,45,met,78,72');
+    expect(csv).toContain('\n,reading,5,30,45,on_track,84,88,');
     expect(csv).not.toContain('Sofia');
     expect(csv).not.toContain('Alvarez');
     expect(csv).not.toContain('Jordan');

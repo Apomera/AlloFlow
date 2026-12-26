@@ -251,18 +251,97 @@ function findOfflineReflection(history, storyId) {
   return null;
 }
 
-function saveOfflineReflection(setHistory, storyItem, story, scene, text, t) {
+// The path records the actual button index. Different choices can legitimately
+// lead to the same scene, and a reader can visit the same decision twice.
+function offlineDecisionPoints(byId, path) {
+  var turns = [];
+  for (var n = path.length - 1; n > 0 && turns.length < OFFLINE_LIMITS.maxScenes; n--) {
+    var scene = byId[path[n - 1].id];
+    var via = path[n].via;
+    var choice = scene && scene.choices[via];
+    if (!choice || choice.to !== path[n].id || !byId[choice.to]) continue;
+    var others = [];
+    scene.choices.forEach(function (alternative, index) {
+      if (alternative.to !== choice.to && byId[alternative.to] &&
+          byId[alternative.to].text !== byId[choice.to].text) others.push(index);
+    });
+    if (others.length) turns.push({ n: n, scene: scene, via: via, choice: choice, others: others });
+  }
+  return turns;
+}
+
+// Offer exact, bounded excerpts. A long sentence is divided at a word boundary
+// when possible, never expanded into a paraphrase or a generated consequence.
+function offlineQuoteLines(text) {
+  var parts = [], lines = [];
+  try {
+    var segmenter = new Intl.Segmenter(undefined, { granularity: 'sentence' });
+    parts = Array.from(segmenter.segment(text), function (entry) { return entry.segment; });
+  } catch (_) { parts = text.split(/\r?\n+/); }
+  parts.forEach(function (part) {
+    var rest = part.trim();
+    while (rest.length > 300) {
+      var cut = rest.lastIndexOf(' ', 300);
+      if (cut < 100) cut = /[\uD800-\uDBFF]/.test(rest[299]) ? 299 : 300;
+      lines.push(rest.slice(0, cut).trim());
+      rest = rest.slice(cut).trim();
+    }
+    if (rest) lines.push(rest);
+  });
+  return lines;
+}
+
+// Save only text from the reviewed story, using a single observed decision.
+function offlineChoiceEvidence(byId, review) {
+  if (!review) return null;
+  var from = byId[review.from];
+  if (!from || from.ending || !Number.isInteger(review.chosen) || !Number.isInteger(review.alternate)) return null;
+  var picked = from.choices[review.chosen], other = from.choices[review.alternate];
+  if (!picked || !other || !byId[picked.to] || !byId[other.to] || picked.to === other.to) return null;
+  var sources = [from, byId[picked.to], byId[other.to]];
+  var at = ['decision', 'chosen', 'alternate'].indexOf(review.source);
+  if (at < 0 || sources[1].text === sources[2].text || !review.quote ||
+      offlineQuoteLines(sources[at].text).indexOf(review.quote) < 0) return null;
+  return {
+    decisionId: from.id, chosen: picked.label, alternate: other.label,
+    next: _offlineStr(sources[1].text, 300), otherNext: _offlineStr(sources[2].text, 300),
+    source: review.source, sourceId: sources[at].id, quote: review.quote
+  };
+}
+
+function saveOfflineReflection(setHistory, storyItem, story, scene, text, t, review) {
+  if (!storyItem || !scene) return false;
+  var evidence = review && story && Array.isArray(story.scenes) && scene.ending &&
+    offlineChoiceEvidence(_offlineGraph(story).byId, review);
+  if (review && !evidence) return false;
+  return saveAdventureReflection(setHistory, storyItem.id, story && story.title, scene, text, t,
+    evidence ? { comparison: evidence } : {});
+}
+
+// Both kinds of unscored writing travel with the student's own work. A class
+// decision is context only, never an individual answer or a rubric result.
+function saveAdventureReflection(setHistory, key, title, scene, text, t, context) {
   var body = _offlineStr(text, OFFLINE_REFLECT_MAX);
-  if (typeof setHistory !== 'function' || !storyItem || !scene || !body) return false;
-  var storyId = _offlineStr(storyItem.id, 200) || 'story';
+  if (typeof setHistory !== 'function' || !body) return false;
+  var storyId = _offlineStr(key, 200) || 'story';
   var id = 'adventure-reflection-' + storyId;
-  var storyTitle = _offlineStr(story && story.title, OFFLINE_LIMITS.maxTitle);
-  var entry = { endingId: scene.id, ending: _offlineStr(scene.text, 300), text: body, at: new Date().toISOString() };
+  var storyTitle = _offlineStr(title, OFFLINE_LIMITS.maxTitle);
+  var at = new Date().toISOString();
   setHistory(function (prev) {
     var list = Array.isArray(prev) ? prev : [];
     var old = null;
     list.forEach(function (h) { if (h && h.id === id) old = h; });
-    var kept = old && old.data && Array.isArray(old.data.reflections) ? old.data.reflections.filter(function (e) { return e && e.endingId !== entry.endingId; }) : [];
+    var entries = old && old.data && Array.isArray(old.data.reflections) ? old.data.reflections : [];
+    var previous = entries.find(function (e) { return e && e.endingId === scene.id; });
+    var entry = { endingId: scene.id, ending: _offlineStr(scene.text, 300), text: body, at: at };
+    var first = previous && _offlineStr(previous.firstText || previous.text, OFFLINE_REFLECT_MAX);
+    if (first && (previous.firstText || first !== body)) {
+      entry.firstText = first;
+      entry.firstAt = _offlineStr(previous.firstAt || previous.at, 40);
+    }
+    if (context.comparison) entry.comparison = context.comparison;
+    if (context.episode) entry.episode = context.episode;
+    var kept = entries.filter(function (e) { return e && e.endingId !== entry.endingId; });
     var item = {
       id: id, type: 'adventure',
       title: offlineText(t, 'reflect_title', 'Reflection: {title}', { title: storyTitle || offlineText(t, 'title', 'Offline adventure') }),
@@ -379,33 +458,161 @@ var OFFLINE_SECONDARY = OFFLINE_BUTTON + ' border-[var(--av-control)] bg-[var(--
 var OFFLINE_PRIMARY = OFFLINE_BUTTON + ' border-[var(--av-accent)] bg-[var(--av-accent)] text-[var(--av-surface)] hover:underline';
 var OFFLINE_FIELD = 'w-full min-h-11 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] px-3 py-2 text-sm text-[var(--av-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]';
 
-function _offlineReflectionText(reflections, endingId) {
-  var found = '';
-  (Array.isArray(reflections) ? reflections : []).forEach(function (e) { if (e && e.endingId === endingId && typeof e.text === 'string') found = e.text; });
+function _offlineEntry(reflections, endingId) {
+  var found = null;
+  (Array.isArray(reflections) ? reflections : []).forEach(function (e) {
+    if (e && e.endingId === endingId && typeof e.text === 'string') found = e;
+  });
   return found;
 }
 
-// Reflection box at an ending (only when the host passes onReflect).
+function AdventureChoiceReview({ t, byId, turns, fieldId, review, onReview }) {
+  var [where, setWhere] = React.useState(0);
+  var [other, setOther] = React.useState(0);
+  var turn = turns[where] || turns[0];
+  var alt = turn.others[other] == null ? turn.others[0] : turn.others[other];
+  var alternative = turn.scene.choices[alt];
+  var labels = {
+    decision: offlineText(t, 'at_decision', 'At the decision'),
+    chosen: offlineText(t, 'your_choice', 'Your choice'),
+    alternate: offlineText(t, 'other_choice', 'Another choice')
+  };
+  function source(kind, choice) {
+    var scene = choice ? byId[choice.to] : turn.scene;
+    return <div className="min-w-0 rounded-xl border border-[var(--av-line)] bg-[var(--av-surface)] p-3" data-offline-source={kind}>
+      <p className="m-0 text-xs font-bold text-[var(--av-accent)]">{labels[kind]}</p>
+      {choice && <p className="mt-1 text-sm font-bold" dir="auto">{choice.label}</p>}
+      {offlineQuoteLines(scene.text).map(function (line, index) {
+        var picked = review && review.source === kind && review.quote === line && review.line === index;
+        return <label key={index} className="mt-1 flex min-h-11 cursor-pointer items-start gap-2 rounded-lg px-1 py-2 text-sm leading-relaxed"
+          style={picked ? { background: 'var(--av-wash)', outline: '2px solid var(--av-accent)' } : undefined}>
+          <input type="radio" name={fieldId + '-quote'} checked={!!picked} className="mt-1 shrink-0"
+            onChange={function () { onReview({
+              from: turn.scene.id, chosen: turn.via, alternate: alt, source: kind, line: index, quote: line
+            }); }} />
+          <span dir="auto">{line}</span>
+        </label>;
+      })}
+    </div>;
+  }
+  return <div data-offline-comparison id={fieldId + '-comparison'} className="grid min-w-0 gap-3">
+    {turns.length > 1 && <label className="grid min-w-0 gap-1 text-sm font-bold">
+      {offlineText(t, 'compare_turn', 'Which decision do you want to revisit?')}
+      <select data-offline-compare-turn value={where} className={OFFLINE_FIELD + ' min-w-0'}
+        onChange={function (e) { setWhere(Number(e.target.value)); setOther(0); onReview(null); }}>
+        {turns.map(function (point, i) {
+          return <option key={point.n} value={i}>{offlineText(t, 'step_n', 'Step {n}', { n: point.n })} · {point.choice.label}</option>;
+        })}
+      </select>
+    </label>}
+    {turn.others.length > 1 && <label className="grid min-w-0 gap-1 text-sm font-bold">
+      {offlineText(t, 'compare_other', 'Choose another way the story could go')}
+      <select data-offline-compare-choice value={other} className={OFFLINE_FIELD + ' min-w-0'}
+        onChange={function (e) { setOther(Number(e.target.value)); onReview(null); }}>
+        {turn.others.map(function (index, i) {
+          return <option key={index} value={i}>{turn.scene.choices[index].label}</option>;
+        })}
+      </select>
+    </label>}
+    <fieldset className="m-0 grid min-w-0 gap-2 border-0 p-0">
+      <legend className="mb-2 text-sm font-semibold">{offlineText(t, 'choose_detail', 'Compare what happens next. Pick one detail to support your thinking.')}</legend>
+      {source('decision')}
+      <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+        {source('chosen', turn.choice)}
+        {source('alternate', alternative)}
+      </div>
+    </fieldset>
+  </div>;
+}
+
+// A small text edit keeps the student's evidence, but a replay can arrive at
+// the same ending by a different path, or the teacher can revise a scene.
+function offlineSavedReview(turns, byId, prior) {
+  if (!prior || typeof prior.quote !== 'string') return null;
+  for (var turn of turns) {
+    if (turn.scene.id !== prior.decisionId || turn.choice.label !== prior.chosen) continue;
+    for (var index of turn.others) {
+      if (turn.scene.choices[index].label !== prior.alternate) continue;
+      var review = { from: turn.scene.id, chosen: turn.via, alternate: index, source: prior.source, quote: prior.quote };
+      var current = offlineChoiceEvidence(byId, review);
+      if (current && current.sourceId === prior.sourceId && current.next === prior.next &&
+          current.otherNext === prior.otherNext) return review;
+    }
+  }
+  return null;
+}
+
+// Unsaved words stay in this player while a reader goes back to another
+// scene. Only the save button adds them to the work handed to the teacher.
 function AdventureOfflineReflection(props) {
   var t = props.t;
-  var [text, setText] = React.useState(props.initial || '');
-  var [saved, setSaved] = React.useState(!!props.initial);
+  var entry = props.entry;
+  var initial = _offlineStr(entry && entry.text, OFFLINE_REFLECT_MAX);
+  var first = _offlineStr(entry && entry.firstText, OFFLINE_REFLECT_MAX) || initial;
+  var [text, setText] = React.useState(props.draft == null ? initial : props.draft);
+  var [savedText, setSavedText] = React.useState(initial);
+  var [open, setOpen] = React.useState(false);
+  var [review, setReview] = React.useState(null);
+  var [removeDetail, setRemoveDetail] = React.useState(false);
+  var previous = React.useMemo(function () {
+    return offlineSavedReview(props.turns, props.byId, entry && entry.comparison);
+  }, [props.turns, props.byId, entry]);
+  var [failed, setFailed] = React.useState(false);
   var fieldId = 'adventure-offline-reflect-' + String(props.sceneId).replace(/[^A-Za-z0-9_-]/g, '_');
+  var saved = !!savedText && text.trim() === savedText && !removeDetail;
+  var ready = !!text.trim() && !saved && (!open || !!review);
   var save = function () {
-    if (!text.trim()) return;
-    if (props.onSave(text) !== false) setSaved(true);
+    if (!ready) return;
+    if (props.onSave(text, open ? review : removeDetail ? null : previous) === false) { setFailed(true); return; }
+    setFailed(false);
+    setSavedText(text.trim());
+    props.onDraft(null);
+    setOpen(false);
+    setReview(null);
+    setRemoveDetail(false);
   };
-  return <div data-offline-reflection className="mt-5 grid gap-2 rounded-2xl border border-[var(--av-line)] bg-[var(--av-wash)] p-3">
+  var detail = open ? review : !removeDetail && previous;
+  var status = failed ? offlineText(t, 'reflect_failed', 'Could not save this reflection. Keep this page open and try again.')
+    : open && !review ? offlineText(t, 'reflect_pick', 'Choose one story detail before saving a revision.')
+    : open && saved ? offlineText(t, 'reflect_edit', 'Update your explanation below to save it with this detail.')
+    : saved ? offlineText(t, 'reflect_saved', 'Saved to your work.')
+    : text.trim() ? offlineText(t, 'reflect_draft', 'Draft. Save to include this in your work.') : '';
+  return <div data-offline-reflection className="mt-5 grid min-w-0 gap-3 rounded-2xl border border-[var(--av-line)] bg-[var(--av-wash)] p-3" style={{ overflowWrap: 'anywhere' }}>
+    {savedText && props.turns.length > 0 && <button type="button" data-offline-compare aria-expanded={open}
+      aria-controls={open ? fieldId + '-comparison' : undefined} className={OFFLINE_SECONDARY}
+      onClick={function () { setOpen(!open); setReview(null); setFailed(false); }}>
+      {open ? offlineText(t, 'compare_close', 'Close comparison') : offlineText(t, 'compare_open', 'Compare choices and revise')}
+    </button>}
+    {open && <AdventureChoiceReview turns={props.turns} byId={props.byId} review={review} onReview={setReview} fieldId={fieldId} t={t} />}
+    {first && (open || first !== savedText) && <div data-offline-first className="rounded-lg border-l-[3px] border-[var(--av-accent)] bg-[var(--av-surface)] p-3">
+      <strong className="text-xs">{offlineText(t, 'first_thought', 'My first thought')}</strong>
+      <p className="m-0 whitespace-pre-wrap text-sm leading-relaxed" dir="auto">{first}</p>
+    </div>}
+    {detail && <blockquote className="m-0 text-sm" data-offline-quote>
+      <strong>{offlineText(t, 'story_detail', 'Story detail')}</strong>
+      <p className="m-0" dir="auto">“{detail.quote}”</p>
+    </blockquote>}
+    {!open && previous && <button type="button" data-offline-remove-detail className={OFFLINE_SECONDARY}
+      onClick={function () { setRemoveDetail(!removeDetail); setFailed(false); }}>
+      {removeDetail ? offlineText(t, 'restore_detail', 'Keep story detail') : offlineText(t, 'remove_detail', 'Remove story detail')}
+    </button>}
     <div className="flex flex-wrap items-baseline justify-between gap-2">
-      <label htmlFor={fieldId} className="text-sm font-bold">{offlineText(t, 'reflect_prompt', 'Think about this ending. What did you learn, and what would you choose differently?')}</label>
+      <label htmlFor={fieldId} className="text-sm font-bold">{open
+        ? offlineText(t, 'reflect_revise', 'Would you keep your choice or change it? Explain how the detail supports your thinking.')
+        : offlineText(t, 'reflect_prompt', 'Think about this ending. What did you learn, and what would you choose differently?')}</label>
       <span id={fieldId + '-count'} data-offline-reflection-count="true" className="text-xs font-semibold tabular-nums text-[var(--av-muted)]">{text.length} / {OFFLINE_REFLECT_MAX}</span>
     </div>
-    <textarea id={fieldId} rows={3} maxLength={OFFLINE_REFLECT_MAX} value={text} aria-describedby={fieldId + '-count'} onChange={function (e) { setText(e.target.value); setSaved(false); }} onKeyDown={function (e) { if ((e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229) return; if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && text.trim() && !saved) { e.preventDefault(); save(); } }} className={OFFLINE_FIELD} />
+    <textarea id={fieldId} rows={3} maxLength={OFFLINE_REFLECT_MAX} value={text} dir="auto" aria-describedby={fieldId + '-count ' + fieldId + '-status'}
+      onChange={function (e) { setText(e.target.value); props.onDraft(e.target.value); setFailed(false); }}
+      onKeyDown={function (e) {
+        if ((e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229 || e.repeat) return;
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); save(); }
+      }} className={OFFLINE_FIELD} />
     <div className="flex flex-wrap items-center gap-3">
-      <button type="button" data-offline-reflection-save disabled={!text.trim() || saved} onClick={save} className={OFFLINE_SECONDARY}>
-        <Flag size={14} aria-hidden="true" /> {offlineText(t, 'student_save', 'Save to my work')}
+      <button type="button" data-offline-reflection-save disabled={!ready} onClick={save} className={OFFLINE_SECONDARY}>
+        <Flag size={14} aria-hidden="true" /> {savedText ? offlineText(t, 'save_revision', 'Save revision') : offlineText(t, 'student_save', 'Save to my work')}
       </button>
-      <p role="status" aria-live="polite" aria-atomic="true" className="m-0 text-sm font-semibold">{saved ? offlineText(t, 'reflect_saved', 'Saved to your work.') : ''}</p>
+      <p id={fieldId + '-status'} role="status" aria-live="polite" aria-atomic="true" className="m-0 text-sm font-semibold">{status}</p>
     </div>
   </div>;
 }
@@ -440,6 +647,26 @@ function _offlineSafeDataImage(raw) {
   return /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(s) ? s : '';
 }
 
+function _offlineReflectionHtml(entry) {
+  if (!entry || !entry.text) return '';
+  var html = '<aside class="reflection"><h3>Reader Reflection</h3>';
+  var compare = entry.comparison;
+  function paragraph(label, text, max) {
+    var safe = _offlineStr(text, max);
+    if (safe) html += '<p dir="auto">' + (label ? '<strong>' + label + '</strong><br>' : '') + _offlineEscapeHtml(safe) + '</p>';
+  }
+  paragraph('First thought', entry.firstText, OFFLINE_REFLECT_MAX);
+  if (compare && typeof compare === 'object') {
+    paragraph('Choice made', compare.chosen, 200);
+    paragraph('What happened next', compare.next, 300);
+    paragraph('Alternative considered', compare.alternate, 200);
+    paragraph('What would happen next', compare.otherNext, 300);
+    paragraph('Story detail', compare.quote, 300);
+  }
+  paragraph(entry.firstText ? 'Revision' : '', entry.text, OFFLINE_REFLECT_MAX);
+  return html + '</aside>';
+}
+
 function buildOfflineStoryHtml(story, opts) {
   var norm = normalizeOfflineStory(story) || { version: 1, title: 'Offline Adventure', start: '', scenes: [] };
   var o = opts || {};
@@ -469,10 +696,7 @@ function buildOfflineStoryHtml(story, opts) {
           return '<li><a href="#' + _offlineEscapeHtml(safeDomId(c.to)) + '">' + _offlineEscapeHtml(c.label) + targetSuffix + '</a></li>';
         }).join('') + '</ol></div>'
       : '';
-    var reflText = sc.ending ? _offlineReflectionText(reflections, sc.id) : '';
-    var reflHtml = reflText
-      ? '<aside class="reflection"><h3>Reader Reflection</h3><p>' + _offlineEscapeHtml(reflText) + '</p></aside>'
-      : '';
+    var reflHtml = sc.ending ? _offlineReflectionHtml(_offlineEntry(reflections, sc.id)) : '';
     return '<article id="' + _offlineEscapeHtml(safeDomId(sc.id)) + '" class="scene' + (sc.ending ? ' scene-ending' : '') + '">'
       + '<header class="scene-head"><h2>Scene ' + num + '</h2><div class="badges">' + badges.join('') + '</div></header>'
       + imgHtml
@@ -513,7 +737,7 @@ function buildOfflineStoryHtml(story, opts) {
     + '.jump{color:#475569;font-weight:700;font-size:0.88em;}\n'
     + '.reflection{margin-top:14px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 14px;font-family:system-ui,-apple-system,sans-serif;}\n'
     + '.reflection h3{margin:0 0 4px;font-size:0.8em;text-transform:uppercase;letter-spacing:.05em;color:#92400e;}\n'
-    + '.reflection p{margin:0;white-space:pre-wrap;font-size:0.95em;color:#1e293b;}\n'
+    + '.reflection p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:0.95em;color:#1e293b;}\n'
     + '@media print{body{background:#fff;padding:0;}.scene{border-color:#94a3b8;box-shadow:none;}.choices a{color:#0f172a;}}\n'
     + '</style>\n</head>\n<body>\n'
     + '<header class="doc-head"><h1>' + _offlineEscapeHtml(title) + '</h1>'
@@ -528,17 +752,19 @@ function buildOfflineStoryHtml(story, opts) {
 function AdventureOfflinePlayer(props) {
   var story = props.story;
   var t = props.t;
-  var [path, setPath] = React.useState([story.start]);
+  var [path, setPath] = React.useState([{ id: story.start }]);
+  var drafts = React.useRef(Object.create(null));
   var [exploredIds, setExploredIds] = React.useState(function () { return story && story.start ? [story.start] : []; });
   var headingRef = React.useRef(null);
   var firstRender = React.useRef(true);
   var mountedStoryRef = React.useRef(story);
   var byId = React.useMemo(function () { return _offlineGraph(story).byId; }, [story]);
-  var scene = byId[path[path.length - 1]] || byId[story.start];
+  var scene = byId[path[path.length - 1].id] || byId[story.start];
   React.useEffect(function () {
     if (mountedStoryRef.current === story) return;
     mountedStoryRef.current = story;
-    setPath([story.start]);
+    drafts.current = Object.create(null);
+    setPath([{ id: story.start }]);
     setExploredIds(story && story.start ? [story.start] : []);
   }, [story]);
   React.useEffect(function () {
@@ -546,9 +772,11 @@ function AdventureOfflinePlayer(props) {
     try { headingRef.current && headingRef.current.focus({ preventScroll: false }); } catch (_) {}
   }, [path.length, scene && scene.id]);
   if (!scene) return null;
-  var go = function (to) {
+  var go = function (to, index) {
     if (!byId[to]) return;
-    setPath(function (prev) { return prev.concat([to]); });
+    setPath(function (prev) {
+      return prev[prev.length - 1].id === scene.id ? prev.concat([{ id: to, via: index }]) : prev;
+    });
     setExploredIds(function (prev) { return prev.indexOf(to) === -1 ? prev.concat([to]) : prev; });
   };
   var stepLabel = offlineText(t, 'step_n', 'Step {n}', { n: path.length });
@@ -557,13 +785,13 @@ function AdventureOfflinePlayer(props) {
   var visitedPct = Math.round((visitedCount / totalScenes) * 100);
   var onPlayerKeyDown = function (e) {
     if ((e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229) return;
-    if (e.altKey || e.ctrlKey || e.metaKey || scene.ending) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || e.defaultPrevented || scene.ending) return;
     var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
-    var num = parseInt(e.key, 10);
+    var num = /^[1-4]$/.test(e.key) ? Number(e.key) : 0;
     if (num >= 1 && num <= scene.choices.length) {
       e.preventDefault();
-      go(scene.choices[num - 1].to);
+      go(scene.choices[num - 1].to, num - 1);
     }
   };
   return <section data-adventure-offline-player aria-label={story.title || offlineText(t, 'title', 'Offline adventure')} onKeyDown={onPlayerKeyDown} style={adventureVisualTokens(props.theme)}
@@ -584,7 +812,7 @@ function AdventureOfflinePlayer(props) {
     <div data-offline-scene-text className="whitespace-pre-wrap text-base leading-relaxed">{scene.text}</div>
     {!scene.ending && <div role="group" aria-label={offlineText(t, 'choices', 'Choices')} className="mt-5 grid gap-2">
       {scene.choices.map(function (choice, index) {
-        return <button key={index} type="button" data-offline-choice={choice.to} onClick={function () { go(choice.to); }}
+        return <button key={index} type="button" data-offline-choice={choice.to} onClick={function () { go(choice.to, index); }}
           className={OFFLINE_SECONDARY + ' w-full justify-start text-left text-base border-2 rounded-2xl px-4 py-3'}>
           <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--av-control)] text-xs font-black">{index + 1}</span>
           <span>{choice.label}</span>
@@ -592,12 +820,14 @@ function AdventureOfflinePlayer(props) {
       })}
     </div>}
     {scene.ending && typeof props.onReflect === 'function' && <AdventureOfflineReflection key={scene.id} sceneId={scene.id} t={t}
-      initial={_offlineReflectionText(props.reflections, scene.id)} onSave={function (text) { return props.onReflect(scene, text); }} />}
+      entry={_offlineEntry(props.reflections, scene.id)} turns={offlineDecisionPoints(byId, path)} byId={byId}
+      draft={drafts.current[scene.id]} onDraft={function (text) { drafts.current[scene.id] = text; }}
+      onSave={function (text, review) { return props.onReflect(scene, text, review); }} />}
     <div className="mt-5 flex flex-wrap gap-2 border-t border-[var(--av-line)] pt-4">
       <button type="button" data-offline-back disabled={path.length < 2} onClick={function () { setPath(function (prev) { return prev.length > 1 ? prev.slice(0, -1) : prev; }); }} className={OFFLINE_SECONDARY}>
         <ArrowDown size={14} className="rotate-90" aria-hidden="true" /> {offlineText(t, 'back', 'Back')}
       </button>
-      <button type="button" data-offline-restart disabled={path.length < 2} onClick={function () { setPath([story.start]); }} className={scene.ending ? OFFLINE_PRIMARY : OFFLINE_SECONDARY}>
+      <button type="button" data-offline-restart disabled={path.length < 2} onClick={function () { setPath([{ id: story.start }]); }} className={scene.ending ? OFFLINE_PRIMARY : OFFLINE_SECONDARY}>
         <RefreshCw size={14} aria-hidden="true" /> {scene.ending ? offlineText(t, 'play_again', 'Play again') : offlineText(t, 'restart', 'Start over')}
       </button>
       <button type="button" data-offline-export-html onClick={function () {

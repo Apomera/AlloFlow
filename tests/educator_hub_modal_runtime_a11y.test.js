@@ -78,6 +78,10 @@ describe('Educator Hub modal runtime accessibility', () => {
         setLabToolData: setter,
         startLessonFlow: setter,
         openWhiteboard: setter,
+        openTeachingWorkspace: setter,
+        openTeacherDashboard: setter,
+        openDirectionsComposer: setter,
+        setBridgeSendOpen: setter,
         t: () => null,
       }) : null;
     }
@@ -95,7 +99,7 @@ describe('Educator Hub modal runtime accessibility', () => {
       .match(/data-hub-id="/g) || []).length;
     expect(sourceCardCount).toBeGreaterThanOrEqual(17);
     expect(dialog.querySelectorAll('button[data-hub-launch="true"]')).toHaveLength(sourceCardCount);
-    expect(dialog.querySelectorAll('button[data-hub-favorite="true"]')).toHaveLength(sourceCardCount);
+    expect(dialog.querySelectorAll('[data-hub-id] > button[data-hub-favorite="true"]')).toHaveLength(sourceCardCount);
     expect(buttons.length).toBeGreaterThan(19);
     expect(document.activeElement).toBe(buttons[0]);
     expect(dialog.getAttribute('aria-labelledby')).toBe('educator-hub-title');

@@ -16,7 +16,8 @@ const LF = String.fromCharCode(10);
 function startDisposableServer(root) {
   const serverDir = join(root, 'server');
   mkdirSync(serverDir, { recursive: true });
-  for (const name of SERVER_FILES.filter((f) => f.endsWith('.cjs'))) {
+  // Include the HTML templates in the same runtime inventory as the installed connector.
+  for (const name of SERVER_FILES) {
     copyFileSync(join(MCP_DIR, name), join(serverDir, name));
   }
   cpSync(join(MCP_DIR, 'vendor'), join(serverDir, 'vendor'), { recursive: true });
@@ -98,7 +99,7 @@ function startDisposableServer(root) {
 }
 
 describe('desktop MCP runtime build fencing', function () {
-  it.each(['remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_browser.cjs', 'remediation_active_content_sanitizer.cjs'])('keeps capabilities inspectable but rejects self-test and direct processing after drift in %s', async function (changedFile) {
+  it.each(['remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_browser.cjs', 'remediation_active_content_sanitizer.cjs', 'remediation_freshness.html', 'remediation_website_kit.html'])('keeps capabilities inspectable but rejects self-test and direct processing after drift in %s', async function (changedFile) {
     const scratch = mkdtempSync(join(tmpdir(), 'alloflow-runtime-drift-'));
     const server = startDisposableServer(scratch);
     try {

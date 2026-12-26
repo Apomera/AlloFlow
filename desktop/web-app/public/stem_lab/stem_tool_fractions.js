@@ -48,7 +48,7 @@
 //   savedSessions      — { name → snapshot }
 //   model              — current visual model ('pie' | 'bar' | 'numberline' | 'area' | 'set')
 //   colorblindSafe     — boolean for accessibility palette
-//   audioNarration     — boolean for text-to-speech of fractions
+//   Prompt reading and number words are temporary display options, never scored.
 //   _fracExt           — extended badge/progress tracking
 //
 // PEDAGOGICAL FRAMEWORKS USED
@@ -73,7 +73,7 @@
 //   • aria-live region #allo-live-fractions for SR announcements
 //   • Reduced-motion CSS respected
 //   • Color-blind safe palette toggle (4 palettes available)
-//   • Audio narration of fractions ("three-fourths") via Web Speech API
+//   • Optional read-aloud and English number words in comparisons and story problems
 //   • Keyboard shortcuts for every tab + every game action
 //   • Tabs are role="tablist", buttons have aria-pressed where appropriate
 //
@@ -128,7 +128,22 @@ window.StemLab = window.StemLab || {
 
   function parseRationalAnswer(rawValue) {
     var rawText = rawValue === null || rawValue === undefined ? '' : String(rawValue);
-    var text = rawText.trim().replace(/\u2212/g, '-').replace(/\u2044/g, '/');
+    // Keep the learner's text intact in the field. Normalize only number notation
+    // we understand, not arbitrary symbols such as exponents or circled digits.
+    // Arabic-Indic, Persian and fullwidth digits start at a code ending in
+    // hex 0. Devanagari and Bengali digits start at hex 6.
+    var text = rawText.trim()
+      .replace(/[\u0660-\u0669\u06f0-\u06f9\uff10-\uff19]/g, function(ch) { return String(ch.charCodeAt(0) & 15); })
+      .replace(/[\u0966-\u096f\u09e6-\u09ef]/g, function(ch) { return String((ch.charCodeAt(0) & 15) - 6); })
+      .replace(/[\u2212\uff0d]/g, '-').replace(/\uff0b/g, '+')
+      .replace(/[\u2044\u2215\uff0f]/g, '/').replace(/[\u066b\uff0e]/g, '.');
+    // One or two decimal places, or a value below one. Do not guess at
+    // thousands separators such as 1,000 or accept multiple separators.
+    if (/^[+-]?(?:0?,\d+|\d+,\d{1,2})$/.test(text)) text = text.replace(',', '.');
+    // Split off the whole part before expanding a Quick fractions label.
+    // For example, 1½ means 1 1/2.
+    var glyph = text.match(/^([+-]?)(?:(\d+)\s*)?([\u00bc-\u00be\u2150-\u215e])$/);
+    if (glyph) text = glyph[1] + (glyph[2] ? glyph[2] + ' ' : '') + glyph[3].normalize('NFKC').replace('\u2044', '/');
     if (!text) return { valid: false, reason: 'empty', message: 'Enter a whole number, fraction, mixed number, or decimal.' };
 
     function finish(numerator, denominator, kind, isSimplified) {
@@ -1122,6 +1137,115 @@ window.StemLab = window.StemLab || {
   }));
   window.__FractionsCore = __FractionsCore;
 
+  // Read only the printed English quantities. Never simplify a fraction, convert
+  // a percent, choose a larger value or include a learner answer or worked step.
+  function fractionPromptWords(prompt) {
+    var digits = ['zero','one','two','three','four','five','six','seven','eight','nine','ten',
+      'eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+    var tens = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+    var names = ['','','half','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth',
+      'eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth'];
+    function count(n) {
+      n = Number(n);
+      if (n < 20) return digits[n];
+      if (n < 100) return tens[Math.floor(n/10)] + (n%10 ? '-' + digits[n%10] : '');
+      if (n < 1000) return digits[Math.floor(n/100)] + ' hundred' + (n%100 ? ' ' + count(n%100) : '');
+      return String(n);
+    }
+    return String(prompt)
+      .replace(/\$(\d+)(?:\.(\d{2}))?/g, function(_, dollars, cents) {
+        return count(dollars) + (Number(dollars) === 1 ? ' dollar' : ' dollars') +
+          (Number(cents) ? ' and ' + count(cents) + (Number(cents) === 1 ? ' cent' : ' cents') : '');
+      })
+      .replace(/\b(?:(\d+) )?(\d+)\/(\d+)(?: (cup servings|cup|inch|hour|foot|mile|stick|yard)\b)?/g,
+        function(_, whole, n, d, unit) {
+          var piece = names[Number(d)];
+          var part = count(n) + (piece ? ' ' + (Number(n) === 1 ? piece : d === '2' ? 'halves' : piece + 's') : ' over ' + count(d));
+          if (unit === 'cup servings') return part + '-cup servings';
+          if (unit) part += (/^(inch|hour)$/.test(unit) ? ' of an ' : ' of a ') + unit;
+          return (whole ? count(whole) + ' and ' : '') + part;
+        })
+      .replace(/\b(\d+)%/g, function(_, n) { return count(n) + ' percent'; })
+      .replace(/\b\d+\b/g, count)
+      .replace(/^[a-z]/, function(c) { return c.toUpperCase(); });
+  }
+
+  // Local state only. The host player handles the selected voice, volume, speed
+  // and mute. A missing or disabled player leaves a readable version on screen.
+  function FractionPromptReader(p) {
+    var R = p.React, h = R.createElement, copy = p.copy;
+    var mode = R.useState(false), inWords = mode[0], setWords = mode[1];
+    var phase = R.useState(''), status = phase[0], setStatus = phase[1];
+    var active = R.useRef(null);
+    var wording = fractionPromptWords(p.question);
+    var spoken = p.story ? wording : wording + ' Which fraction is greater, or are they equal?';
+    var canSwitch = wording !== p.question;
+    function finish(run, next, stop) {
+      if (!run || active.current !== run) return;
+      active.current = null;
+      window.removeEventListener('allo-speech-state', run.update);
+      window.removeEventListener('alloflow-mute-changed', run.mute);
+      if (stop && run.id != null) {
+        try { if (run.player.getCurrentId() === run.id) run.player.stop(); } catch (_) {}
+      }
+      if (next !== null) {
+        setStatus(next);
+        if (next === 'error' || next === 'muted') setWords(true);
+      }
+    }
+    R.useEffect(function() {
+      return function() { finish(active.current, null, true); };
+    }, []);
+    function listen() {
+      if (active.current) { finish(active.current, '', true); return; }
+      if (_fracIsGlobalMuted()) { setWords(true); setStatus('muted'); return; }
+      var player = window.AlloSpeechPlayer;
+      if (!player || typeof player.speak !== 'function' || typeof player.getCurrentId !== 'function' || typeof player.stop !== 'function') {
+        setWords(true); setStatus('error'); return;
+      }
+      var run = { player: player };
+      // A new request acquires its own ID synchronously, before the audio loads.
+      run.update = function(e) {
+        var state = e.detail || {};
+        if (state.currentId !== run.id) finish(run, '', false);
+        else if (state.status === 'error') finish(run, 'error', false);
+        else if (state.isPlaying === false) finish(run, '', false);
+      };
+      run.mute = function(e) {
+        if (e.detail && e.detail.muted) finish(run, 'muted', true);
+      };
+      active.current = run;
+      setStatus('reading');
+      try {
+        var pending = player.speak(spoken, { language: 'English', locale: 'en-US' });
+        run.id = player.getCurrentId();
+        window.addEventListener('allo-speech-state', run.update);
+        window.addEventListener('alloflow-mute-changed', run.mute);
+        Promise.resolve(pending).then(function(id) {
+          if (id == null || id !== run.id) finish(run, 'error', false);
+        }, function() { finish(run, 'error', false); });
+      } catch (_) { finish(run, 'error', false); }
+    }
+    var style = { minHeight: 44, maxWidth: '100%', padding: '6px 10px', borderRadius: 8, fontSize: '0.875rem',
+      fontWeight: 700, cursor: 'pointer', border: '1px solid ' + p.palette.edge, background: p.palette.bg,
+      color: p.palette.ink, overflowWrap: 'anywhere' };
+    var reading = status === 'reading';
+    return h('div', { 'data-fraction-reader': p.story ? 'story' : 'pair' },
+      p.story && h('p', { className: 'text-sm text-slate-800 mt-1 leading-relaxed', 'data-word-story': true,
+        tabIndex: -1, lang: 'en', dir: 'ltr' }, inWords ? wording : p.question),
+      !p.story && inWords && h('p', { lang: 'en', dir: 'ltr', style: { fontWeight: 600 } }, wording),
+      h('div', { style: { marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: 6 } },
+        h('button', { type: 'button', 'data-fraction-listen': true, style: style, onClick: listen,
+          'aria-label': reading ? copy.stop : copy.listenEnglish }, reading ? copy.stop : copy.listen),
+        canSwitch && h('button', { type: 'button', 'data-fraction-words': true, style: style,
+          'aria-label': inWords ? (p.story ? copy.numbers : copy.hide) : copy.wordsEnglish,
+          onClick: function() { setWords(!inWords); setStatus(reading ? 'reading' : ''); }
+        }, inWords ? (p.story ? copy.numbers : copy.hide) : copy.words)
+      ),
+      h('p', { role: 'status', className: 'text-sm' }, status === 'error' ? copy.unavailable : status === 'muted' ? copy.muted : '')
+    );
+  }
+
   // StrictMode-safe lifecycle & post-commit crisis observer (renders 0 DOM bytes)
   function FracLifecycleGuard(props) {
     var R = props.React;
@@ -1129,13 +1253,11 @@ window.StemLab = window.StemLab || {
     var reqSeqRef = R.useRef({ tutor: 0 });
     var xpCreditedRef = R.useRef(Object.create(null));
     var xpConsumedRef = R.useRef(Object.create(null));
-    var stopTTSRef = R.useRef(null);
     var setToolDataRef = R.useRef(null);
     var onSafetyFlagRef = R.useRef(null);
     var crisisFiredRef = R.useRef(Object.create(null));
     var lastProfileRef = R.useRef(props.profileId);
 
-    stopTTSRef.current = props.stopTTS;
     setToolDataRef.current = props.setToolData;
     onSafetyFlagRef.current = props.onSafetyFlag;
 
@@ -1144,7 +1266,6 @@ window.StemLab = window.StemLab || {
       props.bridge.reqSeqRef = reqSeqRef;
       props.bridge.xpCreditedRef = xpCreditedRef;
       props.bridge.xpConsumedRef = xpConsumedRef;
-      props.bridge.stopTTSRef = stopTTSRef;
       props.bridge.setToolDataRef = setToolDataRef;
       props.bridge.onSafetyFlagRef = onSafetyFlagRef;
       props.bridge.crisisFiredRef = crisisFiredRef;
@@ -1155,14 +1276,7 @@ window.StemLab = window.StemLab || {
       return function() {
         mountedRef.current = false;
         reqSeqRef.current.tutor += 1;
-        try {
-          if (typeof stopTTSRef.current === 'function') stopTTSRef.current();
-        } catch (_) {}
-        try {
-          if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
-            window.speechSynthesis.cancel();
-          }
-        } catch (_) {}
+        // Each mounted reader stops its own request. Global playback may already belong to a new activity.
       };
     }, []);
 
@@ -1325,6 +1439,7 @@ window.StemLab = window.StemLab || {
       '.frac-preset-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.11);border:1px solid rgba(253,164,175,.38);color:#fff1f2;cursor:pointer;min-height:44px;transition:background-color .15s,border-color .15s}',
       '.frac-preset-chip:hover{background:rgba(251,113,133,.28);border-color:#fda4af;color:#ffffff}',
       '[data-fractions-root] :is(button,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}',
+      '[data-fraction-word] :is(button,select,input){min-height:44px;font-size:1rem;max-width:100%}[data-fraction-word] select{min-width:0}[data-fraction-word] :is(p,span){font-size:max(0.875rem,1em)}[data-fraction-word] [data-word-story]{font-size:1rem;line-height:1.6}',
       '[data-fractions-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #2563eb;outline-offset:2px}',
       '[data-fractions-root]{container-type:inline-size}[data-fractions-root]>:not([hidden])~:not([hidden]){margin-top:9px}[data-fractions-root] .frac-hero-deck{padding:10px 14px 4px;border-radius:14px}[data-fractions-root] .frac-hero-deck>div:first-child{gap:6px;align-items:center}.frac-hero-deck>div:first-child>div:first-child{align-items:center;gap:9px}.frac-hero-deck .frac-mini-gauge{padding:4px 8px;gap:7px}.frac-hero-deck .frac-mini-gauge svg{width:38px;height:auto}.frac-hero-deck .frac-start{margin-top:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}.frac-hero-deck .frac-start>div{margin:0;gap:4px}.frac-hero-deck .frac-start summary{cursor:pointer;font-size:13px;font-weight:800;color:#ffe4e6;min-height:38px;padding:9px 4px}.frac-start details[open]{flex:1 1 100%;padding-bottom:6px}.frac-start .frac-preset-bar{margin-top:7px;padding-top:7px}.frac-start .frac-hero-badge{font-size:12px}',
       '[data-fractions-root] .fraction-lab-goals{grid-template-columns:repeat(3,minmax(0,1fr))}[data-fractions-root] .fraction-lab-navigation{padding:6px}.fraction-lab-navigation .fraction-lab-activity-heading{margin:-4px 0 0;gap:4px}.fraction-lab-activity-heading p{padding-inline-start:6px}.fraction-lab-navigation .fraction-lab-activities,.fraction-lab-navigation .fraction-lab-goals{gap:3px}[data-fractions-root] .fraction-lab-guidance{padding:6px 9px}[data-fractions-root] .fraction-lab-guidance p{font-size:13px}[data-fractions-root] .fraction-lab-mode-toggle button{min-height:40px;min-width:44px}.fraction-lab-visual-panel [data-study-stage]{margin:4px 0 10px}',
@@ -1693,15 +1808,15 @@ window.StemLab = window.StemLab || {
       title: 'Half the cookie recipe',
       context: 'cooking',
       grade: 'easy',
-      gradeLevel: 4,
-      ccss: '4.NF.B.4',
+      gradeLevel: 5,
+      ccss: '5.NF.B.6',
       story: 'A cookie recipe calls for 3/4 cup of sugar. If you want to make half the recipe, how much sugar do you need?',
       operation: 'multiply',
       n1: 3, d1: 4, n2: 1, d2: 2,
       answer: { n: 3, d: 8 },
       visualModel: 'area',
       hints: [
-        'Half of a recipe means you multiply each ingredient amount by 1/2.',
+        'The full recipe uses three quarters of a cup. Split each quarter in two. How much is one half of all three quarters?',
         'Multiply 3/4 by 1/2. Multiply numerators (3 × 1 = 3) and multiply denominators (4 × 2 = 8).',
         '3/4 × 1/2 = (3 × 1) / (4 × 2) = 3/8. So you need 3/8 cup of sugar.'
       ],
@@ -1713,15 +1828,15 @@ window.StemLab = window.StemLab || {
       context: 'sharing',
       grade: 'easy',
       gradeLevel: 4,
-      ccss: '4.NF.B.3.a',
+      ccss: '4.NF.B.3.d',
       story: 'A pizza was cut into 8 equal slices. Maria ate 2 slices and Jamal ate 3 slices. What fraction of the pizza did they eat together?',
       operation: 'add',
       n1: 2, d1: 8, n2: 3, d2: 8,
       answer: { n: 5, d: 8 },
       visualModel: 'pie',
       hints: [
-        'They both ate slices of the same pizza, so the denominator stays the same.',
-        'Add the numerators (slices eaten): 2 + 3 = 5. Keep the denominator: 8.',
+        'Which slices did Maria eat? Point to those first, then count the extra slices that Jamal ate.',
+        'Both amounts are in eighths. Add 2/8 and 3/8 by counting all the slices eaten. Keep 8 as the denominator.',
         'They ate 5/8 of the pizza together.'
       ],
       worked: '2/8 + 3/8 = 5/8'
@@ -1732,15 +1847,15 @@ window.StemLab = window.StemLab || {
       context: 'work',
       grade: 'medium',
       gradeLevel: 5,
-      ccss: '5.NF.A.1',
+      ccss: '5.NF.A.2',
       story: 'Alex painted 2/5 of the wall in the morning and 1/3 of the wall in the afternoon. How much of the wall has been painted in total?',
       operation: 'add',
       n1: 2, d1: 5, n2: 1, d2: 3,
       answer: { n: 11, d: 15 },
       visualModel: 'bar',
       hints: [
-        'You need a common denominator before you can add. What is the LCM of 5 and 3?',
-        'LCM(5, 3) = 15. Convert: 2/5 = 6/15 and 1/3 = 5/15.',
+        'What size pieces could you use to show both fifths and thirds of the same wall?',
+        'Split each fifth into 3 parts and each third into 5 parts. Now combine 6/15 and 5/15.',
         '6/15 + 5/15 = 11/15. About 73% of the wall is painted.'
       ],
       worked: '2/5 + 1/3 = 6/15 + 5/15 = 11/15'
@@ -1750,17 +1865,17 @@ window.StemLab = window.StemLab || {
       title: 'Cutting ribbon',
       context: 'measurement',
       grade: 'medium',
-      gradeLevel: 5,
-      ccss: '5.NF.B.7',
+      gradeLevel: 6,
+      ccss: '6.NS.A.1',
       story: 'You have a ribbon 6 feet long. You want to cut it into pieces that are 3/4 of a foot long. How many pieces can you make?',
       operation: 'divide',
       n1: 6, d1: 1, n2: 3, d2: 4,
       answer: { n: 8, d: 1 },
       visualModel: 'numberline',
       hints: [
-        'You are asking: how many 3/4-foot pieces fit in 6 feet?',
-        'Divide: 6 ÷ 3/4 = 6 × 4/3 (multiply by the reciprocal).',
-        '6 × 4/3 = 24/3 = 8 pieces.'
+        'One piece is shorter than a foot. Will six feet give you more than six pieces or fewer?',
+        'There are 4 quarter-feet in each foot, so the ribbon has 24 quarter-feet. Each piece takes 3 of them. How many groups of 3 fit?',
+        '24 ÷ 3 = 8 pieces. Check that 8 pieces of 3/4 foot use all 6 feet.'
       ],
       worked: '6 ÷ 3/4 = 6 × 4/3 = 24/3 = 8 pieces'
     },
@@ -1777,7 +1892,7 @@ window.StemLab = window.StemLab || {
       answer: { n: 1, d: 4 },
       visualModel: 'pie',
       hints: [
-        'The pizza is split into equal parts. How many parts?',
+        'Imagine giving one equal piece to each friend. How many equal pieces should you make?',
         '4 parts because 4 friends share it equally. Each friend gets 1 of the 4 parts.',
         'Each friend gets 1/4 of the pizza.'
       ],
@@ -1796,9 +1911,9 @@ window.StemLab = window.StemLab || {
       answer: { n: 15, d: 1 },
       visualModel: 'set',
       hints: [
-        'You need 3/4 of $20. Multiply: 3/4 × 20.',
-        'Multiply the numerator: 3 × 20 = 60. Divide by the denominator: 60 ÷ 4.',
-        '60 ÷ 4 = 15. Mia saves $15 each week.'
+        'If the allowance is split into four equal groups, how many of those groups does Mia save?',
+        'One fourth of $20 is $20 ÷ 4 = $5. Count three groups of $5.',
+        '3 × $5 = $15. Mia saves $15 each week.'
       ],
       worked: '3/4 × 20 = 60/4 = $15'
     },
@@ -1807,16 +1922,16 @@ window.StemLab = window.StemLab || {
       title: 'Running a race',
       context: 'distance',
       grade: 'medium',
-      gradeLevel: 5,
-      ccss: '5.NF.A.2',
+      gradeLevel: 4,
+      ccss: '4.NF.B.3.d',
       story: 'A race is 1 mile long. Diego has run 2/5 of the race. How much further does he need to run, as a fraction of the race?',
       operation: 'subtract',
       n1: 1, d1: 1, n2: 2, d2: 5,
       answer: { n: 3, d: 5 },
       visualModel: 'numberline',
       hints: [
-        'The total race is 1 (or 5/5). He has run 2/5.',
-        'Subtract: 5/5 - 2/5 = ?',
+        'Mark the distance Diego has run on a strip divided into fifths. Which part is left to run?',
+        'The full mile is 5/5. Take away the 2/5 Diego ran.',
         '5/5 - 2/5 = 3/5. He has 3/5 of a mile left.'
       ],
       worked: '1 - 2/5 = 5/5 - 2/5 = 3/5'
@@ -1834,8 +1949,8 @@ window.StemLab = window.StemLab || {
       answer: { n: 5, d: 12 },
       visualModel: 'pie',
       hints: [
-        'The whole cake = 12/12. 7 pieces were eaten.',
-        'Subtract: 12/12 - 7/12 = ?',
+        'Mark the eaten pieces first. Which pieces answer the question?',
+        'The whole cake is 12/12. Subtract the eaten fraction, 7/12.',
         '12/12 - 7/12 = 5/12. There are 5 of 12 pieces left, or 5/12 of the cake.'
       ],
       worked: '12/12 - 7/12 = 5/12'
@@ -1845,16 +1960,16 @@ window.StemLab = window.StemLab || {
       title: 'Drinking water',
       context: 'measurement',
       grade: 'easy',
-      gradeLevel: 3,
-      ccss: '3.NF.A.1',
+      gradeLevel: 4,
+      ccss: '4.NF.B.3.d',
       story: 'A water bottle is 2/3 full. What fraction of the bottle is empty?',
       operation: 'subtract',
       n1: 3, d1: 3, n2: 2, d2: 3,
       answer: { n: 1, d: 3 },
       visualModel: 'bar',
       hints: [
-        'Full = 3/3. The bottle has 2/3.',
-        'Subtract: 3/3 - 2/3.',
+        'Think of the bottle in thirds. Does the question ask for the water or the empty space?',
+        'A full bottle holds 3/3. The space above the water is 3/3 minus 2/3.',
         '3/3 - 2/3 = 1/3. The bottle is 1/3 empty.'
       ],
       worked: '1 - 2/3 = 1/3'
@@ -1864,19 +1979,19 @@ window.StemLab = window.StemLab || {
       title: 'Class readers',
       context: 'set',
       grade: 'medium',
-      gradeLevel: 4,
-      ccss: '4.NF.A.2',
+      gradeLevel: 5,
+      ccss: '5.NF.B.3',
       story: 'In a class of 24 students, 18 students have finished reading the book. What fraction of the class has finished?',
       operation: 'identify',
       n1: 18, d1: 24,
       answer: { n: 3, d: 4 },
       visualModel: 'set',
       hints: [
-        '18 students finished out of 24. Write that as a fraction.',
-        '18/24. Now simplify by dividing top and bottom by their GCD.',
-        'GCD(18, 24) = 6. 18 ÷ 6 = 3, 24 ÷ 6 = 4. So 18/24 = 3/4.'
+        'Which count includes everyone, even the students who have not finished the book?',
+        'Put the 18 finishers over all 24 students. Can you name the same fraction with smaller numbers?',
+        'Divide both numbers in 18/24 by 6. The fraction who finished is 3/4.'
       ],
-      worked: '18/24 = 3/4'
+      worked: '18 ÷ 24 = 18/24 = 3/4'
     },
     {
       id: 'lemonade-stand',
@@ -1887,12 +2002,12 @@ window.StemLab = window.StemLab || {
       ccss: '5.NF.B.6',
       story: 'Lemonade costs $1.50 per cup. You sell 1/2 cup servings for half price. If you sell 8 half-servings, how much money do you make?',
       operation: 'multiply',
-      n1: 1, d1: 2, n2: 1, d2: 2,
+      n1: 3, d1: 4, n2: 8, d2: 1,
       answer: { n: 6, d: 1 },
       visualModel: 'set',
       hints: [
-        'Half-price of $1.50 = $0.75. You sell 8 of them.',
-        '8 × $0.75 = ?',
+        'Two half-cup servings cost as much as one full cup. How many pairs of servings did you sell?',
+        'One half-cup serving costs half of $1.50, or $0.75. Find the total for 8 servings.',
         '8 × $0.75 = $6.00.'
       ],
       worked: '8 × ($1.50 × 1/2) = 8 × $0.75 = $6.00'
@@ -1903,16 +2018,16 @@ window.StemLab = window.StemLab || {
       context: 'cooking',
       grade: 'medium',
       gradeLevel: 5,
-      ccss: '5.NF.B.4',
+      ccss: '5.NF.B.6',
       story: 'A muffin recipe needs 2 1/3 cups of flour. You want to double the recipe. How much flour do you need?',
       operation: 'multiply',
       n1: 7, d1: 3, n2: 2, d2: 1,
       answer: { n: 14, d: 3, mixed: '4 2/3' },
       visualModel: 'bar',
       hints: [
-        'Convert 2 1/3 to an improper fraction first: 2 1/3 = 7/3.',
-        'Multiply by 2: 7/3 × 2 = 14/3.',
-        '14/3 = 4 2/3 cups of flour.'
+        'Picture two full batches. How many whole cups and how many extra thirds do you see?',
+        'Two batches use 2 + 2 whole cups and 1/3 + 1/3 cup more.',
+        '4 whole cups and 2 thirds make 4 2/3 cups of flour.'
       ],
       worked: '2 1/3 × 2 = 7/3 × 2 = 14/3 = 4 2/3 cups'
     },
@@ -1929,9 +2044,9 @@ window.StemLab = window.StemLab || {
       answer: { n: 6, d: 1 },
       visualModel: 'bar',
       hints: [
-        'You need 3/8 of 16.',
-        'Multiply: 3/8 × 16 = (3 × 16) / 8.',
-        '48 / 8 = 6 gallons.'
+        'Imagine the full tank split into eight equal parts. How many gallons would one part hold?',
+        '16 ÷ 8 = 2 gallons per eighth. Count three of those parts.',
+        '3 × 2 = 6 gallons of gas.'
       ],
       worked: '3/8 × 16 = 48/8 = 6 gallons'
     },
@@ -1940,19 +2055,19 @@ window.StemLab = window.StemLab || {
       title: 'Jelly bean colors',
       context: 'set',
       grade: 'easy',
-      gradeLevel: 3,
-      ccss: '3.NF.A.1',
+      gradeLevel: 5,
+      ccss: '5.NF.B.3',
       story: 'In a bag of 20 jelly beans, 5 are red, 6 are blue, 4 are green, and 5 are yellow. What fraction of the jelly beans are blue?',
       operation: 'identify',
       n1: 6, d1: 20,
       answer: { n: 3, d: 10 },
       visualModel: 'set',
       hints: [
-        '6 blue out of 20 total. Write as a fraction.',
-        '6/20. Simplify by dividing top and bottom by 2.',
+        'Which count belongs on top for blue beans? What goes on the bottom for the whole bag?',
+        'Six blue beans out of 20 make 6/20. Both numbers can be divided by 2.',
         '6/20 = 3/10.'
       ],
-      worked: '6/20 = 3/10'
+      worked: '6 ÷ 20 = 6/20 = 3/10'
     },
     {
       id: 'tape-measure',
@@ -1960,16 +2075,16 @@ window.StemLab = window.StemLab || {
       context: 'measurement',
       grade: 'medium',
       gradeLevel: 5,
-      ccss: '5.NF.A.1',
+      ccss: '5.NF.A.2',
       story: 'A board is 5 3/4 feet long. You cut off a piece that is 2 1/2 feet long. How long is the remaining piece?',
       operation: 'subtract',
       n1: 23, d1: 4, n2: 5, d2: 2,
       answer: { n: 13, d: 4, mixed: '3 1/4' },
       visualModel: 'numberline',
       hints: [
-        'Convert both to improper or use mixed-number subtraction. 5 3/4 = 23/4 and 2 1/2 = 5/2 = 10/4.',
-        '23/4 - 10/4 = ?',
-        '23/4 - 10/4 = 13/4 = 3 1/4 feet.'
+        'The board is marked in fourths. How many fourths of a foot make half a foot?',
+        'Rename 2 1/2 feet as 2 2/4 feet. Subtract the whole feet and then the fourths.',
+        '5 3/4 minus 2 2/4 leaves 3 1/4 feet.'
       ],
       worked: '5 3/4 - 2 1/2 = 23/4 - 10/4 = 13/4 = 3 1/4 ft'
     },
@@ -1978,17 +2093,17 @@ window.StemLab = window.StemLab || {
       title: 'Garden plot',
       context: 'measurement',
       grade: 'hard',
-      gradeLevel: 6,
-      ccss: '6.NS.A.1',
+      gradeLevel: 5,
+      ccss: '5.NF.B.4.b',
       story: 'A garden is 5 1/2 meters long and 3 1/3 meters wide. What is the area of the garden?',
       operation: 'multiply',
       n1: 11, d1: 2, n2: 10, d2: 3,
       answer: { n: 110, d: 6, mixed: '18 1/3' },
       visualModel: 'area',
       hints: [
-        'Convert both mixed numbers to improper fractions: 5 1/2 = 11/2 and 3 1/3 = 10/3.',
-        'Multiply: 11/2 × 10/3 = 110/6.',
-        'Simplify: 110/6 = 55/3 = 18 1/3 square meters.'
+        'Picture a rectangle half a meter long and a third of a meter wide. How many of these pieces would cover one square meter?',
+        'The long side has 11 half-meter lengths. The short side has 10 third-meter lengths. Each small rectangle covers 1/6 square meter.',
+        '11 × 10 = 110 rectangles. Their total area is 110/6, or 18 1/3 square meters.'
       ],
       worked: '5 1/2 × 3 1/3 = 11/2 × 10/3 = 110/6 = 18 1/3 m²'
     },
@@ -1998,18 +2113,18 @@ window.StemLab = window.StemLab || {
       context: 'distance',
       grade: 'medium',
       gradeLevel: 5,
-      ccss: '5.NF.A.2',
-      story: 'A book has 200 pages. You have read 3/5 of it. How many pages have you read? How many pages are left?',
+      ccss: '5.NF.B.6',
+      story: 'A book has 200 pages. You have read 3/5 of it. How many pages have you read?',
       operation: 'multiply',
       n1: 3, d1: 5, n2: 200, d2: 1,
       answer: { n: 120, d: 1, secondary: 80 },
       visualModel: 'bar',
       hints: [
-        '3/5 of 200: multiply.',
-        '3 × 200 = 600. 600 ÷ 5 = 120. You have read 120 pages.',
-        '200 - 120 = 80 pages left.'
+        'Divide the book into five equal groups of pages. Which groups represent the pages you have read?',
+        'One fifth of the book is 200 ÷ 5 = 40 pages. Count the pages in three such groups.',
+        '3 × 40 = 120. You have read 120 pages.'
       ],
-      worked: '3/5 × 200 = 120 pages read; 200 - 120 = 80 pages left'
+      worked: '200 ÷ 5 = 40 pages per fifth. 3 × 40 = 120 pages read.'
     },
     {
       id: 'classroom-pets',
@@ -2017,16 +2132,16 @@ window.StemLab = window.StemLab || {
       context: 'set',
       grade: 'easy',
       gradeLevel: 4,
-      ccss: '4.NF.A.2',
+      ccss: '4.NF.B.4.c',
       story: 'Of 30 students in a class, 2/5 have a pet. How many students have a pet?',
       operation: 'multiply',
       n1: 2, d1: 5, n2: 30, d2: 1,
       answer: { n: 12, d: 1 },
       visualModel: 'set',
       hints: [
-        '2/5 of 30. Multiply.',
-        '2 × 30 = 60. 60 ÷ 5 = 12.',
-        '12 students have a pet.'
+        'Share the class into five equal groups. How many groups represent students with pets?',
+        '30 ÷ 5 = 6 students in each group. Use two groups.',
+        '2 × 6 = 12 students have a pet.'
       ],
       worked: '2/5 × 30 = 12 students'
     },
@@ -2036,16 +2151,16 @@ window.StemLab = window.StemLab || {
       context: 'measurement',
       grade: 'medium',
       gradeLevel: 5,
-      ccss: '5.NF.A.1',
+      ccss: '5.NF.A.2',
       story: 'On Monday it snowed 1 3/4 inches. On Tuesday it snowed another 2/3 inch. How much snow fell total?',
       operation: 'add',
       n1: 7, d1: 4, n2: 2, d2: 3,
       answer: { n: 29, d: 12, mixed: '2 5/12' },
       visualModel: 'numberline',
       hints: [
-        'Convert: 1 3/4 = 7/4. Find common denominator with 2/3 — LCM(4, 3) = 12.',
-        '7/4 = 21/12. 2/3 = 8/12.',
-        '21/12 + 8/12 = 29/12 = 2 5/12 inches.'
+        'How can you use the same size pieces to measure both fourths and thirds of an inch?',
+        'Use twelfths. Monday brought 1 9/12 inches and Tuesday brought 8/12 inch.',
+        '1 9/12 + 8/12 = 1 17/12 = 2 5/12 inches of snow.'
       ],
       worked: '1 3/4 + 2/3 = 7/4 + 2/3 = 21/12 + 8/12 = 29/12 = 2 5/12 inches'
     },
@@ -2055,15 +2170,15 @@ window.StemLab = window.StemLab || {
       context: 'sharing',
       grade: 'easy',
       gradeLevel: 4,
-      ccss: '4.NF.B.3.a',
+      ccss: '4.NF.B.3.d',
       story: 'A pumpkin pie was cut into 8 slices. The Johnson family ate 5/8 of the pie at dinner and 1/8 for breakfast. How much pie is left?',
       operation: 'subtract',
       n1: 8, d1: 8, n2: 6, d2: 8,
       answer: { n: 2, d: 8, simplified: '1/4' },
       visualModel: 'pie',
       hints: [
-        'Total eaten: 5/8 + 1/8 = 6/8.',
-        'Pie left: 8/8 - 6/8.',
+        'Mark the dinner slices, then the breakfast slice. Which part of the pie are you trying to find?',
+        'The family ate 5/8 + 1/8 = 6/8 of the pie. Take that amount from one whole pie.',
         '8/8 - 6/8 = 2/8 = 1/4 of the pie.'
       ],
       worked: '1 - (5/8 + 1/8) = 8/8 - 6/8 = 2/8 = 1/4'
@@ -2074,13 +2189,13 @@ window.StemLab = window.StemLab || {
       context: 'set',
       grade: 'medium',
       gradeLevel: 5,
-      ccss: '5.NF.B.4',
+      ccss: '5.NF.B.6',
       story: 'A meeting had 36 people scheduled. 2/3 actually attended. How many people attended?',
       operation: 'multiply',
       n1: 2, d1: 3, n2: 36, d2: 1,
       answer: { n: 24, d: 1 },
       visualModel: 'set',
-      hints: ['2/3 of 36.', '2 × 36 = 72. 72 ÷ 3 = 24.', '24 people attended.'],
+      hints: ['Split the number of people scheduled into three equal groups. How many groups represent the people who attended?', '36 ÷ 3 = 12 people per group. Count two groups.', '2 × 12 = 24 people attended.'],
       worked: '2/3 × 36 = 24 people'
     },
     {
@@ -2096,9 +2211,9 @@ window.StemLab = window.StemLab || {
       answer: { n: 12, d: 1 },
       visualModel: 'pie',
       hints: [
-        'How many quarters in 3 wholes?',
-        '3 ÷ 1/4 = 3 × 4 = 12.',
-        '12 friends.'
+        'How many friends can share just one apple if each friend gets a quarter?',
+        'Each apple makes 4 quarters. Count the quarters from all 3 apples.',
+        '3 × 4 = 12 quarter-apple pieces, so 12 friends each get one piece.'
       ],
       worked: '3 ÷ 1/4 = 3 × 4 = 12 friends'
     },
@@ -2107,7 +2222,7 @@ window.StemLab = window.StemLab || {
       title: 'Tile floor',
       context: 'measurement',
       grade: 'hard',
-      gradeLevel: 6,
+      gradeLevel: 5,
       ccss: '5.NF.B.4.b',
       story: 'A bathroom floor is 4 1/2 feet by 3 1/2 feet. What is its area?',
       operation: 'multiply',
@@ -2115,9 +2230,9 @@ window.StemLab = window.StemLab || {
       answer: { n: 63, d: 4, mixed: '15 3/4' },
       visualModel: 'area',
       hints: [
-        '4 1/2 = 9/2 and 3 1/2 = 7/2.',
-        '9/2 × 7/2 = 63/4.',
-        '63/4 = 15 3/4 sq ft.'
+        'Picture the floor covered with tiles half a foot on each side. How many of those tiles fit inside one square foot?',
+        'There are 9 half-foot lengths along one side and 7 along the other. Each small square is 1/4 square foot.',
+        '9 × 7 = 63 small squares. Their area is 63/4, or 15 3/4 square feet.'
       ],
       worked: '4 1/2 × 3 1/2 = 9/2 × 7/2 = 63/4 = 15 3/4 sq ft'
     },
@@ -2127,16 +2242,16 @@ window.StemLab = window.StemLab || {
       context: 'time',
       grade: 'medium',
       gradeLevel: 5,
-      ccss: '5.NF.A.1',
+      ccss: '5.NF.B.6',
       story: 'A movie is 1 1/2 hours long. You have watched 2/3 of it. How much of the movie have you watched, in hours?',
       operation: 'multiply',
       n1: 2, d1: 3, n2: 3, d2: 2,
       answer: { n: 1, d: 1 },
       visualModel: 'bar',
       hints: [
-        '2/3 of 1 1/2 hours.',
-        '2/3 × 3/2 = 6/6.',
-        '6/6 = 1 hour.'
+        'Mark the entire movie in half-hour blocks. How many blocks make one third of the movie?',
+        'The movie is 3 half-hours long. Two thirds of it is 2 half-hours.',
+        '2 half-hours make 1 hour. You have watched 1 hour of the movie.'
       ],
       worked: '2/3 × 3/2 = 6/6 = 1 hour'
     },
@@ -2152,7 +2267,7 @@ window.StemLab = window.StemLab || {
       n1: 1, d1: 3,
       answer: { n: 1, d: 3 },
       visualModel: 'bar',
-      hints: ['1 sandwich split 3 ways.', 'Each gets 1 of the 3 parts.', 'Each friend gets 1/3.'],
+      hints: ['How many equal shares of the sandwich will give each friend one piece?', 'Each gets 1 of the 3 parts.', 'Each friend gets 1/3.'],
       worked: '1 ÷ 3 = 1/3'
     },
     {
@@ -2160,14 +2275,14 @@ window.StemLab = window.StemLab || {
       title: 'Water glasses',
       context: 'measurement',
       grade: 'medium',
-      gradeLevel: 5,
-      ccss: '5.NF.B.7',
+      gradeLevel: 6,
+      ccss: '6.NS.A.1',
       story: 'A pitcher holds 6 cups of water. Each glass holds 3/4 cup. How many glasses can you fill?',
       operation: 'divide',
       n1: 6, d1: 1, n2: 3, d2: 4,
       answer: { n: 8, d: 1 },
       visualModel: 'set',
-      hints: ['How many 3/4-cups in 6 cups?', '6 ÷ 3/4 = 6 × 4/3 = 24/3.', '24/3 = 8 glasses.'],
+      hints: ['Every glass holds less than a cup. Will a six-cup pitcher fill more than six glasses or fewer?', 'The pitcher holds 24 quarter-cups. Each glass takes 3 quarter-cups. How many groups of 3 can you make?', '24 ÷ 3 = 8. The pitcher fills 8 glasses.'],
       worked: '6 ÷ 3/4 = 6 × 4/3 = 8 glasses'
     }
   ];
@@ -2194,194 +2309,193 @@ window.StemLab = window.StemLab || {
     high:     { name: 'High contrast B&W', main: '#000000', bg: '#ffffff', accent: '#444444', contrast: '#888888' }
   };
 
-  // ── Extended word problem library (continuation, 50+ more problems) ──
-  // Organized by context with multi-level hints and worked solutions.
+  // Keep the original order stable so saved positions still refer to the same story.
   var WORD_PROBLEMS_EXT = [
-    // ── COOKING / RECIPES ──
-    { id: 'pancake-recipe', title: 'Pancake recipe', context: 'cooking', grade: 'medium', gradeLevel: 5, ccss: '5.NF.B.4',
-      story: 'A pancake recipe needs 2 1/2 cups of flour. You want to make 1 1/2 times the recipe. How much flour do you need?',
+    // Cooking
+    { id: 'pancake-recipe', title: 'Pancake recipe', context: 'cooking', grade: 'medium', gradeLevel: 5, ccss: '5.NF.B.6',
+      story: 'One batch of pancakes takes 2 1/2 cups of flour. How many cups do you need for 1 1/2 batches?',
       operation: 'multiply', n1: 5, d1: 2, n2: 3, d2: 2,
-      answer: { n: 15, d: 4, mixed: '3 3/4' }, visualModel: 'area',
-      hints: ['Convert mixed numbers: 2 1/2 = 5/2 and 1 1/2 = 3/2.', 'Multiply: 5/2 × 3/2 = 15/4.', '15/4 = 3 3/4 cups.'],
-      worked: '5/2 × 3/2 = 15/4 = 3 3/4 cups' },
-    { id: 'soup-stock', title: 'Soup stock', context: 'cooking', grade: 'medium', gradeLevel: 5, ccss: '5.NF.A.1',
-      story: 'A soup needs 3/4 cup of stock per serving. You are making 6 servings. How much stock do you need?',
+      answer: { n: 15, d: 4, mixed: '3 3/4' }, visualModel: 'bar',
+      hints: ['Use one full batch and half of another batch. How much is in the half batch?', 'Half of 2 1/2 cups is 5/4 cups. Add it to the 5/2 cups in a full batch.', '10/4 + 5/4 = 15/4 cups. Write that as a mixed number.'],
+      worked: '2 1/2 + (1/2 × 2 1/2) = 10/4 + 5/4 = 15/4 = 3 3/4 cups.' },
+    { id: 'soup-stock', title: 'Soup stock', context: 'cooking', grade: 'medium', gradeLevel: 4, ccss: '4.NF.B.4.c',
+      story: 'One serving of soup needs 3/4 cup of stock. How many cups of stock do you need for six servings?',
       operation: 'multiply', n1: 3, d1: 4, n2: 6, d2: 1,
       answer: { n: 18, d: 4, mixed: '4 1/2' }, visualModel: 'set',
-      hints: ['3/4 cup per serving × 6 servings.', '3/4 × 6 = 18/4.', '18/4 = 4 1/2 cups.'],
-      worked: '3/4 × 6 = 4 1/2 cups' },
-    { id: 'butter-cookies', title: 'Butter for cookies', context: 'cooking', grade: 'easy', gradeLevel: 4, ccss: '4.NF.B.3.a',
-      story: 'A cookie recipe uses 1/4 stick of butter for the dough and 1/8 stick to grease the pan. How much butter total?',
+      hints: ['Each serving takes the same amount. How many times will you use 3/4 cup?', 'There are three fourths in one serving. Count six groups of three fourths.', '18 fourths make 4 whole cups and 2 fourths of a cup.'],
+      worked: '6 × 3/4 = 18/4 = 4 1/2 cups of stock.' },
+    { id: 'butter-cookies', title: 'Butter for cookies', context: 'cooking', grade: 'easy', gradeLevel: 5, ccss: '5.NF.A.2',
+      story: 'You mix 1/4 stick of butter into cookie dough and use 1/8 stick to grease the pan. What fraction of a stick do you use in all?',
       operation: 'add', n1: 1, d1: 4, n2: 1, d2: 8,
       answer: { n: 3, d: 8 }, visualModel: 'bar',
-      hints: ['Common denominator of 4 and 8 is 8.', '1/4 = 2/8. Add: 2/8 + 1/8.', '2/8 + 1/8 = 3/8 stick.'],
-      worked: '1/4 + 1/8 = 2/8 + 1/8 = 3/8 stick' },
-    // ── MONEY ──
+      hints: ['Measure both amounts in pieces of the same size. Can you split the fourths into eighths?', '1/4 stick is 2/8 stick. Add another 1/8.', 'Count the eighths in 2/8 + 1/8.'],
+      worked: '1/4 + 1/8 = 2/8 + 1/8 = 3/8 of a stick.' },
+    // Money
     { id: 'sale-discount', title: 'Sale discount', context: 'money', grade: 'medium', gradeLevel: 6, ccss: '6.RP.A.3.c',
-      story: 'A jacket costs $80. The store offers 1/4 off. How much do you save? How much do you pay?',
+      story: 'A jacket costs $80. The store takes 25% off the price. How many dollars do you save?',
       operation: 'multiply', n1: 1, d1: 4, n2: 80, d2: 1,
       answer: { n: 20, d: 1, secondary: 60 }, visualModel: 'set',
-      hints: ['1/4 of $80 is the discount.', '80 ÷ 4 = 20. Discount is $20.', 'You pay 80 - 20 = $60.'],
-      worked: '1/4 × $80 = $20 off; you pay $60' },
-    { id: 'tip-calculation', title: 'Tip at restaurant', context: 'money', grade: 'hard', gradeLevel: 6, ccss: '6.RP.A.3.c',
-      story: 'A restaurant bill is $48. You want to leave a 1/5 tip. How much is the tip?',
+      hints: ['Find the discount first. How many groups of 25 make 100?', '25 out of 100 is one fourth. Divide the original price into four equal parts.', 'The amount saved is $80 ÷ 4.'],
+      worked: '25% of $80 = 25/100 × $80 = 1/4 × $80 = $20 saved.' },
+    { id: 'tip-calculation', title: 'Restaurant tip', context: 'money', grade: 'hard', gradeLevel: 6, ccss: '6.RP.A.3.c',
+      story: 'A meal costs $48 before the tip. The diners leave a tip of 20% of that amount. How many dollars is the tip?',
       operation: 'multiply', n1: 1, d1: 5, n2: 48, d2: 1,
-      answer: { n: 48, d: 5, decimal: 9.60 }, visualModel: 'set',
-      hints: ['1/5 of $48.', '48 ÷ 5 = 9.6.', 'Tip is $9.60.'],
-      worked: '1/5 × $48 = $9.60' },
+      answer: { n: 48, d: 5, decimal: 9.6 }, visualModel: 'set',
+      hints: ['Think of the cost as 100%. How many equal parts of 20% fit into it?', '20/100 = 1/5. Divide $48 into five equal shares.', '4,800 cents ÷ 5 = 960 cents. How many dollars is that?'],
+      worked: '20% of $48 = 1/5 × $48 = $9.60.' },
     { id: 'birthday-money', title: 'Birthday money', context: 'money', grade: 'medium', gradeLevel: 5, ccss: '5.NF.B.6',
-      story: 'Tio gets $30 for his birthday. He spends 2/3 on a video game and saves the rest. How much does he save?',
-      operation: 'subtract', n1: 30, d1: 1, n2: 60, d2: 3,
-      answer: { n: 10, d: 1 }, visualModel: 'set',
-      hints: ['He spent 2/3 of $30. 2/3 × 30 = 20.', 'He saves 30 - 20 = 10.', 'Tio saves $10.'],
-      worked: '$30 - (2/3 × $30) = $30 - $20 = $10' },
-    // ── DISTANCE / TRAVEL ──
-    { id: 'walking-trail', title: 'Walking trail', context: 'distance', grade: 'medium', gradeLevel: 5, ccss: '5.NF.A.1',
-      story: 'A walking trail is 4 1/2 miles long. You have walked 2 3/4 miles. How much further do you need to go?',
+      story: 'Tio gets $30 for his birthday. He spends 2/3 on a game and saves the rest. How many dollars does he save?',
+      operation: 'multiply', n1: 1, d1: 3, n2: 30, d2: 1,
+      answer: { n: 10, d: 1 }, visualModel: 'bar',
+      hints: ['What fraction of the gift is left after spending two thirds?', 'He saves 1 − 2/3 = 1/3 of the gift.', 'Find 1/3 of $30 by dividing $30 by 3.'],
+      worked: 'He saves 1 − 2/3 = 1/3 of the money. 1/3 × $30 = $10 saved.' },
+    // Travel
+    { id: 'walking-trail', title: 'Walking trail', context: 'distance', grade: 'medium', gradeLevel: 5, ccss: '5.NF.A.2',
+      story: 'A walking trail is 4 1/2 miles long. You have walked 2 3/4 miles. How many miles are left?',
       operation: 'subtract', n1: 9, d1: 2, n2: 11, d2: 4,
       answer: { n: 7, d: 4, mixed: '1 3/4' }, visualModel: 'numberline',
-      hints: ['Convert: 4 1/2 = 9/2 = 18/4. 2 3/4 = 11/4.', 'Subtract: 18/4 - 11/4 = 7/4.', '7/4 = 1 3/4 miles.'],
+      hints: ['The part you walked and the distance left must make the whole trail. Use fourths of a mile.', '4 1/2 = 18/4 and 2 3/4 = 11/4. Find the difference.', '18/4 − 11/4 = 7/4. How many whole miles is that, with how many fourths left?'],
       worked: '4 1/2 - 2 3/4 = 18/4 - 11/4 = 7/4 = 1 3/4 mi' },
     { id: 'car-trip', title: 'Car trip', context: 'distance', grade: 'medium', gradeLevel: 5, ccss: '5.NF.B.6',
-      story: 'A trip is 240 miles. You have completed 3/8 of it. How many miles have you driven?',
+      story: 'The route to a tournament is 240 miles long. The team has traveled 3/8 of the route. How many miles has the team traveled?',
       operation: 'multiply', n1: 3, d1: 8, n2: 240, d2: 1,
       answer: { n: 90, d: 1 }, visualModel: 'bar',
-      hints: ['3/8 of 240.', '3 × 240 = 720. 720 ÷ 8 = 90.', '90 miles driven.'],
-      worked: '3/8 × 240 = 90 miles' },
-    // ── TIME ──
-    { id: 'practice-time', title: 'Practice time', context: 'time', grade: 'medium', gradeLevel: 5, ccss: '5.NF.A.1',
-      story: 'Anya practices piano 3/4 hour on Monday and 1/2 hour on Tuesday. How long does she practice total?',
+      hints: ['The entire route is eight equal parts. How far is one part?', 'One eighth is 240 ÷ 8 = 30 miles.', 'The team has covered three of those 30-mile parts.'],
+      worked: '240 ÷ 8 = 30 miles per part. 3 × 30 = 90 miles traveled.' },
+    // Time
+    { id: 'practice-time', title: 'Practice time', context: 'time', grade: 'medium', gradeLevel: 5, ccss: '5.NF.A.2',
+      story: 'Anya practices piano for 3/4 hour on Monday and 1/2 hour on Tuesday. How many hours does she practice in all?',
       operation: 'add', n1: 3, d1: 4, n2: 1, d2: 2,
       answer: { n: 5, d: 4, mixed: '1 1/4' }, visualModel: 'numberline',
-      hints: ['1/2 = 2/4. Common denominator is 4.', '3/4 + 2/4 = 5/4.', '5/4 = 1 1/4 hours.'],
+      hints: ['Think of each hour as four equal parts. How many fourths make half an hour?', '1/2 hour equals 2/4 hour. Add the three fourths from Monday.', '5/4 hour is one whole hour and one more fourth.'],
       worked: '3/4 + 1/2 = 3/4 + 2/4 = 5/4 = 1 1/4 hours' },
-    { id: 'sleep-fraction', title: 'Sleeping fraction', context: 'time', grade: 'easy', gradeLevel: 4, ccss: '4.NF.A.2',
-      story: 'A day has 24 hours. If you sleep 8 hours, what fraction of the day do you sleep?',
+    { id: 'sleep-fraction', title: 'Time asleep', context: 'time', grade: 'easy', gradeLevel: 5, ccss: '5.NF.B.3',
+      story: 'A day has 24 hours. Ali sleeps for 8 of them. Divide the hours asleep by the hours in a day. What fraction of the day is Ali asleep?',
       operation: 'identify', n1: 8, d1: 24,
-      answer: { n: 1, d: 3 }, visualModel: 'pie',
-      hints: ['8 out of 24.', 'Simplify 8/24 by dividing top and bottom by 8.', '8/24 = 1/3 of the day.'],
-      worked: '8/24 = 1/3' },
-    { id: 'class-period', title: 'Class period', context: 'time', grade: 'easy', gradeLevel: 4, ccss: '4.NF.A.2',
-      story: 'A 60-minute class spent 20 minutes on math and 10 minutes on a break. What fraction of the class was math?',
+      answer: { n: 1, d: 3 }, visualModel: 'bar',
+      hints: ['Use all the hours in one day as the whole.', 'Write the division 8 ÷ 24 as 8/24.', 'Divide both parts of 8/24 by 8.'],
+      worked: '8 ÷ 24 = 8/24 = 1/3 of the day.' },
+    { id: 'class-period', title: 'Class period', context: 'time', grade: 'easy', gradeLevel: 5, ccss: '5.NF.B.3',
+      story: 'Of a 60-minute class, 20 minutes are for math and 10 are for a break. Divide the math time by the full class time. What fraction is for math?',
       operation: 'identify', n1: 20, d1: 60,
-      answer: { n: 1, d: 3 }, visualModel: 'pie',
-      hints: ['20 out of 60 minutes.', '20/60 = 1/3 after dividing by 20.', '1/3 of class on math.'],
-      worked: '20/60 = 1/3' },
-    // ── SHARING / FOOD ──
+      answer: { n: 1, d: 3 }, visualModel: 'bar',
+      hints: ['The full class time includes the break. Which minutes are for math?', 'Write the division 20 ÷ 60 as 20/60.', 'Divide the numerator and denominator by 20.'],
+      worked: '20 ÷ 60 = 20/60 = 1/3 of the class.' },
+    // Sharing
     { id: 'pie-thirds', title: 'Pie split three ways', context: 'sharing', grade: 'easy', gradeLevel: 3, ccss: '3.NF.A.1',
-      story: 'You and 2 friends share 1 pie equally. What fraction does each person get?',
+      story: 'You and two friends share one pie equally. What fraction of the pie does each person get?',
       operation: 'identify', n1: 1, d1: 3,
       answer: { n: 1, d: 3 }, visualModel: 'pie',
-      hints: ['3 people, 1 pie, equal shares.', 'Each gets 1 of 3 parts.', '1/3 of the pie each.'],
-      worked: '1 ÷ 3 = 1/3' },
-    { id: 'leftover-pizza', title: 'Leftover pizza', context: 'sharing', grade: 'medium', gradeLevel: 5, ccss: '5.NF.A.1',
-      story: 'There is 5/8 of a pizza left. You eat 1/4 of the original pizza. How much pizza is left?',
+      hints: ['Count everyone at the table, including yourself.', 'Cut the whole into three equal pieces, one per person.', 'Each person gets one of the three pieces.'],
+      worked: 'One of three equal parts is 1/3 of the pie.' },
+    { id: 'leftover-pizza', title: 'Pizza for dinner', context: 'sharing', grade: 'medium', gradeLevel: 5, ccss: '5.NF.A.2',
+      story: 'There is 5/8 of a pizza left. You eat 1/4 of the original pizza. What fraction of the original pizza is left now?',
       operation: 'subtract', n1: 5, d1: 8, n2: 1, d2: 4,
       answer: { n: 3, d: 8 }, visualModel: 'pie',
-      hints: ['1/4 = 2/8. Common denominator is 8.', '5/8 - 2/8 = 3/8.', '3/8 of the pizza left.'],
+      hints: ['Start with the five eighths that remain. How many eighths do you eat?', 'One fourth of the pizza equals two eighths.', 'Subtract 2/8 from 5/8.'],
       worked: '5/8 - 1/4 = 5/8 - 2/8 = 3/8' },
     { id: 'two-pizzas', title: 'Two pizzas', context: 'sharing', grade: 'medium', gradeLevel: 5, ccss: '5.NF.B.7',
-      story: '2 pizzas are cut into eighths. How many slices total?',
+      story: 'Two whole pizzas are each cut into eighths. How many slices are there in all?',
       operation: 'divide', n1: 2, d1: 1, n2: 1, d2: 8,
       answer: { n: 16, d: 1 }, visualModel: 'pie',
-      hints: ['How many 1/8 slices in 2 wholes?', '2 ÷ 1/8 = 2 × 8 = 16.', '16 slices.'],
+      hints: ['How many slices of size 1/8 fill one pizza?', 'Each whole has eight slices. Count two groups of eight.', '2 ÷ 1/8 is the same as 2 × 8.'],
       worked: '2 ÷ 1/8 = 16 slices' },
-    { id: 'cookie-split', title: 'Cookie split', context: 'sharing', grade: 'medium', gradeLevel: 5, ccss: '5.NF.B.7',
-      story: '3 cookies will be split equally among 4 children. How much does each child get?',
+    { id: 'cookie-split', title: 'Cookie split', context: 'sharing', grade: 'medium', gradeLevel: 5, ccss: '5.NF.B.3',
+      story: 'Four children share three cookies equally. How much of a cookie does each child get?',
       operation: 'divide', n1: 3, d1: 1, n2: 4, d2: 1,
       answer: { n: 3, d: 4 }, visualModel: 'pie',
-      hints: ['3 ÷ 4 = 3/4.', 'Each child gets less than a whole cookie.', 'Each gets 3/4 of a cookie.'],
-      worked: '3 ÷ 4 = 3/4 cookie each' },
-    // ── SET / GROUP ──
-    { id: 'basket-balls', title: 'Basketball shots', context: 'sports', grade: 'easy', gradeLevel: 4, ccss: '4.NF.A.2',
-      story: 'You take 25 shots. You make 15 of them. What fraction did you make?',
+      hints: ['Cut each cookie so all four children get an equal part of it.', 'One child gets one fourth of each cookie.', 'Add the three shares, 1/4 + 1/4 + 1/4.'],
+      worked: '3 ÷ 4 = 1/4 + 1/4 + 1/4 = 3/4 of a cookie each.' },
+    // Sports and groups
+    { id: 'basket-balls', title: 'Basketball shots', context: 'sports', grade: 'easy', gradeLevel: 5, ccss: '5.NF.B.3',
+      story: 'Nina makes 15 of her 25 basketball shots. Divide the shots made by all attempts. What fraction of her shots does she make?',
       operation: 'identify', n1: 15, d1: 25,
       answer: { n: 3, d: 5 }, visualModel: 'set',
-      hints: ['15 of 25 shots made.', '15/25, simplify by dividing top and bottom by 5.', '15/25 = 3/5.'],
-      worked: '15/25 = 3/5' },
-    { id: 'class-fraction', title: 'Boys and girls', context: 'set', grade: 'easy', gradeLevel: 4, ccss: '4.NF.A.2',
-      story: 'A class has 10 boys and 14 girls. What fraction of the class is boys?',
+      hints: ['Which count includes both makes and misses?', '15 ÷ 25 equals the fraction 15/25.', 'Rename the fraction by dividing both numbers by 5.'],
+      worked: '15 ÷ 25 = 15/25 = 3/5 of the shots.' },
+    { id: 'class-fraction', title: 'Class teams', context: 'set', grade: 'easy', gradeLevel: 5, ccss: '5.NF.B.3',
+      story: 'Ten students join the green team and 14 join the blue team. What fraction of the class joins the green team? Use the green team count divided by the full class count.',
       operation: 'identify', n1: 10, d1: 24,
       answer: { n: 5, d: 12 }, visualModel: 'set',
-      hints: ['10 boys out of 10 + 14 = 24 students.', '10/24 simplifies.', '10/24 = 5/12.'],
-      worked: '10/24 = 5/12' },
-    { id: 'marble-bag', title: 'Marble bag', context: 'set', grade: 'easy', gradeLevel: 4, ccss: '4.NF.A.2',
-      story: '12 marbles: 3 red, 4 blue, 5 green. What fraction is blue?',
+      hints: ['Count the students on both teams to find the whole.', 'The class has 10 + 14 = 24 students. Find 10 ÷ 24.', 'Divide both parts of 10/24 by 2.'],
+      worked: '10 ÷ (10 + 14) = 10/24 = 5/12 of the class.' },
+    { id: 'marble-bag', title: 'Marble bag', context: 'set', grade: 'easy', gradeLevel: 5, ccss: '5.NF.B.3',
+      story: 'A bag holds 3 red, 4 blue and 5 green marbles. Divide the blue count by the total count. What fraction of the marbles are blue?',
       operation: 'identify', n1: 4, d1: 12,
       answer: { n: 1, d: 3 }, visualModel: 'set',
-      hints: ['4 out of 12 are blue.', '4/12 simplifies by dividing by 4.', '4/12 = 1/3.'],
-      worked: '4/12 = 1/3' },
-    // ── MEASUREMENT ──
-    { id: 'rope-cuts', title: 'Rope cuts', context: 'measurement', grade: 'medium', gradeLevel: 5, ccss: '5.NF.B.7',
-      story: 'You have 9 feet of rope. You cut it into 1 1/2 ft pieces. How many pieces?',
+      hints: ['Use all three colors to find the total.', '3 + 4 + 5 = 12. Divide the four blue marbles by this total.', 'Rewrite 4/12 by dividing the top and bottom by 4.'],
+      worked: '4 ÷ (3 + 4 + 5) = 4/12 = 1/3 of the marbles.' },
+    // Measurement
+    { id: 'rope-cuts', title: 'Rope cuts', context: 'measurement', grade: 'hard', gradeLevel: 6, ccss: '6.NS.A.1',
+      story: 'You cut 9 feet of rope into pieces that are each 1 1/2 feet long. How many pieces do you get?',
       operation: 'divide', n1: 9, d1: 1, n2: 3, d2: 2,
       answer: { n: 6, d: 1 }, visualModel: 'numberline',
-      hints: ['How many 1 1/2 ft pieces in 9 ft?', '9 ÷ 3/2 = 9 × 2/3 = 18/3.', '18/3 = 6 pieces.'],
-      worked: '9 ÷ 3/2 = 6 pieces' },
-    { id: 'fabric-yards', title: 'Fabric yards', context: 'measurement', grade: 'medium', gradeLevel: 5, ccss: '5.NF.A.1',
-      story: 'You have 5/6 yard of red fabric and 1/4 yard of blue. How much fabric total?',
+      hints: ['Each piece takes more than a foot. Should the number of pieces be more or less than nine?', 'There are 18 half feet in 9 feet. Each piece takes three half feet.', 'Count the groups of 3 in 18.'],
+      worked: '9 ÷ 1 1/2 = 9 ÷ 3/2 = 18 ÷ 3 = 6 pieces.' },
+    { id: 'fabric-yards', title: 'Fabric yards', context: 'measurement', grade: 'medium', gradeLevel: 5, ccss: '5.NF.A.2',
+      story: 'A banner uses 5/6 yard of red fabric and 1/4 yard of blue fabric. How many yards of fabric are used altogether?',
       operation: 'add', n1: 5, d1: 6, n2: 1, d2: 4,
       answer: { n: 13, d: 12, mixed: '1 1/12' }, visualModel: 'bar',
-      hints: ['LCM(6, 4) = 12.', '5/6 = 10/12. 1/4 = 3/12. Add: 10/12 + 3/12.', '13/12 = 1 1/12 yards.'],
+      hints: ['Split each yard into a number of pieces that you can group into both sixths and fourths.', '5/6 yard equals 10/12 yard. 1/4 yard equals 3/12 yard.', 'Combine the twelfths. How many make a whole yard?'],
       worked: '5/6 + 1/4 = 10/12 + 3/12 = 13/12 = 1 1/12 yd' },
-    { id: 'water-jug', title: 'Water jug', context: 'measurement', grade: 'easy', gradeLevel: 4, ccss: '4.NF.B.3.a',
-      story: 'A jug is 7/10 full. You pour out 3/10. How much water is left?',
+    { id: 'water-jug', title: 'Water jug', context: 'measurement', grade: 'easy', gradeLevel: 4, ccss: '4.NF.B.3.d',
+      story: 'A jug is 7/10 full. You pour out 3/10 of the full capacity of the jug. What fraction of the jug is still filled?',
       operation: 'subtract', n1: 7, d1: 10, n2: 3, d2: 10,
       answer: { n: 4, d: 10, simplified: '2/5' }, visualModel: 'volume',
-      hints: ['Same denominator. Subtract numerators.', '7/10 - 3/10 = 4/10.', '4/10 = 2/5.'],
-      worked: '7/10 - 3/10 = 4/10 = 2/5' },
-    // ── WORK / PROJECTS ──
+      hints: ['Start at seven tenths. Which way should you move when you pour water out?', 'Remove three tenths from seven tenths. The size of each part stays the same.', '7/10 − 3/10 = 4/10. Divide both numbers by 2.'],
+      worked: '7/10 − 3/10 = 4/10 = 2/5 of the jug.' },
+    // Projects and rates
     { id: 'project-portion', title: 'Project progress', context: 'work', grade: 'medium', gradeLevel: 5, ccss: '5.NF.A.2',
-      story: 'On Monday Sam did 2/5 of the project. On Tuesday he did 1/4 of the project. How much of the project is done?',
+      story: 'Sam completes 2/5 of a project on Monday and another 1/4 of the whole project on Tuesday. What fraction of the project is complete?',
       operation: 'add', n1: 2, d1: 5, n2: 1, d2: 4,
       answer: { n: 13, d: 20 }, visualModel: 'bar',
-      hints: ['LCM(5, 4) = 20.', '2/5 = 8/20. 1/4 = 5/20. Add.', '8/20 + 5/20 = 13/20.'],
-      worked: '2/5 + 1/4 = 8/20 + 5/20 = 13/20' },
-    { id: 'team-task', title: 'Team task', context: 'work', grade: 'medium', gradeLevel: 5, ccss: '5.NF.A.2',
-      story: 'A team has 3/8 of a task left. They split it equally among 3 people. How much does each person do?',
+      hints: ['The two parts do not overlap. What size pieces work for both fifths and fourths?', 'Think of 20 equal parts. Each fifth has four of them and each fourth has five.', 'Add 8/20 and 5/20.'],
+      worked: '2/5 + 1/4 = 8/20 + 5/20 = 13/20 of the project.' },
+    { id: 'team-task', title: 'Team task', context: 'work', grade: 'hard', gradeLevel: 6, ccss: '6.NS.A.1',
+      story: 'Three painters divide the remaining 3/8 of a wall equally. What fraction of the whole wall will each painter paint?',
       operation: 'divide', n1: 3, d1: 8, n2: 3, d2: 1,
       answer: { n: 1, d: 8 }, visualModel: 'bar',
-      hints: ['3/8 ÷ 3.', '3/8 × 1/3 = 3/24 = 1/8.', 'Each person does 1/8.'],
-      worked: '3/8 ÷ 3 = 1/8 each' },
-    // ── SPORTS ──
+      hints: ['The shaded part is the amount left for all three painters. Divide just that part among them.', 'There are three equal eighths of the wall to share.', '3/8 ÷ 3 = 3/24. Rename the fraction in eighths.'],
+      worked: '3/8 ÷ 3 = 3/8 × 1/3 = 3/24 = 1/8 of the wall each.' },
     { id: 'free-throws', title: 'Free throws', context: 'sports', grade: 'medium', gradeLevel: 5, ccss: '5.NF.A.2',
-      story: 'Last game you made 7/10 of your free throws. This game 4/5. Were you better this game or last? By how much?',
-      operation: 'compare', n1: 7, d1: 10, n2: 4, d2: 5,
-      answer: { n: 1, d: 10, secondary: 'this game' }, visualModel: 'bar',
-      hints: ['Common denominator 10. 4/5 = 8/10.', 'Compare 7/10 and 8/10.', '8/10 - 7/10 = 1/10 better this game.'],
-      worked: '8/10 - 7/10 = 1/10 better' },
-    { id: 'race-finish', title: 'Race finish', context: 'sports', grade: 'medium', gradeLevel: 5, ccss: '5.NF.B.6',
-      story: 'In a relay, each runner runs 1/4 of a mile. The relay has 4 runners. How long is the relay?',
+      story: 'Jo took the same number of free throws in two games. Jo made 7/10 of the shots in the first game and 4/5 in the second. How much greater was the second fraction?',
+      operation: 'subtract', n1: 4, d1: 5, n2: 7, d2: 10,
+      answer: { n: 1, d: 10 }, visualModel: 'bar',
+      hints: ['Measure both success rates in tenths. Find the gap between them.', 'Four fifths equals eight tenths.', 'Subtract the first rate, 7/10, from the second rate, 8/10.'],
+      worked: '4/5 − 7/10 = 8/10 − 7/10 = 1/10 more of the shots.' },
+    // Everyday applications
+    { id: 'race-finish', title: 'Race finish', context: 'sports', grade: 'medium', gradeLevel: 4, ccss: '4.NF.B.4.c',
+      story: 'Each runner on a four-person relay team runs 1/4 mile. How many miles does the team run in all?',
       operation: 'multiply', n1: 1, d1: 4, n2: 4, d2: 1,
       answer: { n: 1, d: 1 }, visualModel: 'numberline',
-      hints: ['1/4 × 4.', '1/4 + 1/4 + 1/4 + 1/4 = 4/4 = 1.', '1 mile.'],
-      worked: '1/4 × 4 = 1 mile' },
-    // ── ADDITIONAL VARIETY ──
-    { id: 'paint-mix', title: 'Paint mix', context: 'measurement', grade: 'hard', gradeLevel: 6, ccss: '6.NS.A.1',
-      story: 'Mix 2/3 cup white paint with 1/4 cup red paint to make pink. How much pink paint do you get?',
+      hints: ['Picture the four legs of the relay end to end.', 'Add one quarter mile for each of the four runners.', 'Four copies of 1/4 mile give 4/4 mile.'],
+      worked: '4 × 1/4 mile = 4/4 mile = 1 mile.' },
+    { id: 'paint-mix', title: 'Paint mix', context: 'measurement', grade: 'medium', gradeLevel: 5, ccss: '5.NF.A.2',
+      story: 'You mix 2/3 cup of white paint with 1/4 cup of red paint. How many cups of pink paint does that make?',
       operation: 'add', n1: 2, d1: 3, n2: 1, d2: 4,
       answer: { n: 11, d: 12 }, visualModel: 'volume',
-      hints: ['LCM(3, 4) = 12.', '2/3 = 8/12. 1/4 = 3/12.', '8/12 + 3/12 = 11/12 cup.'],
-      worked: '2/3 + 1/4 = 8/12 + 3/12 = 11/12 cup' },
-    { id: 'garden-rows', title: 'Garden rows', context: 'work', grade: 'medium', gradeLevel: 5, ccss: '5.NF.B.7',
-      story: 'A garden is 12 feet long. Rows are 3/4 ft apart. How many rows fit?',
+      hints: ['Find equal pieces that work for both thirds and fourths of a cup.', 'Each third has four twelfths and each fourth has three twelfths.', 'Add 8/12 cup and 3/12 cup.'],
+      worked: '2/3 + 1/4 = 8/12 + 3/12 = 11/12 cup.' },
+    { id: 'garden-rows', title: 'Garden rows', context: 'work', grade: 'hard', gradeLevel: 6, ccss: '6.NS.A.1',
+      story: 'A garden bed is 12 feet long. Each planting row takes up 3/4 foot of the length. With no gaps, how many rows fill the bed?',
       operation: 'divide', n1: 12, d1: 1, n2: 3, d2: 4,
       answer: { n: 16, d: 1 }, visualModel: 'numberline',
-      hints: ['12 ÷ 3/4.', '12 × 4/3 = 48/3.', '48/3 = 16 rows.'],
-      worked: '12 ÷ 3/4 = 16 rows' },
-    { id: 'fish-tank', title: 'Fish tank', context: 'measurement', grade: 'easy', gradeLevel: 4, ccss: '4.NF.A.2',
-      story: 'A tank has 30 fish: 12 goldfish, 8 tetras, 10 guppies. What fraction is goldfish?',
+      hints: ['The rows take up less than a foot each. Will you need more or fewer than twelve?', 'The bed has 48 quarter feet. Each row uses three of them.', 'How many groups of 3 are in 48?'],
+      worked: '12 ÷ 3/4 = 12 × 4/3 = 48/3 = 16 rows.' },
+    { id: 'fish-tank', title: 'Fish tank', context: 'set', grade: 'easy', gradeLevel: 5, ccss: '5.NF.B.3',
+      story: 'A tank holds 12 goldfish, 8 tetras and 10 guppies. What fraction of the fish are goldfish? Write the goldfish count divided by the total as a fraction.',
       operation: 'identify', n1: 12, d1: 30,
       answer: { n: 2, d: 5 }, visualModel: 'set',
-      hints: ['12 out of 30.', 'Divide top and bottom by 6.', '12/30 = 2/5.'],
-      worked: '12/30 = 2/5' },
+      hints: ['Which number includes all three kinds of fish?', '12 + 8 + 10 = 30. Divide the goldfish count by this total.', 'Rewrite 12/30 by dividing both terms by 6.'],
+      worked: '12 ÷ (12 + 8 + 10) = 12/30 = 2/5 of the fish.' },
     { id: 'pizza-pepperoni', title: 'Pizza toppings', context: 'sharing', grade: 'medium', gradeLevel: 5, ccss: '5.NF.A.2',
-      story: '3/4 of a pizza has cheese. 1/3 has pepperoni AND cheese. What fraction has just cheese?',
+      story: 'Cheese covers 3/4 of a pizza. Pepperoni covers 1/3 of the whole pizza, all on top of the cheese. What fraction has cheese without pepperoni?',
       operation: 'subtract', n1: 3, d1: 4, n2: 1, d2: 3,
       answer: { n: 5, d: 12 }, visualModel: 'pie',
-      hints: ['LCM(4, 3) = 12.', '3/4 = 9/12. 1/3 = 4/12.', '9/12 - 4/12 = 5/12.'],
-      worked: '3/4 - 1/3 = 9/12 - 4/12 = 5/12' }
+      hints: ['The pepperoni part is inside the cheese part. How can you measure both in equal pieces?', 'Use twelfths. Cheese covers 9/12 of the pizza and pepperoni covers 4/12.', 'The cheese-only part is 9/12 minus 4/12.'],
+      worked: '3/4 − 1/3 = 9/12 − 4/12 = 5/12 of the pizza.' }
   ];
+  WORD_PROBLEMS = WORD_PROBLEMS.concat(WORD_PROBLEMS_EXT);
 
   // ── IEP goal bank for fractions ──
   // Pre-formatted SMART goal language teachers/case managers can adapt.
@@ -3043,7 +3157,6 @@ window.StemLab = window.StemLab || {
     var _rawAwardXP = typeof ctx.awardXP === 'function' ? ctx.awardXP : null;
     var announceToSR = ctx.announceToSR;
     var a11yClick = ctx.a11yClick;
-    var stopTTS = typeof ctx.stopTTS === 'function' ? ctx.stopTTS : null;
     var onSafetyFlag = typeof ctx.onSafetyFlag === 'function' ? ctx.onSafetyFlag : null;
     var _fracProfileId = (typeof ctx.activeProfileId === 'string' && ctx.activeProfileId.trim() && _isSafeKey(ctx.activeProfileId.trim())) ? ctx.activeProfileId.trim() : 'default';
     // `var t = ctx.t` removed 2026-09-21: declared, never called. This tool already uses the __alloT wrapper; the bare alias drops the English fallback, so leaving it invites a future edit to ship raw keys.
@@ -3062,7 +3175,7 @@ window.StemLab = window.StemLab || {
     // Lifecycle & post-commit safety bridge populated synchronously by FracLifecycleGuard
     var _fracBridge = {
       mountedRef: null, reqSeqRef: null, xpCreditedRef: null, xpConsumedRef: null,
-      stopTTSRef: null, setToolDataRef: null, onSafetyFlagRef: null, crisisFiredRef: null
+      setToolDataRef: null, onSafetyFlagRef: null, crisisFiredRef: null
     };
     var _localSeqFallback = { tutor: 0 };
     var _isMounted = function() { return _fracBridge.mountedRef ? !!_fracBridge.mountedRef.current : true; };
@@ -3748,7 +3861,7 @@ window.StemLab = window.StemLab || {
       { id: 'simplifier', icon: '\u2702\uFE0F', name: __alloT('stem.fractions.simplifier', 'Simplifier'), desc: __alloT('stem.fractions.simplify_5_fractions_correctly', 'Simplify 5 fractions correctly'), check: function(u) { return u.simplifySolved >= 5; } },
       { id: 'converter', icon: '\uD83D\uDD04', name: __alloT('stem.fractions.converter', 'Converter'), desc: __alloT('stem.fractions.convert_5_fractions_to_decimals', 'Convert 5 fractions to decimals'), check: function(u) { return u.convertCount >= 5; } },
       { id: 'wallExplorer', icon: '\uD83E\uDDF1', name: __alloT('stem.fractions.wall_explorer', 'Wall Explorer'), desc: __alloT('stem.fractions.find_3_equivalent_pairs_on_the_fractio', 'Find 3 equivalent pairs on the fraction wall'), check: function(u) { return u.wallPairsFound >= 3; } },
-      { id: 'operations5', icon: '\u2795', name: __alloT('stem.fractions.operator', 'Operator'), desc: __alloT('stem.fractions.complete_5_operation_challenges', 'Complete 5 operation challenges'), check: function(u) { return u.opsSolved >= 5; } },
+      { id: 'operations5', icon: '↗', name: __alloT('stem.fractions.order_expert', 'Order expert'), desc: __alloT('stem.fractions.order_five', 'Solve 5 ordering challenges'), check: function(u) { return u.orderingSolved >= 5; } },
       { id: 'tabExplorer', icon: '\uD83D\uDDFA\uFE0F', name: __alloT('stem.fractions.explorer', 'Explorer'), desc: __alloT('stem.fractions.visit_all_6_tabs', 'Visit all 6 tabs'), check: function(u) { return u.tabsVisited >= 6; } },
       { id: 'aiLearner', icon: '\uD83E\uDD16', name: __alloT('stem.fractions.ai_learner', 'AI Learner'), desc: __alloT('stem.fractions.ask_the_ai_tutor_a_question', 'Ask the AI tutor a question'), check: function(u) { return u.aiAsked >= 1; } },
       { id: 'stripStacker', icon: '\uD83D\uDCCA', name: __alloT('stem.fractions.strip_stacker', 'Strip Stacker'), desc: __alloT('stem.fractions.find_an_equivalent_set_with_the_common', 'Find an equivalent set with the common-denominator grid'), check: function(u) { return u.stripEquivFound >= 1; } },
@@ -3782,7 +3895,7 @@ window.StemLab = window.StemLab || {
           correct: score.correct, streak: streak, typesUsed: Object.keys(challengeTypesUsed).length,
           equivSolved: _f.equivSolved || 0, simplifySolved: _f.simplifySolved || 0,
           convertCount: _f.convertCount || 0, wallPairsFound: _f.wallPairsFound || 0,
-          opsSolved: _f.opsSolved || 0, tabsVisited: count, aiAsked: _f.aiAsked || 0
+          orderingSolved: skillResult('ordering', _f.skillChecks).first, tabsVisited: count, aiAsked: _f.aiAsked || 0
         });
       }
     };
@@ -3791,31 +3904,28 @@ window.StemLab = window.StemLab || {
     var palette = _safeOwnGet(COLOR_PALETTES, _f.palette || 'rose', COLOR_PALETTES.rose);
     var palMain = palette.main, palBg = palette.bg, palAccent = palette.accent;
 
-    // Audio narration for fractions (v3) — uses Web Speech API if available
-    var narrateFraction = function(n, d) {
-      if (!_f.audioNarration) return;
-      if (_fracIsGlobalMuted()) return;
-      if (typeof window === 'undefined' || !window.speechSynthesis) return;
-      try {
-        var spoken = '';
-        if (n === d && d > 0) spoken = 'one whole';
-        else if (n === 0) spoken = 'zero';
-        else if (d === 2) spoken = n + ' half' + (n === 1 ? '' : 's');
-        else if (d === 3) spoken = n + ' third' + (n === 1 ? '' : 's');
-        else if (d === 4) spoken = n + ' fourth' + (n === 1 ? '' : 's');
-        else if (d === 5) spoken = n + ' fifth' + (n === 1 ? '' : 's');
-        else if (d === 6) spoken = n + ' sixth' + (n === 1 ? '' : 's');
-        else if (d === 7) spoken = n + ' seventh' + (n === 1 ? '' : 's');
-        else if (d === 8) spoken = n + ' eighth' + (n === 1 ? '' : 's');
-        else if (d === 9) spoken = n + ' ninth' + (n === 1 ? '' : 's');
-        else if (d === 10) spoken = n + ' tenth' + (n === 1 ? '' : 's');
-        else spoken = n + ' over ' + d;
-        var u = new window.SpeechSynthesisUtterance(spoken);
-        u.rate = 0.95;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(u);
-      } catch (e) { /* ignore */ }
-    };
+    function renderPromptReader(question, story) {
+      return h(FractionPromptReader, {
+        key: _fracProfileId + ':' + question, React: React, story: story, question: question,
+        palette: frvT,
+        copy: {
+          listen: __alloT('stem.fractions.read_listen', 'Listen'),
+          listenEnglish: __alloT('stem.fractions.read_listen_english', 'Listen to the question in English'),
+          stop: __alloT('stem.fractions.read_stop', 'Stop reading'),
+          words: __alloT('stem.fractions.read_words', 'In words'),
+          wordsEnglish: __alloT('stem.fractions.read_words_english', 'In words (English)'),
+          numbers: __alloT('stem.fractions.read_numbers', 'Use numbers'),
+          hide: __alloT('stem.fractions.read_hide', 'Hide words'),
+          muted: __alloT('stem.fractions.read_muted', 'Sound is muted. You can still read the question.'),
+          unavailable: __alloT('stem.fractions.read_unavailable', 'Audio is unavailable. You can read the question or try listening again.')
+        }
+      });
+    }
+    function readPairPrompt(pair) {
+      // Only the two printed values go to speech, even for a restored quiz.
+      if (!pair.every(function(n) { return Number.isInteger(n) && n >= 1 && n <= 20; })) return null;
+      return renderPromptReader('Compare ' + pair[0] + '/' + pair[1] + ' and ' + pair[2] + '/' + pair[3] + '.', false);
+    }
 
     // ═══ DRAWING HELPERS ═══
     // opts.unlabeled: for "what fraction is this?" questions. No badge, no slice numbers, and edges that show on any fill.
@@ -4033,14 +4143,14 @@ window.StemLab = window.StemLab || {
         for (var hv = lo; hv < hi; hv++) {
           var hx = frvLineX(hv + 0.5, lo, hi, FRV_X0, FRV_X1);
           els.push(h('line', { key: key + '-h' + hv, x1: hx, y1: y - 8, x2: hx, y2: y + 8, stroke: frvT.muted, strokeWidth: 1.8, 'data-frv-half': 'true' }));
-          els.push(h('text', { key: key + '-hl' + hv, x: hx, y: y + 23, textAnchor: 'middle', fontSize: 13, fill: frvT.muted },
+          els.push(h('text', { key: key + '-hl' + hv, x: hx, y: y + (opts.largeLabels ? 28 : 23), textAnchor: 'middle', fontSize: opts.largeLabels ? 18 : 13, fill: frvT.muted },
             opts.decimal ? String(hv + 0.5) : (hv === 0 ? '1/2' : (2 * hv + 1) + '/2')));
         }
       }
       for (var wv = lo; wv <= hi; wv++) {
         var wx = frvLineX(wv, lo, hi, FRV_X0, FRV_X1);
         els.push(h('line', { key: key + '-t' + wv, x1: wx, y1: y - 9, x2: wx, y2: y + 9, stroke: frvT.ink, strokeWidth: 2 }));
-        if ((wv - lo) % every === 0 || wv === hi) els.push(h('text', { key: key + '-l' + wv, x: wx, y: y + 23, textAnchor: 'middle', fontSize: 14, fontWeight: 700, fill: frvT.ink }, String(wv)));
+        if ((wv - lo) % every === 0 || wv === hi) els.push(h('text', { key: key + '-l' + wv, x: wx, y: y + (opts.largeLabels ? 28 : 23), textAnchor: 'middle', fontSize: opts.largeLabels ? 18 : 14, fontWeight: 700, fill: frvT.ink }, String(wv)));
       }
       return els;
     };
@@ -4070,15 +4180,16 @@ window.StemLab = window.StemLab || {
     };
 
     // Compare: both fractions on ONE whole, stacked, with the 1/2 benchmark. Hidden while a quiz waits for an answer.
-    var renderFrvSameWhole = function(pending) {
+    var renderFrvSameWhole = function(pending, pair) {
       if (pending) return frvCard('compare-same', null, frvNote(__alloT('stem.fractions.frv_compare_wait', 'Choose your answer first. Then both fractions line up on one whole here.')));
-      var fa = frvFraction(num1, den1), fb = frvFraction(num2, den2);
+      var fa = pair ? frvFraction(pair[0], pair[1]) : frvFraction(num1, den1);
+      var fb = pair ? frvFraction(pair[2], pair[3]) : frvFraction(num2, den2);
       if (!fa || !fb) return null;
       var r = frvRange([fa.value, fb.value]), unitW = (FRV_X1 - FRV_X0) / r.hi, lcd = frvLcm(fa.d, fb.d);
-      var recut = !!_f.compareRecut && lcd * r.hi <= FRV_MAX_PIECES;
+      var recut = !pair && !!_f.compareRecut && lcd * r.hi <= FRV_MAX_PIECES;
       var sa = recut ? frvStrip(fa.n * (lcd / fa.d), lcd, FRV_X0, unitW, r.hi) : frvStrip(fa.n, fa.d, FRV_X0, unitW, r.hi);
       var sb = recut ? frvStrip(fb.n * (lcd / fb.d), lcd, FRV_X0, unitW, r.hi) : frvStrip(fb.n, fb.d, FRV_X0, unitW, r.hi);
-      var axisY = 128, guides = [];
+      var axisY = pair ? 143 : 128, guides = [];
       for (var hv = 0; hv < r.hi && r.hi <= 4; hv++) {
         var gx = frvLineX(hv + 0.5, 0, r.hi, FRV_X0, FRV_X1);
         guides.push(h('line', { key: 'g' + hv, x1: gx, y1: 18, x2: gx, y2: axisY, stroke: frvT.muted, strokeWidth: 1.5, strokeDasharray: '4 4', 'data-frv-benchmark': 'half' }));
@@ -4087,17 +4198,19 @@ window.StemLab = window.StemLab || {
       var bLbl = 'B = ' + fb.n + '/' + fb.d + (recut ? ' = ' + sb.n + '/' + lcd : '');
       var aria = __alloAriaFill(__alloT('stem.fractions.frv_compare_aria', 'Two bars of the same whole. A, {a}, is shaded {al} of the way. B, {b}, is shaded {bl} of the way. A dashed line marks one half.'),
         { a: fa.n + '/' + fa.d, b: fb.n + '/' + fb.d, al: fractionMeasure(fa.value, 3), bl: fractionMeasure(fb.value, 3) });
+      var strips = frvFrame('compare-same', aria, pair ? 180 : 160, [
+          h('text', { key: 'al', x: FRV_X0, y: pair ? 20 : 15, fontSize: pair ? 18 : 14, fontWeight: 800, fill: frvT.a }, aLbl),
+          frvStripEls('sa', sa, pair ? 27 : 21, 28, frvT.a, unitW),
+          h('text', { key: 'bl', x: FRV_X0, y: pair ? 82 : 69, fontSize: pair ? 18 : 14, fontWeight: 800, fill: frvT.b }, bLbl),
+          frvStripEls('sb', sb, pair ? 89 : 75, 28, frvT.b, unitW),
+          guides,
+          frvAxisEls('ca', 0, r.hi, axisY, { half: true, largeLabels: !!pair })
+        ]);
+      if (pair) return strips;
       return frvCard('compare-same', __alloT('stem.fractions.frv_compare_title', 'Same whole, side by side'), h(React.Fragment, null,
         h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 } },
           frvBtn('recut', __alloT('stem.fractions.frv_compare_recut', 'Cut both into same-size pieces'), recut, function() { sfxClick(); upd({ compareRecut: !_f.compareRecut }); })),
-        fractionTracks(frvFrame('compare-same', aria, 160, [
-          h('text', { key: 'al', x: FRV_X0, y: 15, fontSize: 14, fontWeight: 800, fill: frvT.a }, aLbl),
-          frvStripEls('sa', sa, 21, 28, frvT.a, unitW),
-          h('text', { key: 'bl', x: FRV_X0, y: 69, fontSize: 14, fontWeight: 800, fill: frvT.b }, bLbl),
-          frvStripEls('sb', sb, 75, 28, frvT.b, unitW),
-          guides,
-          frvAxisEls('ca', 0, r.hi, axisY, { half: true })
-        ]), sa, sb, r.hi, aLbl, bLbl),
+        fractionTracks(strips, sa, sb, r.hi, aLbl, bLbl),
         _f.compareRecut && !recut && frvTooMany(),
         frvNote(recut
           ? __alloAriaFill(__alloT('stem.fractions.frv_compare_recut_note', 'Both wholes are cut into {lcd} equal pieces. Now count: A has {an} pieces and B has {bn}.'), { lcd: lcd, an: sa.n, bn: sb.n })
@@ -5036,11 +5149,10 @@ window.StemLab = window.StemLab || {
         var na = randInt(1, da);
         var db = pick([2, 3, 4, 6, 8]);
         var nb = randInt(1, db);
-        var va = na / da, vb = nb / db;
-        var _cTries = 0;
-        while ((Math.abs(va - vb) < 0.001 || na === nb) && _cTries < 40) { nb = randInt(1, db); vb = nb / db; _cTries++; }
-        if (na === nb || Math.abs(va - vb) < 0.001) { na = 1; da = 2; nb = 2; db = 3; va = na / da; vb = nb / db; }
-        ch = { type: type, question: 'Which is larger: ' + na + '/' + da + ' or ' + nb + '/' + db + '? Enter the numerator of the larger fraction.', answer: va >= vb ? na : nb };
+        // The options identify whole fractions, including equal values and equal numerators.
+        if (da === db && na === nb) nb = nb === db ? 1 : nb + 1;
+        ch = { type: type, pair: [na, da, nb, db], question: na + '/' + da + '  ·  ' + nb + '/' + db,
+          answer: na * db === nb * da ? 'equal' : na * db > nb * da ? 'a' : 'b' };
 
       } else if (type === 'simplify') {
         var base_d = pick([2, 3, 4, 5, 6]);
@@ -5104,14 +5216,48 @@ window.StemLab = window.StemLab || {
     };
 
     var challengeSubmissionPending = false;
-    var checkChallenge = function() {
+    // One checked response per item. Hints, revisions and worked answers stay visible separately.
+    function skillResult(id, source) {
+      var record = source && Object.prototype.hasOwnProperty.call(source, id) ? source[id] : null;
+      function count(key) {
+        var value = record && record[key];
+        return Number.isSafeInteger(value) && value > 0 ? value : 0;
+      }
+      var checked = count('checked'), first = Math.min(checked, count('first'));
+      var supported = Math.min(checked - first, count('supported'));
+      return { checked: checked, first: first, supported: supported,
+        revised: Math.min(checked - first - supported, count('revised')), worked: count('worked') };
+    }
+    function nextSkillChecks(id, event) {
+      var next = {};
+      ['identify','equivalent','compare','simplify','ordering','toDecimal','mixedNumber','word'].forEach(function(key) {
+        var row = skillResult(key, _f.skillChecks);
+        if (key === id) {
+          if (event === 'revised' || event === 'worked') row[event]++;
+          else {
+            row.checked++;
+            if (event === 'first' || event === 'supported') row[event]++;
+          }
+        }
+        if (row.checked || row.worked) next[key] = row;
+      });
+      return next;
+    }
+    var checkChallenge = function(comparison) {
       if (!challenge || challenge.answered || challengeSubmissionPending) return;
-      var answerText = String(answer == null ? '' : answer).trim();
-      if (!/^[+-]?\d+(?:\.0*)?$/.test(answerText)) return;
-      var ans = Number(answerText);
-      if (!Number.isSafeInteger(ans)) return;
+      var isPair = challenge.type === 'compare' && Array.isArray(challenge.pair) && validComparison(challenge.pair);
+      var ans;
+      if (isPair) {
+        if (!comparison || ['a','b','equal'].indexOf(comparison.first) < 0) return;
+        ans = comparison.first;
+      } else {
+        var answerText = String(answer == null ? '' : answer).trim();
+        if (!/^[+-]?\d+(?:\.0*)?$/.test(answerText)) return;
+        ans = Number(answerText);
+        if (!Number.isSafeInteger(ans)) return;
+      }
       challengeSubmissionPending = true;
-      var ok = ans === challenge.answer;
+      var ok = isPair ? comparison.solved : ans === challenge.answer;
       var newStreak = ok ? streak + 1 : 0;
       var newBest = Math.max(bestStreak, newStreak);
       var newCorrect = score.correct + (ok ? 1 : 0);
@@ -5120,15 +5266,16 @@ window.StemLab = window.StemLab || {
       // Track per-type counters
       var newEquivSolved = (_f.equivSolved || 0) + (ok && challenge.type === 'equivalent' ? 1 : 0);
       var newSimplifySolved = (_f.simplifySolved || 0) + (ok && challenge.type === 'simplify' ? 1 : 0);
-      var newOpsSolved = (_f.opsSolved || 0) + (ok && challenge.type === 'ordering' ? 1 : 0);
+      var checks = nextSkillChecks(challenge.type === 'percentage' ? 'toDecimal' : challenge.type,
+        !ok ? 'miss' : isPair && comparison.hint ? 'supported' : 'first');
 
       if (ok) {
         sfxCorrect();
         if (newStreak === 3 || newStreak === 5 || newStreak === 10) sfxStreak();
-        announceToSR('Correct!');
+        if (!isPair) announceToSR('Correct!');
       } else {
         sfxWrong();
-        announceToSR('Incorrect');
+        if (!isPair) announceToSR('The answer was ' + challenge.answer + (challenge.hint ? '. ' + challenge.hint : ''));
       }
 
       var safeChallenge = {};
@@ -5136,9 +5283,10 @@ window.StemLab = window.StemLab || {
         if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') safeChallenge[k] = challenge[k];
       });
       safeChallenge.answered = true;
+      if (isPair) safeChallenge.turn = comparison;
       upd({
-        feedback: ok
-          ? { correct: true, msg: '\u2705 Correct!' + (challenge.hint ? '' : '') }
+        feedback: isPair ? null : ok
+          ? { correct: true, msg: '\u2705 Correct!' }
           : { correct: false, msg: '\u274C The answer was ' + challenge.answer + (challenge.hint ? ' (' + challenge.hint + ')' : '') },
         challenge: safeChallenge,
         score: { correct: newCorrect, total: newTotal },
@@ -5146,7 +5294,7 @@ window.StemLab = window.StemLab || {
         bestStreak: newBest,
         equivSolved: newEquivSolved,
         simplifySolved: newSimplifySolved,
-        opsSolved: newOpsSolved
+        skillChecks: checks
       });
       if (ok) awardXP('fractionChallenge', 10, 'fraction challenge');
 
@@ -5155,7 +5303,7 @@ window.StemLab = window.StemLab || {
         typesUsed: Object.keys(challengeTypesUsed).length,
         equivSolved: newEquivSolved, simplifySolved: newSimplifySolved,
         convertCount: _f.convertCount || 0, wallPairsFound: _f.wallPairsFound || 0,
-        opsSolved: newOpsSolved, tabsVisited: Object.keys(tabsVisited).length,
+        orderingSolved: checks.ordering ? checks.ordering.first : 0, tabsVisited: Object.keys(tabsVisited).length,
         aiAsked: _f.aiAsked || 0
       });
     };
@@ -5164,7 +5312,7 @@ window.StemLab = window.StemLab || {
     var makeQuiz = function() {
       var n1q = randInt(1, 9), d1q = randInt(2, 10);
       var n2q = randInt(1, 9), d2q = randInt(2, 10);
-      if (Math.random() < 0.25) { n2q = n1q * 2; d2q = d1q * 2; }
+      if (Math.random() < 0.25 || (n1q === n2q && d1q === d2q)) { n2q = n1q * 2; d2q = d1q * 2; }
       var ans = n1q * d2q === n2q * d1q ? 'They are equal' : n1q * d2q > n2q * d1q ? n1q + '/' + d1q : n2q + '/' + d2q;
       sfxNewChallenge();
       upd({
@@ -5172,6 +5320,165 @@ window.StemLab = window.StemLab || {
         num1: n1q, den1: d1q, num2: n2q, den2: d2q
       });
     };
+
+    // Each set contrasts two halfway checks, equal numerators, and equal values.
+    var comparisonSets = [
+      [[2,3,3,8], [2,5,5,8], [3,5,3,4], [3,4,6,8]],
+      [[5,12,6,10], [7,10,1,3], [5,6,5,8], [2,6,1,3]]
+    ];
+    function validComparison(pair) {
+      return Array.isArray(pair) && pair.length === 4 && pair.every(function(n) { return Number.isInteger(n) && n > 0 && n <= 12; }) &&
+        pair[0] <= pair[1] && pair[2] <= pair[3] && (pair[0] !== pair[2] || pair[1] !== pair[3]);
+    }
+    function comparisonInfo(pair) {
+      var a = pair[0], b = pair[1], c = pair[2], d = pair[3];
+      var labels = { a: a + '/' + b, b: c + '/' + d, equal: __alloT('stem.fractions.compare_equal_choice', 'Equal') };
+      var target = a*d === c*b ? 'equal' : a*d > c*b ? 'a' : 'b';
+      var across = (2*a-b)*(2*c-d) < 0;
+      var prompt = across ? __alloT('stem.fractions.compare_half_hint', 'The dashed line marks one half. Which strip reaches past it?')
+        : a === c ? __alloT('stem.fractions.compare_piece_hint', 'Both strips have the same number of shaded pieces. Which pieces are larger?')
+        : __alloT('stem.fractions.compare_end_hint', 'Compare the ends of the shaded strips. Do they line up?');
+      var common = lcm(b,d);
+      var larger = target === 'a' ? labels.a : labels.b, smaller = target === 'a' ? labels.b : labels.a;
+      var why = target === 'equal'
+        ? __alloAriaFill(__alloT('stem.fractions.compare_equal_why', '{a} and {b} cover the same length of the same whole.'), labels)
+        : across ? __alloAriaFill(__alloT('stem.fractions.compare_half_why', '{x} is above half. {y} is below half.'), { x: larger, y: smaller })
+        : a === c ? __alloAriaFill(__alloT('stem.fractions.compare_piece_why', '{x} is greater than {y}. The same number of larger pieces covers more of the whole.'), { x: larger, y: smaller })
+        : __alloAriaFill(__alloT('stem.fractions.compare_common_why', 'Using equal pieces, {a} = {left} and {b} = {right}. {x} is greater.'),
+          { a: labels.a, b: labels.b, left: a*(common/b)+'/'+common, right: c*(common/d)+'/'+common, x: larger });
+      return { labels: labels, target: target, prompt: prompt, why: why };
+    }
+    function compareStatus(turn) {
+      if (!turn.solved && turn.revealed) return __alloT('stem.fractions.compare_read_worked', 'Read the explanation, then choose the answer.');
+      if (!turn.solved) return __alloT('stem.fractions.compare_revisit', 'Look at the strips and try again.');
+      if (turn.revealed) return __alloT('stem.fractions.compare_worked', 'After seeing the answer');
+      if (turn.retry) return __alloT('stem.fractions.compare_revised', 'Corrected with strips');
+      return turn.hint ? __alloT('stem.fractions.compare_supported', 'Correct on the first try with strips') : __alloT('stem.fractions.compare_first', 'Correct on the first try before a hint');
+    }
+    function focusFractionControl(target) {
+      setTimeout(function() {
+        var lab = typeof document !== 'undefined' && document.querySelector('[data-fractions-root]');
+        if (!lab) return;
+        var el = lab.querySelector(target);
+        if (el && el.disabled && el.hasAttribute('data-fraction-choice')) el = lab.querySelector('[data-frv-btn="next-pair"]');
+        if (el && !el.disabled) el.focus();
+      }, 0);
+    }
+    function comparisonSummary(saved) {
+      if (!saved || (saved.set !== 0 && saved.set !== 1) || !Array.isArray(saved.turns)) return null;
+      var pairs = comparisonSets[saved.set];
+      if (saved.turns.length !== pairs.length) return null;
+      var lines = [], support = [];
+      for (var i = 0; i < pairs.length; i++) {
+        var row = saved.turns[i], info = comparisonInfo(pairs[i]);
+        if (!row || row.solved !== true || ['a', 'b', 'equal'].indexOf(row.first) < 0) return null;
+        var changed = row.first !== info.target;
+        var picked = info.labels[row.first];
+        var result = changed
+          ? __alloAriaFill(__alloT('stem.fractions.compare_changed_to', 'First chose {picked}, then {final}'), { picked: picked, final: info.labels[info.target] })
+          : __alloAriaFill(__alloT('stem.fractions.compare_first_choice', 'First choice {choice}'), { choice: picked });
+        lines.push({ pair: info.labels.a + ' · ' + info.labels.b, choice: result, outcome: compareStatus(row) });
+        support.push(row.revealed ? 3 : changed ? 2 : row.hint ? 1 : 0);
+      }
+      // The second pair is a fresh check of the halfway strategy. An independent
+      // response there takes precedence over support on the first example.
+      var focus = 1;
+      for (var j = 2; j < pairs.length; j++) if (support[j] > support[focus]) focus = j;
+      var example = pairs[focus], labels = comparisonInfo(example).labels;
+      var next = !support[focus] ? __alloT('stem.fractions.compare_explain', 'Can you show two other fractions at the same point on a number line?')
+        : focus === 1 ? __alloAriaFill(__alloT('stem.fractions.compare_half_next', 'Mark one half on a line from 0 to 1. Put {a} and {b} on the line. How did you choose each side?'), labels)
+        : focus === 2 ? __alloAriaFill(__alloT('stem.fractions.compare_pieces_next', 'Draw {a} and {b} on equal strips. Both have {count} shaded pieces. Why do the shaded parts end at different points?'),
+            { a: labels.a, b: labels.b, count: example[0] })
+        : __alloAriaFill(__alloT('stem.fractions.compare_equal_next', 'Find {a} and {b} on the same number line. How can different fractions land on one point?'), labels);
+      return {
+        lines: lines, next: next,
+        carry: support[0] && !support[1] ? __alloT('stem.fractions.compare_fresh_success', 'You used strips on the first pair and compared the next pair correctly before a hint.') : '',
+        title: __alloT('stem.fractions.compare_latest', 'Last completed comparison set'),
+        nextTitle: __alloT('stem.fractions.compare_next_idea', 'Try next')
+      };
+    }
+    function renderComparisonSummary(summary, inLesson) {
+      if (!summary) return null;
+      return h('div', { 'data-comparison-review': true, style: { margin: '12px 0', fontSize: 14, lineHeight: 1.5, color: frvT.ink } },
+        h('h5', { tabIndex: inLesson ? -1 : undefined, 'data-comparison-heading': inLesson || undefined, style: { fontWeight: 800, scrollMarginTop: 32 } }, summary.title),
+        h('ol', { role: 'list', style: { margin: '6px 0 10px', padding: 0, listStyle: 'none' } }, summary.lines.map(function(line, i) {
+          return h('li', { key: i, style: { padding: '7px 0', borderTop: '1px solid ' + frvT.border, display: 'flex', flexWrap: 'wrap', columnGap: 12 } },
+            h('strong', { style: { minWidth: 90, fontVariantNumeric: 'tabular-nums' } }, line.pair),
+            h('span', { style: { flex: '1 1 210px' } }, line.choice, h('span', { style: { display: 'block', color: frvT.muted } }, line.outcome)));
+        })),
+        inLesson && summary.carry && h('p', { style: { fontWeight: 700, marginBottom: 8 } }, summary.carry),
+        h('div', { 'data-comparison-next': true, style: { borderLeft: '4px solid ' + frvT.a, padding: '8px 12px', background: frvT.empty, borderRadius: 6 } },
+          h('strong', { style: { color: frvT.a } }, summary.nextTitle),
+          h('p', { style: { fontSize: 15 } }, summary.next)));
+    }
+    function renderPairCheck(pair, turn, save, nextLabel, nextPair, afterAnswer) {
+      var info = comparisonInfo(pair), labels = info.labels, pending = false;
+      var first = ['a','b','equal'].indexOf(turn.first) >= 0 ? turn.first : '';
+      var model = !!(turn.hint || first);
+      var question = __alloT('stem.fractions.compare_task', 'Which fraction is greater, or are they equal?');
+      var choiceNote = first ? __alloAriaFill(__alloT('stem.fractions.compare_first_choice', 'First choice {choice}'), { choice: labels[first] }) + ' · ' + compareStatus(turn) : '';
+      function choose(choice) {
+        if (pending || turn.solved) return;
+        pending = true;
+        var solved = choice === info.target;
+        var response = { first: first || choice, choice: choice, hint: !!turn.hint, retry: !!first, solved: solved,
+          revealed: !!turn.revealed || (!!first && !solved) };
+        var event = first ? (!solved ? null : turn.revealed ? 'worked' : 'revised') : !solved ? 'miss' : turn.hint ? 'supported' : 'first';
+        save(response, event);
+        if (solved) focusFractionControl('[data-comparison-heading], [data-frv-btn="next-pair"]');
+      }
+      return h('section', { 'data-fraction-pair': pair.join('-'), className: 'space-y-3', style: { color: frvT.ink, background: frvT.bg, borderRadius: 12, padding: 6 } },
+        h('h4', { style: { fontWeight: 800, fontSize: '1.05rem' } }, question),
+        readPairPrompt(pair),
+        h('div', { role: 'status', 'aria-atomic': true },
+          first && h('p', { style: { fontWeight: 700 } }, choiceNote),
+          model && h('p', null, turn.solved || turn.revealed ? info.why : info.prompt)),
+        model && h('div', { style: { maxWidth: 448, margin: '12px auto' } }, renderFrvSameWhole(false, pair)),
+        h('div', { role: 'group', 'aria-label': question, style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 8 } },
+          ['a','equal','b'].map(function(key) {
+            var chosen = turn.solved && info.target === key;
+            return h('button', { key: key, type: 'button', disabled: !!turn.solved, 'data-fraction-choice': key,
+              onClick: function() { choose(key); }, style: { minHeight: 50, padding: 4, fontSize: key === 'equal' ? '1rem' : '1.125rem',
+                color: chosen ? frvT.bg : frvT.ink, background: chosen ? frvT.r : frvT.empty, borderRadius: 10,
+                overflowWrap: 'anywhere', fontWeight: 800, border: '2px solid ' + (chosen ? frvT.r : frvT.edge) }
+            }, (chosen ? '✓ ' : '') + labels[key]);
+          })),
+        !model && frvBtn('show-pair', __alloT('stem.fractions.compare_show_strips', 'Show strips'), undefined, function() {
+          save({ hint: true }, null);
+          focusFractionControl('[data-fraction-choice="a"]');
+        }),
+        turn.solved && afterAnswer,
+        turn.solved && frvBtn('next-pair', nextLabel, undefined, nextPair)
+      );
+    }
+    function renderComparisonLesson(lesson) {
+      var set = lesson.set === 1 ? 1 : 0, pairs = comparisonSets[set];
+      var turns = Array.isArray(lesson.turns) ? lesson.turns.slice(0, pairs.length) : [];
+      var index = Number.isInteger(lesson.index) && lesson.index >= 0 && lesson.index < pairs.length ? lesson.index : 0;
+      var current = _safePlainCopy(turns[index]), pair = pairs[index];
+      var last = index === pairs.length - 1;
+      var afterAnswer = current.solved && last ? renderComparisonSummary(comparisonSummary({ set: set, turns: turns }), true)
+        : h('p', { style: { fontWeight: 700 } }, __alloT('stem.fractions.compare_reason', 'Before moving on, point to or explain what helped you decide.'));
+      function save(turn, event) {
+        var updated = turns.slice();
+        updated[index] = turn;
+        var patch = { comparisonLesson: { open: true, set: set, index: index, turns: updated } };
+        if (event) patch.skillChecks = nextSkillChecks('compare', event);
+        // Keep one completed set available to the report while a new set is underway.
+        if (last && turn.solved) patch.lastComparisonSet = { set: set, turns: updated };
+        upd(patch);
+      }
+      return frvCard('comparison-practice', __alloAriaFill(__alloT('stem.fractions.compare_step', 'Compare fractions · {n} of {total}'), { n: index+1, total: pairs.length }),
+        h('div', { className: 'space-y-3' },
+          renderPairCheck(pair, current, save, last ? __alloT('stem.fractions.compare_another', 'Try another set') : __alloT('stem.fractions.compare_next', 'New pair'), function() {
+            upd({ comparisonLesson: last ? { open: true, set: 1-set, index: 0, turns: [] } : { open: true, set: set, index: index+1, turns: turns } });
+            focusFractionControl('[data-fraction-choice="a"]');
+          }, afterAnswer),
+          frvBtn('leave-pairs', __alloT('stem.fractions.compare_back', 'Back to Compare'), undefined, function() {
+            upd({ comparisonLesson: { open: false, set: set, index: index, turns: turns } });
+            focusFractionControl('[data-frv-btn="practice-pairs"]');
+          })));
+    }
 
     // ═══ AI TUTOR ═══
     var _findLivePersistedCrisis = function(extraQ) {
@@ -5266,7 +5573,7 @@ window.StemLab = window.StemLab || {
             typesUsed: Object.keys(challengeTypesUsed).length,
             equivSolved: _f.equivSolved || 0, simplifySolved: _f.simplifySolved || 0,
             convertCount: _f.convertCount || 0, wallPairsFound: _f.wallPairsFound || 0,
-            opsSolved: _f.opsSolved || 0, tabsVisited: Object.keys(tabsVisited).length,
+            orderingSolved: skillResult('ordering', _f.skillChecks).first, tabsVisited: Object.keys(tabsVisited).length,
             aiAsked: (_f.aiAsked || 0) + 1
           });
         }, function() {
@@ -5486,6 +5793,8 @@ window.StemLab = window.StemLab || {
 
     // ═══ TAB: COMPARE ═══
     var renderCompare = function() {
+      var lesson = _safePlainCopy(_f.comparisonLesson);
+      if (lesson.open === true) return renderComparisonLesson(lesson);
       var nlMin = Math.min(0, Math.floor(val1), Math.floor(val2));
       var nlMax = Math.max(1, Math.ceil(val1), Math.ceil(val2));
       var pending = !!(quiz && !quiz.answered);
@@ -5509,6 +5818,11 @@ window.StemLab = window.StemLab || {
             (frac.n < 0 ? '−(' : '') + wholeCount + ' ' + __alloT('stem.fractions.whole_units', 'whole units') + ' + ' + remainder + '/' + frac.d + (frac.n < 0 ? ')' : '')));
       }
       return h('div', { className: 'space-y-3' },
+        frvBtn('practice-pairs', lesson.turns && lesson.turns.length ? __alloT('stem.fractions.compare_continue', 'Continue comparison practice') :
+          __alloT('stem.fractions.compare_begin', 'Practice 4 comparisons'), undefined, function() {
+            upd({ comparisonLesson: _safeMerge(lesson, { open: true }) });
+            focusFractionControl('[data-fraction-choice="a"]');
+          }),
         // Quick presets
         h('div', { className: 'flex flex-wrap gap-1.5' },
           h('span', { className: 'text-[0.6875rem] font-bold self-center ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Presets:'),
@@ -5618,6 +5932,7 @@ window.StemLab = window.StemLab || {
           ),
           quiz && !quiz.answered && h('div', { className: 'bg-orange-50 rounded-xl p-3 border border-orange-200' },
             h('p', { className: 'text-sm font-bold text-orange-800 mb-2' }, __alloT('stem.fractions.which_fraction_is_larger_2', 'Which fraction is larger?')),
+            readPairPrompt([quiz.n1, quiz.d1, quiz.n2, quiz.d2]),
             h('div', { className: 'flex gap-2 justify-center flex-wrap' },
               quiz.opts.map(function(opt) {
                 return h('button', { type: 'button', key: opt,
@@ -5628,6 +5943,7 @@ window.StemLab = window.StemLab || {
                     if (correct) { sfxCorrect(); } else { sfxWrong(); }
                     upd({
                       quiz: _safeMerge(quiz, { answered: true, chosen: opt }),
+                      skillChecks: nextSkillChecks('compare', correct ? 'supported' : 'miss'),
                       quizScore: quizScore + (correct ? 1 : 0),
                       quizStreak: correct ? quizStreak + 1 : 0
                     });
@@ -6196,7 +6512,7 @@ window.StemLab = window.StemLab || {
                 typesUsed: Object.keys(challengeTypesUsed).length,
                 equivSolved: _f.equivSolved || 0, simplifySolved: _f.simplifySolved || 0,
                 convertCount: newCount, wallPairsFound: _f.wallPairsFound || 0,
-                opsSolved: _f.opsSolved || 0, tabsVisited: Object.keys(tabsVisited).length,
+                orderingSolved: skillResult('ordering', _f.skillChecks).first, tabsVisited: Object.keys(tabsVisited).length,
                 aiAsked: _f.aiAsked || 0
               });
             },
@@ -6290,7 +6606,7 @@ window.StemLab = window.StemLab || {
               typesUsed: Object.keys(challengeTypesUsed).length,
               equivSolved: _f.equivSolved || 0, simplifySolved: _f.simplifySolved || 0,
               convertCount: _f.convertCount || 0, wallPairsFound: newPairs,
-              opsSolved: _f.opsSolved || 0, tabsVisited: Object.keys(tabsVisited).length,
+              orderingSolved: skillResult('ordering', _f.skillChecks).first, tabsVisited: Object.keys(tabsVisited).length,
               aiAsked: _f.aiAsked || 0
             });
           } else if (a.n !== num || a.d !== den) {
@@ -7425,124 +7741,452 @@ window.StemLab = window.StemLab || {
     };
 
     // ── WORD PROBLEMS TAB ──
-    var renderWordProblemsTab = function() {
-      var wpIdx = _f.wpIdx != null ? _f.wpIdx : 0;
-      var wpAnswer = _f.wpAnswer || '';
-      var wpHintLevel = _f.wpHintLevel || 0;
-      var wpFeedback = _f.wpFeedback || null;
-      var wpFilter = _f.wpFilter || 'all';
-      var wpGrade = _f.wpGrade || 'all';
-
-      // Filter problems
-      var filtered = WORD_PROBLEMS.filter(function(p) {
-        if (wpFilter !== 'all' && p.context !== wpFilter) return false;
-        if (wpGrade !== 'all' && p.grade !== wpGrade) return false;
-        return true;
+    // Preserve the first check and the strongest support seen across filters and navigation.
+    // Keep only known item IDs, flags and the first successful outcome. Never store answer text here.
+    function wordProgress(problem) {
+      var row = _safeOwnGet(_f.wpHistory, problem.id, {});
+      var result = _safeOwnGet(row, 'result', '');
+      var checked = _safeOwnGet(row, 'checked', false) === true;
+      var solved = _safeOwnGet(row, 'solved', false) === true;
+      var worked = _safeOwnGet(row, 'worked', false) === true;
+      var known = result === 'worked' ? worked : checked && ['first','supported','revised'].indexOf(result) >= 0;
+      return {
+        checked: checked, solved: solved, worked: worked,
+        result: solved && known ? result : '',
+        hint: _safeOwnGet(row, 'hint', false) === true
+      };
+    }
+    function wordHistory(problem, row) {
+      var next = {};
+      WORD_PROBLEMS.forEach(function(item) {
+        if (item.id === problem.id) next[item.id] = row;
+        else if (_safeOwnGet(_f.wpHistory, item.id, null)) next[item.id] = wordProgress(item);
       });
-      if (filtered.length === 0) filtered = WORD_PROBLEMS;
-      var problem = filtered[wpIdx % filtered.length] || filtered[0];
-      var standard = CCSS_FRACTIONS.find(function(c) { return c.code === problem.ccss; });
+      return next;
+    }
+    function currentWordProgress(problem) {
+      var row = wordProgress(problem);
+      if (_f.wpHintLevel > 0) row.hint = true;
+      if (_f.wpHintLevel > 1 || (_f.wpFeedback && _f.wpFeedback.hintRevealed)) row.worked = true;
+      if (_f.wpFeedback && _f.wpFeedback.correct) row.solved = true;
+      return row;
+    }
+    // A strategy also identifies related stories for an independent follow-up.
+    // Never use a student's text as a key or infer a misconception from a near miss.
+    function wordStrategy(p) {
+      if (p.operation === 'divide') return p.d2 === 1 ? 'equal-shares' : 'groups';
+      if (p.operation === 'identify') return p.visualModel === 'set' ? 'part' : p.n1 === 1 ? 'share' : 'time-part';
+      if (p.operation === 'add' || p.operation === 'subtract') {
+        if (p.n1 > p.d1) return 'mixed';
+        return p.operation === 'add' ? 'join' : p.n1 === p.d1 ? 'remaining' : 'difference';
+      }
+      if (p.id === 'sale-discount' || p.id === 'tip-calculation') return 'percent';
+      if (['lemonade-stand', 'recipe-double', 'soup-stock', 'race-finish', 'pancake-recipe'].includes(p.id)) return 'repeat';
+      if (p.visualModel === 'area' && p.n1 > p.d1) return 'area';
+      return p.d2 === 1 ? 'of-whole' : 'of-fraction';
+    }
+    function relatedStory(a, b) {
+      return wordStrategy(a) === wordStrategy(b) &&
+        (a.n1 !== b.n1 || a.d1 !== b.d1 || a.n2 !== b.n2 || a.d2 !== b.d2);
+    }
+    function isNewRelatedStory(current, item) {
+      if (!relatedStory(current, item)) return false;
+      var past = wordProgress(item);
+      return !past.checked && !past.hint && !past.solved && !past.worked;
+    }
+    function findRelatedWordProblem(items, index) {
+      for (var delta = 1; delta < items.length; delta++) {
+        var next = (index + delta) % items.length;
+        if (isNewRelatedStory(items[index], items[next])) return next;
+      }
+      return -1;
+    }
+    function storySelection() {
+      var context = _f.wpFilter || 'all', grade = _f.wpGrade || 'all';
+      var items = WORD_PROBLEMS.filter(function(p) {
+        return (context === 'all' || p.context === context) && (grade === 'all' || p.grade === grade);
+      });
+      var index = items.length && Number.isSafeInteger(_f.wpIdx) && _f.wpIdx >= 0 ? _f.wpIdx % items.length : 0;
+      return { items: items, index: index, current: items[index], context: context, grade: grade };
+    }
+    function storyNeedsRetry(item) {
+      var row = wordProgress(item);
+      return row.checked && !row.solved && !row.worked;
+    }
+    // Recommend one concrete next step. A correction takes priority. After
+    // support, look for different quantities without claiming a time order
+    // for older records. A checked first try on another story is enough here.
+    function storyNextStep() {
+      var retries = WORD_PROBLEMS.filter(storyNeedsRetry);
+      var selection = storySelection();
+      var target = retries.indexOf(selection.current) >= 0 ? selection.current : selection.items.find(storyNeedsRetry) || retries[0];
+      var source = target, fresh = false;
+      if (!target) {
+        var independent = WORD_PROBLEMS.filter(function(p) { return wordProgress(p).result === 'first'; });
+        WORD_PROBLEMS.some(function(p, i) {
+          var row = wordProgress(p);
+          if (!(row.worked && !row.solved) && ['worked','revised','supported'].indexOf(row.result) < 0) return false;
+          if (independent.some(function(other) { return relatedStory(p, other); })) return false;
+          var local = selection.items.find(function(other) { return isNewRelatedStory(p, other); });
+          if (local) { source = p; target = local; fresh = true; return true; }
+          var index = findRelatedWordProblem(WORD_PROBLEMS, i);
+          if (index >= 0 && !target) { source = p; target = WORD_PROBLEMS[index]; fresh = true; }
+          return false;
+        });
+      }
+      if (!target) return null;
+      var outside = selection.items.indexOf(target) < 0;
+      var values = { count: retries.length, title: target.title, from: source.title };
+      var line = fresh ? __alloAriaFill(__alloT('stem.fractions.word_fresh_next', 'Try “{title}”. It uses the same idea as “{from}” with different numbers.'), values)
+        : __alloAriaFill(__alloT('stem.fractions.word_retry_next', 'Try “{title}” again. You have {count} to revisit.'), values);
+      var ask = __alloAriaFill(__alloT('stem.fractions.word_teacher_cue', 'If needed, offer this hint. “{prompt}”'),
+        { prompt: target.hints[0] });
+      return { target: target, selection: selection, outside: outside, line: line, ask: ask, fresh: fresh };
+    }
+    function renderStoryNextStep(learner) {
+      var next = storyNextStep();
+      if (!learner && !next) return null;
+      var selection = next && next.selection;
+      // Preserve the current response if it is still being composed. The
+      // ordinary Practice button always returns to that same activity.
+      var writing = learner && next && selection.current && next.target !== selection.current &&
+        String(_f.wpAnswer || '').trim() && (!_f.wpFeedback || _f.wpFeedback.invalid);
+      var label = __alloT('stem.fractions.progress_practice_word', 'Practice word problems');
+      if (writing) label = __alloT('stem.fractions.word_resume', 'Continue my answer');
+      else if (next && next.outside) label = __alloT('stem.fractions.word_clear_open', 'Clear filters and open problem');
+      else if (next) label = next.fresh ? __alloT('stem.fractions.word_open_fresh', 'Try the new problem')
+        : __alloT('stem.fractions.word_open_retry', 'Try this problem again');
+      return h('div', { 'data-word-next': writing ? 'continue' : next ? next.fresh ? 'fresh' : 'retry' : 'practice',
+        style: { marginTop: 8, overflowWrap: 'anywhere' } },
+        next && !writing && h('p', { style: { fontWeight: 700, marginBottom: 6 } }, next.line),
+        !learner && next && h('p', { style: { marginTop: 6 } }, next.ask),
+        learner && frvBtn('review-word', label, undefined, function() {
+          var patch = { tab: 'wordproblems', navMode: 'apply' };
+          if (next && !writing && next.target !== selection.current) {
+            if (next.outside) { patch.wpFilter = 'all'; patch.wpGrade = 'all'; }
+            patch.wpIdx = (next.outside ? WORD_PROBLEMS : selection.items).indexOf(next.target);
+            patch.wpHintLevel = 0; patch.wpAnswer = ''; patch.wpFeedback = null;
+          }
+          upd(patch);
+          trackTab('wordproblems');
+          focusFractionControl(writing ? '[data-word-answer]' : next ? '[data-word-story]' : '#fraction-section-tab-wordproblems');
+        }));
+    }
+    function wordCoach(p, parsed) {
+      var strategy = wordStrategy(p);
+      function matches(n, d) {
+        var expected = normalizeFractionPair(n, d);
+        return parsed.n === expected[0] && parsed.d === expected[1];
+      }
+      if (p.id === 'reading-book' && matches(p.answer.secondary, 1))
+        return __alloT('stem.fractions.word_pages_left', 'That is how many pages are left. How many pages have you already read?');
+      if (p.id === 'sale-discount' && matches(p.answer.secondary, 1))
+        return __alloT('stem.fractions.word_discount_only', 'That is the sale price. How much less is it than the original price?');
+      if (p.id === 'birthday-money' && matches(20, 1))
+        return __alloT('stem.fractions.word_saved_only', 'That is the amount spent. How much of the gift is left?');
+      if (p.id === 'lemonade-stand' && matches(3, 4))
+        return __alloT('stem.fractions.word_half_price', 'That is the price of one small serving. How many servings did you sell?');
+      if (strategy === 'join' && matches(p.n1 + p.n2, p.d1 + p.d2))
+        return p.d1 === p.d2
+          ? __alloT('stem.fractions.word_add_like', 'The pieces stay the same size. Keep the denominator and count the pieces together.')
+          : __alloT('stem.fractions.word_add_unlike', 'The pieces have different sizes. Rename both fractions in equal-sized pieces before adding.');
+      if (strategy === 'remaining' && matches(p.n2, p.d2))
+        return __alloT('stem.fractions.word_complement', 'You found the part described in the story. What fraction would you add to reach one whole?');
+      if (strategy === 'difference') return p.d1 === p.d2
+        ? __alloT('stem.fractions.word_difference_like', 'Keep the part size the same. Count the pieces between the ends of the two strips.')
+        : __alloT('stem.fractions.word_difference_unlike', 'Measure both amounts in pieces of the same size. Find the gap between them.');
+      if (strategy === 'equal-shares')
+        return __alloT('stem.fractions.word_equal_share_check', 'Multiply your share by the number of people. Does that give the amount they shared?');
+      if (strategy === 'groups' && p.n2 > p.d2)
+        return __alloT('stem.fractions.word_large_group', 'Each piece takes more than one whole unit. Would there be more pieces or fewer pieces than whole units?');
+      if (strategy === 'groups' && matches(p.n1 * p.n2, p.d2))
+        return __alloT('stem.fractions.word_size_groups', 'Each group is smaller than one whole. Should you get more groups or fewer groups than the number of wholes?');
+      if (strategy === 'percent')
+        return __alloT('stem.fractions.word_find_percent', 'The full price is 100%. What fraction of that price is the requested percentage?');
+      if ((strategy === 'part' || strategy === 'time-part') && matches(p.d1, p.n1))
+        return __alloT('stem.fractions.word_flipped', 'Your fraction is greater than one. Put the total number of items in the denominator.');
+      if (strategy === 'time-part') return __alloT('stem.fractions.word_time_check', 'Which time is part of the other? Use the full time as the denominator.');
+      if (strategy === 'repeat') return __alloT('stem.fractions.word_repeated_check', 'How much is in one group? Check how many groups the story asks for.');
+      if (strategy === 'area') return __alloT('stem.fractions.word_rectangle', 'Sketch the rectangle and label its sides. How many square units cover the inside?');
+      if (strategy === 'of-whole' && matches(p.n2, p.d1))
+        return __alloT('stem.fractions.word_one_part', 'You found the value of one equal part. How many of those parts does the numerator ask for?');
+      if (p.id === 'cookie-recipe-half')
+        return __alloT('stem.fractions.word_half_check', 'If you put two half batches together, would your amounts add up to 3/4 cup?');
+      if (strategy === 'share')
+        return __alloT('stem.fractions.word_check_share', 'Give everyone the same share. Would all those shares together make exactly one whole?');
+      return __alloT('stem.fractions.word_try_again', 'Try again or use a hint.');
+    }
+    // Use the quantities in the story. A hint models the setup, leaving the
+    // requested calculation to the learner. The caption also describes the SVG.
+    function renderWordHintModel(p) {
+      var kind = wordStrategy(p), description, shapes = [], height = 80;
+      var width = FRV_X1 - FRV_X0;
+      var paired = kind === 'join' || kind === 'mixed' || kind === 'difference';
+      function strip(id, n, d, units, y, color) {
+        var unit = width / units;
+        shapes = shapes.concat(frvStripEls(id, frvStrip(n, d, FRV_X0, unit, units), y, paired ? 30 : 50, color, unit));
+      }
+      if (p.id === 'cookie-recipe-half') {
+        strip('cup', 3, 4, 1, 15, frvT.a);
+        shapes.push(h('line', { key: 'half', x1: FRV_X0, x2: FRV_X1, y1: 40, y2: 40, stroke: frvT.bg, strokeWidth: 5 }));
+        shapes.push(h('line', { key: 'cut', x1: FRV_X0, x2: FRV_X1, y1: 40, y2: 40, stroke: frvT.ink, strokeWidth: 2, strokeDasharray: '5 4' }));
+        description = __alloT('stem.fractions.word_model_half', 'Three of four columns are shaded. The dashed line splits each column in half.');
+      } else if (paired) {
+        var units = Math.ceil(Math.max(p.n1 / p.d1, p.n2 / p.d2));
+        strip('first', p.n1, p.d1, units, 12, frvT.a);
+        strip('second', p.n2, p.d2, units, 56, frvT.b);
+        height = 98;
+        description = __alloAriaFill(__alloT('stem.fractions.word_model_two', 'The top strip shows {a} and the bottom strip shows {b}. Each whole has the same length.'),
+          { a: formatRationalAnswer(p.n1, p.d1), b: formatRationalAnswer(p.n2, p.d2) });
+      } else if (kind === 'remaining') {
+        strip('used', p.n2, p.d2, 1, 15, frvT.a);
+        description = __alloAriaFill(__alloT('stem.fractions.word_model_rest', '{part} of the whole is shaded. What fraction is unshaded?'), { part: p.n2 + '/' + p.d2 });
+      } else if (kind === 'equal-shares') {
+        if (p.d1 === 1) {
+          // Separate outlines make the original wholes visible, even on a narrow screen.
+          var cell = width / p.n1;
+          for (var w = 0; w < p.n1; w++) {
+            var parts = frvStrip(0, p.n2, FRV_X0 + w * cell + 4, cell - 8, 1);
+            shapes = shapes.concat(frvStripEls('whole-' + w, parts, 15, 50, frvT.a, cell - 8));
+          }
+          description = __alloAriaFill(__alloT('stem.fractions.word_model_equal_wholes', 'There are {n} whole bars. Each has {people} equal parts. Each person takes one part from every bar.'),
+            { n: p.n1, people: p.n2 });
+        } else {
+          strip('to-share', p.n1, p.d1, 1, 15, frvT.a);
+          description = __alloAriaFill(__alloT('stem.fractions.word_model_equal_part', 'The whole is split into {d} parts, with {n} shaded. Share only the shaded parts among {people} people.'),
+            { d: p.d1, n: p.n1, people: p.n2 });
+        }
+      } else if (kind === 'groups') {
+        strip('group', p.n2, p.d2, p.n1, 15, frvT.a);
+        description = __alloAriaFill(__alloT('stem.fractions.word_model_group', 'There are {n} wholes. The first {part} is shaded. How many groups of this size fit?'),
+          { n: p.n1, part: p.n2 + '/' + p.d2 });
+      } else if (kind === 'share') {
+        strip('equal', 0, p.d1, 1, 15, frvT.a);
+        description = __alloAriaFill(__alloT('stem.fractions.word_model_share', 'One whole is split into {n} equal shares. What fraction is one share?'), { n: p.d1 });
+      } else if (kind === 'time-part') {
+        var step = p.id === 'class-period' ? 10 : 1;
+        strip('time', p.n1 / step, p.d1 / step, 1, 15, frvT.a);
+        description = step === 10
+          ? __alloT('stem.fractions.word_model_minutes', 'The full strip is one class. Each part lasts ten minutes. Which parts represent the time spent on math?')
+          : __alloT('stem.fractions.word_model_hours', 'The full strip is one day. Each part lasts one hour. Compare the hours shaded for sleep with all the hours.');
+      } else if (kind === 'part') {
+        var columns = p.d1 % 4 === 0 ? p.d1 / 4 : Math.ceil(p.d1 / 5);
+        for (var i = 0; i < p.d1; i++) {
+          shapes.push(h('circle', { key: i, cx: FRV_X0 + (i % columns + 0.5) * width / columns, cy: 16 + 26 * Math.floor(i / columns),
+            r: 10, fill: i < p.n1 ? frvT.a : frvT.bg, stroke: frvT.ink, strokeWidth: 2 }));
+        }
+        height = 26 * Math.ceil(p.d1 / columns) + 6;
+        description = __alloAriaFill(__alloT('stem.fractions.word_model_part', 'There are {total} circles. {count} are filled. Which number represents the whole set?'), { total: p.d1, count: p.n1 });
+      } else if (kind === 'percent') {
+        strip('price', p.n1, p.d1, 1, 15, frvT.a);
+        description = __alloAriaFill(__alloT('stem.fractions.word_model_percent', 'The full price of ${total} is 100%. The shaded part is {percent}%. How much is that part worth?'),
+          { total: p.n2, percent: 100 * p.n1 / p.d1 });
+      } else if (p.id === 'birthday-money') {
+        strip('spent', 2, 3, 1, 15, frvT.a);
+        description = __alloT('stem.fractions.word_model_spent', 'The full strip is the $30 gift. The two shaded parts are money spent. How much does the unshaded part represent?');
+      } else if (kind === 'of-whole' || p.id === 'movie-time') {
+        strip('amount', p.n1, p.d1, 1, 15, frvT.a);
+        description = __alloAriaFill(__alloT('stem.fractions.word_model_amount', 'The whole strip represents {total}. It has {d} equal parts and {n} are shaded. How much is one part worth?'),
+          { total: formatRationalAnswer(p.n2, p.d2), d: p.d1, n: p.n1 });
+      } else if (p.id === 'pancake-recipe') {
+        strip('batches', p.n2, p.d2, 2, 15, frvT.a);
+        description = __alloT('stem.fractions.word_model_batch_half', 'Each whole bar is a batch. One whole bar and half the second bar are shaded. How much flour goes in each shaded part?');
+      } else if (kind === 'repeat') {
+        var box = width / p.n2;
+        for (var j = 0; j < p.n2; j++) {
+          shapes.push(h('rect', { key: j, x: FRV_X0 + j * box + 2, y: 12, width: box - 4, height: 56,
+            fill: frvT.empty, stroke: frvT.a, strokeWidth: 2, rx: 4 }));
+        }
+        if (p.id === 'lemonade-stand')
+          description = __alloT('stem.fractions.word_model_price', 'Each of the eight boxes is a serving at half price. What is the total price?');
+        else if (p.id === 'recipe-double')
+          description = __alloT('stem.fractions.word_model_batch', 'Each box is one batch with 2 1/3 cups of flour. How much is in both batches?');
+        else description = __alloAriaFill(__alloT('stem.fractions.word_model_repeat', 'Each box represents {amount}. What is the total for {n} boxes?'),
+          { amount: formatRationalAnswer(p.n1, p.d1), n: p.n2 });
+      } else if (kind === 'area') {
+        var length = p.n1 / p.d1, breadth = p.n2 / p.d2, side = 40;
+        var left = (FRV_W - length * side) / 2, bottom = 10 + breadth * side;
+        height = bottom + 10;
+        shapes.push(h('rect', { key: 'field', x: left, y: 10, width: side * length, height: side * breadth, fill: frvT.empty, stroke: frvT.ink, strokeWidth: 2 }));
+        for (var x = 1; x < length; x++) shapes.push(h('line', { key: 'x' + x, x1: left + side * x, x2: left + side * x, y1: 10, y2: bottom, stroke: frvT.a, strokeWidth: 1.5 }));
+        for (var y = 1; y < breadth; y++) shapes.push(h('line', { key: 'y' + y, y1: 10 + side * y, y2: 10 + side * y, x1: left, x2: left + side * length, stroke: frvT.a, strokeWidth: 1.5 }));
+        description = __alloAriaFill(__alloT('stem.fractions.word_model_area', 'This rectangle measures {a} by {b}. Look for whole squares and parts of squares along the edges.'),
+          { a: formatRationalAnswer(p.n1, p.d1), b: formatRationalAnswer(p.n2, p.d2) });
+      } else return null;
+      return h('figure', { 'data-word-model': kind, style: { margin: '10px auto 0', maxWidth: 420 } },
+        frvFrame('story-model', description, height, shapes),
+        h('figcaption', { 'aria-hidden': true, style: { marginTop: 4, fontSize: 15, lineHeight: 1.45 } }, description));
+    }
+    var renderWordProblemsTab = function() {
+      var wpAnswer = _f.wpAnswer || '';
+      var wpHintLevel = Number.isInteger(_f.wpHintLevel) && _f.wpHintLevel > 0 ? _f.wpHintLevel : 0;
+      var wpFeedback = _f.wpFeedback || null;
+      var selection = storySelection(), filtered = selection.items, index = selection.index;
+      var wpFilter = selection.context, wpGrade = selection.grade, problem = selection.current;
+      var progress = problem && currentWordProgress(problem);
+      var related = progress && (progress.solved || progress.worked) ? findRelatedWordProblem(filtered, index) : -1;
+      var retry = progress && progress.solved ? filtered.findIndex(storyNeedsRetry) : -1;
+      var correctNow = wpFeedback && wpFeedback.correct;
+      function changeWord(patch, focusStory) {
+        upd(Object.assign({ wpIdx: 0, wpAnswer: '', wpFeedback: null, wpHintLevel: 0 }, patch));
+        if (focusStory) focusFractionControl('[data-word-story]');
+      }
+      function showWordSupport(solution) {
+        var row = currentWordProgress(problem);
+        if (!solution) row.hint = true;
+        // Later authored steps can already contain the answer.
+        if (solution || wpHintLevel >= 1) row.worked = true;
+        var patch = { wpHistory: wordHistory(problem, row) };
+        if (solution) patch.wpFeedback = { correct: false, msg: '📚 ' + problem.worked, hintRevealed: true };
+        else patch.wpHintLevel = wpHintLevel + 1;
+        upd(patch);
+        sfxClick();
+      }
+      var standard = problem && teacherView &&
+        CCSS_FRACTIONS.find(function(c) { return c.code === problem.ccss; });
+      var selectClass = 'w-full min-w-0 min-h-11 text-sm px-2 py-1 rounded-lg border border-amber-600 bg-white text-amber-900';
+      function wordChoiceLabel(item, pos) {
+        var row = wordProgress(item);
+        var state = row.worked ? __alloT('stem.fractions.word_steps_used', 'Used steps')
+          : row.solved ? __alloT('stem.fractions.word_solved_label', 'Solved')
+          : row.checked ? __alloT('stem.fractions.word_review_label', 'Try again')
+          : row.hint ? __alloT('stem.fractions.word_hint_used', 'Used a hint') : '';
+        return (pos + 1) + '. ' + item.title + (state ? ' · ' + state : '');
+      }
 
-      return h('div', { className: 'space-y-3' },
+      return h('div', { className: 'space-y-3', 'data-fraction-word': true },
         h('div', { className: 'bg-amber-50 rounded-xl p-3 border border-amber-200' },
           h('h4', { className: 'text-sm font-bold text-amber-800 mb-2' }, __alloT('stem.fractions.real_world_word_problems', '📖 Real-world word problems')),
-          h('p', { className: 'text-[0.6875rem] text-amber-700 mb-2' },
-            __alloT('stem.fractions.fractions_make_sense_when_they_connect', 'Fractions make sense when they connect to the world. Pick a context and a grade level to find problems that match your interests.')
+          h('p', { className: 'text-sm text-amber-900 mb-2' },
+            __alloT('stem.fractions.word_guide', 'Answer with a whole number, fraction, mixed number or decimal.')
           ),
-          h('div', { className: 'flex flex-wrap gap-2 mb-2' },
-            h('div', { className: 'flex items-center gap-1' },
-              h('span', { className: 'text-[0.625rem] font-bold text-amber-700' }, 'Context:'),
+          h('div', { className: 'grid grid-cols-2 md:grid-cols-4 gap-2' },
+            h('label', { className: 'min-w-0' },
+              h('span', { className: 'block text-sm font-bold text-amber-900 mb-1' }, __alloT('stem.fractions.word_context', 'Context')),
               h('select', {
                 value: wpFilter,
-                onChange: function(e) { upd({ wpFilter: e.target.value, wpIdx: 0, wpAnswer: '', wpFeedback: null, wpHintLevel: 0 }); },
+                onChange: function(e) { changeWord({ wpFilter: e.target.value }); },
                 'aria-label': __alloT('stem.fractions.context_filter', 'Context filter'),
-                className: 'text-[0.6875rem] px-2 py-1 rounded border border-amber-600 bg-white text-amber-800'
+                className: selectClass
               },
                 h('option', { value: 'all' }, __alloT('stem.fractions.all_contexts', 'All contexts')),
-                Object.keys(CONTEXTS).map(function(k) {
-                  return h('option', { key: 'cx-' + k, value: k }, CONTEXTS[k].icon + ' ' + CONTEXTS[k].label);
+                Object.keys(CONTEXTS).filter(function(k) {
+                  return wpFilter === k || WORD_PROBLEMS.some(function(item) { return item.context === k; });
+                }).map(function(k) {
+                  var label = k === 'distance' ? __alloT('stem.fractions.word_progress_context', 'Progress') : CONTEXTS[k].label;
+                  return h('option', { key: 'cx-' + k, value: k }, CONTEXTS[k].icon + ' ' + label);
                 })
               )
             ),
-            h('div', { className: 'flex items-center gap-1' },
-              h('span', { className: 'text-[0.625rem] font-bold text-amber-700' }, 'Difficulty:'),
+            h('label', { className: 'min-w-0' },
+              h('span', { className: 'block text-sm font-bold text-amber-900 mb-1' }, __alloT('stem.fractions.word_level', 'Difficulty')),
               h('select', {
                 value: wpGrade,
-                onChange: function(e) { upd({ wpGrade: e.target.value, wpIdx: 0, wpAnswer: '', wpFeedback: null, wpHintLevel: 0 }); },
+                onChange: function(e) { changeWord({ wpGrade: e.target.value }); },
                 'aria-label': __alloT('stem.fractions.difficulty_filter', 'Difficulty filter'),
-                className: 'text-[0.6875rem] px-2 py-1 rounded border border-amber-600 bg-white text-amber-800'
+                className: selectClass
               },
-                h('option', { value: 'all' }, __alloT('stem.fractions.all_grades', 'All grades')),
-                h('option', { value: 'easy' }, __alloT('stem.fractions.easy_3_4', 'Easy (3-4)')),
-                h('option', { value: 'medium' }, __alloT('stem.fractions.medium_4_5', 'Medium (4-5)')),
-                h('option', { value: 'hard' }, __alloT('stem.fractions.hard_5_6', 'Hard (5-6)'))
+                h('option', { value: 'all' }, __alloT('stem.fractions.word_all_levels', 'All levels')),
+                h('option', { value: 'easy' }, __alloT('stem.fractions.word_starter', 'Starter')),
+                h('option', { value: 'medium' }, __alloT('stem.fractions.word_core', 'Core')),
+                h('option', { value: 'hard' }, __alloT('stem.fractions.word_challenge', 'Challenge'))
               )
             ),
-            h('span', { className: 'text-[0.625rem] text-amber-700 ml-auto' },
-              'Problem ' + (wpIdx % filtered.length + 1) + ' of ' + filtered.length
+            h('div', { className: 'col-span-2 min-w-0' },
+              h('span', { role: 'status', 'aria-atomic': true, className: 'block text-sm font-bold text-amber-900 mb-1' },
+                problem ? __alloAriaFill(__alloT('stem.fractions.word_position', 'Problem {current} of {total}'), { current: index + 1, total: filtered.length })
+                  : __alloT('stem.fractions.word_empty', 'No problems match. Change the context or level.')
+              ),
+              problem && h('select', {
+                value: index, className: selectClass, 'data-word-picker': true,
+                'aria-label': __alloT('stem.fractions.word_choose_problem', 'Choose a problem'),
+                onChange: function(e) { changeWord({ wpIdx: Number(e.target.value) }); }
+              }, filtered.map(function(item, pos) {
+                return h('option', { key: item.id, value: pos }, wordChoiceLabel(item, pos));
+              }))
             )
           )
         ),
-        // Problem display
+        !problem ? frvBtn('word-reset', __alloT('stem.fractions.word_reset_filters', 'Show all problems'), undefined, function() {
+          changeWord({ wpFilter: 'all', wpGrade: 'all' }, true);
+        }) :
         h('div', { className: 'bg-white rounded-xl border-2 border-amber-200 p-4 space-y-3' },
           h('div', { className: 'flex items-start gap-2' },
             h('span', { className: 'text-2xl' }, (CONTEXTS[problem.context] || {}).icon || '📖'),
             h('div', { className: 'flex-1' },
               h('h5', { className: 'text-sm font-black text-amber-900' }, problem.title),
-              h('p', { className: 'text-sm text-slate-800 mt-1 leading-relaxed' }, problem.story),
-              standard && h('p', { className: 'text-[0.625rem] text-amber-700 italic mt-1' }, 'Aligns with ' + standard.code + ' — ' + standard.title)
+              renderPromptReader(problem.story, true),
+              standard && h('p', { className: 'text-[0.625rem] text-amber-700 italic mt-1' }, standard.code + ' — ' + standard.title)
             )
           ),
-          // Answer input
-          h('div', { className: 'flex gap-2' },
+          !correctNow && (progress.solved || progress.worked || progress.checked || progress.hint)
+            ? h('p', { className: 'text-xs font-bold text-slate-700', 'data-word-progress': true },
+              progress.solved ? __alloT('stem.fractions.word_solved_once', 'Already solved. You can practice again without changing your score.')
+              : progress.worked ? __alloT('stem.fractions.word_after_steps', 'The steps are available. Practice this problem without changing your score.')
+              : progress.checked ? __alloT('stem.fractions.word_retry', 'Your first try is saved. Try a correction or ask for a hint.')
+              : __alloT('stem.fractions.word_with_hint', 'Your first check will show that you used a hint.')) : null,
+          h('div', { className: 'flex flex-wrap gap-2' },
             h('input', {
-              type: 'text', value: wpAnswer,
-              onChange: function(e) { upd({ wpAnswer: e.target.value }); },
+              type: 'text', value: wpAnswer, 'data-word-answer': true, style: { minWidth: 0 },
+              onChange: function(e) {
+                var patch = { wpAnswer: e.target.value, wpFeedback: null };
+                if (wpFeedback && (wpFeedback.correct || wpFeedback.hintRevealed)) patch.wpHistory = wordHistory(problem, progress);
+                upd(patch);
+              },
               onKeyDown: function(e) { if (!_fracIgnoreKey(e) && e.key === 'Enter' && wpAnswer.trim()) checkWordProblem(problem, wpAnswer); },
-              placeholder: problem.answer.mixed ? 'e.g., 3/4 or 1 1/2' : 'Your answer (e.g., 3/4)...',
+              placeholder: problem.context === 'money'
+                ? __alloT('stem.fractions.word_dollar_sample', 'e.g. $1.25')
+                : __alloT('stem.fractions.word_answer_sample', 'e.g. 1 1/2'),
               'aria-label': __alloT('stem.fractions.word_problem_answer', 'Word problem answer'),
-              className: 'flex-1 px-3 py-2 border border-amber-600 rounded-lg text-sm font-mono'
+              className: 'flex-1 px-3 py-2 border border-amber-600 rounded-lg text-sm font-mono placeholder:text-slate-600', autoComplete: 'off'
             }),
             h('button', { type: 'button',
+              'aria-disabled': !!correctNow,
               onClick: function() { checkWordProblem(problem, wpAnswer); },
               className: 'transition-colors motion-reduce:transition-none px-4 py-2 bg-amber-700 text-white font-bold rounded-lg text-sm hover:bg-amber-800'
             }, __alloT('stem.fractions.check', 'Check'))
           ),
-          wpFeedback && h('p', { className: 'text-sm font-bold ' + (wpFeedback.correct ? 'text-green-700' : 'text-red-700') }, wpFeedback.msg),
+          h('div', { role: 'status', 'aria-atomic': true }, wpFeedback && h('p', {
+            className: 'text-sm font-bold ' + (wpFeedback.hintRevealed ? 'text-slate-700' : wpFeedback.correct ? 'text-green-700' : 'text-red-700')
+          }, wpFeedback.msg)),
           // Hints (progressive disclosure)
-          wpHintLevel > 0 && h('div', { className: 'bg-amber-50 rounded-lg p-2 border border-amber-200 space-y-1' },
-            (problem.hints || []).slice(0, wpHintLevel).map(function(hint, i) {
-              return h('p', { key: 'hint-' + i, className: 'text-xs text-amber-800' },
-                h('b', null, 'Hint ' + (i + 1) + ': '), hint
-              );
-            })
+          h('div', { 'aria-live': 'polite', 'aria-relevant': 'additions' },
+            !correctNow && wpHintLevel > 0 && h('div', { className: 'bg-amber-50 rounded-lg p-2 border border-amber-200 space-y-1' },
+              h('p', { className: 'text-sm text-amber-900' }, problem.hints[0]),
+              renderWordHintModel(problem),
+              problem.hints.slice(1, wpHintLevel).map(function(hint, i) {
+                return h('p', { key: 'step-' + i, className: 'text-sm text-amber-900' }, hint);
+              })
+            )
           ),
-          h('div', { className: 'flex gap-2 items-center justify-between' },
-            h('div', { className: 'flex gap-1' },
+          retry >= 0 && retry !== index && frvBtn('word-retry', __alloAriaFill(__alloT('stem.fractions.word_retry_title', 'Retry {title}'),
+            { title: filtered[retry].title }), undefined, function() { changeWord({ wpIdx: retry }, true); }),
+          related >= 0 && frvBtn('word-related', __alloT('stem.fractions.word_same_strategy', 'Try a similar problem'), undefined, function() {
+            changeWord({ wpIdx: related }, true);
+            sfxNewChallenge();
+          }),
+          h('div', { className: 'flex flex-wrap gap-2 items-center justify-between' },
+            !correctNow && h('div', { className: 'flex flex-wrap gap-1' },
               h('button', { type: 'button',
-                onClick: function() {
-                  if (wpHintLevel < (problem.hints || []).length) {
-                    upd({ wpHintLevel: wpHintLevel + 1 });
-                    sfxClick();
-                  }
-                },
+                onClick: function() { if (wpHintLevel < (problem.hints || []).length) showWordSupport(false); },
                 disabled: wpHintLevel >= (problem.hints || []).length,
                 className: 'px-2 py-1 rounded text-[0.6875rem] font-bold ' +
                   (wpHintLevel < (problem.hints || []).length ? 'transition-colors motion-reduce:transition-none bg-amber-200 text-amber-900 hover:bg-amber-300' : 'bg-slate-100 text-slate-600')
-              }, '💡 ' + (wpHintLevel === 0 ? 'Show hint' : 'Next hint (' + wpHintLevel + '/' + (problem.hints || []).length + ')')),
+              }, '💡 ' + (wpHintLevel === 0 ? __alloT('stem.fractions.word_show_hint', 'Show hint') :
+                __alloT('stem.fractions.word_show_steps', 'Show worked step') + ' (' + Math.min(wpHintLevel + 1, (problem.hints || []).length) + '/' + (problem.hints || []).length + ')')),
               h('button', { type: 'button',
-                onClick: function() { upd({ wpFeedback: { correct: false, msg: '📚 Worked solution: ' + problem.worked, hintRevealed: true } }); sfxClick(); },
+                onClick: function() { showWordSupport(true); },
                 className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.6875rem] font-bold bg-slate-200 text-slate-700 hover:bg-slate-300'
               }, __alloT('stem.fractions.show_solution', '📚 Show solution'))
             ),
-            h('div', { className: 'flex gap-1' },
+            filtered.length > 1 && h('div', { className: 'flex gap-1' },
               h('button', { type: 'button',
-                onClick: function() { upd({ wpIdx: (wpIdx - 1 + filtered.length) % filtered.length, wpAnswer: '', wpFeedback: null, wpHintLevel: 0 }); },
+                onClick: function() { changeWord({ wpIdx: (index - 1 + filtered.length) % filtered.length }, true); },
                 'aria-label': __alloT('stem.fractions.previous_problem', 'Previous problem'),
                 className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.6875rem] font-bold bg-amber-100 text-amber-800 hover:bg-amber-200'
               }, __alloT('stem.fractions.prev', '← Prev')),
               h('button', { type: 'button',
-                onClick: function() { upd({ wpIdx: (wpIdx + 1) % filtered.length, wpAnswer: '', wpFeedback: null, wpHintLevel: 0 }); sfxNewChallenge(); },
+                onClick: function() { changeWord({ wpIdx: (index + 1) % filtered.length }, true); sfxNewChallenge(); },
                 'aria-label': __alloT('stem.fractions.next_problem', 'Next problem'),
                 className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.6875rem] font-bold bg-amber-700 text-white hover:bg-amber-800'
               }, __alloT('stem.fractions.next', 'Next →'))
@@ -7556,27 +8200,37 @@ window.StemLab = window.StemLab || {
     var wordProblemSubmissionPending = false;
     var checkWordProblem = function(problem, response) {
       var trimmed = String(response || '').trim();
-      // A solved problem stays solved: each extra Check click re-scored it (+1 correct, +15 XP).
       if (!trimmed || wordProblemSubmissionPending || (_f.wpFeedback && _f.wpFeedback.correct)) return;
       wordProblemSubmissionPending = true;
+      if (problem.context === 'money') trimmed = trimmed.replace(/^\$\s*/, '');
       var evaluation = evaluateRationalAnswer(trimmed, problem.answer);
-      var ok = evaluation.correct;
+      var row = currentWordProgress(problem);
+      if (!evaluation.valid) {
+        upd({ wpFeedback: { correct: false, invalid: true, msg: evaluation.parsed.message }, wpHistory: wordHistory(problem, row) });
+        return;
+      }
+      var ok = evaluation.correct, first = !row.checked && !row.worked && !row.solved;
+      var patch = {};
+      if (first) {
+        row.checked = true;
+        patch.score = { correct: score.correct + (ok ? 1 : 0), total: score.total + 1 };
+        patch.skillChecks = nextSkillChecks('word', !ok ? 'miss' : row.hint ? 'supported' : 'first');
+      } else if (ok && !row.solved) {
+        patch.skillChecks = nextSkillChecks('word', row.worked ? 'worked' : 'revised');
+      }
       if (ok) {
         sfxCorrect();
-        announceToSR('Correct! ' + evaluation.simplification);
-        upd({
-          wpFeedback: { correct: true, msg: '✅ Correct! ' + (evaluation.simplification ? evaluation.simplification + ' ' : '') + problem.worked },
-          score: { correct: score.correct + 1, total: score.total + 1 }
-        });
-        awardXP('fractionWordProblem', 15, 'Word problem solved', 'wordProb:' + String((problem && (problem.id || problem.title)) || (_f.wpIdx || 0)));
+        if (!row.solved && !row.worked) awardXP('fractionWordProblem', 15, 'Word problem solved', 'wordProb:' + problem.id);
+        if (!row.solved) row.result = first ? (row.hint ? 'supported' : 'first') : row.worked ? 'worked' : 'revised';
+        row.solved = true;
+        patch.wpFeedback = { correct: true, msg: '✅ ' + __alloT('stem.fractions.word_correct', 'Correct!') + ' ' +
+          (evaluation.simplification ? evaluation.simplification + ' ' : '') + problem.worked };
       } else {
         sfxWrong();
-        announceToSR('Incorrect');
-        upd({
-          wpFeedback: { correct: false, msg: evaluation.valid ? '❌ Not quite. Try again or use a hint.' : '❌ ' + evaluation.parsed.message },
-          score: { correct: score.correct, total: score.total + 1 }
-        });
+        patch.wpFeedback = { correct: false, msg: wordCoach(problem, evaluation.parsed) };
       }
+      patch.wpHistory = wordHistory(problem, row);
+      upd(patch);
     };
 
     // ── STANDARDS TAB ──
@@ -8793,7 +9447,7 @@ window.StemLab = window.StemLab || {
           announceToSR('Fair share! Each guest gets ' + shareSR + '. ' + nServed + ' of ' + SERVICE_TARGET + ' tables happy.');
           var badgeArgs = { correct: score.correct, streak: streak, typesUsed: Object.keys(challengeTypesUsed).length,
             equivSolved: _f.equivSolved || 0, simplifySolved: _f.simplifySolved || 0, convertCount: _f.convertCount || 0,
-            wallPairsFound: _f.wallPairsFound || 0, opsSolved: _f.opsSolved || 0, tabsVisited: Object.keys(tabsVisited).length,
+            wallPairsFound: _f.wallPairsFound || 0, orderingSolved: skillResult('ordering', _f.skillChecks).first, tabsVisited: Object.keys(tabsVisited).length,
             aiAsked: _f.aiAsked || 0, platesServed: nTotal };
           if (nServed >= SERVICE_TARGET) {
             save({ phase: 'clear', served: nServed, combo: nCombo, bestCombo: nBest, totalServed: nTotal,
@@ -9529,10 +10183,21 @@ window.StemLab = window.StemLab || {
     var renderReportsTab = function() {
       var typesCount = Object.keys(challengeTypesUsed || {}).length;
       var badgeCount = Object.keys(badges || {}).length;
-      var totalEquiv = _f.equivSolved || 0;
-      var totalSimplify = _f.simplifySolved || 0;
-      var totalConvert = _f.convertCount || 0;
-      var totalOps = _f.opsSolved || 0;
+      var progress = fractionProgress(), totals = progress.totals;
+      var comparison = comparisonSummary(_f.lastComparisonSet);
+      var practiceLog = [
+        { label: __alloT('stem.fractions.progress_legacy', 'Mixed challenges and word problems, including earlier scores'), val: score.correct + ' / ' + score.total },
+        { label: __alloT('stem.fractions.progress_convert_log', 'Converter entries logged'), val: _f.convertCount || 0 },
+        { label: __alloT('stem.fractions.progress_tutor_log', 'Questions asked of the tutor'), val: _f.aiAsked || 0 },
+        { label: __alloT('stem.fractions.progress_types', 'Challenge types seen'), val: typesCount + ' / 7' },
+        { label: __alloT('stem.fractions.badges_earned', 'Badges earned'), val: badgeCount + ' / ' + BADGES.length }
+      ];
+      var standards = [];
+      WORD_PROBLEMS.forEach(function(item) {
+        if (wordProgress(item).checked && item.ccss && standards.indexOf(item.ccss) === -1) standards.push(item.ccss);
+      });
+      var checkedStandards = __alloT('stem.fractions.progress_standards', 'Standards linked to checked word problems');
+      var standardList = standards.length ? standards.join(', ') : __alloT('stem.fractions.progress_empty', 'No checks yet');
 
       var generateReport = function() {
         var date = new Date().toLocaleDateString();
@@ -9541,30 +10206,37 @@ window.StemLab = window.StemLab || {
         lines.push('FRACTION LAB PROGRESS REPORT');
         lines.push('Generated: ' + date + ' at ' + time);
         lines.push('');
-        lines.push('=== OVERALL ===');
-        lines.push('Problems attempted: ' + score.total);
-        lines.push('Problems correct:   ' + score.correct);
-        lines.push('Accuracy:           ' + (score.total > 0 ? Math.round(score.correct / score.total * 100) + '%' : 'N/A'));
-        lines.push('Best streak:        ' + bestStreak);
-        lines.push('Current streak:     ' + streak);
+        lines.push('=== CHECKED PRACTICE ===');
+        lines.push('First checks: ' + totals.checked);
+        lines.push('Correct without help on first try: ' + totals.first);
+        lines.push('Correct with a hint or model on first try: ' + totals.supported);
+        lines.push('Corrections before revealing the answer: ' + totals.revised);
+        lines.push('Solved after seeing steps or the answer: ' + totals.worked);
         lines.push('');
         lines.push('=== BREAKDOWN BY SKILL ===');
-        lines.push('Equivalent fractions solved: ' + totalEquiv);
-        lines.push('Simplifications solved:      ' + totalSimplify);
-        lines.push('Operations solved:           ' + totalOps);
-        lines.push('Conversions performed:       ' + totalConvert);
-        lines.push('Challenge types attempted:   ' + typesCount + ' of 7');
+        progress.rows.forEach(function(row) { lines.push(row.label + ' — ' + row.detail); });
+        lines.push(checkedStandards + ' — ' + standardList);
+        var nextStory = storyNextStep();
+        if (nextStory) {
+          lines.push(nextStory.line);
+          lines.push(nextStory.ask);
+        }
+        if (comparison) {
+          lines.push('');
+          lines.push(comparison.title);
+          comparison.lines.forEach(function(row) { lines.push(row.pair + ' — ' + row.choice + ' · ' + row.outcome); });
+          lines.push(comparison.nextTitle + ' — ' + comparison.next);
+        }
+        lines.push('');
+        lines.push('=== ACTIVITY LOG ===');
+        practiceLog.forEach(function(row) { lines.push(row.label + ' — ' + row.val); });
+        lines.push('Best challenge streak: ' + bestStreak);
+        lines.push('Current challenge streak: ' + streak);
         lines.push('');
         lines.push('=== BADGES EARNED (' + badgeCount + '/' + BADGES.length + ') ===');
         BADGES.forEach(function(b) {
           var has = badges[b.id];
           lines.push((has ? '[x] ' : '[ ] ') + b.name + ' — ' + b.desc);
-        });
-        lines.push('');
-        lines.push('=== CCSS STANDARDS PRACTICED (this session) ===');
-        // Estimate from features used
-        CCSS_FRACTIONS.slice(0, 10).forEach(function(c) {
-          lines.push('  ' + c.code + ' — ' + c.title);
         });
         lines.push('');
         lines.push('=== NOTES FOR IEP / RTI DOCUMENTATION ===');
@@ -9614,34 +10286,21 @@ window.StemLab = window.StemLab || {
             __alloT('stem.fractions.not_a_standardized_assessment', 'Not a standardized assessment.')
           )
         ),
-        h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2' },
-          h('div', { className: 'bg-white rounded-lg p-3 border border-teal-200 text-center' },
-            h('p', { className: 'text-[0.6875rem] font-bold text-teal-700' }, __alloT('stem.fractions.attempted', 'Attempted')),
-            h('p', { className: 'text-2xl font-black text-teal-900' }, score.total)
-          ),
-          h('div', { className: 'bg-white rounded-lg p-3 border border-teal-200 text-center' },
-            h('p', { className: 'text-[0.6875rem] font-bold text-teal-700' }, __alloT('stem.fractions.correct', 'Correct')),
-            h('p', { className: 'text-2xl font-black text-emerald-700' }, score.correct)
-          ),
-          h('div', { className: 'bg-white rounded-lg p-3 border border-teal-200 text-center' },
-            h('p', { className: 'text-[0.6875rem] font-bold text-teal-700' }, __alloT('stem.fractions.accuracy', 'Accuracy')),
-            h('p', { className: 'text-2xl font-black text-teal-900' }, (score.total > 0 ? Math.round(score.correct / score.total * 100) + '%' : '—'))
-          ),
-          h('div', { className: 'bg-white rounded-lg p-3 border border-teal-200 text-center' },
-            h('p', { className: 'text-[0.6875rem] font-bold text-teal-700' }, __alloT('stem.fractions.best_streak', 'Best streak')),
-            h('p', { className: 'text-2xl font-black text-orange-600' }, bestStreak)
-          )
-        ),
+        h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2' }, [
+          [__alloT('stem.fractions.progress_checked_title', 'First checks'), totals.checked],
+          [__alloT('stem.fractions.progress_alone_title', 'Correct on first try without help'), totals.first],
+          [__alloT('stem.fractions.progress_help_title', 'Correct on first try with help'), totals.supported],
+          [__alloT('stem.fractions.progress_fixed_title', 'Corrections before seeing answers'), totals.revised]
+        ].map(function(card, i) {
+          return h('div', { key: i, className: 'bg-white rounded-lg p-3 border border-teal-200 text-center' },
+            h('p', { className: 'text-sm font-bold text-teal-700' }, card[0]),
+            h('p', { className: 'text-2xl font-black text-teal-900' }, card[1]));
+        })),
+        skillProgressPanel(progress, false),
+        h('p', { className: 'text-sm text-slate-800' }, checkedStandards + ' — ' + standardList),
         h('div', { className: 'bg-white rounded-xl p-3 border border-teal-200 space-y-1.5' },
-          h('p', { className: 'text-[0.6875rem] font-bold text-teal-700 mb-1' }, __alloT('stem.fractions.skill_breakdown', 'Skill breakdown')),
-          [
-            { label: __alloT('stem.fractions.equivalent_fractions_2', 'Equivalent fractions'), val: totalEquiv },
-            { label: __alloT('stem.fractions.simplifications', 'Simplifications'), val: totalSimplify },
-            { label: __alloT('stem.fractions.operations', 'Operations'), val: totalOps },
-            { label: __alloT('stem.fractions.conversions', 'Conversions'), val: totalConvert },
-            { label: __alloT('stem.fractions.challenge_types_attempted', 'Challenge types attempted'), val: typesCount + ' / 7' },
-            { label: __alloT('stem.fractions.badges_earned', 'Badges earned'), val: badgeCount + ' / ' + BADGES.length }
-          ].map(function(row, i) {
+          h('p', { className: 'text-sm font-bold text-teal-700 mb-1' }, __alloT('stem.fractions.progress_activity_log', 'Activity log')),
+          practiceLog.map(function(row, i) {
             return h('div', { key: 'sb-' + i, className: 'flex justify-between text-xs py-0.5 border-t border-teal-50' },
               h('span', { className: 'text-slate-700' }, row.label),
               h('span', { className: 'font-mono font-bold text-teal-800' }, row.val)
@@ -10038,7 +10697,7 @@ window.StemLab = window.StemLab || {
         'Added: 9 mini-games (Pizza Shop, Race, Match, Fish, Bingo, Tug of War, Hide & Seek, Build the Whole, Pattern Builder, Connect-Four Fractions).',
         'Added: 7 visual models (pie, bar, number line, area, set, length, volume).',
         'Added: CRA progression tab with 3-stage walkthrough.',
-        'Added: 80+ word problems with progressive hints.',
+        'Word problems now include progressive hints.',
         { teacher: true, text: 'Added: IES Practice Guide-aligned RTI probe generator.' },
         { teacher: true, text: 'Added: 9 IEP goal templates with accommodations.' },
         { teacher: true, text: 'Added: 4 lesson plan templates.' },
@@ -10828,7 +11487,7 @@ window.StemLab = window.StemLab || {
     var DIFFERENTIATION_PROFILES = [
       {
         id: 'multi-representation', label: __alloT('stem.fractions.multiple_representations_udl', 'Multiple representations (UDL)'),
-        recommended: ['Models tab (pie / bar / number-line)', 'Audio narration on (Settings)', 'Math Talks', 'Hands-on / manipulatives activities'],
+        recommended: ['Models tab (pie / bar / number-line)', 'Listen or In words in Compare and Word problems', 'Math Talks', 'Hands-on / manipulatives activities'],
         avoid: [],
         tip: __alloT('stem.fractions.show_the_same_idea_visually_verbally_a', 'Show the SAME idea visually, verbally, and physically (dual coding) — this helps ALL students. It does NOT mean a student is a single "visual / auditory / kinesthetic" type; that meshing claim is unsupported (Pashler 2008).')
       },
@@ -11307,9 +11966,9 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'grid grid-cols-2 gap-2 text-[0.6875rem] text-slate-700' },
             h('div', null, __alloT('stem.fractions.7_visual_models', '🎨 7 visual models')),
             h('div', null, __alloT('stem.fractions.9_mini_games', '🎮 9 mini-games')),
-            h('div', null, __alloT('stem.fractions.80_word_problems', '📚 80+ word problems')),
+            h('div', null, __alloAriaFill(__alloT('stem.fractions.word_problem_count', '📚 {count} word problems'), { count: WORD_PROBLEMS.length })),
             h('div', null, __alloT('stem.fractions.8_worked_examples', '🎓 8 worked examples')),
-            teacherView && h('div', null, __alloT('stem.fractions.37_ccss_standards_mapped', '📋 37 CCSS standards mapped')),
+            teacherView && h('div', null, __alloAriaFill(__alloT('stem.fractions.word_standards_count', '📋 {count} CCSS references'), { count: CCSS_FRACTIONS.length })),
             teacherView && h('div', null, __alloT('stem.fractions.12_misconceptions_library', '⚠ 12 misconceptions library')),
             teacherView && h('div', null, __alloT('stem.fractions.9_iep_goal_templates', '🎯 9 IEP goal templates')),
             teacherView && h('div', null, __alloT('stem.fractions.4_lesson_plan_templates', '📅 4 lesson plan templates')),
@@ -11434,43 +12093,64 @@ window.StemLab = window.StemLab || {
 
     // ── MASTERY VIEW ──
     // Per-skill mastery dashboard. Shows progress on each major fraction skill.
+    // The learner, the teacher and the export share exactly the same skill numerators.
+    function fractionProgress() {
+      var labels = {
+        identify: __alloT('stem.fractions.identify_fractions_3', 'Identify fractions'),
+        equivalent: __alloT('stem.fractions.equivalent_fractions_4', 'Equivalent fractions'),
+        compare: __alloT('stem.fractions.compare_fractions_2', 'Compare fractions'),
+        simplify: __alloT('stem.fractions.simplify_fractions', 'Simplify fractions'),
+        ordering: __alloT('stem.fractions.progress_order', 'Order fractions'),
+        toDecimal: __alloT('stem.fractions.progress_percent', 'Find a percentage'),
+        mixedNumber: __alloT('stem.fractions.progress_mixed', 'Find the whole part of a mixed number'),
+        word: __alloT('stem.fractions.word_problems_2', 'Word problems')
+      };
+      var totals = skillResult('', null);
+      var rows = Object.keys(labels).map(function(id) {
+        var result = skillResult(id, _f.skillChecks);
+        Object.keys(totals).forEach(function(k) { totals[k] += result[k]; });
+        var details = [];
+        if (!result.checked && id === 'word' && WORD_PROBLEMS.some(function(p) { return wordProgress(p).checked; })) {
+          details.push(__alloT('stem.fractions.word_score_unknown', 'Earlier practice is saved. No first-try score is available.'));
+        } else if (!result.checked) details.push(__alloT('stem.fractions.progress_empty', 'No checks yet'));
+        else {
+          details.push(__alloAriaFill(__alloT('stem.fractions.progress_first', '{first} of {checked} correct on the first try without help'), result));
+          if (result.supported) details.push(__alloAriaFill(__alloT('stem.fractions.progress_support', '{supported} correct on the first try with a model or hint'), result));
+          if (result.revised) details.push(__alloAriaFill(__alloT('stem.fractions.progress_revised', '{revised} corrected before seeing the answer'), result));
+        }
+        if (result.worked) details.push(__alloAriaFill(__alloT('stem.fractions.progress_worked', '{worked} solved after seeing the steps or answer'), result));
+        return { id: id, label: labels[id], result: result, detail: details.join(' · ') };
+      });
+      return { rows: rows, totals: totals };
+    }
+    function skillProgressPanel(progress, learner) {
+      return h('div', { className: 'space-y-2', 'data-fraction-progress': learner ? 'learner' : 'report' },
+        h('p', { style: { fontSize: 14, lineHeight: 1.5, color: frvT.ink, background: frvT.bg, padding: 10, borderRadius: 10 } },
+          __alloT('stem.fractions.progress_scope', 'Each question counts once. Corrections keep the first result. If you see the answer before your first try, the question counts only as practice.')),
+        progress.rows.slice().sort(function(a, b) {
+          return Number(!!(b.result.checked || b.result.worked)) - Number(!!(a.result.checked || a.result.worked));
+        }).map(function(row) {
+          var r = row.result;
+          var hasChecks = r.checked > 0 || r.worked > 0;
+          return h('div', { key: row.id, 'data-fraction-skill': row.id, style: { borderRadius: 10,
+            padding: '10px 12px', border: '1px solid ' + frvT.border, background: frvT.bg, color: frvT.ink } },
+            h('p', { style: { fontSize: 15, fontWeight: 800, margin: 0 } }, row.label),
+            h('p', { style: { fontSize: 14, lineHeight: 1.5, margin: '2px 0', color: hasChecks ? frvT.ink : frvT.muted } }, row.detail),
+            row.id === 'compare' && renderComparisonSummary(comparisonSummary(_f.lastComparisonSet), false),
+            learner && row.id === 'compare' && frvBtn('review-compare',
+              __alloT('stem.fractions.progress_practice_pairs', 'Practice comparing fractions'), undefined, function() {
+                upd({ tab: 'compare', navMode: 'practice', comparisonLesson: _safeMerge(_f.comparisonLesson, { open: true }) });
+                trackTab('compare');
+                focusFractionControl('[data-fraction-choice="a"]');
+              }),
+            row.id === 'word' && renderStoryNextStep(learner)
+          );
+        }));
+    }
     var renderMasteryTab = function() {
-      var skills = [
-        { id: 'identify', label: __alloT('stem.fractions.identify_fractions_3', 'Identify fractions'), count: _f.score ? Math.min(score.correct, 20) : 0, target: 20 },
-        { id: 'equivalent', label: __alloT('stem.fractions.equivalent_fractions_4', 'Equivalent fractions'), count: _f.equivSolved || 0, target: 15 },
-        { id: 'compare', label: __alloT('stem.fractions.compare_fractions_2', 'Compare fractions'), count: _f.opsSolved || 0, target: 15 },
-        { id: 'simplify', label: __alloT('stem.fractions.simplify_fractions', 'Simplify fractions'), count: _f.simplifySolved || 0, target: 15 },
-        { id: 'convert', label: __alloT('stem.fractions.convert_frac_dec_pct', 'Convert (frac/dec/pct)'), count: _f.convertCount || 0, target: 15 },
-        { id: 'word', label: __alloT('stem.fractions.word_problems_2', 'Word problems'), count: _f.aiAsked || 0, target: 10 }
-      ];
-      var pct = function(c, tot) { return Math.min(100, tot > 0 ? c / tot * 100 : 0); };
       return h('div', { className: 'space-y-3' },
-        h('div', { className: 'bg-violet-50 rounded-xl p-3 border border-violet-200' },
-          h('h4', { className: 'text-sm font-bold text-violet-800 mb-1' }, __alloT('stem.fractions.mastery_dashboard', '⭐ Mastery dashboard')),
-          h('p', { className: 'text-[0.6875rem] text-violet-700' },
-            __alloT('stem.fractions.track_your_progress_on_each_fraction_s', 'Track your progress on each fraction skill. Each skill has a target — keep practicing until you hit 100%.')
-          )
-        ),
-        h('div', { className: 'space-y-2' },
-          skills.map(function(s) {
-            var p = pct(s.count, s.target);
-            var mastered = p >= 100;
-            return h('div', { key: 'sk-' + s.id, className: 'bg-white rounded-lg p-3 border border-violet-200' },
-              h('div', { className: 'flex items-center justify-between mb-1' },
-                h('span', { className: 'text-xs font-bold text-violet-900' }, (mastered ? '⭐ ' : '') + s.label),
-                h('span', { className: 'text-[0.6875rem] font-mono text-violet-700' }, s.count + ' / ' + s.target)
-              ),
-              h('div', { className: 'h-3 bg-slate-200 rounded-full overflow-hidden' },
-                h('div', { style: {
-                  width: p + '%',
-                  height: '100%',
-                  background: mastered ? 'linear-gradient(90deg,#10b981,#22c55e)' : 'linear-gradient(90deg,#a855f7,#ec4899)',
-                  transition: 'width 0.4s'
-                } })
-              )
-            );
-          })
-        )
+        h('h4', { className: 'text-sm font-bold text-violet-800 mb-1' }, __alloT('stem.fractions.mastery_dashboard', '⭐ Mastery dashboard')),
+        skillProgressPanel(fractionProgress(), true)
       );
     };
 
@@ -14589,7 +15269,7 @@ window.StemLab = window.StemLab || {
             typesUsed: Object.keys(challengeTypesUsed).length,
             equivSolved: _f.equivSolved || 0, simplifySolved: _f.simplifySolved || 0,
             convertCount: _f.convertCount || 0, wallPairsFound: _f.wallPairsFound || 0,
-            opsSolved: _f.opsSolved || 0, tabsVisited: Object.keys(tabsVisited).length,
+            orderingSolved: skillResult('ordering', _f.skillChecks).first, tabsVisited: Object.keys(tabsVisited).length,
             aiAsked: _f.aiAsked || 0, stripEquivFound: nf
           });
         }
@@ -15221,6 +15901,16 @@ window.StemLab = window.StemLab || {
               onClick: generateChallenge,
               className: 'w-full py-2.5 bg-gradient-to-r from-rose-700 to-pink-700 text-white font-bold rounded-xl text-sm hover:from-rose-700 hover:to-pink-700 transition-all motion-reduce:transition-none shadow-md'
             }, __alloT('stem.fractions.generate_challenge_2', '\uD83C\uDFB2 Generate Challenge'))
+          : challenge.type === 'compare' && validComparison(challenge.pair)
+            ? renderPairCheck(challenge.pair, _safePlainCopy(challenge.turn), function(turn, event) {
+                if (!challenge.answered && turn.first) { checkChallenge(turn); return; }
+                var patch = { challenge: _safeMerge(challenge, { turn: turn }) };
+                if (event && challenge.answered) patch.skillChecks = nextSkillChecks('compare', event);
+                upd(patch);
+              }, __alloT('stem.fractions.next_challenge', 'Next Challenge'), function() {
+                generateChallenge();
+                focusFractionControl('[data-fraction-choice="a"], [data-mixed-challenge-answer]');
+              })
           : h('div', { className: 'space-y-2' },
               h('div', { className: 'flex items-center gap-2' },
                 h('span', { className: 'text-[0.6875rem] font-bold uppercase text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full' }, challenge.type),
@@ -15228,7 +15918,7 @@ window.StemLab = window.StemLab || {
               ),
               h('p', { className: 'text-sm font-bold text-rose-800' }, challenge.question),
               h('div', { className: 'flex gap-2' },
-                h('input', { 'aria-label': __alloT('stem.fractions.challenge_answer_label', 'Your answer'),
+                h('input', { 'data-mixed-challenge-answer': true, 'aria-label': __alloT('stem.fractions.challenge_answer_label', 'Your answer'),
                   type: 'number', value: answer,
                   onChange: function(e) { upd({ answer: e.target.value }); },
                   onKeyDown: function(e) { if (!_fracIgnoreKey(e) && e.key === 'Enter' && answer) checkChallenge(); },
@@ -15329,7 +16019,6 @@ window.StemLab = window.StemLab || {
       h(FracLifecycleGuard, {
         React: React,
         bridge: _fracBridge,
-        stopTTS: stopTTS,
         setToolData: ctx.setToolData,
         onSafetyFlag: onSafetyFlag,
         profileId: _fracProfileId,

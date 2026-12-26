@@ -5,7 +5,8 @@ import { sliceBetween } from './helpers/anchored_slice.js';
 const source = readFileSync('view_quiz_source.jsx', 'utf8');
 const progressSource = sliceBetween(source, 'function _quizQuestionAnswered(', 'function _quizAttemptStorageKey(', { file: 'view_quiz_source.jsx', label: '_quizQuestionAnswered.._quizAttemptStorageKey' });
 const { answered, progress, hasResponse } = new Function(progressSource + '\nreturn { answered: _quizQuestionAnswered, progress: _quizBuildAttemptProgress, hasResponse: _quizQuestionHasResponse };')();
-const answerSource = sliceBetween(source, 'function _quizAttemptAnswer(', 'function AssessmentAttemptFeedback(', { file: 'view_quiz_source.jsx', label: '_quizAttemptAnswer..AssessmentAttemptFeedback' });
+// Stop before the practice controls. The snapshot helpers are plain JS and can run without JSX or React.
+const answerSource = sliceBetween(source, 'function _quizAttemptAnswer(', 'function _quizReviewPracticeKey(', { file: 'view_quiz_source.jsx', label: '_quizAttemptAnswer.._quizReviewPracticeKey' });
 const { attemptAnswer, snapshot } = new Function('_quizQuestionAnswered', '_quizQuestionHasResponse', '_quizGradedCopy', answerSource + '\nreturn { attemptAnswer: _quizAttemptAnswer, snapshot: _quizResponseSnapshot };')(answered, hasResponse, (key, fallback) => fallback);
 const gradingWindow = { AlloModules: {} };
 new Function('window', readFileSync('quiz_live_aggregators.js', 'utf8'))(gradingWindow);

@@ -1,0 +1,184 @@
+// The actual downloadable reading file, with no network or browser voice.
+import { afterEach, describe, expect, it } from 'vitest';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { JSDOM } from 'jsdom';
+
+const require = createRequire(import.meta.url);
+const builder = require('../packet_pathway_builder.js');
+const reader = require('../packets_results_reader.js');
+const active = [];
+afterEach(() => { for (const w of active.splice(0)) w.close(); });
+function recordings(groups = ['01_04']) {
+  const window = {};
+  for (const path of ['packets_pathway_picture_audio.js', ...groups.map(name => 'packets_pathway_book_audio/steps_' + name + '.js')]) {
+    runInNewContext(readFileSync(path, 'utf8'), { window });
+  }
+  return { bookAudio: window.AlloPathwayBookAudio, pictureAudio: window.AlloPathwayPictureAudio, requireActivityAudio: true };
+}
+function open(currentStep, opts = {}) {
+  const html = builder.buildOfflineWindowHtml({ currentStep, learnerCode: 'Demo', ...opts });
+  const played = [], saved = [], requests = [];
+  const { window: w } = new JSDOM(html, {
+    runScripts: 'dangerously',
+    url: 'file:///practice.html',
+    beforeParse(w) {
+      w.fetch = (...args) => { requests.push(args); throw Error('Network disabled'); };
+      w.Audio = class {
+        constructor(src) { this.src = src; this.currentTime = 0; this.paused = true; }
+        play() { played.push(this); this.paused = false; return Promise.resolve(); }
+        pause() { this.paused = true; }
+      };
+      w.Blob = class { constructor(parts) { this.text = parts.join(''); } };
+      w.URL.createObjectURL = blob => { saved.push(blob.text); return 'blob:local'; };
+      w.URL.revokeObjectURL = () => {};
+      w.HTMLAnchorElement.prototype.click = () => {};
+    }
+  });
+  active.push(w);
+  const d = w.document;
+  const one = s => d.querySelector(s);
+  const all = s => Array.from(d.querySelectorAll(s));
+  const click = s => one(s).click();
+  const choose = n => click('[data-pw-choice="' + n + '"]');
+  const step = n => all('#pw-map .pw-step').find(b => b.textContent.startsWith('Step ' + n + ' ')).click();
+  const data = JSON.parse(one('#pw-data').textContent);
+  return { w, d, one, all, click, choose, step, data, saved, played, requests };
+}
+
+describe('three-step reading file', () => {
+  it('packs only the matching books, recordings, illustrations and choices, never a stale or remote take', () => {
+    const opts = recordings(['01_04', '05_08']);
+    const range = builder.buildPayload({ ...opts, currentStep: 4 });
+    expect(Object.keys(range.books)).toEqual(['3', '4', '5']);
+    const page = range.books[5].pages[0];
+    const group = opts.bookAudio[5];
+    expect(page.src === group.books[5][0].src).toBe(true);
+    expect(Object.keys(range.pictureAudio.words)).toHaveLength(0);
+    expect(Object.keys(range.illustrations)).not.toContain('cat');
+    expect(Object.keys(range.bookWords)).toEqual([...new Set(Object.values(range.books).flatMap(book =>
+      book.pages.flatMap(p => p.text.split(/\s+/).map(t => t.toLowerCase().replace(/[^a-z'-]/g, '')))))]);
+    group.books[5][0].text += ' Wrong version.';
+    expect(() => builder.buildPayload({ ...opts, currentStep: 4 })).toThrow(/incomplete/);
+    opts.pictureAudio.words.cat = 'https://example.invalid/clip.mp3';
+    expect(() => builder.buildOfflineWindowHtml({ ...opts, currentStep: 1 })).toThrow(/incomplete/);
+    const light = builder.buildOfflineWindowHtml({ currentStep: 1 });
+    expect(light).not.toMatch(/https?:\/\/|data:audio\/mpeg;base64,[A-Za-z0-9+/]{10}/);
+  });
+
+  it('provides each picture and each supported position equally, without changing the answer words', () => {
+    const data = builder.buildPayload({ currentStep: 1, ...recordings() });
+    for (const step of [1, 2]) {
+      const cards = data.items.filter(it => it.step === step && it.pictureChoices);
+      expect(cards).toHaveLength(8);
+      for (const group of [cards.slice(0, 4), cards.slice(4)]) {
+        expect(group.map(it => it.answer).sort()).toEqual([0, 1, 2, 3]);
+        expect(group.map(it => it.guidedAnswer).sort()).toEqual([0, 0, 1, 1]);
+      }
+      for (const card of cards) {
+        expect(card.pictureChoices[card.answer]).toBe(card.targetWord);
+        expect(card.guidedPictureChoices[card.guidedAnswer]).toBe(card.targetWord);
+        expect(card.microLesson.checkChoices[card.microLesson.checkAnswer]).not.toBe(card.targetWord);
+        for (const k of card.pictureChoices.concat(card.microLesson.checkChoices)) {
+          expect(data.illustrations[k].shapes.length).toBeGreaterThan(0);
+          expect(data.pictureAudio.words[k]).toMatch(/^data:audio\/mpeg;base64,/);
+        }
+      }
+    }
+  });
+
+  it('keeps hearings, page turns and step changes separate from a learner response', async () => {
+    const { w, one, all, click, step, data, saved, played, requests } = open(1, recordings());
+    expect(all('[data-picture-word] svg').length).toBe(4);
+    click('[data-replay-picture="cat"]');
+    expect(played.at(-1).src === data.pictureAudio.words.cat).toBe(true);
+    expect(one('#pw-json').disabled).toBe(true);
+    click('[data-picture-word="bed"]');
+    expect(all('[data-picture-word]').length).toBe(2);
+    expect(played.at(-1).paused).toBe(true);
+    click('#pw-book');
+    click('#pw-book-read-aloud');
+    const take = played.at(-1);
+    const ended = take.onended;
+    expect(take.src === data.books[1].pages[0].src).toBe(true);
+    expect(one('.pw-book-word.is-speaking').textContent).toBe('Sam');
+    click('#pw-book-pause');
+    expect(take.paused).toBe(true);
+    click('#pw-book-pause');
+    expect(take.paused).toBe(false);
+    click('#pw-book-next');
+    expect(take.paused).toBe(true);
+    click('.pw-book-word');
+    ended();
+    expect(played.at(-1).src === data.bookWords.sam).toBe(true);
+    expect(played.at(-1).paused).toBe(false);
+    expect(one('#pw-json').disabled).toBe(true);
+    click('#pw-book');
+    expect(played.at(-1).paused).toBe(true);
+    step(2);
+    step(1);
+    expect(all('[data-picture-word]').length).toBe(2);
+    click('#pw-book');
+    expect(one('.pw-reader .pw-meta').textContent).toContain('Page 2');
+    click('#pw-book');
+    click('[data-picture-word="cat"]');
+    expect(one('.pw-pictures h2').textContent).toContain('sand');
+    const old = one('[data-picture-word="sock"]');
+    old.click();
+    old.click();
+    w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: '1', repeat: true, bubbles: true }));
+    click('#pw-json');
+    click('#pw-csv');
+    const result = JSON.parse(saved[0]);
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]).toMatchObject({ responses: ['bed', 'cat', 'sock'], firstTry: false, correct: true,
+      responsePhases: ['standard', 'guided', 'micro_lesson'], supports: { listen_requested: 1 } });
+    for (const text of saved) {
+      const session = (await reader.read(text)).sessions[0];
+      expect(session.items[0]).toMatchObject({
+        firstTry: false, correct: true, supports: 'listen_requested:1', responses: ['bed', 'cat', 'sock']
+      });
+    }
+    expect(requests).toEqual([]);
+  });
+
+  it('lets a learner try again after intervening items without changing the original score or earning a second first try', async () => {
+    const { one, choose, step, click, data, saved } = open(14);
+    const items = data.items.filter(i => i.step === 14);
+    const first = items[0];
+    choose((first.answer + 1) % first.choices.length);
+    step(15);
+    step(14);
+    expect(one('.pw-cue')).toBeTruthy();
+    choose(first.guidedAnswer);
+    choose(items[1].answer);
+    choose(items[2].answer);
+    expect(one('#pw-stage h2').textContent).toBe(first.prompt);
+    expect(one('[data-pw-retry]')).toBeTruthy();
+    choose(first.answer);
+    click('#pw-json');
+    click('#pw-csv');
+    const result = JSON.parse(saved[0]);
+    expect(result.score).toMatchObject({ total: 3, right: 3, value: 14 });
+    expect(result.items.at(-1)).toMatchObject({ correct: true, practice: true, firstTry: false, scored: false });
+    for (const text of saved) {
+      const session = (await reader.read(text)).sessions[0];
+      expect(session.items.map(it => !!it.practice)).toEqual([false, false, false, true]);
+      expect(session.items.map(it => it.firstTry)).toEqual([false, true, true, false]);
+    }
+    choose(items[3].answer);
+    choose(items[4].answer);
+    expect(one('.pw-celebration')).toBeNull();
+    choose(items[5].answer);
+    expect(one('.pw-celebration')).toBeTruthy();
+    expect(one('[data-pw-choice]')).toBeNull();
+    click('.pw-celebration button');
+    expect(one('#pw-stage h2').textContent).toBe(data.items.find(it => it.step === 15).prompt);
+    click('#pw-json');
+    const next = JSON.parse(saved[2]);
+    expect(next.sessionId).not.toBe(result.sessionId);
+    expect(next.items).toHaveLength(3);
+    expect(next.score.value).toBe(14);
+  });
+});

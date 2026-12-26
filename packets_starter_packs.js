@@ -2027,6 +2027,7 @@
       buildKind: 'playlist',
       buildConfig: {
         title: cfg.packetTitle,
+        weeklyPackId: cfg.id,
         adaptiveScaffold: true,
         stages: [
           { activity: 'morph_peel', starterId: cfg.morphSet, label: 'Word Study: ' + cfg.morphLabel, wordCount: 6, maxItems: 3 },
@@ -2514,6 +2515,7 @@
       buildKind: 'playlist',
       buildConfig: {
         title: cfg.packetTitle,
+        weeklyPackId: cfg.id,
         adaptiveScaffold: true,
         stages: [
           { activity: 'morph_peel', starterId: cfg.morphSet, label: 'Word Study: ' + cfg.morphLabel, wordCount: 6, maxItems: 3 },

@@ -50,6 +50,7 @@
       if (id === 'vocab_meaning') opts.labels = { intro: loader.CHECK_ADAPTERS[id].labels.vocab_meaning_intro };
       html = loader.buildHtml(lesson, opts);
     }
+    if (submit?.lite && !html.includes('alloflow-packet-lite-submit')) throw Error('Refresh this page to load the encrypted Lite player.');
     return w.AlloPacketBuilder.withCodeName(html, code);
   }
   function warn(message) {
@@ -85,8 +86,10 @@
       }
       if (m.kind === 'alloflow-packet-lite-submit' && typeof submitLite === 'function'
           && typeof m.reqId === 'string' && typeof m.sid === 'string' && typeof m.payload === 'string') {
-        submitLite(m.sid, m.payload).then(
-          receipt => frame.contentWindow?.postMessage({ kind: 'alloflow-packet-lite-submit-reply', reqId: m.reqId, ok: true, filename: receipt?.filename || ('lite-' + m.sid + '.json') }, '*'),
+        submitLite(m.sid, m.payload, () => {
+          frame.contentWindow?.postMessage({ kind: 'alloflow-packet-lite-collected', reqId: m.reqId }, '*');
+        }).then(
+          receipt => frame.contentWindow?.postMessage({ kind: 'alloflow-packet-lite-submit-reply', reqId: m.reqId, ok: receipt?.ok === true, filename: receipt?.filename }, '*'),
           err => frame.contentWindow?.postMessage({ kind: 'alloflow-packet-lite-submit-reply', reqId: m.reqId, ok: false, error: err?.message || 'failed' }, '*')
         );
       }

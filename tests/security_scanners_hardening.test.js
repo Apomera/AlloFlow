@@ -269,6 +269,22 @@ def add_cors(self):
     });
   });
 
+  it('allows only the anonymous versioned module route under /app', () => {
+    const rule = '/app/module-files/*\n  Access-Control-Allow-Origin: *\n';
+    const scan = (src, options) => corsScanner.scanHeadersContent(src, '_headers', options)[0];
+    expect(scan(rule).severity).toBe('allowlisted');
+    expect(scan(rule, { allowlist: false }).severity).toBe('violation');
+    for (const path of ['/app/*', '/app/module-files*', '/app/module-files-private/*', '/app/module-files/admin/*']) {
+      expect(scan(rule.replace('/app/module-files/*', path)).severity, path).toBe('violation');
+    }
+    const credentials = '  Access-Control-Allow-Credentials: true\n';
+    expect(scan(rule + credentials).kind).toBe('wildcard-with-credentials');
+    for (const path of ['/*', '/app/*', '/app/module-files/*', '/app/module-files/special.js']) {
+      expect(scan(path + '\n' + credentials + rule).kind, path).toBe('wildcard-with-credentials');
+    }
+    expect(scan(rule + '/app/private/*\n' + credentials).severity).toBe('allowlisted');
+  });
+
   it('blocks wildcard CORS on Firebase Functions, admin worker routes, bug-digest, remote MCP, TTS servers, and non-public _headers routes', () => {
     // 1. Firebase Function wildcard
     withTempWorkspace('alloflow-cors-fn-', scaffoldCleanRepo, (root, put) => {

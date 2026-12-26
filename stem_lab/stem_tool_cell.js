@@ -13841,17 +13841,27 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
             });
           };
           React.useEffect(function() {
-            if (labToolData._cellProgressHydrated) return;
+            if (labToolData._cellProgressHydrated && !d._interiorPreset) return;
             if (labToolData._persisted !== true && !(typeof labToolData._persisted === 'undefined' && labToolData.cellProgress)) return;
             setLabToolData(function(prev) {
               var p = prev || {}, current = Object.assign({}, p.cell || {}), progress = normalizeCellProgress(p.cellProgress, current);
+              var preset = current._interiorPreset;
+              if (p._cellProgressHydrated && !preset) return prev;
               var type = CELL_PROGRESS_TYPES.indexOf(current.interiorCellType) >= 0 ? current.interiorCellType : progress.currentType;
+              if (preset) type = CELL_PROGRESS_TYPES.indexOf(preset.type) >= 0 ? preset.type : 'animal';
               var restored = applyCellProgressToCell(current, progress.byCellType[type], type);
-                  restored.interiorStudyUndo = null;
+              restored.interiorStudyUndo = null;
+              if (preset) {
+                // A worksheet can focus an organelle without changing mastery or quiz records.
+                delete restored._interiorPreset;
+                restored.interiorSel = typeof preset.selected === 'string' && interiorHas(type, preset.selected) ? preset.selected : null;
+                restored.interiorGuide = null;
+                restored.interiorGuideStep = 0;
+              }
               progress.currentType = type; progress.updatedAt = new Date().toISOString();
               return Object.assign({}, p, { cell: restored, cellProgress: progress, _cellProgressHydrated: true });
             });
-          }, [labToolData._persisted, labToolData._cellProgressHydrated, labToolData.cellProgress]);
+          }, [labToolData._persisted, labToolData._cellProgressHydrated, labToolData.cellProgress, d._interiorPreset]);
 
       // ── Sound Effects (Web Audio) ──
       // ── Cell Biology Audio System (singleton context) ──

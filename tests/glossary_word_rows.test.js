@@ -2,10 +2,8 @@
 // translation status chips with a per-term retry, and reordering in Edit.
 // The view runs from its built module; the host handlers are sliced from ANTI.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { existsSync } from 'node:fs';
-// Host files are read through the helper so handlers moved to host_handlers_source.jsx
-// (wave 6, 2026-11-16) are found where they used to be.
-import { readFileSync, hostHandlerBody } from './helpers/host_source.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { loadHostHandlersFactory } from './helpers/host_source.js';
 import { createRequire } from 'node:module';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
 import { sliceBetween } from './helpers/anchored_slice.js';
@@ -285,12 +283,13 @@ describe('Translate again', () => {
   });
 });
 
-// Slice the host handlers out of the lane's ANTI copy and run them with stubs.
+// Run the host wrapper and its real factory together. Inlining just a handler
+// would omit closure helpers shared by edits and history updates.
 const ANTI = readFileSync(DIR + '/AlloFlowANTI.txt', 'utf8');
-const HOST_SOURCE = hostHandlerBody('_writeHistoryCopy') + '\n' + sliceBetween(ANTI, '  const handleGlossaryChange = (index, field, value, lang = null) => {', '  const handleGlossarySelectionChange = ', { file: 'AlloFlowANTI.txt', label: 'glossary row handlers' });
+const HOST_SOURCE = sliceBetween(ANTI, '  const handleGlossaryChange = (index, field, value, lang = null) => {', '  const handleGlossarySelectionChange = ', { file: 'AlloFlowANTI.txt', label: 'glossary row handlers' });
 const HOST_NAMES = ['generatedContent', 'isTeacherMode', 'setGeneratedContent', 'setHistory', '_alloHostHandlers', 'callGemini', 'aiCapability', '_alloAwaitModules', '_alloBeginGlossaryTask', 'translateResourceItem', 'warnLog'];
-const hostFactory = new Function(...HOST_NAMES, HOST_SOURCE + '\nreturn { handleGlossaryChange, handleRetryGlossaryTranslation, handleMoveGlossaryItem };');
-const createHostHandlers = new Function(readFileSync(REPO + '/host_handlers_source.jsx', 'utf8') + '\nreturn createHostHandlers;')();
+const hostFactory = new Function(...HOST_NAMES, HOST_SOURCE + '\nreturn { handleGlossaryChange, handleRetryGlossaryTranslation, handleMoveGlossaryItem, handleAddGlossaryTermAsTyped };');
+const createHostHandlers = loadHostHandlersFactory();
 const cleanJson = (text) => String(text).replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
 
 // A store that applies plain and functional updates in order, as React does.
@@ -305,7 +304,8 @@ function hostStore(data, extra = {}) {
       generatedContent, isTeacherMode: true, setGeneratedContent: s.setGeneratedContent, setHistory: s.setHistory,
       callGemini: s.gemini, aiCapability: { text: true }, warnLog: () => {},
       _alloAwaitModules: async () => {},
-      _alloHostHandlers: () => createHostHandlers({ get generatedContent() { return generatedContent; }, setGeneratedContent: s.setGeneratedContent, setHistory: s.setHistory }),
+      t: key => key === 'glossary.title' ? 'Glossary' : key,
+      _alloHostHandlers: () => createHostHandlers(deps),
       _alloBeginGlossaryTask: (index, fields, channel) => window.AlloModules.GlossaryHelpers.beginGlossaryTask({
         generatedContent, setGeneratedContent: s.setGeneratedContent, setHistory: s.setHistory,
         getGlossaryLive: () => ({ resource: s.resource, history: s.history, activeView: 'glossary' }), glossaryTaskRegistry: s.registry,
@@ -392,6 +392,26 @@ describe('host: handleRetryGlossaryTranslation', () => {
 });
 
 describe('host: handleMoveGlossaryItem', () => {
+  it('edits, adds to and reorders just the open copy of a twice-imported glossary', () => {
+    const s = hostStore([leaf(), { entryId: 'root', term: 'Root', def: 'Under ground.' }]);
+    s.resource._artifactInstanceId = 'copy-b';
+    const other = { ...s.resource, _artifactInstanceId: 'copy-a', data: s.resource.data.map(row => ({ ...row })) };
+    s.history.unshift(other);
+    s.resource = { ...s.resource };
+    s.host().handleGlossaryChange(0, 'term', 'Leaves');
+    expect(s.resource.data[0].translationSource.Spanish).toBe(fp(leaf()));
+    expect(s.history[1]).toEqual(s.resource);
+    expect(s.history[0]).toBe(other);
+    expect(s.host().handleAddGlossaryTermAsTyped('Stem')).toBe(true);
+    expect(s.history[1]).toEqual(s.resource);
+    expect(s.history[0]).toBe(other);
+    expect(s.host().handleMoveGlossaryItem(0, 1)).toBe(true);
+    expect(s.resource.data.map(word => word.term)).toEqual(['Root', 'Leaves', 'Stem']);
+    expect(s.history[1]).toEqual(s.resource);
+    expect(s.history[0]).toBe(other);
+    expect(other.data).toEqual([leaf(), { entryId: 'root', term: 'Root', def: 'Under ground.' }]);
+  });
+
   it('moves the entry itself in both stores and refuses moves past the ends', () => {
     const s = hostStore([leaf(), { entryId: 'root', term: 'Root', def: 'Under ground.' }, { entryId: 'stem', term: 'Stem', def: 'Holds it up.' }]);
     const [a, b, c] = s.resource.data;
@@ -413,7 +433,8 @@ describe('reorder in edit mode', () => {
     const initial = React.useMemo(() => ({ id: 'g', type: 'glossary', data: [leaf(), { entryId: 'root', term: 'Root', def: 'Under ground.', translations: {} }, { entryId: 'stem', term: 'Stem', def: 'Holds it up.', translations: {} }] }), []);
     const [resource, setResource] = React.useState(initial);
     const [, setHistory] = React.useState([initial]);
-    const host = hostFactory(...HOST_NAMES.map((name) => ({ generatedContent: resource, isTeacherMode: true, setGeneratedContent: setResource, setHistory })[name]));
+    const deps = { generatedContent: resource, isTeacherMode: true, setGeneratedContent: setResource, setHistory };
+    const host = createHostHandlers(deps);
     // A browser drops focus when React moves the focused row's node; jsdom
     // does not, so blur here to make the view's focus restore observable.
     const move = (index, delta) => { spy(index, delta); document.activeElement?.blur(); return host.handleMoveGlossaryItem(index, delta); };

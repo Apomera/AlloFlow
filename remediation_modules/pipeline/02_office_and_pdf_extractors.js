@@ -227,6 +227,22 @@
     } catch (_) { return null; }
   };
 
+  // The envelope is also used by local text and spreadsheet imports. Its contents
+  // are authoritative even when an older saved project has lost its file type.
+  const _convertedSourceKind = (name) => {
+    if (/\.(?:xlsx|xlsm|xlsb|xls|ods)$/i.test(name)) return 'spreadsheet';
+    if (/\.(?:csv|tsv)$/i.test(name)) return 'delimited';
+    if (/\.(?:md|markdown)$/i.test(name)) return 'markdown';
+    if (/\.txt$/i.test(name)) return 'text';
+    return 'transcript';
+  };
+  const _readConvertedSource = (data, name) => {
+    if (typeof data !== 'string' || !data.startsWith(TRANSCRIPT_B64_PREFIX)) return null;
+    const text = decodeTranscriptPayload(data);
+    if (!text || !text.trim()) throw new Error('The document has no readable text. Reopen the original file.');
+    return { kind: _convertedSourceKind(name), text };
+  };
+
   // Media digestion (2026-06-10, maintainer design): audio and VIDEO carry
   // two information tracks that can diverge — what is SAID vs what is SHOWN.
   // The teacher chooses how to digest at submission; custom instructions ride
@@ -238,7 +254,7 @@
     // utils_pure) — just wrap it in the format.
     if (opts.preText) {
       const t2 = String(opts.preText).trim();
-      if (t2.length < 20) throw new Error('no usable text');
+      if (!t2 || (t2.length < 20 && _convertedSourceKind(opts.file?.name) === 'transcript')) throw new Error('no usable text');
       return { payload: encodeTranscriptPayload(t2), words: t2.split(/\s+/).length, mode: 'pretranscribed' };
     }
     // Long recordings (>15MB): the EXISTING LargeFileHandler machinery —
@@ -355,6 +371,101 @@
     _sheetJsPromise = promise;
     return promise;
   };
+  // Use the same bounded projection in the audit and remediation callbacks.
+  // The native reader has already built its Markdown from visible sheet rows.
+  const prepareImportedText = async (data, fileName, textFamily, nativeSheet) => {
+    if (!textFamily) return { payload: data, workbookCoverage: null };
+    let text, workbookCoverage = null, workbookTables = null, coverageText = null;
+    if (textFamily === 'sheet') {
+      const sheet = nativeSheet || await convertXlsxToMarkdownTables(data, { fileName });
+      const title = String(fileName || 'Spreadsheet').replace(/\.(?:xlsx|xlsm|xlsb|xls|ods)$/i, '');
+      // Omission notices are evidence for the reviewer, not readings in the original.
+      const source = sheet.documentText ?? sheet.text;
+      text = nativeSheet ? source : '# ' + title + '\n\n' + source;
+      workbookTables = sheet.tableGrids;
+      // Compare the actual cell occurrences. Generated dividers, link labels
+      // repeated in the link index and the file name are not additional cells.
+      // Destination/label pairs are independently verified against these grids.
+      if (workbookTables?.length) {
+        coverageText = workbookTables.map(grid => [
+          grid.caption, ...grid.rows.map(row => row.cells.map(cell => cell.text).join(' ')),
+          ...(grid.notes || []),
+        ].join('\n')).join('\n\n');
+      }
+      workbookCoverage = {
+        sheetCount: sheet.sheets, skippedHiddenSheets: sheet.skippedHiddenSheets,
+        truncatedRows: sheet.truncatedRows, truncatedColumns: sheet.truncatedColumns,
+        truncatedLinks: sheet.truncatedLinks, truncatedNotes: sheet.truncatedNotes || 0,
+        partial: sheet.truncated === true,
+      };
+    } else {
+      text = new TextDecoder().decode(_base64ToBytes(data));
+      if (_convertedSourceKind(fileName) === 'delimited') {
+        const parsed = _alloParseDelimitedTable(text, { delimiter: /\.tsv$/i.test(fileName) ? '\t' : ',', maxRows: 2000, maxCols: 64 });
+        if (parsed.ok) {
+          const rows = [parsed.columns, ...parsed.rows];
+          coverageText = rows.map(row => row.join(' ')).join('\n');
+          workbookTables = [{ rows: rows.map((row, i) => ({ cells: row.map(value => ({ text: value, isHeader: i === 0 })) })) }];
+        }
+      }
+    }
+    if (!text || !text.trim()) throw new Error('The file contains no extractable text.');
+    return { payload: encodeTranscriptPayload(text.trim()), workbookCoverage, workbookTables, coverageText };
+  };
+
+  // SheetJS 0.20.3 does not return Workbook.Sheets visibility for ODS. Read
+  // the table styles from the same bounded parts inspected before conversion.
+  const _odsVisibilityError = () => new Error('OpenDocument worksheet visibility could not be verified. Re-save the workbook with only the intended sheets and try again.');
+  const _odsVisibility = (content, styles) => {
+    const ns = 'urn:oasis:names:tc:opendocument:xmlns:';
+    const table = ns + 'table:1.0', style = ns + 'style:1.0';
+    const parse = bytes => {
+      if (!bytes || bytes.byteLength > _OOXML_XML_PART_MAX_BYTES) throw _odsVisibilityError();
+      const xml = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      if (/<!DOCTYPE|<!ENTITY/i.test(xml)) throw _odsVisibilityError();
+      const doc = new window.DOMParser().parseFromString(xml, 'application/xml');
+      if (doc.getElementsByTagNameNS('*', 'parsererror').length) throw _odsVisibilityError();
+      return doc;
+    };
+    const hidden = el => /^(?:false|0)$/i.test((el.getAttributeNS(table, 'display') || '').trim())
+      || /^(?:collapse|filter|hidden)$/i.test((el.getAttributeNS(table, 'visibility') || '').trim());
+    const definitions = new Map(), resolved = new Map();
+    const sheetDoc = parse(content);
+    for (const doc of (styles ? [parse(styles), sheetDoc] : [sheetDoc])) {
+      for (const kind of ['default-style', 'style']) {
+        for (const node of doc.getElementsByTagNameNS(style, kind)) {
+          if (node.getAttributeNS(style, 'family') !== 'table') continue;
+          const name = node.getAttributeNS(style, 'name') || '';
+          const parent = node.getAttributeNS(style, 'parent-style-name') || '';
+          const props = node.getElementsByTagNameNS(style, 'table-properties')[0];
+          const prior = definitions.get(name);
+          definitions.set(name, { parent, hidden: !!(prior?.hidden || (props && hidden(props))) });
+        }
+      }
+    }
+    const hiddenStyle = name => {
+      const visited = new Set();
+      while (name && !resolved.has(name)) {
+        const entry = definitions.get(name);
+        if (!entry || visited.has(name)) throw _odsVisibilityError();
+        visited.add(name);
+        if (entry.hidden) { resolved.set(name, true); break; }
+        name = entry.parent;
+      }
+      const result = name ? resolved.get(name) : !!definitions.get('')?.hidden;
+      for (const key of visited) resolved.set(key, result);
+      return result;
+    };
+    const sheets = new Map();
+    for (const node of sheetDoc.getElementsByTagNameNS(table, 'table')) {
+      const name = node.getAttributeNS(table, 'name');
+      if (!name || sheets.has(name)) throw _odsVisibilityError();
+      sheets.set(name, hidden(node) || hiddenStyle(node.getAttributeNS(table, 'style-name')));
+    }
+    if (!sheets.size) throw _odsVisibilityError();
+    return sheets;
+  };
+
   const convertXlsxToMarkdownTables = async (base64, opts = {}) => {
     const signal = opts && opts.signal ? opts.signal : null;
     const abortError = () => {
@@ -380,12 +491,14 @@
     // Wave 6 W6-5: enforce the same OOXML zip-bomb guard on .xlsx/.xlsm archives BEFORE SheetJS inflates them.
     // Decode base64 ONCE and reuse _xBytes for SheetJS rather than re-decoding base64 a second time.
     let _xBytes = null;
+    let isOds = /\.ods$/i.test(opts.fileName || ''), odsContent, odsStyles;
     try {
       _xBytes = _base64ToBytes(base64);
       if (_xBytes.length >= 2 && _xBytes[0] === 0x50 && _xBytes[1] === 0x4b) {
         await awaitAbortable(ensureJsZipLoaded());
         if (window.JSZip) {
           const _xZip = await awaitAbortable(window.JSZip.loadAsync(_xBytes));
+          isOds = isOds || !!_xZip.file('content.xml');
           _ooxmlGuardArchive(_xZip, _xBytes.length, 'Excel');
           let _xActualTotal = 0;
           const _xEntries = [];
@@ -395,6 +508,8 @@
             const _rem = Math.max(1, _OOXML_MAX_TOTAL_BYTES - _xActualTotal);
             const _cap = Math.min(_OOXML_MAX_ENTRY_BYTES, _rem);
             const _inf = await awaitAbortable(_ooxmlInflateBytes(_entry, _cap, _rel));
+            if (_rel === 'content.xml') odsContent = _inf;
+            if (_rel === 'styles.xml') odsStyles = _inf;
             _xActualTotal += _inf.byteLength;
             if (_xActualTotal > _OOXML_MAX_TOTAL_BYTES) throw _ooxmlLimitError('actual inflated size exceeded the total safety budget', 'Excel');
             if (_xBytes.length > 0 && (_xActualTotal / _xBytes.length) > _OOXML_MAX_COMPRESSION_RATIO) throw _ooxmlLimitError('actual inflated ratio is zip-bomb shaped', 'Excel');
@@ -403,25 +518,33 @@
       }
     } catch (_xGuardErr) {
       if (_xGuardErr && (_xGuardErr.name === 'AbortError' || _xGuardErr.isArchiveLimit)) throw _xGuardErr;
+      if (isOds) throw _odsVisibilityError();
     }
     throwIfAborted();
+    let odsSheets = null;
+    if (isOds) {
+      try { odsSheets = _odsVisibility(odsContent, odsStyles); }
+      catch (_) { throw _odsVisibilityError(); }
+    }
     const workbookReader = await awaitAbortable(_lazyLoadSheetJS());
     throwIfAborted();
     const wb = _xBytes ? workbookReader.read(_xBytes, { type: 'array' }) : workbookReader.read(base64, { type: 'base64' });
     throwIfAborted();
-    const maxRows = opts.maxRowsPerSheet || 200;
+    const maxRows = Number.isSafeInteger(opts.maxRowsPerSheet) && opts.maxRowsPerSheet > 0 ? opts.maxRowsPerSheet : 200;
+    const maxCols = Number.isSafeInteger(opts.maxColsPerSheet) && opts.maxColsPerSheet > 0 ? opts.maxColsPerSheet : 100;
     const includeHiddenSheets = opts.includeHiddenSheets === true;
-    const parts = [];
+    const parts = [], documentParts = [];
     const tableGrids = [];
     const truncatedSheets = [];
-    const skippedHiddenSheets = [];
-    let truncated = 0;
+    let skippedHiddenSheets = 0;
+    let truncated = 0, truncatedColumns = 0, truncatedLinks = 0, truncatedNotes = 0;
+    if (odsSheets && (odsSheets.size !== wb.SheetNames.length || wb.SheetNames.some(name => !odsSheets.has(name)))) throw _odsVisibilityError();
     const wbSheetMeta = wb && wb.Workbook && Array.isArray(wb.Workbook.Sheets) ? wb.Workbook.Sheets : [];
     for (let si = 0; si < wb.SheetNames.length; si++) {
       const name = wb.SheetNames[si];
       const sheetMeta = wbSheetMeta[si];
-      if (!includeHiddenSheets && sheetMeta && (sheetMeta.Hidden === 1 || sheetMeta.Hidden === 2)) {
-        skippedHiddenSheets.push(name);
+      if (!includeHiddenSheets && (odsSheets?.get(name) || sheetMeta?.Hidden === 1 || sheetMeta?.Hidden === 2)) {
+        skippedHiddenSheets++;
         continue;
       }
       // Yield between sheets so an input/document cancellation can run instead
@@ -430,41 +553,48 @@
       throwIfAborted();
       const sheet = wb.Sheets[name];
       if (!sheet) continue;
-      const rows = workbookReader.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' });
-      throwIfAborted();
+      // Enumerate populated cells instead of materializing every coordinate in
+      // !ref. A single distant value can make a small sheet appear enormous.
+      const rangeStartCol = sheet['!ref'] ? workbookReader.utils.decode_range(sheet['!ref']).s.c : 0;
+      const rowsByIndex = new Map();
+      const omittedColumns = new Set();
       const sheetLinks = [];
       const sheetComments = [];
-      try {
-        for (const addr of Object.keys(sheet)) {
-          if (addr.charAt(0) === '!') continue;
-          const cellObj = sheet[addr];
-          if (!cellObj || typeof cellObj !== 'object') continue;
-          if (cellObj.l && typeof cellObj.l.Target === 'string' && /^(?:https?:|mailto:)/i.test(cellObj.l.Target.trim())) {
-            const lbl = String(cellObj.w != null ? cellObj.w : (cellObj.v != null ? cellObj.v : addr)).trim();
-            if (sheetLinks.length < 100) sheetLinks.push('[' + lbl + '](' + cellObj.l.Target.trim() + ')');
-          }
-          if (Array.isArray(cellObj.c) && cellObj.c.length && sheetComments.length < 50) {
-            const cText = cellObj.c.map((cm) => String((cm && cm.t) || '').trim()).filter(Boolean).join(' ');
-            if (cText) sheetComments.push(addr + ': ' + cText.replace(/\s+/g, ' ').slice(0, 240));
-          }
+      const cellLinks = new Map();
+      for (const addr of Object.keys(sheet)) {
+        if (!/^[A-Z]+\d+$/.test(addr)) continue;
+        const cellObj = sheet[addr];
+        if (!cellObj || typeof cellObj !== 'object') continue;
+        const pos = workbookReader.utils.decode_cell(addr);
+        const ci = pos.c - rangeStartCol;
+        const display = String(cellObj.w ?? workbookReader.utils.format_cell(cellObj) ?? '').trim();
+        const href = String(cellObj.l?.Target || '').trim();
+        if (!display && !href && !cellObj.c?.length) continue;
+        if (ci < 0 || pos.c >= maxCols) {
+          omittedColumns.add(pos.c);
+          if (href) truncatedLinks++;
+          if (cellObj.c?.length) truncatedNotes++;
+          continue;
         }
-      } catch (_) {}
-      const sheetRange = (sheet['!ref'] && workbookReader.utils && typeof workbookReader.utils.decode_range === 'function')
-        ? workbookReader.utils.decode_range(sheet['!ref'])
-        : { s: { r: 0, c: 0 } };
-      const rangeStartRow = (sheetRange && sheetRange.s && Number.isFinite(sheetRange.s.r)) ? sheetRange.s.r : 0;
-      const rangeStartCol = (sheetRange && sheetRange.s && Number.isFinite(sheetRange.s.c)) ? sheetRange.s.c : 0;
-      const indexedNonEmpty = [];
-      for (let ri = 0; ri < rows.length; ri++) {
-        const r = rows[ri];
-        if (Array.isArray(r) && r.some((c) => String(c).trim())) indexedNonEmpty.push({ origRow: rangeStartRow + ri, row: r });
+        if (!rowsByIndex.has(pos.r)) rowsByIndex.set(pos.r, []);
+        rowsByIndex.get(pos.r)[ci] = display || (href ? addr : '');
       }
+      truncatedColumns += omittedColumns.size;
+      const indexedNonEmpty = Array.from(rowsByIndex, ([origRow, row]) => ({ origRow, row }))
+        .sort((a, b) => a.origRow - b.origRow);
       throwIfAborted();
       if (!indexedNonEmpty.length) continue;
       let sheetOmitted = 0;
       if (indexedNonEmpty.length > maxRows) {
         sheetOmitted = indexedNonEmpty.length - maxRows;
         truncated += sheetOmitted;
+        for (const item of indexedNonEmpty.slice(maxRows)) {
+          item.row.forEach((_, index) => {
+            const original = sheet[workbookReader.utils.encode_cell({ r: item.origRow, c: rangeStartCol + index })];
+            if (original?.l?.Target) truncatedLinks++;
+            if (original?.c?.length) truncatedNotes++;
+          });
+        }
         truncatedSheets.push({
           sheet: name,
           totalRows: indexedNonEmpty.length,
@@ -493,12 +623,10 @@
         // do not cause rowspan to overshoot and swallow real data cells below the merge.
         let r0 = rowPosByOrig.get(m.s.r);
         let compactedRows = 0;
-        for (let origR = m.s.r; origR <= m.e.r; origR++) {
-          const pos = rowPosByOrig.get(origR);
-          if (pos !== undefined) {
-            if (r0 === undefined) r0 = pos;
-            compactedRows++;
-          }
+        for (const [origR, pos] of rowPosByOrig) {
+          if (origR < m.s.r || origR > m.e.r) continue;
+          if (r0 === undefined) r0 = pos;
+          compactedRows++;
         }
         if (r0 === undefined || compactedRows === 0) continue;
         const rSpan = Math.max(1, compactedRows);
@@ -518,8 +646,24 @@
           if (mergeCovered.has(key)) continue;
           const span = mergeOrigin.get(key);
           const text = String(r[ci] == null ? '' : r[ci]).replace(/\r?\n/g, ' ').trim();
+          const address = workbookReader.utils.encode_cell({ r: useIndexed[ri].origRow, c: rangeStartCol + ci });
+          const original = sheet[address];
+          const href = String(original?.l?.Target || '').trim();
+          if (/^(?:https?:\/\/|mailto:)/i.test(href) && !/[\u0000-\u0020<>]/.test(href)) {
+            if (sheetLinks.length < 100) {
+              cellLinks.set(address, href);
+              sheetLinks.push('[' + text.replace(/\]/g, '\\]') + '](' + href + ')');
+            } else truncatedLinks++;
+          } else if (href) truncatedLinks++;
+          if (Array.isArray(original?.c) && original.c.length) {
+            const words = original.c.map(cm => String(cm?.t || '').trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ');
+            if (words) {
+              if (words.length > 240 || sheetComments.length >= 50) truncatedNotes++;
+              if (sheetComments.length < 50) sheetComments.push(address + ': ' + words.slice(0, 240));
+            }
+          }
           cells.push({
-            text,
+            text, address, ...(cellLinks.has(address) ? { href: cellLinks.get(address) } : {}),
             isHeader: ri === 0,
             ...(span && span.colspan > 1 ? { colspan: span.colspan } : {}),
             ...(span && span.rowspan > 1 ? { rowspan: span.rowspan } : {}),
@@ -527,7 +671,7 @@
         }
         return { cells };
       });
-      tableGrids.push({ caption: name, rows: gridRows });
+      tableGrids.push({ caption: name, rows: gridRows, notes: sheetComments.map(note => note.replace(/^[A-Z]+\d+: /, '')) });
       const cell = (c) => String(c == null ? '' : c).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').trim();
       const md = use.map((r, i) => {
         const padded = Array.from({ length: width }, (_, ci) => cell(r[ci]));
@@ -539,14 +683,20 @@
         : '';
       const extraMeta = (sheetLinks.length ? ('\n\nLinks: ' + sheetLinks.join(', ')) : '')
         + (sheetComments.length ? ('\n\nWorksheet notes: ' + sheetComments.join(' | ')) : '');
-      parts.push('## ' + name + '\n\n' + md + extraMeta + sheetNote);
+      const sheetText = '## ' + name + '\n\n' + md + extraMeta;
+      documentParts.push(sheetText);
+      parts.push(sheetText + sheetNote);
     }
     throwIfAborted();
-    if (!parts.length) throw new Error('no tabular data found in the workbook');
+    if (!parts.length) {
+      if (truncatedColumns) throw new Error('No readable data within the column limit. Review the original workbook.');
+      if (skippedHiddenSheets) throw new Error('No readable data in visible worksheets. Hidden worksheets were skipped.');
+      throw new Error('no tabular data found in the workbook');
+    }
     let _xlsxText = parts.join('\n\n');
-    if (skippedHiddenSheets.length > 0) {
-      _xlsxText += '\n\n> Note: Skipped ' + skippedHiddenSheets.length + ' hidden worksheet(s): ' + skippedHiddenSheets.join(', ') + '.';
-      try { warnLog('[XLSX] Skipped ' + skippedHiddenSheets.length + ' hidden worksheet(s): ' + skippedHiddenSheets.join(', ')); } catch (_) {}
+    if (skippedHiddenSheets) {
+      _xlsxText += '\n\n> Note: Skipped ' + skippedHiddenSheets + ' hidden worksheet(s).';
+      try { warnLog('[XLSX] Skipped ' + skippedHiddenSheets + ' hidden worksheet(s).'); } catch (_) {}
     }
     // #10 (2026-07-03) + Wave 17: surface both per-sheet and aggregate truncation disclosures
     // in the markdown output, warnLog, and structured return payload so large workbooks never drop rows silently.
@@ -557,12 +707,17 @@
         warnLog('[XLSX] Truncated ' + truncated.toLocaleString() + ' row(s) above ' + maxRows + '-row per-sheet limit across ' + truncatedSheets.length + ' sheet(s): ' + sheetSummary);
       } catch (_) {}
     }
+    const partial = Boolean(truncated || truncatedColumns || truncatedLinks || truncatedNotes);
+    if (truncatedColumns) _xlsxText += '\n\n> Note: ' + truncatedColumns + ' column(s) beyond the column limit were omitted.';
+    if (truncatedLinks) _xlsxText += '\n\n> Note: ' + truncatedLinks + ' worksheet link(s) were omitted.';
+    if (truncatedNotes) _xlsxText += '\n\n> Note: ' + truncatedNotes + ' worksheet note(s) were shortened or omitted.';
+    if (partial) _xlsxText += '\n\n> This workbook was only partially extracted. Review the missing content in the original before sharing.';
     return {
-      text: _xlsxText,
+      text: _xlsxText, documentText: documentParts.join('\n\n'),
       sheets: parts.length,
       skippedHiddenSheets,
-      truncated: truncated > 0,
-      truncatedRows: truncated,
+      truncated: partial,
+      truncatedRows: truncated, truncatedColumns, truncatedLinks, truncatedNotes,
       truncatedSheets,
       tableGrids,
     };
@@ -762,6 +917,7 @@
       // The output side counts <a href> elements, so the honest baseline is DISTINCT EXTERNAL URLs.
       const _srcTablesSeen = { tables: 0, cells: 0, pages: [] };
       const _srcTableGrids = [];
+      const _srcVisualPages = [], _tabularPages = [];
       let _srcTableGridCells = 0;
       const _srcLinkUrls = new Set();
       const _srcLinkTargets = new Map();
@@ -959,18 +1115,19 @@
           // Residents") and lines glued ("may be" + "grade." = "begrade"). Order and join in the page's displayed
           // frame (y up); link pairing above keeps the original geometry, as annotation rects use it too.
           // Tables this page shows, for the fidelity note. Only a measured page counts, so a failure or the page cap makes the note quieter, never louder.
+          let _singleGrid = null, _visualPage = null;
           if (deps.publishSourceTelemetry !== false && p <= 250) {
             try {
               let _shown = [];
               try {
                 const _tree = await _withTimeout(page.getStructTree(), 15000, 'getStructTree (tables) p' + p);
-                _shown = _alloTaggedTablesOnPage(_tree, _pageMarkedItems ? _alloTextByMarkedId(_pageMarkedItems) : null);
+                _shown = _alloTaggedTablesOnPage(_tree, _pageMarkedItems ? _alloTextByMarkedId(_pageMarkedItems) : null, true);
               } catch (_) { _shown = []; }
               if (!_shown.length && (tc.items || []).length >= 4) {
                 const _tol = _pageOpList || await _withTimeout(page.getOperatorList({ annotationMode: window.pdfjsLib.AnnotationMode ? window.pdfjsLib.AnnotationMode.DISABLE : 0 }), 30000, 'getOperatorList (tables) p' + p);
                 _pageOpList = _tol;
                 const _tv = page.view || [0, 0, 612, 792];
-                _shown = _alloRuledTablesOnPage(_tol.fnArray, _tol.argsArray, window.pdfjsLib.OPS, tc.items, Math.abs(_tv[2] - _tv[0]), true) || [];
+                _shown = _alloRuledTablesOnPage(_tol.fnArray, _tol.argsArray, window.pdfjsLib.OPS, tc.items, Math.abs(_tv[2] - _tv[0]), true, true) || [];
               }
               if (_shown.length) {
                 _srcTablesSeen.pages.push(p);
@@ -979,7 +1136,11 @@
                   // A page with form fields is a form, and a /Rotate page's geometry runs sideways: neither is rebuilt.
                   if (t.grid && !_pageWidgets && !page.rotate && _srcTableGridCells < 50000) {
                     const _data = _alloDataTableGrid(t.grid);
-                    if (_data) { _srcTableGrids.push({ page: p, grid: _data }); _srcTableGridCells += t.cells; }
+                    if (_data) {
+                      _srcTableGrids.push({ page: p, grid: _data });
+                      _srcTableGridCells += t.cells;
+                      if (_shown.length === 1 && (t.geometry || t.markedIds)) _singleGrid = { entry: t, data: _data };
+                    }
                   }
                 });
               }
@@ -1031,6 +1192,21 @@
             return out.trim();
           };
           let pageText = _joinPageWithBreaks(items, _ordered.rtl);
+          // Reuse the bounded operator pass. An absent model inventory must not
+          // turn a PDF with embedded artwork into a zero-image document.
+          if (deps.publishSourceTelemetry !== false && p <= 250) {
+            try {
+              _visualPage = _alloPdfVisualPage(_pageOpList, _pdfOps, page.view, p);
+              if (_visualPage) _srcVisualPages.push(_visualPage);
+              if (_singleGrid && !_ordered.rtl) {
+                const _reading = _alloPdfTableReading(_singleGrid.entry, _singleGrid.data, items, _visualPage, _joinPageWithBreaks, _pageMarkedItems);
+                if (_reading) {
+                  pageText = _reading;
+                  _tabularPages.push(p);
+                }
+              }
+            } catch (_) { /* Preserve the ordinary text reading if geometry is inconclusive. */ }
+          }
           // Mechanism 2 repair: pdf.js also inserts spurious spaces INSIDE
           // items ("legal p ermanent ... U nited S tates"), which no join can
           // reach. Each pdf.js space is kept or dropped individually against
@@ -1131,6 +1307,12 @@
                 if (_pageArea > 0 && _imgArea / _pageArea < 0.25) pages[pages.length - 1].blankPage = true;
               }
             }
+          if (!_visualPage && _pageOpList && deps.publishSourceTelemetry !== false && p <= 250) {
+            try {
+              _visualPage = _alloPdfVisualPage(_pageOpList, _pdfOps, page.view, p);
+              if (_visualPage) _srcVisualPages.push(_visualPage);
+            } catch (_) { /* Best effort for image-only pages. */ }
+          }
             if (tc && tc.styles && page.commonObjs && typeof page.commonObjs.has === 'function') {
               const _styleKeys = Object.keys(tc.styles);
               for (let _si = 0; _si < _styleKeys.length; _si++) {
@@ -1179,6 +1361,7 @@
         if (deps.publishSourceTelemetry !== false && typeof window !== 'undefined') {
           window.__alloSourceTables = _srcTablesSeen.tables > 0 ? _srcTablesSeen : null;
           window.__alloSourceTableGrids = _srcTableGrids.length ? _srcTableGrids : null;
+          window.__alloSourceVisuals = _srcVisualPages.length ? _srcVisualPages : null;
         }
       } catch (_) {}
       // Distinct field names where the PDF supplies them (a radio group is several
@@ -1321,6 +1504,10 @@
         vectorFigurePages: Array.isArray(_mathMeta.vectorFigurePages) ? _mathMeta.vectorFigurePages : [],
         mathPageDetails: Array.isArray(_mathMeta.pageDetails) ? _mathMeta.pageDetails : [],
         sourceLayoutMeta: _layoutMeta,
+        ...(deps.publishSourceTelemetry !== false ? {
+          sourceTables: { ..._srcTablesSeen, rowOrderedPages: _tabularPages },
+          sourceImages: { ..._alloVisualSummary(_srcVisualPages, 1, pdf.numPages), pageCount: pdf.numPages },
+        } : {}),
       };
     } catch (e) {
       const msg = e?.message || '';
@@ -4997,6 +5184,7 @@
   const _docxExtractOmmlAndTextboxes = (rawDocXml, existingBodyText) => {
     const equations = [];
     const textboxes = [];
+    const wordControls = { total: 0, text: 0, checkbox: 0, choice: 0, date: 0 };
     if (!rawDocXml || typeof DOMParser === 'undefined') return { equations, textboxes };
     try {
       const parsed = new DOMParser().parseFromString(rawDocXml, 'application/xml');
@@ -5030,6 +5218,21 @@
         const el = allNodes[i];
         const ln = _lnOf(el);
         if (_isSkippedMcFallback(el)) continue;
+        // Count input structures only. Never copy field values, defaults,
+        // history or names into the review evidence. Exclude tracked deletions.
+        if (ln === 'ffData' || ln === 'sdtPr') {
+          if (_hasAnc(el, 'del') || _hasAnc(el, 'moveFrom') || _hasAnc(el, 'sdtPrChange')) continue;
+          const legacy = ln === 'ffData';
+          for (const child of Array.from(el.children || [])) {
+            const type = _lnOf(child);
+            const kind = type === (legacy ? 'textInput' : 'text') ? 'text' :
+              type === (legacy ? 'checkBox' : 'checkbox') ? 'checkbox' :
+              (legacy ? type === 'ddList' : type === 'dropDownList' || type === 'comboBox') ? 'choice' :
+              !legacy && type === 'date' ? 'date' : null;
+            if (kind) { wordControls[kind]++; wordControls.total++; break; }
+          }
+          continue;
+        }
         if (ln === 'oMath') {
           if (_hasAnc(el, 'oMath')) continue;
           const expr = _docxOmmlNodeToText(el).replace(/\s+/g, ' ').trim();
@@ -5058,7 +5261,7 @@
         }
       }
     } catch (_) {}
-    return { equations, textboxes };
+    return { equations, textboxes, wordControls };
   };
 
   const extractDocxTextDeterministic = async (base64, opts = {}) => {
@@ -5131,6 +5334,7 @@
     let omittedCommentsCount = 0;
     let extractedEquations = 0;
     let extractedTextboxes = 0;
+    let wordControls = null;
     try {
       const zip = _gZip;
       // If mammoth didn't produce body text, derive it via DOM from word/document.xml
@@ -5151,6 +5355,7 @@
           }
           // Recover Word OMML equations (<m:oMath>) and DrawingML textboxes (<w:txbxContent>) that Mammoth omits.
           const _recovered = _docxExtractOmmlAndTextboxes(_docXmlRaw, bodyText);
+          if (_recovered.wordControls?.total) wordControls = _recovered.wordControls;
           if (_recovered.equations.length) {
             extractedEquations = _recovered.equations.length;
             augmentedParts.push(_ALLO_SECTION_OPEN('EQUATIONS', null) + '\n[Mathematical equations from document]\n' + _recovered.equations.map((eq) => 'Equation: ' + eq).join('\n') + '\n' + _ALLO_SECTION_CLOSE);
@@ -5226,7 +5431,7 @@
       try { Object.keys(_gZip.files).forEach((k) => { if (_gZip.files[k]) delete _gZip.files[k].__alloVerifiedBytes; }); } catch (_) {}
     }
     if (!bodyText && augmentedParts.length === 0) {
-      return { fullText: '', sourceCharCount: 0, method: 'failed', error: 'no readable content', mediaImages };
+      return { fullText: '', sourceCharCount: 0, method: 'failed', error: 'no readable content', mediaImages, ...(wordControls ? { wordControls } : {}) };
     }
     // Body first (so AI sees primary content order), then aux parts.
     const fullText = [bodyText, ...augmentedParts].filter(Boolean).join('\n\n');
@@ -5240,6 +5445,7 @@
       omittedCommentsCount,
       extractedEquations,
       extractedTextboxes,
+      ...(wordControls ? { wordControls } : {}),
     };
   };
 

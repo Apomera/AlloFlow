@@ -652,6 +652,69 @@
       throw new Error('This browser could not open the practice tab. Your results are still here.');
     }
   }
+  // A teacher can open these pages from a lesson in another same-origin tab.
+  // The invitation is consumed once. Only packet identifiers and totals travel back.
+  function takeLessonTab(kind) {
+    if ((kind !== 'maker' && kind !== 'results') || !root.location) return null;
+    var key = 'alloflow-lesson-tab/1/' + kind;
+    var invite;
+    try {
+      var raw = root.sessionStorage.getItem(key);
+      if (!raw) return null;
+      root.sessionStorage.removeItem(key);
+      invite = raw.length <= 12000 && safeJsonParse(raw);
+    } catch (_) { return null; }
+    var age = invite && Date.now() - invite.at;
+    if (!invite || !(age >= 0 && age < LIFETIME_MS) || !/^[a-f0-9]{32}$/.test(invite.channel)) return null;
+    function validPacket(p) {
+      return p && typeof p.id === 'string' && /^[a-zA-Z0-9_.-]{1,80}$/.test(p.id) &&
+        typeof p.version === 'string' && /^[a-zA-Z0-9_.-]{1,40}$/.test(p.version);
+    }
+    function send(data, done) {
+      var ch, timer;
+      function finish(ok) {
+        if (timer) root.clearTimeout(timer);
+        if (ch) ch.close();
+        if (done) done(ok);
+      }
+      try {
+        ch = new root.BroadcastChannel('alloflow-lesson-tab/1/' + invite.channel);
+        if (done) {
+          ch.onmessage = function (event) { if (event.data === 'received') finish(true); };
+          timer = root.setTimeout(function () { finish(false); }, 3000);
+        }
+        ch.postMessage(data);
+        if (!done) finish(true);
+      } catch (_) { finish(false); }
+    }
+    if (kind === 'maker') {
+      return {
+        words: typeof invite.words === 'string' ? invite.words.slice(0, 4000) : '',
+        languages: Array.isArray(invite.languages) ? invite.languages.slice(0, 1) : [],
+        prepared: function (packets, files) {
+          if (!Array.isArray(packets) || !packets.length || packets.length > 12 || !packets.every(validPacket)) return;
+          send({ type: 'prepared', files: files, packets: packets.map(function (p) { return { id: p.id, version: p.version }; }) });
+        }
+      };
+    }
+    var packets = invite.packets;
+    if (!Array.isArray(packets) || !packets.length || packets.length > 12 || !packets.every(validPacket)) return null;
+    return {
+      matches: function (session) {
+        return session && session.mode === 'practice' && !session.form && packets.some(function (p) {
+          return session.packetId === p.id && session.packetVersion === p.version;
+        });
+      },
+      sendTotals: function (totals, done) {
+        var data = { type: 'totals' };
+        ['expected', 'received', 'repeats', 'scored', 'retried', 'review', 'unfinished', 'unscored'].forEach(function (k) {
+          data[k] = totals[k];
+        });
+        send(data, done);
+      }
+    };
+  }
+
   function takeDraft() {
     if (root.location && root.location.search === '?from=returns') {
       try {
@@ -4583,6 +4646,7 @@
 
   var api = { put: put, take: take, clear: clear, redirect: redirect, buildHashHref: buildHashHref, putPlaylistStage: putPlaylistStage, takePlaylistStage: takePlaylistStage, sendToPlaylist: sendToPlaylist, sendToDrive: sendToDrive, mountSendToDriveButton: mountSendToDriveButton, mountClassroomRosterButton: mountClassroomRosterButton, mountAddToPlaylistButton: mountAddToPlaylistButton, renderReadinessBar: renderReadinessBar, mountSummaryCopyButton: mountSummaryCopyButton, formatFamilySummaryLines: formatFamilySummaryLines, FAMILY_SUMMARY_COPY: FAMILY_SUMMARY_COPY, BILINGUAL_PRINT_DIRECTIONS: BILINGUAL_PRINT_DIRECTIONS, BILINGUAL_PRINT_DIRECTIONS_CSS: BILINGUAL_PRINT_DIRECTIONS_CSS, renderBilingualDirectionsHtml: renderBilingualDirectionsHtml, buildBundleReadme: buildBundleReadme, buildManipulativeDiScriptHtml: buildManipulativeDiScriptHtml, buildQuickNamingMathDiScriptHtml: buildQuickNamingMathDiScriptHtml, buildStemMathDiScriptHtml: buildStemMathDiScriptHtml, buildLifeSkillsMathDiScriptHtml: buildLifeSkillsMathDiScriptHtml, buildAacPartnerScriptHtml: buildAacPartnerScriptHtml, buildSelCoachingScriptHtml: buildSelCoachingScriptHtml, buildCompileDiScriptHtml: buildCompileDiScriptHtml, buildPackDiScriptHtml: buildPackDiScriptHtml, getBilingualFamilyDiCues: getBilingualFamilyDiCues, buildBilingualFamilyDiCueBlock: buildBilingualFamilyDiCueBlock, getDiGuides: getDiGuides, ensurePrintCards: ensurePrintCards, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, mountPipeRowEditor: mountPipeRowEditor, mountGlossaryEditor: mountGlossaryEditor, mountStarterGlossaryButton: mountStarterGlossaryButton, renderPaperGlossaryCard: renderPaperGlossaryCard, renderPaperGlossaryHtml: renderPaperGlossaryHtml, normalizePaperWorkedExamples: normalizePaperWorkedExamples, renderPaperWorkedExamplesCard: renderPaperWorkedExamplesCard, renderPaperWorkedExamplesHtml: renderPaperWorkedExamplesHtml, cleanStudentCodes: cleanStudentCodes, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PLAYLIST_HASH: PLAYLIST_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
     classList: classList, mountClassList: mountClassList, openReturnPractice: openReturnPractice,
+    takeLessonTab: takeLessonTab,
     showBuildProblem: showBuildProblem, showSizeWarning: showSizeWarning, startDownload: startDownload, QR_SWITCH_LINKS_BOX: true,
     LARGE_FILE_BYTES: LARGE_FILE_BYTES, LARGE_FILE_SAID: LARGE_FILE_SAID, CANNOT_SAVE_SAID: CANNOT_SAVE_SAID, BUILD_FAILED_SAID: BUILD_FAILED_SAID };
   root.AlloPacketHandoff = api;

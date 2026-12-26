@@ -68,7 +68,7 @@ function makeGsSandbox() {
             svc.createTextOutput = s => { const o = { _c: s, setMimeType: () => o, getContent: () => o._c }; return o; };
             return svc;
         })(),
-        DriveApp: { getFoldersByName: () => ({ hasNext: () => true, next: () => folder }), createFolder: () => folder },
+        mbRootFolder_: folder,
         Utilities: {
             getUuid: () => 'aaaaaaaa-bbbb-cccc-dddd-' + String(uuidCounter++).padStart(12, '0'),
             computeHmacSha256Signature: (value, key) => Array.from(Buffer.from((String(key) + '|' + String(value)).repeat(8)).subarray(0, 32)),
@@ -871,8 +871,13 @@ describe('three-copy sync pins (Phase C sections)', () => {
         copies.forEach(source => {
             // The old CDN fetch was CORS-fragile in Canvas and dead offline.
             expect(source).not.toContain("const res = await fetch('https://alloflow-cdn.pages.dev/apps_script");
-            expect(source).toContain('v: Number(mbHello && mbHello.v) || 0');
+            // readSourceFile inlines the extracted handler at each host shim.
+            expect(source).toContain('const v = Number(hello?.v) || 0;');
+            expect(source).toContain('get mbRemember() { return mbRemember; }');
         });
+        const connect = readSourceFile(path.join(ROOT, 'host_handlers_source.jsx'), 'utf8');
+        expect(connect).toContain('const v = Number(hello?.v) || 0;');
+        expect(connect).toContain('const config = { url: execUrl, admin, v };');
         // The setup banner now lives in the extracted share-session view. Its
         // threshold must still track the shipped server VERSION.
         // 2026-12-14: since cf737513fd the banners compare against currentMailboxVersion: the host's

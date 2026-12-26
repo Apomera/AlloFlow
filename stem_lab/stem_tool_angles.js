@@ -6508,18 +6508,22 @@ window.StemLab = window.StemLab || {
           var meta = TAB_META[activeTab] || TAB_META.explore;
           // The protractor's prompt and steps already say this: keep only its heading, for screen readers.
           if (activeTab === 'protractor') return h('h3', { 'data-angles-band-sr': 'protractor', style: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap' } }, meta.title);
+          var headingInk = isContrast ? '#ffffff' : isDark ? 'var(--allo-stem-text, #e2e8f0)'
+            : 'rgb(' + [16, 8, 0].map(function (s) { return Math.round((parseInt(meta.accent.slice(1), 16) >> s & 255) * 0.55); }).join(',') + ')';
           return h('div', {
+            'data-angles-topic': activeTab,
             style: {
               margin: '0 0 12px', padding: '12px 14px', borderRadius: 12,
-              background: isContrast ? '#000000' : 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(255,255,255,0) 100%)',
-              border: isContrast ? '2px solid #ffff00' : '1px solid ' + meta.accent + '55', borderLeft: isContrast ? '4px solid #fbbf24' : '4px solid ' + meta.accent,
+              background: isContrast ? '#000000' : isDark ? 'var(--allo-stem-canvas, #0f172a)' : 'linear-gradient(135deg, ' + meta.soft + ', transparent), #fff',
+              color: isContrast ? '#ffffff' : isDark ? 'var(--allo-stem-text-soft, #cbd5e1)' : '#475569',
+              border: isContrast ? '2px solid #ffff00' : '1px solid ' + meta.accent + '55', borderInlineStart: isContrast ? '4px solid #fbbf24' : '4px solid ' + meta.accent,
               display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
             }
           },
             h('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-            h('div', { style: { flex: 1, minWidth: 220 } },
-              h('h3', { style: { color: isContrast ? '#ffffff' : 'rgb(' + [16, 8, 0].map(function (s) { return Math.round((parseInt(meta.accent.slice(1), 16) >> s & 255) * 0.55); }).join(',') + ')', fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-              h('p', { style: { margin: '3px 0 0', color: isContrast ? '#ffffff' : '#475569', fontSize: 12, lineHeight: 1.45, fontStyle: 'italic' } }, meta.hint)
+            h('div', { style: { flex: '1 1 14rem', minWidth: 0, overflowWrap: 'anywhere' } },
+              h('h3', { style: { color: headingInk, fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.3 } }, meta.title),
+              h('p', { style: { margin: '3px 0 0', fontSize: 14, lineHeight: 1.5 } }, meta.hint)
             )
           );
         })(),

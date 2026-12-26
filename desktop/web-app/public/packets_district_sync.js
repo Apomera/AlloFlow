@@ -12,6 +12,51 @@
   var QUEUE_STORAGE_KEY = 'alloflow-district-sync-queue/1';
   var CONFIG_STORAGE_KEY = 'alloflow-district-sync-config/1';
   var MAX_QUEUE_SIZE = 100;
+  var GAS_POST_CONTENT_TYPE = 'text/plain;charset=utf-8';
+  var GAS_HTML_DIAGNOSTIC = 'Google Apps Script returned an HTML sign-in or error page instead of JSON. Verify the URL ends in /exec and redeploy the Web App with \'Execute as: Me\' and appropriate \'Who has access\' settings.';
+  var GAS_DEV_URL_ERROR = 'Google Apps Script /dev test URLs require editor login and cannot be used by teachers or student Chromebooks. Deploy the Web App and paste the /exec URL instead.';
+
+  function looksLikeHtmlResponse(rawText, resp) {
+    var ct = '';
+    try {
+      if (resp && resp.headers && typeof resp.headers.get === 'function') {
+        ct = String(resp.headers.get('content-type') || '').toLowerCase();
+      }
+    } catch (_) {}
+    if (ct.indexOf('text/html') >= 0) return true;
+    var s = String(rawText || '').trim();
+    return /^<!doctype\s+html/i.test(s)
+      || /^<html[\s>]/i.test(s)
+      || /accounts\.google\.com/i.test(s)
+      || /^<(?:head|body|title|script|div)\b/i.test(s);
+  }
+
+  function readResponseJson(resp, isGas) {
+    if (resp && typeof resp.text === 'function') {
+      return Promise.resolve(resp.text()).then(function (rawText) {
+        if (isGas && looksLikeHtmlResponse(rawText, resp)) {
+          throw new Error(GAS_HTML_DIAGNOSTIC);
+        }
+        try {
+          return safeParseJson(rawText);
+        } catch (err) {
+          if (isGas) {
+            throw new Error(GAS_HTML_DIAGNOSTIC);
+          }
+          throw err;
+        }
+      });
+    }
+    return Promise.resolve(resp.json()).catch(function (err) {
+      if (isGas) {
+        var msg = String((err && err.message) || '');
+        if (/unexpected token.*<|not valid json|json/i.test(msg) || looksLikeHtmlResponse('', resp)) {
+          throw new Error(GAS_HTML_DIAGNOSTIC);
+        }
+      }
+      throw err;
+    });
+  }
 
   function safeParseJson(raw) {
     return JSON.parse(raw, function (k, v) {
@@ -28,14 +73,68 @@
     if (parsed.protocol !== 'https:' && !(parsed.protocol === 'http:' && isLocal)) {
       return { ok: false, error: 'District Hub endpoint must use https:// (or http://localhost for local testing).' };
     }
+    if (parsed.hostname.toLowerCase() === 'script.google.com' && /\/dev\/?$/i.test(parsed.pathname)) {
+      return { ok: false, error: GAS_DEV_URL_ERROR };
+    }
     return { ok: true, origin: parsed.origin, url: raw.replace(/\/+$/, '') };
+  }
+
+  function isAppsScriptHost(url) {
+    try {
+      var host = new URL(String(url || '').trim()).hostname.toLowerCase();
+      return host === 'script.google.com' || host === 'script.googleusercontent.com';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function resolveMode(endpointUrl, explicitMode) {
+    if (explicitMode === 'apps_script' || explicitMode === 'self_hosted') {
+      return explicitMode;
+    }
+    return isAppsScriptHost(endpointUrl) ? 'apps_script' : 'self_hosted';
+  }
+
+  function buildAppsScriptUrl(endpointUrl, route, token, queryObj) {
+    var parts = ['route=' + encodeURIComponent(String(route || 'health'))];
+    if (token) parts.push('token=' + encodeURIComponent(String(token)));
+    if (queryObj && typeof queryObj === 'object') {
+      Object.keys(queryObj).forEach(function (k) {
+        var v = queryObj[k];
+        if (v != null && String(v) !== '') {
+          parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(v)));
+        }
+      });
+    }
+    var sep = endpointUrl.indexOf('?') >= 0 ? '&' : '?';
+    return endpointUrl + sep + parts.join('&');
+  }
+
+  function buildAppsScriptPostBody(route, token, payload) {
+    var out = {};
+    if (payload && typeof payload === 'object') {
+      Object.keys(payload).forEach(function (k) {
+        if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') {
+          out[k] = payload[k];
+        }
+      });
+    }
+    out.route = String(route || 'sessions');
+    out.token = String(token || '');
+    return out;
   }
 
   function createSyncClient(options) {
     var opts = options || {};
     var storage = opts.storage || (typeof window !== 'undefined' && window.localStorage ? window.localStorage : null);
-    var fetchFn = opts.fetchFn || (typeof fetch === 'function' ? fetch : null);
     var config = null;
+
+    function getFetchFn() {
+      if (opts.fetchFn) return opts.fetchFn;
+      if (root && typeof root.fetch === 'function') return root.fetch;
+      if (typeof fetch === 'function') return fetch;
+      return null;
+    }
 
     function loadConfig() {
       if (config) return config;
@@ -45,6 +144,7 @@
         if (raw) {
           var parsed = safeParseJson(raw);
           if (parsed && parsed.endpointUrl && validateEndpoint(parsed.endpointUrl).ok) {
+            parsed.mode = resolveMode(parsed.endpointUrl, parsed.mode);
             config = parsed;
             return config;
           }
@@ -62,7 +162,7 @@
       var check = validateEndpoint(nextCfg.endpointUrl);
       if (!check.ok) return { ok: false, error: check.error };
       config = {
-        mode: nextCfg.mode === 'apps_script' ? 'apps_script' : 'self_hosted',
+        mode: resolveMode(check.url, nextCfg.mode),
         endpointUrl: check.url,
         origin: check.origin,
         token: String(nextCfg.token || '').trim(),
@@ -115,7 +215,8 @@
 
     function flushQueue() {
       var c = loadConfig();
-      if (!c || !c.endpointUrl || !fetchFn) {
+      var fn = getFetchFn();
+      if (!c || !c.endpointUrl || !fn) {
         return Promise.resolve({ ok: false, sent: 0, remaining: readQueue().length, reason: 'not_configured' });
       }
       var q = readQueue();
@@ -123,29 +224,50 @@
 
       var sent = 0;
       var remaining = [];
+      var lastError = '';
       var chain = Promise.resolve();
 
       q.forEach(function (entry) {
         chain = chain.then(function () {
-          var targetUrl = c.mode === 'apps_script' ? c.endpointUrl : (c.endpointUrl + '/api/v1/sessions');
-          var bodyObj = c.mode === 'apps_script'
+          var isGas = c.mode === 'apps_script';
+          var targetUrl = isGas ? c.endpointUrl : (c.endpointUrl + '/api/v1/sessions');
+          var bodyObj = isGas
             ? { route: 'sessions', token: c.token, schoolId: c.schoolId, classId: c.classId, session: entry.session, backpack: entry.backpack }
             : { schoolId: c.schoolId, classId: c.classId, session: entry.session, backpack: entry.backpack };
-          var headers = { 'Content-Type': 'application/json' };
-          if (c.mode !== 'apps_script' && c.token) headers.Authorization = 'Bearer ' + c.token;
+          // Google Apps Script Web Apps cannot answer CORS OPTIONS preflights:
+          // always POST with text/plain;charset=utf-8 and zero Authorization header.
+          var headers = { 'Content-Type': isGas ? GAS_POST_CONTENT_TYPE : 'application/json' };
+          if (!isGas && c.token) headers.Authorization = 'Bearer ' + c.token;
 
-          return Promise.resolve(fetchFn(targetUrl, {
+          return Promise.resolve(fn(targetUrl, {
             method: 'POST',
             headers: headers,
             body: JSON.stringify(bodyObj),
           })).then(function (resp) {
-            if (resp && resp.ok) {
-              sent += 1;
-            } else {
+            if (!resp || !resp.ok) {
+              lastError = 'HTTP ' + (resp ? resp.status : 'error');
               entry.attempts += 1;
               remaining.push(entry);
+              return;
             }
-          }).catch(function () {
+            if (isGas && (typeof resp.text === 'function' || typeof resp.json === 'function')) {
+              return readResponseJson(resp, true).then(function (data) {
+                if (data && data.ok === false) {
+                  lastError = data.error || 'District Hub rejected the session.';
+                  entry.attempts += 1;
+                  remaining.push(entry);
+                } else {
+                  sent += 1;
+                }
+              }).catch(function (err) {
+                lastError = (err && err.message) || GAS_HTML_DIAGNOSTIC;
+                entry.attempts += 1;
+                remaining.push(entry);
+              });
+            }
+            sent += 1;
+          }).catch(function (err) {
+            lastError = (err && err.message) || 'Network unavailable.';
             entry.attempts += 1;
             remaining.push(entry);
           });
@@ -154,28 +276,51 @@
 
       return chain.then(function () {
         writeQueue(remaining);
-        return { ok: remaining.length === 0, sent: sent, remaining: remaining.length };
+        var out = { ok: remaining.length === 0, sent: sent, remaining: remaining.length };
+        if (lastError && remaining.length > 0) out.error = lastError;
+        return out;
       });
     }
 
-    function fetchJson(path, method, payload) {
+    function fetchJson(path, method, payload, gasSpec) {
       var c = loadConfig();
-      if (!c || !c.endpointUrl || !fetchFn) {
+      var fn = getFetchFn();
+      if (!c || !c.endpointUrl || !fn) {
         return Promise.reject(new Error('District Hub is not configured.'));
       }
-      var url = c.mode === 'apps_script'
-        ? (c.endpointUrl + '?route=' + encodeURIComponent(path) + '&token=' + encodeURIComponent(c.token || ''))
-        : (c.endpointUrl + path);
+      var verb = String(method || 'GET').toUpperCase();
+      var isGas = c.mode === 'apps_script';
+      var url;
       var headers = {};
-      if (c.mode !== 'apps_script' && c.token) headers.Authorization = 'Bearer ' + c.token;
-      var init = { method: method || 'GET', headers: headers };
-      if (payload != null) {
-        headers['Content-Type'] = 'application/json';
-        init.body = JSON.stringify(payload);
+      var init = { method: verb, headers: headers };
+
+      if (isGas) {
+        var gasRoute = (gasSpec && gasSpec.route) ? gasSpec.route : path;
+        var gasVerb = (gasSpec && gasSpec.method) ? String(gasSpec.method).toUpperCase() : verb;
+        init.method = gasVerb;
+        if (gasVerb === 'POST') {
+          url = c.endpointUrl;
+          var postBody = buildAppsScriptPostBody(gasRoute, c.token, (gasSpec && gasSpec.body) != null ? gasSpec.body : payload);
+          headers['Content-Type'] = GAS_POST_CONTENT_TYPE;
+          init.body = JSON.stringify(postBody);
+        } else {
+          var gasToken = (gasSpec && gasSpec.noToken) ? '' : c.token;
+          url = buildAppsScriptUrl(c.endpointUrl, gasRoute, gasToken, gasSpec && gasSpec.query);
+        }
+      } else {
+        url = c.endpointUrl + path;
+        if (c.token) headers.Authorization = 'Bearer ' + c.token;
+        if (payload != null) {
+          headers['Content-Type'] = 'application/json';
+          init.body = JSON.stringify(payload);
+        }
       }
-      return Promise.resolve(fetchFn(url, init)).then(function (resp) {
-        return resp.json().then(function (data) {
-          if (!resp.ok) throw new Error((data && data.error) || ('HTTP ' + resp.status));
+
+      return Promise.resolve(fn(url, init)).then(function (resp) {
+        return readResponseJson(resp, isGas).then(function (data) {
+          if (!resp.ok || (isGas && data && data.ok === false)) {
+            throw new Error((data && data.error) || ('HTTP ' + resp.status));
+          }
           return data;
         });
       });
@@ -184,71 +329,197 @@
     function pullBackpack(studentCode) {
       var c = loadConfig();
       if (!c) return Promise.resolve({ ok: false, reason: 'not_configured' });
-      var path = c.mode === 'apps_script'
-        ? ('backpack&code=' + encodeURIComponent(studentCode))
-        : ('/api/v1/student/' + encodeURIComponent(studentCode) + '/backpack');
-      return fetchJson(path, 'GET');
+      return fetchJson(
+        '/api/v1/student/' + encodeURIComponent(studentCode) + '/backpack',
+        'GET',
+        null,
+        { route: 'backpack', query: { code: studentCode } }
+      );
+    }
+
+    function saveBackpack(studentCode, backpackObj, appliedOverrideIds) {
+      var c = loadConfig();
+      if (!c) return Promise.resolve({ ok: false, reason: 'not_configured' });
+      var code = String(studentCode || '').trim();
+      if (!code || !backpackObj) return Promise.reject(new Error('Student code and backpack required.'));
+      var body = { studentCode: code, backpack: backpackObj };
+      if (Array.isArray(appliedOverrideIds) && appliedOverrideIds.length) {
+        body.appliedOverrideIds = appliedOverrideIds.slice();
+      }
+      return fetchJson(
+        '/api/v1/student/' + encodeURIComponent(code) + '/backpack',
+        'POST',
+        body,
+        { route: 'backpack', method: 'POST', body: body }
+      );
     }
 
     function getHealth() {
       var c = loadConfig();
       if (!c) return Promise.reject(new Error('Not configured.'));
-      return fetchJson(c.mode === 'apps_script' ? 'health' : '/api/v1/health', 'GET');
+      return fetchJson('/api/v1/health', 'GET', null, { route: 'health', noToken: true });
     }
 
     function listClasses() {
-      return fetchJson('/api/v1/classes', 'GET');
+      return fetchJson('/api/v1/classes', 'GET', null, { route: 'classes' });
     }
 
     function getClassDashboard(classId) {
-      return fetchJson('/api/v1/dashboard/class/' + encodeURIComponent(classId), 'GET');
+      return fetchJson(
+        '/api/v1/dashboard/class/' + encodeURIComponent(classId),
+        'GET',
+        null,
+        { route: 'dashboard_class', query: { classId: classId } }
+      );
     }
 
     function getClassPulse(classId) {
-      return fetchJson('/api/v1/dashboard/pulse/' + encodeURIComponent(classId), 'GET');
+      return fetchJson(
+        '/api/v1/dashboard/pulse/' + encodeURIComponent(classId),
+        'GET',
+        null,
+        { route: 'dashboard_pulse', query: { classId: classId } }
+      );
     }
 
     function getSchoolDashboard(schoolId) {
-      return fetchJson('/api/v1/dashboard/school/' + encodeURIComponent(schoolId), 'GET');
+      return fetchJson(
+        '/api/v1/dashboard/school/' + encodeURIComponent(schoolId),
+        'GET',
+        null,
+        { route: 'dashboard_school', query: { schoolId: schoolId } }
+      );
     }
 
     function getDistrictDashboard() {
-      return fetchJson('/api/v1/dashboard/district', 'GET');
+      return fetchJson('/api/v1/dashboard/district', 'GET', null, { route: 'dashboard_district' });
     }
 
     function applyOverride(studentCode, overrideObj) {
-      return fetchJson('/api/v1/student/' + encodeURIComponent(studentCode) + '/override', 'POST', overrideObj);
+      var ov = (overrideObj && typeof overrideObj === 'object') ? overrideObj : {};
+      var gasBody = { studentCode: studentCode, override: ov };
+      Object.keys(ov).forEach(function (k) {
+        if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && gasBody[k] === undefined) {
+          gasBody[k] = ov[k];
+        }
+      });
+      return fetchJson(
+        '/api/v1/student/' + encodeURIComponent(studentCode) + '/override',
+        'POST',
+        ov,
+        { route: 'override', body: gasBody }
+      );
+    }
+
+    function issueStudentSyncToken(studentCode, ttlDays) {
+      var code = String(studentCode || '').trim();
+      if (!code) return Promise.reject(new Error('Student code required.'));
+      var days = Math.max(1, Math.min(30, Math.round(Number(ttlDays) || 7)));
+      return fetchJson(
+        '/api/v1/student/' + encodeURIComponent(code) + '/sync-token',
+        'POST',
+        { ttlDays: days },
+        { route: 'sync_token', method: 'POST', body: { studentCode: code, ttlDays: days } }
+      );
+    }
+
+    function revokeStudentSyncTokens(studentCode) {
+      var code = String(studentCode || '').trim();
+      if (!code) return Promise.reject(new Error('Student code required.'));
+      return fetchJson(
+        '/api/v1/student/' + encodeURIComponent(code) + '/sync-token',
+        'DELETE',
+        null,
+        { route: 'revoke_sync_tokens', method: 'POST', body: { studentCode: code } }
+      );
     }
 
     function getStudentDetail(studentCode) {
-      return fetchJson('/api/v1/student/' + encodeURIComponent(studentCode) + '/detail', 'GET');
+      return fetchJson(
+        '/api/v1/student/' + encodeURIComponent(studentCode) + '/detail',
+        'GET',
+        null,
+        { route: 'student_detail', query: { code: studentCode } }
+      );
     }
 
     function getGrowthDashboard(params) {
       var qs = [];
-      if (params && params.schoolId) qs.push('schoolId=' + encodeURIComponent(params.schoolId));
-      if (params && params.classId) qs.push('classId=' + encodeURIComponent(params.classId));
-      return fetchJson('/api/v1/dashboard/growth' + (qs.length ? ('?' + qs.join('&')) : ''), 'GET');
+      var gasQuery = {};
+      if (params && params.schoolId) {
+        qs.push('schoolId=' + encodeURIComponent(params.schoolId));
+        gasQuery.schoolId = params.schoolId;
+      }
+      if (params && params.classId) {
+        qs.push('classId=' + encodeURIComponent(params.classId));
+        gasQuery.classId = params.classId;
+      }
+      return fetchJson(
+        '/api/v1/dashboard/growth' + (qs.length ? ('?' + qs.join('&')) : ''),
+        'GET',
+        null,
+        { route: 'dashboard_growth', query: gasQuery }
+      );
     }
 
     function getMtssPacket(schoolId) {
       var qs = schoolId ? ('?schoolId=' + encodeURIComponent(schoolId)) : '';
-      return fetchJson('/api/v1/report/mtss-packet' + qs, 'GET');
+      return fetchJson(
+        '/api/v1/report/mtss-packet' + qs,
+        'GET',
+        null,
+        { route: 'mtss_packet', query: schoolId ? { schoolId: schoolId } : {} }
+      );
     }
 
     function importOneRosterCsv(payload) {
-      return fetchJson('/api/v1/roster/oneroster-csv', 'POST', payload);
+      var body = (payload && typeof payload === 'object') ? payload : {};
+      return fetchJson(
+        '/api/v1/roster/oneroster-csv',
+        'POST',
+        body,
+        { route: 'oneroster_csv', body: body }
+      );
     }
 
-    function exportRtiCsv() {
+    function exportRtiCsv(params) {
       var c = loadConfig();
-      if (!c || !c.endpointUrl || !fetchFn) return Promise.reject(new Error('District Hub is not configured.'));
+      var fn = getFetchFn();
+      if (!c || !c.endpointUrl || !fn) return Promise.reject(new Error('District Hub is not configured.'));
+      var isGas = c.mode === 'apps_script';
       var headers = {};
-      if (c.token) headers.Authorization = 'Bearer ' + c.token;
-      return Promise.resolve(fetchFn(c.endpointUrl + '/api/v1/export/rti', { method: 'GET', headers: headers }))
+      var url;
+      if (isGas) {
+        var gasQuery = {};
+        if (params && params.schoolId) gasQuery.schoolId = params.schoolId;
+        if (params && params.classId) gasQuery.classId = params.classId;
+        url = buildAppsScriptUrl(c.endpointUrl, 'export_rti', c.token, gasQuery);
+      } else {
+        if (c.token) headers.Authorization = 'Bearer ' + c.token;
+        var qs = [];
+        if (params && params.schoolId) qs.push('schoolId=' + encodeURIComponent(params.schoolId));
+        if (params && params.classId) qs.push('classId=' + encodeURIComponent(params.classId));
+        url = c.endpointUrl + '/api/v1/export/rti' + (qs.length ? ('?' + qs.join('&')) : '');
+      }
+      return Promise.resolve(fn(url, { method: 'GET', headers: headers }))
         .then(function (resp) {
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
-          return resp.text();
+          return resp.text().then(function (txt) {
+            if (isGas && looksLikeHtmlResponse(txt, resp)) {
+              throw new Error(GAS_HTML_DIAGNOSTIC);
+            }
+            if (isGas && /^\s*\{/.test(txt)) {
+              try {
+                var maybeErr = safeParseJson(txt);
+                if (maybeErr && maybeErr.ok === false) {
+                  throw new Error(maybeErr.error || 'RTI export failed.');
+                }
+              } catch (e) {
+                if (e && e.message && e.message !== 'Unexpected token' && !(e instanceof SyntaxError)) throw e;
+              }
+            }
+            return txt;
+          });
         });
     }
 
@@ -261,6 +532,7 @@
       enqueueSession: enqueueSession,
       flushQueue: flushQueue,
       pullBackpack: pullBackpack,
+      saveBackpack: saveBackpack,
       getHealth: getHealth,
       listClasses: listClasses,
       getClassDashboard: getClassDashboard,
@@ -273,6 +545,8 @@
       importOneRosterCsv: importOneRosterCsv,
       exportRtiCsv: exportRtiCsv,
       applyOverride: applyOverride,
+      issueStudentSyncToken: issueStudentSyncToken,
+      revokeStudentSyncTokens: revokeStudentSyncTokens,
     };
   }
 

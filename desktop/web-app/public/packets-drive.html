@@ -60,6 +60,7 @@
 
     <section class="strand" aria-labelledby="drive-connect-title">
       <h2 id="drive-connect-title">1. Connect your private Class Mailbox</h2>
+      <p class="sheet-intro">Use a Full mailbox for saved files. Version 36 checks the teacher token, writes, reads and removes a temporary file in your private Drive folder, and reports whether Google Forms is available. No student work is needed for the test.</p>
       <p class="sheet-intro">Supports both personal (<code>/macros/s/…/exec</code>) and Google Workspace (<code>/a/macros/&lt;domain&gt;/s/…/exec</code>) Class Mailbox deployments (version 24 or newer). Need one? Open <a href="packets-class.html">Make for my class</a> → Share → Make private links → 2-minute setup.</p>
       <div class="field">
         <label for="drive-endpoint">Class Mailbox web app address</label>
@@ -155,7 +156,10 @@
         <label class="radio"><input type="checkbox" id="form-shuffle"> <span>Form B: shuffle answer choice order (keeps * answer key matched across Google Form, offline quiz, paper &amp; Word)</span></label>
       </div>
       <div class="field">
-        <label class="radio"><input type="checkbox" id="form-check-mode"> <span>Offline Check mode: single submission, hides right/wrong answer feedback on screen (still auto-grades into CSV &amp; Sealed QR)</span></label>
+        <label class="radio"><input type="checkbox" id="form-teacher-review"> <span>Teacher scoring. Collect one submission without putting the answer key in the offline quiz or results file.</span></label>
+      </div>
+      <div class="field">
+        <label class="radio"><input type="checkbox" id="form-check-mode"> <span>Offline Check mode. Limit students to one submission and hide feedback on screen. With automatic scoring, the quiz and results file contain answers.</span></label>
       </div>
       <div class="field">
         <label class="radio"><input type="checkbox" id="form-read-aloud"> <span>Offline Read Aloud accommodation: adds local device-voice Read aloud buttons on every question (zero network)</span></label>
@@ -175,6 +179,7 @@
       <div class="actions">
         <button type="button" class="btn btn-primary" id="drive-send-form">Create Google Form in my Drive</button>
         <button type="button" class="btn" id="form-download-offline-quiz">Download offline student quiz (.html)</button>
+        <button type="button" class="btn" id="form-student-print">Download student pages only (.html)</button>
         <button type="button" class="btn" id="form-download-paper">Download paper quiz &amp; key (.html)</button>
         <button type="button" class="btn" id="form-download-docx">Download Word quiz &amp; key (.docx)</button>
         <button type="button" class="btn" id="form-download-zip">Download Classroom Quiz Kit (.zip)</button>
@@ -187,7 +192,7 @@
           <input type="file" id="form-roster-file" accept=".json,application/json" hidden aria-label="Class or Google Classroom codename roster JSON file">
         </div>
         <div class="field">
-          <label for="form-roster-codes">Student code names (up to 40, comma- or newline-separated — never type real names)</label>
+          <label for="form-roster-codes">Student code names (up to 40, one per line or separated by commas. Use distinct letters or numbers. Never type real names)</label>
           <textarea id="form-roster-codes" rows="3" spellcheck="false" placeholder="BlueFox, RedPanda, GreenOwl, GoldFinch"></textarea>
         </div>
         <div class="field">
@@ -223,7 +228,7 @@
 
       <details id="mailbox-lite-wizard">
         <summary>Need zero Google OAuth scopes (<code>"oauthScopes": []</code>) for E2EE live sessions? Mode B0 · Mailbox Lite setup</summary>
-        <p class="sheet-intro"><strong>Mailbox Lite</strong> runs inside a school Apps Script project with <strong>zero OAuth scopes</strong> (no Google Drive, Forms, Gmail, or external request permissions). Live session traffic is end-to-end encrypted in the browser (the room key stays in the URL <code>#fragment</code>). Note: Mailbox Lite is for live classroom sessions only — use Full Class Mailbox or the <code>DOMAIN</code> School Portal above to save Packets to Drive or create Forms.</p>
+        <p class="sheet-intro"><strong>Mailbox Lite</strong> runs in a school Apps Script project with <strong>zero OAuth scopes</strong>. It supports encrypted live sessions and temporary Packets returns. The teacher keeps the original tab open and saves the results. Use Full Class Mailbox for Drive storage or optional Google Forms.</p>
         <p class="sheet-intro"><strong>Teachers:</strong> the quicker way is on <a href="packets-class.html">the class page</a>, under “Collect finished work live during class”. It makes the script with your private token already in it and walks you through four steps. The buttons here are for school IT who want to review the files or set them up by hand.</p>
         <ol class="plain-list">
           <li>Open <code>script.new</code> under your school Google Workspace account and create a private project named <strong>AlloFlow Mailbox Lite</strong>.</li>
@@ -233,9 +238,13 @@
         <div class="actions">
           <button type="button" class="btn" id="ml-copy-code">Copy Mailbox Lite Code.gs</button>
           <button type="button" class="btn" id="ml-copy-manifest">Copy zero-scope appsscript.json</button>
-          <button type="button" class="btn" id="ml-copy-domain-manifest">Copy DOMAIN zero-scope manifest</button>
           <button type="button" class="btn" id="ml-download-bundle">Download Mailbox Lite bundle (.txt)</button>
         </div>
+        <details>
+          <summary>School IT only &middot; DOMAIN manifest for separate sign-in testing</summary>
+          <p class="sheet-intro">The standard Packets pages send mailbox requests without Google sign-in credentials. A Workspace address cannot sign in students. This manifest requires an independently tested signed-in integration. For school sign-in use the School Portal above or distribute offline files.</p>
+          <button type="button" class="btn" id="ml-copy-domain-manifest">Copy DOMAIN zero-scope manifest</button>
+        </details>
         <p id="ml-status" class="hint" role="status" aria-live="polite"></p>
       </details>
     </section>

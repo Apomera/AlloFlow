@@ -31,6 +31,55 @@ const body = '**Due:** Friday\n\nRead first.\n\n1. Read **the passage**.\n2. Exp
 const prepare = (extra = {}) => adapter({ item:{id:'d',type:'directions',title:'Directions',data:{body,objectives:goals}}, history:resources, parseMarkdownToHTML:parse, t:()=>'', ...extra });
 
 describe('directions improvements', () => {
+ it('keeps To do consistent with the visible controls and places keyboard focus after a row disappears', async () => {
+  const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  const find = selector => container.querySelector(selector);
+  const list = () => [...container.querySelectorAll('[data-help-key="directions_goals"] li')];
+  const click = async control => {
+    control.focus();
+    await React.act(() => control.click());
+  };
+  function Checklist() {
+    const [items, update] = React.useState([
+      { id: 'first', label: 'Open the glossary', kind: 'visited', done: true },
+      { id: 'draw', label: 'Draw', kind: 'manual' },
+      { id: 'gone', label: 'Unavailable', kind: 'visited', missing: true },
+      { id: 'share', label: 'Share', kind: 'manual' },
+      { id: 'earn', label: 'Earn five points', kind: 'xp' },
+    ]);
+    return React.createElement(View, {
+      goalViews: items,
+      onToggleManual: id => update(prev => prev.map(row => row.id === id ? { ...row, done: !row.done } : row)),
+    });
+  }
+  try {
+    await React.act(() => root.render(React.createElement(Checklist)));
+    const filter = find('[data-directions-goal-filter="open"]');
+    expect(list()).toHaveLength(5);
+    expect(filter.textContent).toContain('(3)');
+    await click(filter);
+    expect(list()).toHaveLength(3);
+    expect(find('[data-goal-missing]')).toBeNull();
+    await click(find('input'));
+    expect(list()).toHaveLength(2);
+    expect(document.activeElement).toBe(find('input'));
+    expect(document.activeElement.closest('li').textContent).toContain('Share');
+    await click(find('input'));
+    expect(list()).toHaveLength(1);
+    expect(filter.textContent).toContain('(1)');
+    expect(document.activeElement).toBe(filter);
+    expect(find('[data-directions-goal-note]').textContent).toBe('These goals update on this device as you work.');
+    await click(find('[data-directions-goal-filter="all"]'));
+    expect(list()).toHaveLength(5);
+    expect(find('[data-goal-missing]')).toBeTruthy();
+  } finally {
+    await React.act(() => root.unmount());
+    container.remove();
+  }
+ });
  it('preserves nested steps, spaced lists, and explicit numbering', () => {
   const result=dom(parse('1. Read first.\n   - Find evidence.\n   - Take notes.\n\n3. Explain your answer.'));
   expect(result.querySelectorAll('body > ol > li')).toHaveLength(2);
@@ -102,6 +151,21 @@ describe('directions improvements', () => {
   const result=dom(renderToStaticMarkup(React.createElement(View,model.viewProps)));
   expect(result.body.textContent).toContain('Resource 13');
   expect(result.body.textContent).toContain('FINAL GOAL');
+ });
+ it('keeps long station names distinct in the recommendation, alternatives and complete list', () => {
+  const names = ['Compare two fractions using equal strips on a number line',
+    'Compare two fractions using equal strips on paper', 'تفسير الدرس باستخدام الصور'];
+  const props = prepare({history:resources.slice(0,3)}).viewProps;
+  const stations = props.stationViews.map((station, i) => ({ ...station, title:names[i] }));
+  const viewProps = { ...props, title:'Compare parts of a garden plot', stationViews:stations,
+    recommendationView:{...props.recommendationView, nextId:stations[0].id, alternateIds:stations.slice(1).map(s=>s.id)} };
+  const page = dom(renderToStaticMarkup(React.createElement(View, viewProps)));
+  expect(page.querySelector('[data-directions-heading] h1').textContent).toBe(viewProps.title);
+  expect(page.querySelector('[data-directions-heading] button')).toBeNull();
+  expect(page.querySelector('[data-directions-actions] [data-directions-listen]')).toBeTruthy();
+  expect(page.querySelector('[data-station-title="next"] bdi').textContent).toBe(names[0]);
+  expect([...page.querySelectorAll('[data-station-title="alternate"] bdi')].map(el=>el.textContent)).toEqual(names.slice(1));
+  expect([...page.querySelectorAll('[data-station-title="jump"][dir="auto"]')].map(el=>el.textContent)).toEqual(names);
  });
  it('keeps the final goal inside the quest map with one resource and 25 goals', () => {
   const props=prepare({history:resources.slice(0,1)}).viewProps;

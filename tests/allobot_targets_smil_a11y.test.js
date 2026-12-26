@@ -142,11 +142,13 @@ describe('AlloBot target, speech, and SMIL accessibility', () => {
   });
 
   it('lets a touch reach the orbit controls instead of starting a drag', () => {
-    // The container owns the drag gesture and calls preventDefault() on
-    // touchstart, which cancels the synthesised click outright. Stopping
-    // pointerdown/mousedown does nothing for a different event type, so every
-    // satellite needs its own touchstart guard or taps are swallowed.
-    expect(source.match(/onTouchStart=\{stopTouch\}/g)).toHaveLength(4);
+    // The avatar owns touchend for gestures started on its surface.
+    // Each satellite must keep its own touchstart and native click.
+    const satellites = source.match(/<button\b(?:(?!<\/button>)[\s\S])*?<\/button>/g)
+      .filter(button => button.includes('data-allobot-satellite-kind='));
+    expect(satellites).toHaveLength(4);
+    for (const button of satellites) expect(button).toContain('onTouchStart={stopTouch}');
+    expect(source).toMatch(/<div ref=\{lessonActionsRef\} data-allobot-lesson-actions=[\s\S]*?onTouchStart=\{stopTouch\}/);
     expect(source).toContain('const stopTouch = (e) => e.stopPropagation();');
   });
 

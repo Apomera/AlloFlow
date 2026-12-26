@@ -15,19 +15,9 @@
  * id to a module by searching that manifest, so a tool absent from it can never
  * be fetched no matter how it is launched.
  *
- * The same third-leg gap in SEL left 39 carded tools unopenable (see
- * check_sel_tool_manifest.cjs and commit 1d424a800). STEM's TILED tools are all
- * present — this gate keeps it that way — but the sweep that added it found one
- * real hole on a different route:
- *
- *   timelineStudio (stem_lab/stem_tool_timeline.js, 17 KB, actively maintained)
- *   is in _ALLO_STEM_DEEP_LINK_MAP, so ?tool=timelinestudio resolves the NAME,
- *   but the module is in no manifest, is not in build.js for CDN hashing, and
- *   no module references it. The link resolves and nothing can load.
- *
- * So this checks both routes into the lab: the tile grid and the deep-link map.
- * A deep link that resolves a name the loader cannot fetch is a dead end that
- * looks like a working URL.
+ * Check both the tile grid and the deep-link map. A tool can have a working
+ * registration and no catalog tile. Timeline Studio was one such case where
+ * the public link resolved the name but the module could never load.
  *
  * Usage:  node dev-tools/check_stem_tool_manifest.cjs [--quiet] [--json]
  *         node dev-tools/check_stem_tool_manifest.cjs --selftest
@@ -180,7 +170,6 @@ function analyse(antiSrc, catalogSrc) {
 
   const inManifest = new Set(manifest);
   const findings = [];
-  const known = [];
 
   function note(kind, id) {
     const mod = regs.get(id);
@@ -189,12 +178,6 @@ function analyse(antiSrc, catalogSrc) {
     let bytes = 0;
     try { bytes = fs.statSync(path.join(ROOT, mod)).size; } catch (_) {}
     const row = { id, module: mod, bytes, route: kind };
-    // A TILE that cannot load is always a failure: the student can see and click
-    // it. The allowlist only covers tools reachable by deep link alone.
-    if (kind !== 'tile' && knownUnreachable.has(id)) {
-      if (!known.some((f) => f.id === id)) known.push(Object.assign(row, { why: knownUnreachable.get(id) }));
-      return;
-    }
     if (!findings.some((f) => f.id === id)) findings.push(row);
   }
 
@@ -202,31 +185,33 @@ function analyse(antiSrc, catalogSrc) {
   deepLinks.forEach((id) => note('deep link', id));
 
   const missingFiles = manifest.filter((m) => !fs.existsSync(path.join(ROOT, m)));
-  return { manifest, tiles, deepLinks, regs, findings, known, missingFiles };
+  return { manifest, tiles, deepLinks, regs, findings, missingFiles };
 }
 
 if (SELFTEST) {
   const anti = fs.readFileSync(ANTI, 'utf8');
   const cat = fs.readFileSync(CATALOG, 'utf8');
   const base = analyse(anti, cat);
-  const victim = base.manifest.find((m) => /stem_tool_zoomgallery\.js$/.test(m))
-    || base.manifest.find((m) => /stem_tool_/.test(m));
-  const mutated = anti.replace("'" + victim + "',", '').replace("'" + victim + "'", '');
-  if (mutated === anti) die('selftest could not remove ' + victim + ' from the manifest copy');
-  const after = analyse(mutated, cat);
-  const victimId = [...base.regs.entries()].find(([, mod]) => mod === victim);
-  const caught = victimId && after.findings.some((f) => f.id === victimId[0]);
-  if (!caught) {
-    console.error('SELFTEST FAILED: removing ' + victim + ' was NOT detected. The gate is blind.');
-    process.exit(2);
+  // Cover both a catalog tile and a deep link without a tile.
+  const ids = ['zoomGallery', 'timelineStudio'];
+  let mutated = anti;
+  for (const id of ids) {
+    const file = base.regs.get(id);
+    if (!base.manifest.includes(file)) die('selftest needs ' + id + ' in the manifest');
+    mutated = mutated.replace("'" + file + "',", '');
   }
-  console.log('✓ selftest: removing ' + victim + ' is detected (' + victimId[0] + ' reported unreachable).');
+  const after = analyse(mutated, cat);
+  for (const id of ids) {
+    const file = base.regs.get(id);
+    if (!after.findings.some((f) => f.id === id)) die('selftest did not detect missing ' + file);
+    console.log('✓ selftest: removing ' + file + ' is detected (' + id + ' reported unreachable).');
+  }
   process.exit(0);
 }
 
 if (!fs.existsSync(ANTI)) die('missing ' + ANTI);
 if (!fs.existsSync(CATALOG)) die('missing ' + CATALOG);
-const { manifest, tiles, deepLinks, regs, findings, known, missingFiles } =
+const { manifest, tiles, deepLinks, regs, findings, missingFiles } =
   analyse(fs.readFileSync(ANTI, 'utf8'), fs.readFileSync(CATALOG, 'utf8'));
 
 if (AS_JSON) {
@@ -236,7 +221,7 @@ if (AS_JSON) {
     deepLinkCount: deepLinks.length,
     registeredCount: regs.size,
     findings,
-    known,
+    known: [], // Preserve the JSON report format. Every missing deep link now fails.
     missingFiles
   }, null, 2));
 }
@@ -267,18 +252,6 @@ if (findings.length && !AS_JSON) {
   console.error('\nIf a tool is deliberately unreachable, remove its tile and its entry in');
   console.error('_ALLO_STEM_DEEP_LINK_MAP too — a link that resolves a name the loader');
   console.error('cannot fetch is a dead end that looks like a working URL.');
-}
-
-// Always surface the allowlist. A dead end nobody is reminded of becomes
-// permanent, and these two are each one decision away from being fixed.
-if (known.length && !AS_JSON) {
-  console.log('\nKnown-unreachable (allowlisted, not failing this gate):');
-  known.forEach((f) => {
-    console.log('   ' + f.id.padEnd(16) + (f.bytes / 1024).toFixed(0).padStart(5) + ' KB  ' + f.module);
-    console.log('       ' + f.why);
-  });
-  console.log('   Each is deep-linkable: the URL resolves the name and then loads nothing.');
-  console.log('   Resolve by making it live (manifest + build.js) or retiring its deep link.');
 }
 
 if (failed) process.exit(1);

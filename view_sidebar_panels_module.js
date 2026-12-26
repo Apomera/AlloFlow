@@ -2490,6 +2490,9 @@ function SourceView(props) {
     onRecheckAnalysis,
     aiTextAvailable,
     isDraftSaving,
+    draftSaveStatus,
+    retryDraftSave,
+    isStorageDisabled,
     isCanvas,
     focusRequest,
     onShowResources,
@@ -2832,7 +2835,7 @@ function SourceView(props) {
         "data-help-key": "input_area",
         className: "block h-[50vh] min-h-[240px] w-full resize-y border-0 bg-white p-4 text-sm leading-relaxed focus:outline-none focus:ring-0"
       }
-    ), (isDraftSaving || text && !isCanvas) && /* @__PURE__ */ React.createElement("div", { className: "flex justify-end border-t border-slate-100 px-4 py-1.5 text-xs font-medium text-slate-600" }, isDraftSaving ? say("status.saving_draft", "Saving draft\u2026") : say("status.saved_device", "Saved on this device"))))
+    ), (draftSaveStatus === "error" || isDraftSaving || text && !isCanvas && (isStorageDisabled || draftSaveStatus === "saved")) && /* @__PURE__ */ React.createElement("div", { "data-source-draft-state": draftSaveStatus, role: isCanvas ? "status" : void 0, className: "flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 px-4 py-1.5 text-xs font-medium text-slate-600" }, isStorageDisabled ? say("toasts.storage_disabled", "Local storage is disabled or unavailable.") : draftSaveStatus === "error" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-red-800" }, say("status.work_save_failed", "Save failed. Keep this page open.")), retryDraftSave && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: retryDraftSave, className: "min-h-11 rounded-lg border border-red-700 px-3 py-2 font-bold text-red-800 focus-visible:ring-2 focus-visible:ring-red-700" }, say("studio_response.retry_save", "Try saving again"))) : isDraftSaving ? say("status.saving_draft", "Saving draft\u2026") : say("status.saved_device", "Saved on this device"))))
   ), (isGeneratingSource || isExtracting) && /* @__PURE__ */ React.createElement("p", { "data-source-writing-status": true, role: "status", className: "text-sm font-medium text-violet-900" }, (generationStep || say("common.writing_content", "Writing content...")) + " " + say("sidebar.source_writing_keeps_text", "Your text stays here until you choose to replace it.")), pending && /* @__PURE__ */ React.createElement("p", { "data-source-lock-pending": true, role: "status", className: "rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950" }, sourceRecord.pending === text ? say("source_view.pending", "A resource is being made from this text. It will be used when you leave the editor.") : say("source_view.pending_changed", "You changed the text after starting a resource, so it stays a draft.")), replacement && replacement.status === "review" && (() => {
     const suggestedWords = replacement.text && replacement.text.trim() ? replacement.text.trim().split(/\s+/).length : 0;
     const deltaWords = suggestedWords - words;

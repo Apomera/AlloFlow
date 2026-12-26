@@ -23,8 +23,8 @@ describe('Glossary flashcard definition read-aloud controls', () => {
     // 0a7ad5f051: the definition button name is localized through glossaryText.
     expect(source.split("aria-label={glossaryText('glossary.read_definition_aria', '{action}: {term} definition', { action: t('common.click_read_aloud') || 'Click to read aloud', term: generatedContent?.data[flashcardIndex].term || '' })}").length - 1).toBe(2);
     // The language is shown by its display name (glossaryLanguageLabel) since 2026-10-29.
-    expect(source).toContain("${t('common.read_translated_definition')}: ${glossaryLanguageLabel(standardDeckLang)}");
-    expect(source).toContain("${t('common.read_translated_definition')}: ${glossaryLanguageLabel(flashcardLang)}");
+    expect(source).toContain("${glossaryText('common.read_translated_definition', 'Read translated definition')}: ${glossaryLanguageLabel(standardDeckLang)}");
+    expect(source).toContain("${glossaryText('common.read_translated_definition', 'Read translated definition')}: ${glossaryLanguageLabel(flashcardLang)}");
     expect(source.match(/min-h-11 max-w-full inline-flex items-center justify-center/g)?.length)
       .toBeGreaterThanOrEqual(9);
     expect(source).toContain('focus-visible:ring-yellow-300 focus-visible:ring-offset-blue-600');

@@ -33,6 +33,30 @@
   // ==================== 1. PURE-DATA SVG PICTURE SPECS (ZERO MARKUP STRINGS, STRICT CSP SAFE) ====================
   // Each icon is a list of pure geometric primitives rendered via document.createElementNS.
   var PICTURE_SPECS = {
+    sock: { label: 'sock', bg: '#dbeafe', shapes: [
+      ['path', { d: 'M15 9H36V31L50 35C61 39 54 56 43 55L23 49Q15 47 15 37Z', fill: '#2563eb' }],
+      ['path', { d: 'M15 12H36M15 21H36', stroke: '#fff', 'stroke-width': 4 }],
+      ['path', { d: 'M15 34Q27 35 23 49Q15 47 15 37ZM47 34C61 36 57 55 43 55Q38 44 47 34', fill: '#f97316' }]
+    ] },
+    moon: { label: 'moon', bg: '#1e1b4b', shapes: [
+      ['path', { d: 'M40 8A24 24 0 1 0 56 41A22 22 0 0 1 40 8Z', fill: '#fde68a' }],
+      ['path', { d: 'M46 13L48 20L55 22L48 24L46 31L44 24L37 22L44 20Z', fill: '#fff' }],
+      ['circle', { cx: 14, cy: 12, r: 2, fill: '#fff' }]
+    ] },
+    house: { label: 'house', bg: '#dcfce7', shapes: [
+      ['rect', { x: 12, y: 24, width: 40, height: 31, rx: 2, fill: '#fbbf24' }],
+      ['path', { d: 'M5 29L32 6L59 29Z', fill: '#b91c1c' }],
+      ['rect', { x: 19, y: 34, width: 11, height: 21, fill: '#78350f' }],
+      ['rect', { x: 35, y: 33, width: 11, height: 11, fill: '#bfdbfe', stroke: '#1e40af', 'stroke-width': 2 }]
+    ] },
+    duck: { label: 'duck', bg: '#cffafe', shapes: [
+      ['path', { d: 'M9 46H55', stroke: '#0ea5e9', 'stroke-width': 4, 'stroke-linecap': 'round' }],
+      ['path', { d: 'M8 27Q17 34 36 29L48 31C52 52 12 52 8 27Z', fill: '#eab308' }],
+      ['circle', { cx: 40, cy: 22, r: 12, fill: '#facc15' }],
+      ['path', { d: 'M49 22L60 25L49 29Z', fill: '#ea580c' }],
+      ['circle', { cx: 44, cy: 19, r: 2, fill: '#0f172a' }],
+      ['path', { d: 'M18 32Q36 28 35 38Q23 43 18 32Z', fill: '#fef08a' }]
+    ] },
     sun: { label: 'sun', bg: '#fef3c7', shapes: [['circle', { cx: 32, cy: 32, r: 12, fill: '#f59e0b' }], ['line', { x1: 32, y1: 6, x2: 32, y2: 14, stroke: '#d97706', 'stroke-width': 4 }], ['line', { x1: 32, y1: 50, x2: 32, y2: 58, stroke: '#d97706', 'stroke-width': 4 }], ['line', { x1: 6, y1: 32, x2: 14, y2: 32, stroke: '#d97706', 'stroke-width': 4 }], ['line', { x1: 50, y1: 32, x2: 58, y2: 32, stroke: '#d97706', 'stroke-width': 4 }]] },
     cat: { label: 'cat', bg: '#ffedd5', shapes: [['polygon', { points: '16,24 22,10 28,22', fill: '#ea580c' }], ['polygon', { points: '48,24 42,10 36,22', fill: '#ea580c' }], ['circle', { cx: 32, cy: 35, r: 16, fill: '#fb923c' }], ['circle', { cx: 26, cy: 32, r: 2.5, fill: '#1e293b' }], ['circle', { cx: 38, cy: 32, r: 2.5, fill: '#1e293b' }], ['polygon', { points: '30,37 34,37 32,40', fill: '#be123c' }]] },
     hat: { label: 'hat', bg: '#e0f2fe', shapes: [['rect', { x: 18, y: 18, width: 28, height: 22, rx: 6, fill: '#0284c7' }], ['rect', { x: 8, y: 38, width: 48, height: 8, rx: 4, fill: '#0369a1' }], ['rect', { x: 18, y: 32, width: 28, height: 5, fill: '#f59e0b' }]] },
@@ -53,63 +77,81 @@
 
   // ==================== 2. TACTILE MODE #6: ZERO-READING AUDIO-PICTURE MATCH (16 ITEMS, STEPS 1-2) ====================
   // Tuple: [id, step, phonemeKey, targetWord, prompt, distractors[3], hint]
+  // id, step, sound, picture, foils, anchor, tip, new anchor, new picture, new foil.
+  // Spoken anchors keep letter names out of sound-matching questions.
   var PICTURE_MATCH_ROWS = [
-    ['pic_s1_sun', 1, 's', 'sun', 'Listen to /s/. Tap the picture that begins with /s/.', ['cat', 'bed', 'dog'], 'Stretch the first sound: sss-un.'],
-    ['pic_s1_map', 1, 'm', 'map', 'Listen to /m/. Tap the picture that begins with /m/.', ['sun', 'hat', 'cup'], 'Close your lips to hum /m/ at the start of map.'],
-    ['pic_s1_cat', 1, 'k', 'cat', 'Listen to /k/. Tap the picture that begins with /k/.', ['fish', 'bus', 'log'], 'Cat starts with a crisp /k/ sound.'],
-    ['pic_s1_hat', 1, 'h', 'hat', 'Listen to /h/. Tap the picture that begins with /h/.', ['pig', 'net', 'bug'], 'Feel warm breath for /h/ at the start of hat.'],
-    ['pic_s1_dog', 1, 'd', 'dog', 'Listen to /d/. Tap the picture that begins with /d/.', ['sun', 'fan', 'map'], 'Dog starts with a voiced /d/ tap.'],
-    ['pic_s1_fish', 1, 'f', 'fish', 'Listen to /f/. Tap the picture that begins with /f/.', ['bed', 'rug', 'cat'], 'Fish starts with quiet air through teeth: fff-ish.'],
-    ['pic_s1_bus', 1, 'b', 'bus', 'Listen to /b/. Tap the picture that begins with /b/.', ['pan', 'log', 'hat'], 'Bus pops open with voiced /b/.'],
-    ['pic_s1_pig', 1, 'p', 'pig', 'Listen to /p/. Tap the picture that begins with /p/.', ['dog', 'sun', 'net'], 'Pig begins with a quiet puff of air /p/.'],
-    ['pic_s2_rhyme_cat', 2, 'a', 'hat', 'Tap the picture that rhymes with CAT.', ['dog', 'bus', 'cup'], 'Cat and hat both end with -at.'],
-    ['pic_s2_rhyme_bug', 2, 'u', 'rug', 'Tap the picture that rhymes with BUG.', ['fan', 'bed', 'fish'], 'Bug and rug both end with -ug.'],
-    ['pic_s2_rhyme_pan', 2, 'a', 'fan', 'Tap the picture that rhymes with PAN.', ['pig', 'log', 'net'], 'Pan and fan both end with -an.'],
-    ['pic_s2_mid_a', 2, 'a', 'map', 'Listen to short /a/. Tap the picture with short /a/ in the middle.', ['bed', 'pig', 'bus'], 'Stretch the middle vowel: m-aaa-p.'],
-    ['pic_s2_mid_e', 2, 'e', 'net', 'Listen to short /e/. Tap the picture with short /e/ in the middle.', ['cat', 'dog', 'cup'], 'Stretch the middle vowel: n-eee-t.'],
-    ['pic_s2_mid_i', 2, 'i', 'fish', 'Listen to short /i/. Tap the picture with short /i/ in the middle.', ['sun', 'hat', 'log'], 'Stretch the middle vowel: f-iii-sh.'],
-    ['pic_s2_mid_o', 2, 'o', 'log', 'Listen to short /o/. Tap the picture with short /o/ in the middle.', ['cup', 'bed', 'map'], 'Open round short /o/ sits in the middle of log.'],
-    ['pic_s2_mid_u', 2, 'u', 'cup', 'Listen to short /u/. Tap the picture with short /u/ in the middle.', ['pan', 'net', 'pig'], 'Relaxed short /u/ sits in the middle of cup.'],
+    ['pic_s1_sun', 1, 's', 'sun', ['cat', 'bed', 'dog'], 'soap', 'Soap and sun start with the same sound. Start slowly and let the air hiss.', 'sand', 'sock', 'pig'],
+    ['pic_s1_map', 1, 'm', 'map', ['sun', 'hat', 'cup'], 'milk', 'Milk and map start with the same sound. Close your lips and hum.', 'mouse', 'moon', 'bus'],
+    ['pic_s1_cat', 1, 'k', 'cat', ['fish', 'bus', 'log'], 'kite', 'Kite and cat start with the same quick sound at the back of your mouth.', 'cake', 'cup', 'hat'],
+    ['pic_s1_hat', 1, 'h', 'hat', ['pig', 'net', 'bug'], 'hill', 'Hill and hat start with the same sound. Feel your warm breath.', 'hand', 'house', 'fan'],
+    ['pic_s1_dog', 1, 'd', 'dog', ['sun', 'fan', 'map'], 'door', 'Door and dog start with the same sound. Tap your tongue just behind your teeth.', 'dish', 'duck', 'net'],
+    ['pic_s1_fish', 1, 'f', 'fish', ['bed', 'rug', 'cat'], 'feet', 'Feet and fish start with the same sound. Let air pass between your top teeth and bottom lip.', 'fork', 'fan', 'dog'],
+    ['pic_s1_bus', 1, 'b', 'bus', ['pan', 'log', 'hat'], 'bell', 'Bell and bus begin alike. Start with your lips together and let your voice pop out.', 'ball', 'bed', 'cat'],
+    ['pic_s1_pig', 1, 'p', 'pig', ['dog', 'sun', 'net'], 'pen', 'Pen and pig start with the same sound. Let a little puff of air out.', 'pie', 'pan', 'log'],
+    ['pic_s2_rhyme_cat', 2, 'a', 'hat', ['dog', 'bus', 'cup'], 'cat', 'Cat and hat rhyme. Say them slowly. Listen for the same ending.', 'dig', 'pig', 'bed'],
+    ['pic_s2_rhyme_bug', 2, 'u', 'rug', ['fan', 'bed', 'fish'], 'bug', 'Bug and rug rhyme. Listen to the part after the first sound.', 'bun', 'sun', 'cup'],
+    ['pic_s2_rhyme_pan', 2, 'a', 'fan', ['pig', 'log', 'net'], 'pan', 'Pan and fan rhyme. The first sound changes, but the ending stays the same.', 'red', 'bed', 'dog'],
+    ['pic_s2_mid_a', 2, 'a', 'map', ['bed', 'pig', 'bus'], 'bag', 'Say bag and map. Listen to the vowel in the middle. It sounds the same.', 'jam', 'hat', 'rug'],
+    ['pic_s2_mid_e', 2, 'e', 'net', ['cat', 'dog', 'cup'], 'leg', 'Say leg and net. The sounds at the ends change, but the middle sounds the same.', 'web', 'bed', 'fish'],
+    ['pic_s2_mid_i', 2, 'i', 'fish', ['sun', 'hat', 'log'], 'lip', 'Say lip and fish. Listen for the short vowel sound in the middle.', 'sit', 'pig', 'pan'],
+    ['pic_s2_mid_o', 2, 'o', 'log', ['cup', 'bed', 'map'], 'top', 'Say top and log slowly. Listen to the vowel in the middle of each word.', 'pot', 'sock', 'net'],
+    ['pic_s2_mid_u', 2, 'u', 'cup', ['pan', 'net', 'pig'], 'mud', 'Say mud and cup. The vowel sound in the middle stays the same.', 'gum', 'bus', 'map'],
   ];
 
   function buildPictureSoundMatchItems() {
+    // Give each position a turn in every four-picture set. Keep the two
+    // choices after a clue independent of the original button positions.
+    var seen = {};
     return PICTURE_MATCH_ROWS.map(function (r) {
-      var cards = shuffle([r[3]].concat(r[5]), r[0] + ':cards');
-      var answer = cards.indexOf(r[3]);
-      var gCards = shuffle([r[3], r[5][0]], r[0] + ':g');
+      var n = seen[r[1]] || 0;
+      seen[r[1]] = n + 1;
+      var group = 'pictures/' + r[1] + '/' + Math.floor(n / 4);
+      var answer = shuffle([0, 1, 2, 3], group + '/first')[n % 4];
+      var guided = shuffle([0, 1, 1, 0], group + '/clue')[n % 4];
+      var cards = shuffle(r[4], r[0] + ':cards');
+      cards.splice(answer, 0, r[3]);
+      var gCards = guided === 0 ? [r[3], r[4][0]] : [r[4][0], r[3]];
+      var rhyme = r[0].indexOf('_rhyme_') >= 0;
+      var name = rhyme ? 'Rhyming words' : (r[1] === 1 ? 'First sounds' : 'Middle vowels');
+      var lead = rhyme ? 'Which picture rhymes with ' : (r[1] === 1 ?
+        'Which picture starts with the same sound as ' : 'Which picture has the same middle sound as ');
+      var check = shuffle([r[8], r[9]], r[0] + ':check');
       return {
         id: r[0],
         source: 'expanded_picture_mode',
         itemType: 'picture_sound_match',
         audioFirst: true,
-        phonemeKey: r[2],
+        phonemeKey: rhyme ? '' : r[2],
+        anchorWord: r[5],
+        soundTask: rhyme ? 'rhyme' : (r[1] === 1 ? 'first' : 'middle'),
         step: r[1],
         strand: r[1] === 1 ? 'phonological' : 'phonics',
         skillCode: 'pic_match_' + r[2] + '_' + r[3],
-        skillName: 'Audio-Picture Sound Match (' + r[3] + ')',
+        skillName: name + ' (' + r[3] + ')',
         targetWord: r[3],
-        prompt: r[4],
-        stimulus: '/' + r[2] + '/',
+        prompt: lead + r[5] + '?',
+        stimulus: r[5],
         pictureChoices: cards,
         guidedPictureChoices: gCards,
         choices: cards,
         answer: answer,
         guidedChoices: gCards,
         guidedAnswer: gCards.indexOf(r[3]),
-        visualCue: r[3].toUpperCase() + ' (' + r[6] + ')',
+        visualCue: r[6],
         guidedHint: r[6],
         microLesson: {
-          ruleTitle: 'Listen and Match the Picture Sound',
+          ruleTitle: name,
           ruleBody: r[6],
-          workedExamples: [{ word: r[3], breakdown: '/' + r[2] + '/ -> ' + r[3], cue: r[6] }],
-          checkPrompt: 'Which picture matches the sound in ' + r[3].toUpperCase() + '?',
-          checkStimulus: r[3],
-          checkChoices: [r[3], r[5][1] || r[5][0]],
-          checkAnswer: 0,
+          workedExamples: [{ word: r[3], breakdown: r[5] + ' and ' + r[3], cue: r[6] }],
+          checkPrompt: lead + r[7] + '?',
+          checkStimulus: r[7],
+          checkChoices: check,
+          checkAnswer: check.indexOf(r[8]),
         },
       };
     });
   }
+
 
   // ==================== 3. TACTILE MODE #7: FLUENCY PHRASE-SCOOP PROSODY (16 ITEMS, STEPS 3-10) ====================
   // Tuple: [id, step, words[], correctBreakAfterIndices[], promptCue, hint]
@@ -367,12 +409,19 @@
 
     picked.forEach(function (row, idx) {
       var w = row.word;
-      // Pick 3 distinct distractors from same step pool
+      // Prefer a close contrast from the same pattern. Walk the entire pool
+      // once, even when its length shares factors with a fixed stride.
       var dists = [];
-      for (var d = 1; d < pool.length && dists.length < 3; d += 1) {
-        var cand = pool[(idx * 7 + d * 13) % pool.length].word;
-        if (cand !== w && dists.indexOf(cand) < 0) dists.push(cand);
+      var near = [];
+      for (var d = 0; d < pool.length; d += 1) {
+        var candidate = pool[(idx * 7 + d) % pool.length];
+        var cand = candidate.word;
+        if (cand === w || dists.indexOf(cand) >= 0 || near.indexOf(cand) >= 0) continue;
+        if (candidate.shape === row.shape && cand.length === w.length && cand[0] !== w[0] &&
+            cand.slice(1) === w.slice(1) && !/^[cskgjwy]/.test(w) && !/^[cskgjwy]/.test(cand)) near.push(cand);
+        else if (dists.length < 4) dists.push(cand);
       }
+      dists = near.slice(0, 1).concat(dists, near.slice(1)).slice(0, 3);
       if (dists.length < 3) return;
       var choices = shuffle([w].concat(dists), 'wl_mc:' + w);
       var gPair = shuffle([w, dists[0]], 'wl_g:' + w);
@@ -397,9 +446,10 @@
           ruleTitle: info[0],
           ruleBody: info[1],
           workedExamples: [{ word: w, breakdown: w.split('').join(' · '), cue: row.sounds + ' sounds in ' + w + '.' }],
-          checkPrompt: 'Which spelling matches the word you heard?',
-          checkStimulus: w.charAt(0) + '___' + w.charAt(w.length - 1),
-          checkChoices: [w, dists[1] || dists[0]],
+          checkPrompt: 'Listen for a new word. Which spelling matches?',
+          checkAudioWord: dists[1],
+          checkStimulus: dists[1].charAt(0) + '___' + dists[1].slice(-1),
+          checkChoices: [dists[1], dists[2]],
           checkAnswer: 0,
         },
       });

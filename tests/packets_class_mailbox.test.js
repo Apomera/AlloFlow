@@ -61,6 +61,35 @@ const decode = f => Buffer.from(f.slice('#practice='.length), 'base64url').toStr
 const encode = arr => '#practice=' + Buffer.from(JSON.stringify(arr)).toString('base64url');
 
 describe('Packets class practice via Class Mailbox', () => {
+  it('tests Drive after teacher authentication, and stops on a failed check', async () => {
+    const box = setup((p, r) => p.a === 'checkdrive' ? { ok: false, e: 'drive-migration' } : r);
+    await expect(box.connect()).rejects.toThrow('mailbox_folder_id');
+    expect(box.calls.map(q => q.a)).toEqual(['hello', 'auth', 'checkdrive']);
+    expect([...box.driveFiles.keys()]).toEqual([]);
+  });
+
+  it('finds an old return behind 300 unrelated files and follows additional matching pages only', async () => {
+    const box = setup(), client = await box.connect();
+    const one = await client.publish(lesson, expiry());
+    const target = (await box.api.open(one.fragment)).submit;
+    const old = submit(box, target, 'BlueFox');
+    const index = box.driveFiles.get('submissions-index.json');
+    const data = JSON.parse(index.content);
+    const extra = Array.from({length: 300}, (_, i) => ({ n: 'submission-Other-' + i + '.json',
+      kind: 'homework', src: 'PK-' + webcrypto.randomUUID(), at: Date.now() + i }));
+    data.scannedAt = Date.now();
+    data.items.push(...extra);
+    index.content = JSON.stringify(data);
+    expect((await client.collect([one.packId])).map(r => r.name)).toEqual([old]);
+    expect(box.calls.filter(c => c.a === 'getsubmission').every(c => c.n === old)).toBe(true);
+    extra.forEach(row => { row.src = one.packId; });
+    index.content = JSON.stringify(data);
+    const rows = await client.collect([one.packId], extra.map(row => row.n));
+    expect(rows.map(r => r.name)).toEqual([old]);
+    expect(rows.incomplete).toBe(false);
+    expect(box.calls.filter(c => c.a === 'listsubmissions').at(-1).before).toBe(extra[0].n);
+  });
+
   it('publishes individual, expiring data links, opens them without the owner token and revokes just one', async () => {
     expect(Object.keys(createRequire(import.meta.url)('../packets_class_mailbox.js'))).toEqual(['connect', 'open']);
     const box = setup(), client = await box.connect();
@@ -140,7 +169,7 @@ describe('Packets class practice via Class Mailbox', () => {
     }
     await expect(client.publish(lesson, '2020-01-01')).rejects.toThrow('future');
     await expect(client.publish({ ...lesson, audio: 'x'.repeat(8 * 1024 * 1024) }, expiry())).rejects.toThrow('large');
-    expect(box.calls).toHaveLength(2);
+    expect(box.calls.map(c => c.a)).toEqual(['hello', 'auth', 'checkdrive']);
     const one = await client.publish(lesson, expiry());
     const link = JSON.parse(decode(one.fragment));
     for (const [i, value] of [[0, 'https://example.test/'], [1, 'PK-short'], [2, 'x'], [3, new Date(0).toISOString()], [4, 'tampered']]) {
@@ -171,18 +200,21 @@ describe('Packets class practice via Class Mailbox', () => {
     await expect(broken.api.open(fresh.fragment)).rejects.toThrow('incomplete');
   });
 
-  it('runs an encrypted same-day publish, open, return and collect loop over Mailbox Lite without Drive scopes', async () => {
+  async function liteFixture() {
     const vm = await import('node:vm');
     const { createHmac, randomUUID } = await import('node:crypto');
     const liteSource = createRequire(import.meta.url)('../dev-tools/build_mailbox_lite.cjs')();
     const liteAdmin = 'lite1_' + 'a'.repeat(64);
-    const cache = new Map(), props = new Map();
+    const cache = new Map(), props = new Map(), deadlines = new Map();
+    let time = Date.now();
+    class Clock extends Date { static now() { return time; } }
+    const get = k => deadlines.get(k) <= time ? null : cache.get(k) ?? null;
     const ctx = {
-      Date,
+      Date: Clock,
       CacheService: { getScriptCache: () => ({
-        get: k => cache.get(k) ?? null, put: (k, v) => cache.set(k, v),
+        get, put: (k, v, ttl) => { cache.set(k, v); deadlines.set(k, time + ttl * 1000); },
         remove: k => cache.delete(k), removeAll: keys => keys.forEach(k => cache.delete(k)),
-        getAll: keys => Object.fromEntries(keys.map(k => [k, cache.get(k)]))
+        getAll: keys => Object.fromEntries(keys.map(k => [k, get(k)]))
       }) },
       PropertiesService: { getScriptProperties: () => ({
         getProperty: k => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v),
@@ -205,9 +237,46 @@ describe('Packets class practice via Class Mailbox', () => {
         return { ok: true, json: async () => reply };
       }
     };
-    new Function('window', 'module', clientCode)(liteWindow, undefined);
+    new Function('window', 'module', 'Date', clientCode)(liteWindow, undefined, Clock);
     const api = liteWindow.AlloPacketClassMailbox;
     const client = await api.connect(url, liteAdmin);
+    return { client, api, calls, cache, deadlines, props, now: Clock.now,
+      advance: minutes => { time += minutes * 60000; } };
+  }
+
+  it('retains encrypted parts and returns past 45 minutes, catches a racing send and detects eviction', async () => {
+    const { client, api, calls, cache, props, deadlines, now, advance } = await liteFixture();
+    const end = new Date(now() + 4 * 3600000).toISOString();
+    const one = await client.publish({ ...lesson, practiceNotes: '"'.repeat(82000) }, end);
+    const code = calls.find(c => c.a === 'open').c;
+    const opened = await api.open(one.fragment);
+    const text = JSON.stringify({ kind: 'alloflow-take-home-submission', assignmentId: one.packId,
+      takeHomeResult: { kind: 'alloflow-take-home-result', lessonId: one.packId, packet: { id: one.packId },
+        finishedAt: new Date().toISOString(), answer: '学'.repeat(65000) } });
+    await opened.submitLite('SUB-early', text);
+    expect(deadlines.get('d:' + code + ':s')).toBe(Date.parse(end));
+    expect(deadlines.get('m:' + code + ':up:1')).toBe(Date.parse(end));
+    expect(JSON.stringify([...props])).not.toContain('学');
+    advance(196);
+    expect((await api.open(one.fragment)).lesson.practiceNotes).toHaveLength(82000);
+    expect(await client.collect([one.packId])).toHaveLength(1);
+    await opened.submitLite('SUB-late', text);
+    await expect(client.revoke(one.packId)).rejects.toThrow(/New work arrived/);
+    expect(await client.collect([one.packId])).toHaveLength(2);
+    cache.delete('m:' + code + ':up:1');
+    cache.delete('n:' + code + ':up');
+    const partial = await client.collect([one.packId]);
+    expect(partial.incomplete).toBe(true);
+    expect(partial.map(r => r.name)).toEqual(['lite-SUB-late.json']);
+    cache.delete('m:' + code + ':down:1');
+    await expect(api.open(one.fragment)).rejects.toThrow(/parts/);
+    advance(44);
+    await expect(api.open(one.fragment)).rejects.toThrow(/closed/);
+    expect((await client.collect([one.packId])).incomplete).toBe(true);
+  });
+
+  it('runs an encrypted same-day publish, open, return and collect loop over Mailbox Lite without Drive scopes', async () => {
+    const { client, api, calls } = await liteFixture();
     expect(client.mode).toBe('lite');
     expect(client.maxHours).toBe(6);
 

@@ -125,7 +125,12 @@ const addGlossaryTerm = async (rawWord, deps, quick = false) => {
     if (origin && !begin) throw new Error('Glossary helpers are not loaded. Reload and retry.');
     const task = origin ? begin(safeDeps, null, [], 'add:' + word.toLocaleLowerCase(), origin) : null;
     const invocationId = generatedContent?.id;
-    const visible = () => typeof safeDeps.getGlossaryLive !== 'function' || safeDeps.getGlossaryLive().resource?.id === invocationId;
+    const invocationInstanceId = generatedContent?._artifactInstanceId || '';
+    const visible = () => {
+        if (typeof safeDeps.getGlossaryLive !== 'function') return true;
+        const resource = safeDeps.getGlossaryLive().resource;
+        return resource?.id === invocationId && (resource?._artifactInstanceId || '') === invocationInstanceId;
+    };
     const current = () => !task || task.isCurrent();
     if (typeof setIsAddingTerm === 'function') setIsAddingTerm(true);
     try {
@@ -217,7 +222,8 @@ const addGlossaryTerm = async (rawWord, deps, quick = false) => {
     } finally {
         task?.finish();
         const pendingAdd = safeDeps.glossaryTaskRegistry && [...safeDeps.glossaryTaskRegistry.values()].some(token =>
-            !token.finished && !token.controller.signal.aborted && token.invocationId === invocationId && token.channel.startsWith('add:'));
+            !token.finished && !token.controller.signal.aborted && token.invocationId === invocationId
+            && (token.invocationInstanceId || '') === invocationInstanceId && token.channel.startsWith('add:'));
         if (visible() && (!task || task.isOwner()) && !pendingAdd && typeof setIsAddingTerm === 'function') setIsAddingTerm(false);
     }
 };

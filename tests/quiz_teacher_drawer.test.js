@@ -87,8 +87,18 @@ describe('a student', () => {
     await render(props({ callGemini: vi.fn() }, { mode: 'exit-ticket', deliverySettings: { feedbackTiming: 'immediate' } }));
     const first = host.querySelector('button, input, select, textarea, a[href], summary');
     expect(first.hasAttribute('data-assessment-skip')).toBe(true);
-    await act(async () => first.click());
-    expect(document.activeElement.id).toMatch(/^assessment-question-/);
+    expect(first.classList.contains('sr-only')).toBe(false);
+    const question = node('[id^="assessment-question-"]');
+    question.scrollIntoView = vi.fn();
+    const other = document.createElement('div');
+    other.id = 'assessment-question-other-preview';
+    document.body.prepend(other);
+    try {
+      await act(async () => first.click());
+      expect(document.activeElement).toBe(question);
+      expect(question.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }));
+      expect(other.hasAttribute('tabindex')).toBe(false);
+    } finally { other.remove(); }
   });
   it('has review controls above and below the questions, with only one timer', async () => {
     await render(props({}, { deliverySettings: { feedbackTiming: 'after-submit', timeLimitMinutes: 10, pacing: 'all-at-once' } }));

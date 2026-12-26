@@ -16,8 +16,8 @@ describe('hub workflow ordering', () => {
   it('keeps educator tools in workflow and DOM order', () => {
     expect(idsInOrder(source('view_educator_hub_modal_source.jsx'))).toEqual([
       'lesson', 'lumen', 'document', 'whiteboard', 'throughline',
-      'page-designer', 'video-studio', 'symbol-studio', 'allosheet',
-      'polls-signups',
+      'page-designer', 'video-studio', 'symbol-studio', 'allosheet', 'directions',
+      'teaching-workspace', 'polls-signups', 'teacher-dashboard',
       // Assessment Center joined the assess band (2026-08).
       'assessment-center', 'dynamic-assessment', 'behavior-lens', 'report-writer',
       'pdf-accessibility', 'accessibility-lab',
@@ -27,7 +27,7 @@ describe('hub workflow ordering', () => {
       // School Rewards & Store gained a staff-facing door (2026-09-02).
       'school-rewards',
       // Communications Studio: family/staff drafts from teacher notes (2026-09-13).
-      'communications-studio'
+      'communications-studio', 'family-bridge'
     ]);
   });
 

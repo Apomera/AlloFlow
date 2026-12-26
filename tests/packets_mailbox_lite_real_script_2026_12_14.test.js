@@ -180,16 +180,27 @@ function litePanel(seed, otherSeed) {
 describe('Remember this mailbox on this computer', () => {
   const TOKEN = 'lite1_' + 'a'.repeat(40);
 
-  it('Mailbox Lite: nothing is kept until the box is ticked, ticking keeps the address and token, unticking removes them', () => {
+  it('Mailbox Lite: only a verified, opted-in connection is kept and unticking removes it', async () => {
     const { w, $, tick } = litePanel();
     expect($('lite-remember').checked).toBe(false);
     expect(w.localStorage.length).toBe(0);
     tick(true);   // nothing filled in yet: nothing kept
     expect(w.localStorage.length).toBe(0);
-    expect($('lite-status').textContent).toMatch(/Fill in the web app address/);
+    expect($('lite-status').textContent).toMatch(/after a successful connection test/);
     $('lite-endpoint').value = URL_OK;
     $('lite-owner').value = TOKEN;
     tick(true);
+    expect(w.localStorage.length).toBe(0);
+    async function check(code) {
+      w.fetch = deployed(code).fetch;
+      $('lite-test').click();
+      for (let i = 0; i < 50 && $('lite-test').disabled; i++) await new Promise(resolve => setTimeout(resolve, 2));
+      expect($('lite-test').disabled).toBe(false);
+    }
+    await check(bundle.codeGs);
+    expect(w.localStorage.length).toBe(0);
+    await check(bundle.codeGs.replace("var PRECONFIGURED_ADMIN_TOKEN = '';", "var PRECONFIGURED_ADMIN_TOKEN = '" + TOKEN + "';"));
+    expect($('lite-status').textContent).toMatch(/accepted your token/);
     expect(JSON.parse(w.localStorage.getItem(LITE_KEY))).toEqual({ v: 1, url: URL_OK, token: TOKEN });
     expect(w.localStorage.length).toBe(1);
     tick(false);
@@ -205,6 +216,18 @@ describe('Remember this mailbox on this computer', () => {
       const p = litePanel(bad);
       expect([p.$('lite-endpoint').value, p.$('lite-owner').value, p.$('lite-remember').checked]).toEqual(['', '', false]);
     }
+  });
+
+  it('keeps a different saved project when the teacher changes or forgets the current address', () => {
+    const previous = JSON.stringify({ v: 1, url: URL_OK, token: TOKEN });
+    const { w, $, tick } = litePanel(previous);
+    $('lite-endpoint').value = URL_OK.replace('RealScript', 'OtherScript');
+    $('lite-endpoint').dispatchEvent(new w.Event('input'));
+    expect($('lite-remember').checked).toBe(false);
+    tick(false);
+    expect(w.localStorage.getItem(LITE_KEY)).toBe(previous);
+    expect($('lite-status').textContent).toMatch(/unchanged/);
+    w.close();
   });
 
   it('one Mailbox Lite serves both sections: remembered in private links, it fills in here, and turning it off forgets it in both', () => {
@@ -223,8 +246,8 @@ describe('Remember this mailbox on this computer', () => {
     for (const id of ['mb-remember', 'lite-remember']) expect(html).toMatch(new RegExp('<input type="checkbox" id="' + id + '">'));
     expect(html).toContain('this browser keeps that mailbox\'s address and token until you turn it off');
     expect(js).toContain("const MB_REMEMBER_KEY = 'alloflow-packets-mailbox/1';");
-    expect(js).toMatch(/await connectMailboxWith\(url, token\);\s*rememberMailbox\(url, token\);/);
-    expect(js).toMatch(/if \(!\$\('mb-remember'\)\.checked\) \{\s*try \{\s*localStorage\.removeItem\(MB_REMEMBER_KEY\);/);
+    expect(js).toMatch(/await connectMailboxWith\(url, token\);[\s\S]{0,110}checked && !rememberMailbox\(url, token\)/);
+    expect(js).toMatch(/if \(!\$\('mb-remember'\)\.checked\)[\s\S]{0,450}saved\?\.url === url\) localStorage\.removeItem\(key\);/);
     expect(js).toContain("for (const key of [MB_REMEMBER_KEY, LITE_REMEMBER_KEY])");
     expect(js).not.toMatch(/localStorage\.setItem\((?!MB_REMEMBER_KEY)/);
   });
@@ -247,7 +270,11 @@ describe('Updating a mailbox: Make my script keeps the token already filled in',
     expect(js).toMatch(/const kept = \/\^\[A-Za-z0-9_-\]\{24,96\}\$\/\.test\(current\) && !current\.startsWith\('lite1_'\);\s*const tok = kept \? current : randomMailboxToken\(\);/);
     const html = readFileSync('packets-class.html', 'utf8');
     expect(html.match(/Deploy &rarr; Manage deployments<\/strong>, the pencil \(Edit\), <strong>Version: New version<\/strong>/g)).toHaveLength(2);
-    expect(html).toContain('<li><strong>Allow it.</strong>');
+    expect(html).toContain('<li><strong>Review access.</strong>');
+    expect(html.indexOf('id="mb-copy-manifest"')).toBeLessThan(html.indexOf('<li><strong>Deploy it.</strong>'));
+    expect(html).toContain('mailbox_folder_id');
+    expect(html).toContain('testMailboxDrive');
+    expect(html).not.toMatch(/Advanced[^<]{0,50}Go to/i);
   });
 });
 

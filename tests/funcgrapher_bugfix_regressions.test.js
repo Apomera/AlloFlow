@@ -44,6 +44,12 @@ const buttons = () => [...document.querySelectorAll('button')];
 const bodyText = () => document.body.textContent.replace(/\s+/g, ' ');
 const ariaText = () => [...document.querySelectorAll('[aria-label]')].map((n) => n.getAttribute('aria-label')).join(' | ');
 
+it('displays saved coefficients outside the initial slider bounds on both graphs', async () => {
+  await mount({ type: 'linear', a: 2, b: 7, compare: true, compareA: -6.5, fgStage: 'explore' });
+  expect(document.querySelector('input[aria-label="Parameter b"]').valueAsNumber).toBe(7);
+  expect(document.querySelector('input[aria-label="Compare parameter a₂"]').valueAsNumber).toBe(-6.5);
+});
+
 describe('B4: the trig c is a phase shift', () => {
   it('labels sin(x + 2) as a shift left by 2, not up', async () => {
     await mount({ type: 'trig', a: 1, b: 1, c: 2 });

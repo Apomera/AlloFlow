@@ -353,6 +353,16 @@ describe('Lesson Map workspace actions', () => {
     expect(env.setLessonMapSurface).toHaveBeenCalledWith('viewer');
   });
 
+  it('waits for a real reader open before leaving the map, even with nonempty input', () => {
+    const { actions, env } = setup({ inputText: 'Read this.' });
+    actions.onReadOriginal();
+    expect(env.setLessonMapSurface).not.toHaveBeenCalled();
+    const [source, { onOpened }] = env.handleReadOriginal.mock.calls[0];
+    expect(source).toBeNull();
+    onOpened();
+    expect(env.setLessonMapSurface).toHaveBeenCalledWith('viewer');
+  });
+
   it('respects empty reading input and workspace preferences', () => {
     const { actions, env, storage } = setup();
     actions.onReadOriginal();

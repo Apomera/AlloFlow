@@ -10,6 +10,7 @@
 
   var DELTA_SCRIPT = 'packets_story_trail_words_delta.js';
   var SHARD_DIR = 'word_audio_shards/';
+  var SHARD_INDEX = 'word_audio_shards/index.json';
   var SAFE_SHARD_FILE_RE = /^[a-z0-9][a-z0-9._-]*\.json$/i;
   var SAFE_AUDIO_URI_RE = /^data:audio\/(?:wav|x-wav|wave|mpeg|mp3|ogg|webm)(?:;[a-z0-9.=+-]+)?;base64,[A-Za-z0-9+/=]+$/i;
   var PROTO_BLOCK = Object.create(null);
@@ -92,7 +93,7 @@
   function ensureShardIndex(win) {
     if (win.__stShardIndex) return Promise.resolve(win.__stShardIndex);
     if (win.__stShardIndexPromise) return win.__stShardIndexPromise;
-    var p = fetchJsonWithFallback(win, SHARD_DIR + 'index.json').then(function (data) {
+    var p = fetchJsonWithFallback(win, SHARD_INDEX).then(function (data) {
       win.__stShardIndexPromise = null;
       if (data && data.words && data.shards) {
         win.__stShardIndex = data;

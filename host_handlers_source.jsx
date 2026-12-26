@@ -5224,11 +5224,11 @@ const handleExport = async (mode = 'html', options = {}) => {
         auditOutputAccessibility: __d.auditOutputAccessibility, runAxeAudit: __d.runAxeAudit,
         alloBotRef: __d.alloBotRef, warnLog: __d.warnLog,
         safeDownloadBlob: __d.safeDownloadBlob,
-        rosterKey: __d.rosterKey, recentQrShares: __d.recentQrShares,
+        get rosterKey() { return __d.quickRosterRef ? __d.quickRosterRef.current : __d.rosterKey; },
         stickers: __d.stickers, stickersMapRef: __d.stickersMapRef,
         generatedContent: __d.generatedContent,
         alloStableAssignmentId: __d.alloStableAssignmentId,
-        _alloResolveHostedShareMailbox: __d._alloResolveHostedShareMailbox,
+        _alloResolveExportMailboxTarget: __d._alloResolveExportMailboxTarget,
         ...(lessonExport ? {
           sourceTopic: lessonExport.topic,
           history: [lessonExport.resource],
@@ -6520,12 +6520,15 @@ const handleQuizChange = (qIndex, field, value, optIndex = null, isEn = false) =
              updatedQuestion.options_en = newOptsEn;
         } else {
              const oldOptionValue = updatedQuestion.options[optIndex];
-             const isCorrectAnswer = oldOptionValue === updatedQuestion.correctAnswer;
+             // An empty choice and an unset key are both '' in a new assessment.
+             const isCorrectAnswer = oldOptionValue === updatedQuestion.correctAnswer && String(oldOptionValue ?? '').trim() !== '';
              const newOpts = [...updatedQuestion.options];
              newOpts[optIndex] = value;
              updatedQuestion.options = newOpts;
-             if (isCorrectAnswer) {
-                 updatedQuestion.correctAnswer = value;
+             const cleared = !String(value ?? '').trim();
+             if (isCorrectAnswer) updatedQuestion.correctAnswer = cleared ? '' : value;
+             if (cleared && Number.isInteger(updatedQuestion.correctIndex) && (isCorrectAnswer || updatedQuestion.correctIndex === optIndex)) {
+                 updatedQuestion.correctIndex = null;
              }
         }
     } else if (field === 'correctAnswer') {
@@ -6656,7 +6659,11 @@ const handleQuizQuestionAction = async (qIndex, action, payload = null, guard = 
     } else if (action === 'patch' && newQuestions[index]) {
         const previousQuestion = newQuestions[index];
         const patch = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
-        const updatedQuestion = { ...previousQuestion, ...patch, factCheck: null, keyCheck: null };
+        // A follow-up task does not change the question or verified answer.
+        // Keep any dispute in force while the teacher writes practice guidance.
+        const fields = Object.keys(patch);
+        const practiceOnly = fields.length > 0 && fields.every(field => field === 'transferPrompt' || field === 'transferCriteria');
+        const updatedQuestion = { ...previousQuestion, ...patch, ...(practiceOnly ? {} : { factCheck: null, keyCheck: null }) };
         const feedbackContentChanged = ['question', 'options', 'correctAnswer', 'correctAnswers', 'correctIndex', 'type', 'itemType'].some(field =>
             Object.prototype.hasOwnProperty.call(patch, field) && JSON.stringify(previousQuestion[field]) !== JSON.stringify(updatedQuestion[field]));
         // A teacher can supply reviewed replacement feedback in this same edit.
@@ -9723,97 +9730,130 @@ const openHomeworkShelf = () => {
       if (first) __d.setPendingQrAssignmentResource(first);
       __d.addToast(__d.t('takehome.loaded', { title: shelf.title || 'saved pack' }) || ('Homework loaded: ' + (shelf.title || 'saved pack')), 'success');
   };
-const connectMailbox = async () => {
-      const execUrl = __d._alloCleanMailboxUrl(__d.mbUrlInput || __d.mbConfig?.url || '');
+const connectMailbox = async (candidate) => {
+      const restoring = !!(candidate && typeof candidate.url === 'string');
+      const execUrl = __d._alloCleanMailboxUrl(restoring ? candidate.url : (__d.mbUrlInput || __d.mbConfig?.url || ''));
       if (!execUrl) {
-          __d.setMbStatus((__d.t?.('mailbox.invalid_web_app') || 'That does not look like an Apps Script web app URL (it should end in /exec on script.google.com).'));
+          __d.setMbStatus(__d.t?.('mailbox.invalid_web_app') || 'Enter the Apps Script web app address ending in /exec.');
           return;
       }
       __d.setMbBusy(true);
-      __d.setMbStatus((__d.t?.('mailbox.testing_connection') || 'Testing mailbox…'));
-      let connectedConfig = null;
+      __d.setMbStatus(__d.t?.('mailbox.testing_connection') || 'Testing mailbox…');
       try {
           const t0 = Date.now();
-          const mbHello = await __d._alloMailboxCall(execUrl, { a: 'hello' });
-          const isLiteDeployment = mbHello?.lite === true;
-          const pasted = String(__d.mbAdminInput || '').trim()
-              || ((__d.mbConfig && __d._alloCleanMailboxUrl(__d.mbConfig.url || '') === execUrl && String(__d.mbConfig.admin || '').trim()) || '');
-          let stored = '';
-          let storedUrl = '';
-          try { stored = localStorage.getItem(__d.ALLO_MB_ADMIN_KEY) || ''; } catch (_) {}
-          try { storedUrl = __d._alloCleanMailboxUrl(localStorage.getItem(__d.ALLO_MB_URL_KEY) || ''); } catch (_) {}
-          let admin = '';
-          let freshlyClaimed = false;
-          if (pasted) {
-              const pastedIsLite = pasted.startsWith('lite1_');
-              if (isLiteDeployment && !pastedIsLite) {
-                  __d.setMbStatus((__d.t?.('mailbox.lite_token_mismatch') || 'That URL is a Mailbox Lite deployment, which requires a private lite1_ admin token. Copy the Mailbox Lite script or paste your lite1_ token above.'));
-                  __d.setMbBusy(false);
-                  return;
-              }
-              if (!isLiteDeployment && pastedIsLite) {
-                  __d.setMbStatus((__d.t?.('mailbox.full_token_mismatch') || 'That lite1_ token belongs to Mailbox Lite, but this URL is a Full Class Mailbox. Switch to Full mailbox or paste your Mailbox Lite /exec URL.'));
-                  __d.setMbBusy(false);
-                  return;
-              }
-              const check = await __d._alloMailboxCall(execUrl, { a: 'auth', admin: pasted });
-              if (!check.admin) {
-                  __d.setMbStatus(isLiteDeployment
-                      ? (__d.t?.('mailbox.lite_invalid_token') || 'That lite1_ admin token was not accepted by this Mailbox Lite deployment. Paste the token from your Lite Code.gs, or delete "admin" in Project Settings → Script properties and redeploy with a fresh Lite script.')
-                      : (__d.t?.('mailbox.invalid_token') || 'That admin token was not accepted by this mailbox. Double-check it, or reset it in the Apps Script editor (Project Settings → Script properties → delete "admin").'));
-                  __d.setMbBusy(false);
-                  return;
-              }
-              admin = pasted;
-          } else if (stored && storedUrl && storedUrl === execUrl && stored.startsWith('lite1_') === isLiteDeployment) {
-              const check = await __d._alloMailboxCall(execUrl, { a: 'auth', admin: stored });
-              if (check.admin) admin = stored;
+          const hello = await __d._alloMailboxCall(execUrl, { a: 'hello' });
+          const lite = hello?.lite === true;
+          const v = Number(hello?.v) || 0;
+          if (!Number.isSafeInteger(v) || v < 8) {
+              __d.setMbStatus('The address did not report a supported Class Mailbox version. Update the script and redeploy.');
+              return;
           }
-          if (!admin) {
-              if (isLiteDeployment) {
-                  __d.setMbStatus((__d.t?.('mailbox.lite_token_required') || 'Mailbox Lite cannot be claimed over the web. Paste your private lite1_ admin token above (or copy the Lite script again, redeploy it, and delete any old "admin" entry in Project Settings → Script properties).'));
-                  __d.setMbBusy(false);
-                  return;
-              }
+          const remember = __d.mbRemember === true;
+          let admin = String(restoring ? candidate.admin || '' : __d.mbAdminInput || '').trim();
+          // A file must authenticate on its own. Never combine an imported URL
+          // with another mailbox's private token.
+          if (!restoring && !admin && __d.mbConfig?.url === execUrl) admin = __d.mbConfig.admin || '';
+          if (!restoring && !admin && remember) {
               try {
-                  const claimed = await __d._alloMailboxCall(execUrl, { a: 'claim' });
-                  admin = String(claimed.admin || '');
-                  freshlyClaimed = true;
-              } catch (claimErr) {
-                  if (String(claimErr?.code || '').includes('claimed')) {
-                      __d.setMbStatus((__d.t?.('mailbox.already_claimed') || 'This mailbox is already claimed. Paste its admin token above (shown when it was first connected), or reset it in the Apps Script editor: Project Settings → Script properties → delete "admin".'));
-                      __d.setMbBusy(false);
-                      return;
-                  }
-                  throw claimErr;
-              }
+                  const savedUrl = __d._alloCleanMailboxUrl(localStorage.getItem(__d.ALLO_MB_URL_KEY) || '');
+                  if (savedUrl === execUrl) admin = localStorage.getItem(__d.ALLO_MB_ADMIN_KEY) || '';
+              } catch (_) {}
           }
-          try {
-              __d.alloPersistMailboxConfig({ url: execUrl, admin, v: Number(mbHello && mbHello.v) || 0 });
-              localStorage.setItem(__d.ALLO_MB_URL_KEY, execUrl);
-              if (admin) localStorage.setItem(__d.ALLO_MB_ADMIN_KEY, admin);
-              localStorage.setItem(__d.ALLO_MB_VERSION_KEY, String(Number(mbHello && mbHello.v) || 0));
-          } catch (_) {}
+          if (admin && lite !== admin.startsWith('lite1_')) {
+              __d.setMbStatus(lite
+                  ? (__d.t?.('mailbox.lite_token_mismatch') || 'That URL is a Mailbox Lite deployment. Use its private lite1_ admin token.')
+                  : (__d.t?.('mailbox.full_token_mismatch') || 'That lite1_ token belongs to Mailbox Lite. This URL is a Full Class Mailbox.'));
+              return;
+          }
+          if (lite && __d.mbPendingHostRequestRef?.current) {
+              __d.setMbStatus('This assignment needs a Full Class Mailbox with Drive storage. Your pending assignment is still here.');
+              return;
+          }
+          if (!admin && (restoring || lite || v >= 28)) {
+              __d.setMbStatus(lite
+                  ? 'Mailbox Lite cannot be claimed over the web. Use the current lite1_ token from Script properties or the original Lite Code.gs if this is a new project.'
+                  : 'Enter your private teacher token. For a new unconfigured project, run setupMailboxOwner in the Apps Script editor, then copy admin from Script properties.');
+              return;
+          }
+          if (lite && hello.liteCrypto !== 1) {
+              __d.setMbStatus('Update this Mailbox Lite deployment before connecting. Encrypted live sessions require the current Lite script.');
+              return;
+          }
+          if (lite && (!window.crypto?.subtle || typeof window.crypto.getRandomValues !== 'function')) {
+              __d.setMbStatus('Mailbox Lite needs Web Crypto. Open the secure HTTPS app in a supported browser.');
+              return;
+          }
+          if (admin) {
+              const check = await __d._alloMailboxCall(execUrl, { a: 'auth', admin });
+              if (check.admin !== true) {
+                  __d.setMbStatus(lite
+                      ? 'That token was rejected. Copy the current admin from Script properties. Use Lite Code.gs only if you have never rotated it.'
+                      : 'That token was rejected. Check admin in Script properties. Run setupMailboxOwner if the project has no token.');
+                  return;
+              }
+          } else {
+              // Only pre-owner-setup deployments support this legacy action.
+              const claimed = await __d._alloMailboxCall(execUrl, { a: 'claim' });
+              admin = String(claimed.admin || '');
+              if (!admin) return null;
+          }
+          let driveVerified = false, forms = false;
+          if (!lite && hello.driveCheck === 1) {
+              __d.setMbStatus('Teacher token accepted. Testing a temporary file in the private Drive folder…');
+              const result = await __d._alloMailboxCall(execUrl, { a: 'checkdrive', admin });
+              driveVerified = result?.drive === true;
+              forms = result?.forms === true;
+              if (!driveVerified) {
+                  __d.setMbStatus('Teacher token accepted. Drive access could not be verified. Run testMailboxDrive from Apps Script.');
+                  return;
+              }
+          } else if (!lite && (v >= 36 || __d.mbPendingHostRequestRef?.current)) {
+              __d.setMbStatus('Update the Full script and manifest in the same project to test Drive before hosting work.');
+              return;
+          }
+          const config = { url: execUrl, admin, v };
+          let saved = false;
+          if (remember) {
+              try { saved = await __d.alloPersistMailboxConfig(config); } catch (_) {}
+          }
+          const verifiedConfig = { ...config, latencyMs: Date.now() - t0, driveVerified, forms, remembered: remember, saved: !!saved };
           __d.setMbAdminInput('');
-          const verifiedConfig = { url: execUrl, admin, v: Number(mbHello && mbHello.v) || 0, latencyMs: Date.now() - t0 };
+          __d.setMbShowAdmin?.(false);
+          __d.setMbUrlInput?.(execUrl);
           __d.setMbConfig(verifiedConfig);
-          __d.setMbStatus(mbHello?.lite ? (__d.t?.('mailbox.lite_connected') || 'Mailbox Lite connected for live sessions.') : __d.t?.(freshlyClaimed ? 'mailbox.claimed_success' : 'mailbox.connected_success', { ms: Date.now() - t0 }) || 'Connected — round-trip ' + (Date.now() - t0) + 'ms.' + (freshlyClaimed ? ' SAVE YOUR ADMIN TOKEN (shown below): you will paste it to reconnect from a new device or a fresh Canvas.' : ' Ready for live sessions and hosted homework QR.'));
-          // Server-side resume: ask the mailbox for any still-open sessions
-          // this admin owns. Works in Canvas where local storage does not.
-          if (admin && !__d.mbLive) {
+          const status = lite ? 'Mailbox Lite connected. Teacher token and encrypted live sessions verified.'
+              : driveVerified ? 'Full mailbox connected. Teacher token and Drive storage verified.' + (forms ? ' Forms authorized.' : ' Optional Forms access is off.')
+              : 'Teacher token accepted. Update the Full script to verify Drive storage.';
+          __d.setMbStatus(status + (!remember ? ' This connection lasts for this tab only.' : !saved
+              ? ' Device storage could not be confirmed. Save a private connection file before leaving.' : ' Saved on this device.'));
+          if (!__d.mbLive) {
+              __d.setMbResumable([]);
               try {
                   const mine = await __d._alloMailboxCall(execUrl, { a: 'mysessions', admin });
                   const open = Array.isArray(mine.sessions) ? mine.sessions.filter(s => s && s.c && s.k) : [];
                   if (open.length) __d.setMbResumable(open);
               } catch (resumeErr) { __d.warnLog('mysessions query failed', resumeErr?.message); }
           }
-          connectedConfig = verifiedConfig;
+          return verifiedConfig;
       } catch (e) {
-          __d.warnLog('Mailbox connect failed', e);
-          __d.setMbStatus(__d.t?.('mailbox.reach_failed', { error: e?.message || e }) || 'Could not reach the mailbox (' + (e?.message || e) + '). Check the /exec URL and that the deployment access is set to "Anyone".');
+          __d.warnLog('Mailbox connect failed', e?.code || 'connection-failed');
+          const code = String(e?.code || '').replace(/^allo\/mailbox-/, '');
+          const driveHelp = {
+              'drive-migration': 'Add mailbox_folder_id in Script properties using the existing private folder ID. If this is an empty mailbox, run startNewMailboxFolder.',
+              'drive-folder': 'Check that the saved folder is private, owned by the deploying teacher and available to this script.',
+              'drive-disabled': 'Ask school IT to check Drive API access for the Apps Script project.',
+              'drive-cleanup': 'A temporary alloflow-check file may remain. Check the folder permissions before trying again.',
+              'drive-full': 'Free up Drive storage before accepting work.',
+              'drive-busy': 'Drive is busy. Try the test again shortly.'
+          };
+          __d.setMbStatus(code.startsWith('drive-')
+              ? 'Teacher token accepted. Drive check failed. ' + (driveHelp[code] || 'Check the Full manifest and Drive permissions, then run testMailboxDrive in the editor.')
+              : code.includes('claimed') ? 'Use the current admin token in Script properties.'
+              : 'Connection check failed. Verify the /exec address, network and school-approved web app access. Try again.');
+          return null;
+      } finally {
+          __d.setMbBusy(false);
       }
-      __d.setMbBusy(false);
-      return connectedConfig?.admin ? connectedConfig : null;
   };
 const rotateMailboxAdmin = async () => {
       if (!__d.mbConfig?.url || !__d.mbConfig?.admin) return;
@@ -9822,10 +9862,16 @@ const rotateMailboxAdmin = async () => {
           const rotated = await __d._alloMailboxCall(__d.mbConfig.url, { a: 'rotateadmin', admin: __d.mbConfig.admin });
           const admin = String(rotated.admin || '');
           if (!admin) throw new Error((__d.t?.('mailbox.rotation_empty') || 'rotation returned no token'));
-          try { localStorage.setItem(__d.ALLO_MB_ADMIN_KEY, admin); } catch (_) {}
-          __d.setMbConfig(prev => prev ? { ...prev, admin } : prev);
+          const current = __d.mbConfig;
+          const remember = current.remembered === true;
+          let saved = false;
+          if (remember) {
+              try { saved = await __d.alloPersistMailboxConfig({ url: current.url, admin, v: current.v }, current); } catch (_) {}
+          }
+          __d.setMbConfig(prev => prev && prev.url === current.url ? { ...prev, admin, saved: !!saved } : prev);
           __d.setMbShowAdmin(true);
-          __d.setMbStatus((__d.t?.('mailbox.rotation_done') || 'Admin token rotated. Save the new token; the old one no longer works.'));
+          __d.setMbStatus('Teacher token rotated. Replace your private backup. The old token no longer works.' +
+              (remember && !saved ? ' Device storage could not be confirmed. Save the new connection file now.' : ''));
       } catch (e) {
           const active = String(e?.code || '').includes('sessions-active');
           __d.setMbStatus(active
@@ -9840,7 +9886,8 @@ const closeAllMailboxSessions = async () => {
       // silently return false from confirm(), leaving a dead button.
       const confirmed = await new Promise(resolve => __d.setConfirmDialog({
           title: (__d.t?.('mailbox.close_title') || 'Close all mailbox sessions?'),
-          message: (__d.t?.('mailbox.close_prompt') || 'Close every live session remembered by this mailbox? Students will be disconnected.'),
+          message: (__d.t?.('mailbox.close_prompt') || 'Close every live session remembered by this mailbox? Students will be disconnected.')
+              + ' ' + (__d.t?.('mailbox.close_all_packets') || 'Save outstanding Packets returns first. Closing all sessions also ends temporary Packets rooms.'),
           confirmText: (__d.t?.('mailbox.close_confirm') || 'Close all sessions'),
           tone: 'danger',
           onConfirm: () => resolve(true),
@@ -9920,7 +9967,7 @@ const startMailboxLiveSession = async () => {
           __d.setMbMode('sync');
           __d.setMbRoster({});
           const liveRecord = { code, secret, joinUrl, aiPolicy: __d.studentAiPolicyForShare, savedAt: new Date().toISOString() };
-          try { localStorage.setItem(__d.ALLO_MB_LIVE_KEY, JSON.stringify(liveRecord)); } catch (_) {}
+          if (__d.mbConfig.remembered !== false) try { localStorage.setItem(__d.ALLO_MB_LIVE_KEY, JSON.stringify(liveRecord)); } catch (_) {}
           __d.setMbLive(liveRecord);
           __d.setMbStatus('');
       } catch (e) {
@@ -9966,7 +10013,7 @@ const resumeMailboxLiveSession = async (session) => {
           __d.warnLog('Mailbox resume: session doc reattach failed (legacy pack flow still runs):', reattachErr?.message);
       }
       const liveRecord = { code, secret, joinUrl, aiPolicy: __d.studentAiPolicyForShare, savedAt: new Date().toISOString() };
-      try { localStorage.setItem(__d.ALLO_MB_LIVE_KEY, JSON.stringify(liveRecord)); } catch (_) {}
+      if (__d.mbConfig.remembered !== false) try { localStorage.setItem(__d.ALLO_MB_LIVE_KEY, JSON.stringify(liveRecord)); } catch (_) {}
       __d.setMbLive(liveRecord);
       __d.setMbStatus(__d.t?.('mailbox.resumed_code', { code }) || 'Resumed session ' + code + '. Students are still connected.');
   };
@@ -11552,22 +11599,24 @@ const exportCanvasRecoverySnapshot = async (candidate) => {
           __d.addToast && __d.addToast('Could not export this recovery copy. Try again.', 'error');
       }
   };
-const executeExportFromPreview = async () => {
+const executeExportFromPreview = async (options = {}) => {
     if (__d.exportPreviewSource === 'history' && !__d.selectBuilderResources(__d.history, __d.builderResourceIds).ready) return __d.reportBuilderResourceProblem();
     __d._removeBuilderCropUi(); // the module serializes the live iframe — crop chrome must not ride along
     const _m = window.AlloModules && window.AlloModules.ExportHandlers;
     if (_m && typeof _m.executeExportFromPreview === 'function') {
       return _m.executeExportFromPreview({
+        builderViewFilter: options?.builderViewFilter,
+        builderSnapshot: options?.builderSnapshot,
         _docPipeline: __d._docPipeline, addToast: __d.addToast, t: __d.t,
         exportPreviewMode: __d.exportPreviewMode, exportPreviewRef: __d.exportPreviewRef,
         generateFullPackHTML: __d.generateFullPackHTML, getExportableHistory: __d.getBuilderExportableHistory, getSkippedResources: __d.getBuilderSkippedResources,
         sourceTopic: __d.sourceTopic, studentResponses: __d.studentResponses, exportConfig: __d.exportConfig, history: __d.getBuilderHistory(),
         callTTS: __d.callTTS, selectedVoice: __d.selectedVoice,
-        rosterKey: __d.rosterKey, recentQrShares: __d.recentQrShares,
+        get rosterKey() { return __d.quickRosterRef ? __d.quickRosterRef.current : __d.rosterKey; },
         stickers: __d.stickers, stickersMapRef: __d.stickersMapRef,
         generatedContent: __d.generatedContent,
         alloStableAssignmentId: __d.alloStableAssignmentId,
-        _alloResolveHostedShareMailbox: __d._alloResolveHostedShareMailbox,
+        _alloResolveExportMailboxTarget: __d._alloResolveExportMailboxTarget,
         setShowExportPreview: __d.setShowExportPreviewWrapped, handleExportSlides: (options = {}) => __d.handleExportSlides({ ...options, history: __d.getBuilderHistory() })
       });
     }
@@ -11790,11 +11839,12 @@ const handleQuizBulkOptionChange = (updates) => {
         if (!q || !Array.isArray(q.options)) return;
         const updatedQuestion = { ...q };
         const oldVal = updatedQuestion.options[u.optIdx];
-        const wasCorrect = oldVal === updatedQuestion.correctAnswer;
+        const wasCorrect = oldVal === updatedQuestion.correctAnswer && String(oldVal ?? '').trim() !== '';
         const newOpts = [...updatedQuestion.options];
         newOpts[u.optIdx] = u.newText;
         updatedQuestion.options = newOpts;
         if (wasCorrect) updatedQuestion.correctAnswer = u.newText;
+        if (oldVal !== u.newText) updatedQuestion.optionFeedback = [];
         updatedQuestion.factCheck = null;
         updatedQuestion.keyCheck = null;
         newQuestions[u.qIdx] = updatedQuestion;
@@ -14631,14 +14681,15 @@ const refineSourceSuggestion = async (instruction, text) => {
       __d.setGenerationStep('');
     }
   };
-const connectMailboxForSetup = () => {
+const connectMailboxForSetup = (candidate) => {
       if (__d.mbSetupConnectPromiseRef.current) return __d.mbSetupConnectPromiseRef.current;
       const request = __d.mbPendingHostRequestRef.current;
       const generation = __d.mbHostRequestGenerationRef.current;
       const attempt = (async () => {
           try {
-              const connected = await __d.connectMailbox();
-              if (connected?.url && connected?.admin && request
+              const connected = candidate?.url && typeof candidate.admin === 'string'
+                  ? await __d.connectMailbox(candidate) : await __d.connectMailbox();
+              if (connected?.url && connected?.admin && request && !connected.admin.startsWith('lite1_') && connected.driveVerified === true
                   && generation === __d.mbHostRequestGenerationRef.current
                   && __d.mbPendingHostRequestRef.current === request && __d.hostPackOnMailboxRef.current) {
                   await __d.hostPackOnMailboxRef.current(request.resourceIds, {
@@ -15214,9 +15265,15 @@ const handleCopyBlueprintActionDiagnostics = async diagnosticId => {
   };
 const handleGenerate = (...args) => {
     const sourceScope = __d.generationSourceChoiceContextRef.current;
+    // Opening an empty editor does not run a generator. Name the tool being loaded.
+    let loadingLabel = 'the generator';
+    if (args[4]?.seed?.kind === 'blank') {
+      loadingLabel = args[0] === 'quiz' ? _alloW2T('quiz.ui.assessment', 'Assessment')
+        : __d.getDefaultTitle?.(args[0]) || _alloW2T('common.resource', 'Resource');
+    }
     return __d._alloAwaitModules([['GenDispatcherModule', 'GenDispatcher']].concat(
       ['TextPipelineHelpers', 'TextUtilityHelpers', 'PhaseKHelpers', 'PromptsLibrary', 'GenerationHelpers', 'CmapHandlers', 'MiscHandlers', 'PureHelpers'].map(k => [k + 'Module', k, true])
-    ), 'the generator').then(() => {
+    ), loadingLabel).then(() => {
       const interactive = !args[2] && (args[5] !== false || (args[0] === 'memory-aid' && args[4]?.memoryAidPreviewOnly));
       const now = __d.generationSourceChoiceContextRef.current;
       const ids = list => (Array.isArray(list) ? list : []).map(item => item && item.id).join('\n');
@@ -15311,7 +15368,8 @@ const handleMoveGlossaryItem = (index, delta) => {
     if (!entry || !Number.isInteger(delta) || index + delta < 0 || index + delta >= origin.data.length) return false;
     const id = entry.entryId || entry.glossaryEntryId || entry.id;
     const move = resource => {
-      const at = resource && resource.id === origin.id && Array.isArray(resource.data)
+      const at = resource?.type === 'glossary' && resource.id === origin.id
+        && (resource._artifactInstanceId || '') === (origin._artifactInstanceId || '') && Array.isArray(resource.data)
         ? resource.data.findIndex(item => item === entry || (id != null && item && (item.entryId || item.glossaryEntryId || item.id) === id)) : -1;
       if (at < 0 || at + delta < 0 || at + delta >= resource.data.length) return resource;
       const data = resource.data.slice();
@@ -15319,7 +15377,7 @@ const handleMoveGlossaryItem = (index, delta) => {
       return { ...resource, data };
     };
     __d.setGeneratedContent(move);
-    __d.setHistory(prev => prev.map(move));
+    _writeHistoryCopy(origin, move);
     return true;
   };
 const handleMoveAllToUnit = (itemInstanceIds, targetUnitId) => {
@@ -15374,7 +15432,28 @@ const openReadingArtifact = (item, compare = false) => {
 const handleReadOriginal = (selected = null, options = null) => {
     if (__d.supportDraftSessionRef.current?.blocked()) return __d.requestReadingSupportTransition(() => handleReadOriginal(selected, options));
     const api = window.AlloModules?.InstructionalContext;
+    if (!api && __d.pendingOriginalReadRef && typeof __d._alloAwaitModules === 'function') {
+      const pending = __d.pendingOriginalReadRef;
+      if (pending.current?.selected === selected && pending.current?.language === options?.language) return pending.current.promise;
+      const request = { selected, language: options?.language };
+      pending.current = request;
+      request.promise = __d._alloAwaitModules([['InstructionalContext', 'InstructionalContext']], _alloW2T('host_handlers.ui.reading_tools', 'reading tools')).then(() => {
+        if (pending.current !== request) return false;
+        pending.current = null;
+        if (!window.AlloModules?.InstructionalContext) return false;
+        return handleReadOriginal(selected, options);
+      }, () => {
+        if (pending.current === request) pending.current = null;
+        return false;
+      });
+      return request.promise;
+    }
     if (!api?.createSourceSnapshot || !api?.createSupportedReading || !api?.resolveReadingSource) { __d.addToast((tr => tr('host.toast.reading_tools_are_still_loading_try_again_in', 'Reading tools are still loading. Try again in a moment.'))(typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : (_, f) => f), 'info'); return; }
+    const showReading = item => {
+      openReadingArtifact(item);
+      options?.onOpened?.();
+      return true;
+    };
     let sourceItem = selected, resolved = null;
     if (!sourceItem) {
       resolved = api.resolveReadingSource({ items: __d.history, sourceArtifactId: __d._alloReadingSourceChoice(), inputText: __d.inputText, unitId: __d.activeUnitId, language: __d.leveledTextLanguage });
@@ -15403,17 +15482,17 @@ const handleReadOriginal = (selected = null, options = null) => {
     const versionText = versionLanguage ? sourceItem.data?.sourceTranslations?.[versionLanguage] : null;
     if (typeof versionText === 'string' && versionText.trim()) {
       const known = __d.history.find(item => item?.type === 'simplified' && item.translationSourceId === sourceItem.id && item.config?.language === versionLanguage && item.data === versionText && api.getSourceSnapshot(item)?.text === snapshot.text);
-      if (known) return openReadingArtifact(known);
+      if (known) return showReading(known);
       const base = api.createSupportedReading(snapshot, { id: 'version-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), title: (sourceItem.title || __d.sourceTopic || 'Source text') + ' — ' + versionLanguage + ' with supports', config: { grade: sourceItem.config?.grade || __d.gradeLevel }, sourceInstructionalText: sourceProfile, sourceFamilyId: familyId, unitId });
       const versionProfile = { ...base.instructionalText, form: 'adapted', role: 'supplemental', designationSource: 'workflow-default', complexity: { ...base.instructionalText.complexity, language: versionLanguage, measuredGrade: null, method: '', status: 'stale' } };
       const link = { translationOf: sourceItem.id, translationSourceId: sourceItem.id, translationSourceLanguage: snapshot.language };
       const version = { ...base, ...link, data: versionText, instructionalText: versionProfile, config: { ...base.config, ...link, language: versionLanguage, instructionalText: versionProfile }, timestamp: new Date() };
       __d.setHistory(previous => [...previous, version]);
-      return openReadingArtifact(version);
+      return showReading(version);
     }
     const item = existing || api.createSupportedReading(snapshot, { id: 'original-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), title: (sourceItem?.title || __d.sourceTopic || 'Source text') + ' — Original with supports', config: { grade: sourceItem?.config?.grade || __d.gradeLevel, language: snapshot.language }, sourceInstructionalText: sourceProfile, sourceFamilyId: familyId, unitId });
     if (!existing) { item.timestamp = new Date(); __d.setHistory(previous => [...previous, item]); }
-    openReadingArtifact(item);
+    return showReading(item);
   };
 const handleUpdateReadingSupports = (item, action) => {
     const contract = window.AlloModules?.InstructionalContext;

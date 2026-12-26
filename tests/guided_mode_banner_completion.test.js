@@ -1182,6 +1182,16 @@ describe('Readiness confirmations belong to the reviewed lesson', () => {
   const check = (b, label = 'Accessibility and reading order') => Array.from(b.host.querySelectorAll('label')).find(item => item.textContent.includes(label))?.querySelector('input[type="checkbox"]');
   const confirm = b => act(() => check(b).click());
 
+  it.each([
+    [' TEACHER-RELEASE ', 'hidden'], ['Teacher-Graded', 'hidden'], ['teacher_only', 'hidden'],
+    ['after-submit', 'shared'], ['after-submission', 'shared'], ['immediate', 'shared'],
+  ])('reports the live answer-key status for %s', (feedbackTiming, expected) => {
+    localStorage.setItem('allo_guided_delivery_preferences', JSON.stringify({ setting: 'live' }));
+    const quiz = { ...reading, type: 'quiz', data: { deliverySettings: { feedbackTiming } } };
+    const b = mountBanner(props({ history: [quiz] }));
+    expect(b.host.querySelector('[data-readiness-item="answer-keys"]').getAttribute('data-readiness-state')).toBe(expected);
+  });
+
   it.each(['print', 'lms'])('uses the scoped student document for %s and requires review of those pages', route => {
     localStorage.setItem('allo_guided_delivery_preferences', JSON.stringify({ setting: route }));
     const openGuidedDocumentReview = vi.fn(), createGuidedHomeworkShare = vi.fn(), previewGuidedStudentAssignment = vi.fn();

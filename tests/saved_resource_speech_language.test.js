@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
@@ -43,6 +43,89 @@ function deps(extra = {}) {
 async function speak(d, text = 'Saved English sentence.', contentId = 'simplified-main') {
   await PhaseK.handleSpeak(text, contentId, 0, d, true);
 }
+
+describe('Glossary flashcard speech and failure recovery', () => {
+  const clip = 'data:audio/webm;base64,QUJD';
+  let oldLookup, savedSettings;
+  beforeEach(() => {
+    oldLookup = window.getWordShardAudio;
+    savedSettings = localStorage.getItem('alloflow_ai_config');
+    localStorage.removeItem('alloflow_ai_config');
+    window.getWordShardAudio = vi.fn(async () => clip);
+  });
+  afterEach(() => {
+    window.getWordShardAudio = oldLookup;
+    if (savedSettings === null) localStorage.removeItem('alloflow_ai_config');
+    else localStorage.setItem('alloflow_ai_config', savedSettings);
+  });
+  const make = (extra = {}) => deps({
+    selectedVoice: 'af_heart', generatedContent: { id: 'garden', type: 'glossary', baseLanguage: 'English', data: [{ term: 'plot' }] },
+    ...extra
+  });
+
+  it.each(['fc-front', 'fc-front-term', 'term-0'])('plays a matching local word on %s without synthesizing it', async id => {
+    const d = make({ voiceVolume: 0.7 });
+    await speak(d, 'plot', id);
+    expect(window.getWordShardAudio).toHaveBeenCalledTimes(1);
+    expect(window.getWordShardAudio.mock.calls[0][0]).toBe('plot');
+    expect(audio).toHaveBeenCalledWith(clip);
+    expect(d.audioRef.current.volume).toBe(0.7);
+    expect(d.addBlobUrl).not.toHaveBeenCalled();
+    expect(d.callTTS).not.toHaveBeenCalled();
+    d.audioRef.current.onended();
+    expect(d.setPlayingContentId).toHaveBeenLastCalledWith(null);
+    expect(d.releaseBlob).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['another voice', 'fc-front', 'af_bella', 'English', 'plot'],
+    ['British English', 'fc-front', 'af_heart', 'en-GB', 'plot'],
+    ['homograph', 'fc-front', 'af_heart', 'French', 'pain'],
+    ['definition', 'fc-back-def', 'af_heart', 'English', 'plot'],
+    ['phrase', 'fc-front', 'af_heart', 'English', 'garden plot']
+  ])('keeps the selected voice and language for %s', async (_case, id, selectedVoice, language, word) => {
+    const d = make({ selectedVoice, speechLanguageOverride: language });
+    await speak(d, word, id);
+    expect(window.getWordShardAudio).not.toHaveBeenCalled();
+    expect(d.callTTS).toHaveBeenCalledWith(word, selectedVoice, 1, expect.objectContaining({ language }));
+  });
+
+  it('falls through to the selected voice on a missing clip, reports failure in place and can retry', async () => {
+    const d = make();
+    d.callTTS.mockResolvedValueOnce(null);
+    window.getWordShardAudio.mockRejectedValueOnce(new Error('offline'));
+    const result = await PhaseK.handleSpeak('plot', 'fc-front', 0, d, true);
+    expect(result).toMatchObject({ audioUnavailable: true });
+    expect(d.setError).not.toHaveBeenCalled();
+    expect(d.setPlayingContentId).toHaveBeenLastCalledWith(null);
+    expect(d.isSystemAudioActiveRef.current).toBe(false);
+    await speak(d, 'plot', 'fc-front');
+    expect(audio).toHaveBeenCalledWith(clip);
+  });
+
+  it('does not play a delayed word after the learner changes cards', async () => {
+    let complete;
+    window.getWordShardAudio.mockReturnValueOnce(new Promise(resolve => { complete = resolve; }));
+    const d = make();
+    const pending = speak(d, 'plot', 'fc-front');
+    window.dispatchEvent(new CustomEvent('alloflow:playback-stopped'));
+    complete(clip);
+    await pending;
+    expect(d.callTTS).not.toHaveBeenCalled();
+    expect(d.setError).not.toHaveBeenCalled();
+    expect(audio).not.toHaveBeenCalled();
+  });
+
+  it('keeps audio off when disabled or muted', async () => {
+    await speak(make({ isMuted: true }), 'plot', 'fc-front');
+    localStorage.setItem('alloflow_ai_config', JSON.stringify({ ttsProvider: 'off' }));
+    const d = make();
+    await speak(d, 'plot', 'fc-front');
+    expect(window.getWordShardAudio).not.toHaveBeenCalled();
+    expect(d.callTTS).not.toHaveBeenCalled();
+    expect(audio).not.toHaveBeenCalled();
+  });
+});
 
 describe('saved resource speech languages', () => {
   it.each(['simplified-main', 'faq-active'])('keeps %s in saved English after app and output change to French', async contentId => {

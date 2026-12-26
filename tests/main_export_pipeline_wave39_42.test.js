@@ -315,10 +315,14 @@ describe('Wave 39 — Student Assessment & Teacher-Key Leak Prevention', () => {
       </div>
     `);
     const removed = previewHelpers._removeStudentPackageTeacherSections(doc.body);
-    expect(removed).toBeGreaterThanOrEqual(7);
+    // A practice copy still needs its two working self-check controls.
+    expect(removed).toBe(5);
+    expect(doc.body.querySelectorAll('.alloflow-gm-check-btn,.alloflow-match-check-btn')).toHaveLength(2);
+    expect(doc.body.querySelector('.alloflow-teacher-plan,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-gm-feedback,.alloflow-match-feedback')).toBeNull();
     previewHelpers._builderSanitizeAssessmentRoot(doc.body);
     expect(doc.body.querySelector('.page-break')).toBeNull();
     expect(doc.body.querySelector('.alloflow-gm-check-btn')).toBeNull();
+    expect(doc.body.querySelector('.alloflow-match-check-btn')).toBeNull();
     expect(doc.body.querySelector('.alloflow-match-feedback')).toBeNull();
     expect(doc.body.querySelector('.alloflow-teacher-plan')).toBeNull();
     const q = doc.body.querySelector('.question');
@@ -328,7 +332,7 @@ describe('Wave 39 — Student Assessment & Teacher-Key Leak Prevention', () => {
     }
   });
 
-  it('_alloQuizToFormItems gates answer keys/explanations in student mode while preserving 1-arg teacher mode', () => {
+  it('_alloQuizToFormItems retains the scoring key without exposing teacher explanations in Form directions', () => {
     const quizData = {
       id: 'q-wave39',
       title: 'Cell Organelles',
@@ -365,7 +369,8 @@ describe('Wave 39 — Student Assessment & Teacher-Key Leak Prevention', () => {
 
     const legacyTeacherItems = previewHelpers._alloQuizToFormItems(quizData);
     expect(legacyTeacherItems[0].answer).toEqual([1]);
-    expect(legacyTeacherItems[0].help).toContain('SECRET TEACHER EXPLANATION');
+    expect(legacyTeacherItems[0].help).toBe('Pick the best match.');
+    expect(JSON.stringify(legacyTeacherItems)).not.toContain('SECRET');
 
     const studentItems = previewHelpers._alloQuizToFormItems(quizData, {
       includeTeacherKey: false,

@@ -38,6 +38,9 @@ const SYNTHETIC_MULTIPAGE_FORM_HTML = `<!doctype html>
     <h1>Student Enrollment Form</h1>
     <form>
       <input type="hidden" name="csrf" value="secret">
+      <textarea aria-hidden="true" name="staff_notes">Hidden note</textarea>
+      <div aria-hidden="true"><input name="staff_only" value="Internal value"></div>
+      <input name="code" autocomplete="one-time-code" value="Private code">
       <div class="row"><label for="full_name">Student Full Name</label><input id="full_name" name="full_name" type="text" value="Jane Doe" maxlength="50" required></div>
       <div class="row"><label for="email">Parent Email</label><input id="email" name="email" type="email"></div>
       <div class="row"><label for="phone">Phone Number</label><input id="phone" name="phone" type="tel"></div>
@@ -129,6 +132,8 @@ describe('Round 14 — Post-Chromium Interactive AcroForm Widget Overlay (PDF/UA
       const form = loaded.getForm();
       const fields = form.getFields();
       expect(fields.length).toBe(12); // 11 individual fields + 1 3-option radio group
+      expect(form.getTextField('full_name').getText()).toBe('Jane Doe');
+      expect(fields.map(field => field.getName()).join(' ')).not.toMatch(/staff_notes|staff_only|code|csrf/);
       expect(form.getTextField('full_name').getMaxLength()).toBe(50);
       form.getTextField('full_name').setText('Updated Student');
       form.getTextField('sig_name').setText('Parent Signer');

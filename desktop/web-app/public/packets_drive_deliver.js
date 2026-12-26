@@ -53,7 +53,7 @@
         error: 'That address is a Mailbox Lite deployment (encrypted live sessions only, zero Google Drive access). Send to Google Drive / Forms requires a full Class Mailbox.'
       };
     }
-    if (Number(hello.v) < 24 || !Array.isArray(hello.delivery) || !hello.delivery.length) {
+    if (!(Number(hello.v) >= 24) || !Array.isArray(hello.delivery) || hello.delivery.indexOf('drive') < 0) {
       return {
         ok: false,
         kind: 'outdated',
@@ -75,489 +75,64 @@
         });
       } catch (_) { parsed = null; }
     }
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
-        parsed.kind !== 'alloflow-mailbox-connection/1' || parsed.version !== 1 ||
-        typeof parsed.url !== 'string' || typeof parsed.adminToken !== 'string') {
+    var token = parsed && parsed.kind === 'alloflow-session-mailbox' && parsed.v === 1 ? parsed.admin :
+      parsed && parsed.kind === 'alloflow-mailbox-connection/1' && parsed.version === 1 ? parsed.adminToken : null;
+    if (typeof token !== 'string' || typeof parsed.url !== 'string' || !validateEndpoint(parsed.url.trim()).ok ||
+        !TOKEN_RE.test(token.trim()) || (parsed.admin != null && parsed.adminToken != null && parsed.admin !== parsed.adminToken)) {
       return null;
     }
-    return { url: parsed.url.trim(), adminToken: parsed.adminToken.trim() };
+    return { url: parsed.url.trim(), adminToken: token.trim() };
   }
 
-  function parseFormLines(text) {
-    var lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
-    var items = [];
-    for (var i = 0; i < lines.length && items.length < 60; i++) {
-      var parts = lines[i].split('|').map(function (s) { return s.trim(); }).filter(Boolean);
-      if (!parts.length) continue;
-      var prompt = parts[0].slice(0, 500);
-      if (parts.length === 1) {
-        items.push({ type: 'short', prompt: prompt, points: 1 });
-        continue;
-      }
-      var options = [], correct = '';
-      for (var j = 1; j < parts.length && options.length < 12; j++) {
-        var opt = parts[j];
-        if (opt.charAt(0) === '*') {
-          opt = opt.slice(1).trim();
-          if (opt) correct = opt;
-        }
-        if (opt) options.push(opt.slice(0, 200));
-      }
-      if (options.length >= 2) {
-        var entry = { type: 'mc', prompt: prompt, options: options, points: 1 };
-        if (correct) entry.correct = correct;
-        items.push(entry);
-      } else {
-        items.push({ type: 'short', prompt: prompt, points: 1 });
-      }
-    }
-    return items;
+  // This is the same module the standalone quiz page uses. Never substitute
+  // an older parser, answer convention or grading mode when it is missing.
+  var quiz = root && root.AlloPacketQuizExport;
+  if (!quiz && typeof module === 'object' && module.exports && typeof require === 'function') {
+    quiz = require('./packets_quiz_export.js');
+  }
+  var quizMissing = 'The quiz exporter is unavailable. Reload the page before creating a quiz.';
+
+  function googleFormIssue(text) {
+    return quiz && quiz.readFormLines ? quiz.readFormLines(text).error : quizMissing;
   }
 
-  function parseFormDraftHash(hashStr) {
-    var raw = String(hashStr || '').replace(/^#/, '');
-    if (!raw || raw.indexOf('form-lines=') < 0) return null;
-    try {
-      var params = new URLSearchParams(raw);
-      var title = cleanPipeText(params.get('form-title') || 'Packets Quick Check', 120) || 'Packets Quick Check';
-      var linesText = String(params.get('form-lines') || '').trim().slice(0, 12000);
-      if (!linesText) return null;
-      var items = parseFormLines(linesText);
-      if (!items.length) return null;
-      return { title: title, text: linesText, items: items };
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function escHtml(v) {
-    var _h = typeof window !== 'undefined' && window.AlloPacketStudioHelpers;
-    if (_h && typeof _h.escHtml === 'function') return _h.escHtml(v);
-    return String(v == null ? '' : v)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
-  function summarizeFormDraft(text) {
-    var items = parseFormLines(text);
-    var mcCount = 0;
-    var shortCount = 0;
-    var autoGradedCount = 0;
-    var missingKeyLines = [];
-    for (var i = 0; i < items.length; i++) {
-      var it = items[i];
-      if (it.type === 'mc') {
-        mcCount += 1;
-        if (it.correct) autoGradedCount += 1;
-        else missingKeyLines.push(i + 1);
-      } else {
-        shortCount += 1;
-      }
-    }
-    var message = '';
-    if (!items.length) {
-      message = 'Enter one question per line above (or import from a saved Packet .html).';
-    } else {
-      var parts = [];
-      if (mcCount) parts.push(mcCount + ' multiple-choice (' + autoGradedCount + ' auto-graded)');
-      if (shortCount) parts.push(shortCount + ' short-answer');
-      message = items.length + ' question' + (items.length === 1 ? '' : 's') + ' ready: ' + parts.join(', ') + '.';
-      if (missingKeyLines.length) {
-        message += ' Tip: mark the right choice with a leading * on question' + (missingKeyLines.length === 1 ? ' #' : 's #') + missingKeyLines.join(', #') + ' for auto-grading.';
-      }
-    }
-    return {
-      total: items.length,
-      mcCount: mcCount,
-      shortCount: shortCount,
-      autoGradedCount: autoGradedCount,
-      missingKeyLines: missingKeyLines,
-      message: message
-    };
-  }
-
-  function buildPrintableFormQuizHtml(title, items, opts) {
-    var list = Array.isArray(items) ? items : parseFormLines(items);
-    var safeTitle = cleanPipeText(title || 'Packets Quick Check', 120) || 'Packets Quick Check';
-    var d = (opts && opts.now instanceof Date) ? opts.now : new Date();
-    var isoDate = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    var letters = 'ABCDEFGHIJKL';
-
-    var studentRows = list.map(function (it, idx) {
-      if (it.type === 'mc' && Array.isArray(it.options)) {
-        var optsHtml = it.options.map(function (opt, oi) {
-          var letter = letters.charAt(oi) || String(oi + 1);
-          return '<li class="opt"><span class="chk">&#9744;</span> <strong>' + letter + '.</strong> ' + escHtml(opt) + '</li>';
-        }).join('');
-        return '<li class="q-item"><p class="q-prompt"><strong>' + (idx + 1) + '.</strong> ' + escHtml(it.prompt) + '</p><ul class="opts">' + optsHtml + '</ul></li>';
-      }
-      return '<li class="q-item"><p class="q-prompt"><strong>' + (idx + 1) + '.</strong> ' + escHtml(it.prompt) + '</p><div class="line"></div><div class="line"></div></li>';
-    }).join('\n');
-
-    var keyRows = list.map(function (it, idx) {
-      var ansText = 'Teacher review (short answer)';
-      if (it.type === 'mc' && Array.isArray(it.options)) {
-        if (it.correct) {
-          var ci = it.options.indexOf(it.correct);
-          var l = ci >= 0 ? (letters.charAt(ci) + '. ') : '';
-          ansText = l + it.correct;
+  function prepareGoogleForm(text, title, formB, graded) {
+    if (!quiz || !quiz.readFormLines) return { issue: quizMissing };
+    var result = quiz.readFormLines(text);
+    if (result.error || !result.items.length) return { issue: result.error || 'Enter at least one question line first.' };
+    var list = formB ? quiz.shuffleQuizChoices(result.items, title + '|form-b') : result.items;
+    var keyed = 0, ungraded = 0;
+    var rows = list.map(function (item) {
+      var row = { type: item.type, prompt: item.prompt, points: graded ? 1 : 0 };
+      if (item.type === 'mc') {
+        row.options = item.options;
+        // A positional key travels with this exact displayed order. Unmarked
+        // preferences and surveys must never acquire a correct answer.
+        if (graded && item.correct) {
+          row.answer = [item.options.indexOf(item.correct)];
+          keyed++;
         } else {
-          ansText = 'No * answer key marked';
+          row.points = 0;
+          ungraded++;
         }
       }
-      return '<tr><td class="num">' + (idx + 1) + '</td><td>' + escHtml(it.prompt) + '</td><td><strong>' + escHtml(ansText) + '</strong></td></tr>';
-    }).join('\n');
-
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
-      '<meta name="referrer" content="no-referrer">\n' +
-      '<title>' + escHtml(safeTitle) + ' — Printable Paper Quiz &amp; Key</title>\n' +
-      '<style>@page{size:letter;margin:14mm}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:18px auto;max-width:760px;line-height:1.45}' +
-      'h1{font-size:1.35rem;margin:0 0 6px}h2{font-size:1.15rem;margin:0 0 8px}.meta{font-size:.92rem;color:#333;margin:0 0 14px}' +
-      'ol.q-list{list-style:none;padding:0;margin:0}.q-item{margin:0 0 14px;page-break-inside:avoid}.q-prompt{margin:0 0 6px}' +
-      'ul.opts{list-style:none;padding:0 0 0 18px;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:4px 12px}' +
-      '.opt{margin:2px 0}.chk{font-size:1.05em}.line{border-bottom:1.5px solid #555;height:24px;margin:4px 0 4px 18px}' +
-      '.key-page{page-break-before:always;margin-top:24px;padding-top:14px;border-top:2px dashed #666}' +
-      'table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:6px 8px;text-align:left;vertical-align:top;font-size:.9rem}' +
-      'th{background:#eef3f1}.num{width:2.5rem;text-align:center;font-weight:700}@media print{body{margin:0}.key-page{border-top:none}}</style>\n' +
-      '</head>\n<body>\n' +
-      '<h1>' + escHtml(safeTitle) + '</h1>\n' +
-      '<p class="meta"><strong>Code name:</strong> ________________________ &nbsp;&nbsp; <strong>Date:</strong> ____________ &nbsp;&nbsp; <strong>Items:</strong> ' + list.length + '</p>\n' +
-      '<ol class="q-list">\n' + studentRows + '\n</ol>\n' +
-      '<p class="meta">AlloFlow Packets · Offline printable paper backup · Zero AI · Zero scripts · Code names only.</p>\n' +
-      '<section class="key-page">\n' +
-      '<h2>Teacher Answer Key — ' + escHtml(safeTitle) + '</h2>\n' +
-      '<p class="meta">Generated ' + escHtml(isoDate) + ' · Tear or print page 1 only for students.</p>\n' +
-      '<table><thead><tr><th class="num">#</th><th>Question</th><th>Answer</th></tr></thead><tbody>\n' +
-      keyRows + '\n</tbody></table>\n' +
-      '</section>\n' +
-      '</body>\n</html>\n';
+      return row;
+    });
+    return { issue: '', items: rows, keyed: keyed, ungraded: ungraded };
   }
 
-  function utf8Bytes(str) {
-    if (typeof TextEncoder === 'function') return new TextEncoder().encode(String(str || ''));
-    var s = unescape(encodeURIComponent(String(str || '')));
-    var out = new Uint8Array(s.length);
-    for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
-    return out;
+  function formReceipt(reply, count) {
+    if (reply.items !== count || reply.dropped !== 0) {
+      var built = Number.isInteger(reply.items) ? reply.items : 'unknown';
+      var skipped = Number.isInteger(reply.dropped) ? reply.dropped : 'unknown';
+      return 'Check the Form before sharing. Requested ' + count + ', created ' + built + ', dropped ' + skipped + '.';
+    }
+    if (reply.filed === false) return 'Created all ' + count + ' items. The Form could not be moved to Delivered documents. Check the editor link.';
+    return 'Created a Google Form with all ' + count + ' items in your Drive.';
   }
 
-  function safeJsonForScriptTag(obj) {
-    return JSON.stringify(obj)
-      .replace(/</g, '\\u003c')
-      .replace(/>/g, '\\u003e')
-      .replace(/&/g, '\\u0026')
-      .replace(/\u2028/g, '\\u2028')
-      .replace(/\u2029/g, '\\u2029');
-  }
-
-  function buildOfflineStudentQuizHtml(title, items, opts) {
-    var o = opts || {};
-    var list = Array.isArray(items) ? items : parseFormLines(items);
-    var safeTitle = cleanPipeText(title || 'Packets Quick Check', 120) || 'Packets Quick Check';
-    var packetId = 'exit-ticket-' + (safeTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'quiz');
-    var payload = {
-      lessonId: packetId,
-      revision: '1',
-      title: safeTitle,
-      mode: 'practice',
-      form: 'offline-quiz',
-      blocks: [{
-        activity: 'exit_ticket',
-        items: list.slice(0, 60).map(function (it, idx) {
-          var row = {
-            n: idx + 1,
-            type: it.type === 'mc' ? 'mc' : 'short',
-            prompt: cleanPipeText(it.prompt || '', 500)
-          };
-          if (it.type === 'mc' && Array.isArray(it.options) && it.options.length) {
-            row.choices = it.options.slice(0, 12).map(function (opt) { return cleanPipeText(opt, 200); });
-          }
-          if (it.correct) row.answer = cleanPipeText(it.correct, 200);
-          return row;
-        })
-      }]
-    };
-
-    var scriptBody = [
-      '(function(){',
-      '"use strict";',
-      'var lesson=' + safeJsonForScriptTag(payload) + ';',
-      'var labels={};',
-      'var list=(lesson.blocks&&lesson.blocks[0]&&Array.isArray(lesson.blocks[0].items))?lesson.blocks[0].items:[];',
-      'var startedAt=Date.now();',
-      'var tries=0;',
-      'var firstCorrect={};',
-      'var app=document.getElementById("app");',
-      'if(!app)return;',
-      'app.replaceChildren();',
-      'var h1=document.createElement("h1");h1.textContent=lesson.title||"Packets Quick Check";app.appendChild(h1);',
-      'var meta=document.createElement("p");meta.className="meta";meta.textContent="Offline self-grading quick check · Zero AI · Zero account · Zero network.";app.appendChild(meta);',
-      'var lf=document.createElement("div");lf.className="field";',
-      'var ll=document.createElement("label");ll.setAttribute("for","q-learner");ll.textContent="Your code name (do not type your real name)";',
-      'var li=document.createElement("input");li.type="text";li.id="q-learner";li.maxLength=40;li.autocomplete="off";li.spellcheck=false;li.placeholder="e.g., BlueFox";',
-      'lf.appendChild(ll);lf.appendChild(li);app.appendChild(lf);',
-      'var host=document.createElement("div");host.id="q-list";app.appendChild(host);',
-      'var act=document.createElement("div");act.className="actions";',
-      'var chkBtn=document.createElement("button");chkBtn.type="button";chkBtn.className="btn btn-primary";chkBtn.id="q-check";chkBtn.textContent="Check my answers";',
-      'var saveBtn=document.createElement("button");saveBtn.type="button";saveBtn.className="btn";saveBtn.id="q-save";saveBtn.disabled=true;saveBtn.textContent="Save my results (.csv)";',
-      'act.appendChild(chkBtn);act.appendChild(saveBtn);app.appendChild(act);',
-      'var statusEl=document.createElement("p");statusEl.id="q-status";statusEl.className="meta";statusEl.setAttribute("role","status");statusEl.setAttribute("aria-live","polite");app.appendChild(statusEl);',
-      'var letters="ABCDEFGHIJKL";',
-      'function pad2(n){return String(n).padStart(2,"0");}',
-      'function isoLocal(ms){var d=new Date(ms);return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())+"T"+pad2(d.getHours())+":"+pad2(d.getMinutes())+":"+pad2(d.getSeconds());}',
-      'function csvCell(v){var s=String(v==null?"":v);if(/^[ \\t\\r\\n]*[=+\\-@|]/.test(s))s="\'"+s;if(/[",\\r\\n]/.test(s))return "\\""+s.replace(/"/g,"\\"\\"")+"\\"";return s;}',
-      'var controls=[];',
-      'list.forEach(function(it,idx){',
-      '  var card=document.createElement("article");card.className="q-card";',
-      '  var p=document.createElement("p");p.className="q-prompt";',
-      '  var num=document.createElement("strong");num.textContent=(idx+1)+". ";p.appendChild(num);',
-      '  p.appendChild(document.createTextNode(it.prompt));card.appendChild(p);',
-      '  var fb=document.createElement("p");fb.className="q-fb";fb.hidden=true;',
-      '  var getter;',
-      '  if(it.type==="mc"&&it.choices&&it.choices.length){',
-      '    var grp=document.createElement("div");grp.className="q-opts";grp.setAttribute("role","radiogroup");grp.setAttribute("aria-label","Question "+(idx+1)+": "+it.prompt);',
-      '    var name="q_"+idx;',
-      '    it.choices.forEach(function(opt,oi){',
-      '      var lbl=document.createElement("label");lbl.className="q-opt";',
-      '      var inp=document.createElement("input");inp.type="radio";inp.name=name;inp.value=opt;',
-      '      var sp=document.createElement("span");sp.textContent=(letters.charAt(oi)||String(oi+1))+". "+opt;',
-      '      lbl.appendChild(inp);lbl.appendChild(sp);grp.appendChild(lbl);',
-      '    });',
-      '    card.appendChild(grp);',
-      '    getter=function(){var ch=grp.querySelector("input:checked");return ch?ch.value:"";};',
-      '  }else{',
-      '    var inp=document.createElement("input");inp.type="text";inp.className="q-text";inp.maxLength=240;inp.placeholder="Type your answer";inp.setAttribute("aria-label","Question "+(idx+1)+": "+it.prompt);',
-      '    card.appendChild(inp);',
-      '    getter=function(){return String(inp.value||"").trim();};',
-      '  }',
-      '  card.appendChild(fb);host.appendChild(card);',
-      '  controls.push({item:it,getValue:getter,fb:fb});',
-      '});',
-      'function evaluate(){',
-      '  tries+=1;',
-      '  var scored=0,right=0,answered=0;',
-      '  controls.forEach(function(c,idx){',
-      '    var val=c.getValue();',
-      '    if(val)answered+=1;',
-      '    if(c.item.type==="mc"&&c.item.answer){',
-      '      scored+=1;',
-      '      var ok=val===c.item.answer;',
-      '      if(ok)right+=1;',
-      '      if(tries===1)firstCorrect[idx]=ok;',
-      '      c.fb.hidden=false;',
-      '      c.fb.className="q-fb "+(ok?"q-ok":"q-miss");',
-      '      c.fb.textContent=ok?"Correct!":(val?"Not quite — try again or review with your teacher.":"Choose an answer above.");',
-      '    }else{',
-      '      if(tries===1)firstCorrect[idx]=!!val;',
-      '      c.fb.hidden=false;',
-      '      c.fb.className="q-fb q-note";',
-      '      c.fb.textContent=val?"Response recorded for teacher review.":"Type a short response above.";',
-      '    }',
-      '  });',
-      '  statusEl.textContent=scored?("Checked: "+right+" of "+scored+" auto-graded question(s) right ("+answered+" of "+list.length+" answered)."):("Recorded "+answered+" of "+list.length+" response(s).");',
-      '  saveBtn.disabled=false;',
-      '}',
-      'function buildCsv(){',
-      '  var now=Date.now();',
-      '  var rawCode=String(li.value||"");',
-      '  var code=(function(t){try{return t.normalize("NFC").replace(new RegExp("[^\\\\p{L}\\\\p{M}\\\\p{N} ._-]+","gu"),"").replace(/\\s+/g," ").trim().slice(0,40).trim();}catch(_){return t.replace(/[^\\w .-]+/g,"").replace(/\\s+/g," ").trim().slice(0,40).trim();}})(rawCode)||"Student";',
-      '  var dur=Math.max(1,Math.round((now-startedAt)/1000));',
-      '  var sid="quiz-"+String(now).slice(-8);',
-      '  var hdr=["format","session_id","packet_id","packet_version","form","mode","learner","started_local","finished_local","duration_s","item_n","item_id","activity","activity_title","scored","word","target","responses","correct","first_try","tries","time_ms","supports","flag"];',
-      '  var rows=[hdr.join(",")];',
-      '  controls.forEach(function(c,idx){',
-      '    var val=c.getValue();',
-      '    var isScored=c.item.type==="mc"&&!!c.item.answer;',
-      '    var ok=isScored?(val===c.item.answer):!!val;',
-      '    rows.push(["alloflow-packet-result/1",sid,lesson.lessonId||"exit-ticket","1","offline-quiz","practice",code,isoLocal(startedAt),isoLocal(now),dur,idx+1,"exit_ticket-"+pad2(idx+1),"exit_ticket","Quick Check",isScored?"1":"0",c.item.prompt.slice(0,80),c.item.answer||"",val,ok?"1":"0",firstCorrect[idx]?"1":"0",String(Math.max(1,tries)),String(Math.round((dur*1000)/Math.max(1,controls.length))),"offline_quiz",ok?"":"review"].map(csvCell).join(","));',
-      '  });',
-      '  return {code:code,csv:"\\ufeff"+rows.join("\\r\\n")+"\\r\\n"};',
-      '}',
-      'chkBtn.addEventListener("click",evaluate);',
-      'saveBtn.addEventListener("click",function(){',
-      '  if(tries===0)evaluate();',
-      '  var out=buildCsv();',
-      '  var blob=new Blob([out.csv],{type:"text/csv;charset=utf-8"});',
-      '  var url=URL.createObjectURL(blob);',
-      '  var safeFile=out.code.replace(/[^A-Za-z0-9._-]+/g,"-").replace(/^-+|-+$/g,"")||"Student";',
-      '  var a=document.createElement("a");a.href=url;a.download="Packets-quiz-"+safeFile+"-"+isoLocal(Date.now()).slice(0,10)+".csv";a.hidden=true;',
-      '  var okD=false;try{document.body.appendChild(a);a.click();okD=true;}finally{if(a.parentNode)a.parentNode.removeChild(a);setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},okD?10000:0);}',
-      '  if(okD)statusEl.textContent="Saved CSV results for "+out.code+". Turn in that file to your teacher.";',
-      '});',
-      '})();'
-    ].join('\n');
-
-    var core = o.verifyCore || (root && root.AlloPacketVerify);
-    var hashB64 = '';
-    var hashHex = '';
-    if (core && typeof core.sha256 === 'function') {
-      var digest = core.sha256(utf8Bytes(scriptBody));
-      if (digest && digest.base64) hashB64 = digest.base64;
-      if (digest && digest.hex) hashHex = digest.hex;
-    }
-    var scriptSrc = hashB64 ? ("'sha256-" + hashB64 + "'") : "'none'";
-    var csp = "default-src 'none'; script-src " + scriptSrc + "; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'";
-    var manifest = {
-      kind: 'alloflow-packet-manifest',
-      version: 1,
-      packet: {
-        id: packetId,
-        version: '1',
-        mode: 'practice',
-        title: safeTitle
-      },
-      csp: csp,
-      scriptSha256: hashHex
-    };
-
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
-      '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n' +
-      '<meta name="referrer" content="no-referrer">\n' +
-      '<title>' + escHtml(safeTitle) + ' — Offline Student Quiz</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#f8faf9;margin:0;padding:18px;line-height:1.45}' +
-      'main{max-width:740px;margin:0 auto;background:#fff;border:2px solid #c6d6d0;border-radius:16px;padding:22px}' +
-      'h1{margin:0 0 6px;font-size:1.45rem;color:#124e45}.meta{margin:0 0 14px;font-size:.9rem;color:#333}' +
-      '.field{margin:0 0 16px}.field label{display:block;font-weight:700;margin-bottom:4px}' +
-      '.field input,.q-text{width:100%;max-width:28rem;padding:10px 12px;border:1.5px solid #64748b;border-radius:10px;font:inherit}' +
-      '.q-card{border:1.5px solid #c6d6d0;border-radius:12px;padding:14px;margin:0 0 12px;background:#fcfdfd}' +
-      '.q-prompt{margin:0 0 8px;font-size:1.05rem}.q-opts{display:grid;gap:6px}' +
-      '.q-opt{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:10px;cursor:pointer;background:#fff}' +
-      '.q-fb{margin:8px 0 0;font-weight:700;font-size:.92rem}.q-ok{color:#065f46}.q-miss{color:#991b1b}.q-note{color:#1e3a8a}' +
-      '.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}' +
-      '.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:2px solid #124e45;background:#fff;color:#124e45;font:inherit;font-weight:700;cursor:pointer}' +
-      '.btn-primary{background:#124e45;color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}' +
-      '.btn:focus-visible,.q-opt:has(input:focus-visible){outline:3px solid #124e45;outline-offset:2px}' +
-      '@media (forced-colors:active){main,.q-card,.q-opt,.btn{border:2px solid CanvasText}}</style>\n' +
-      '</head>\n<body>\n<main id="app"><p>Open this file in a web browser to take this offline quick check.</p></main>\n' +
-      '<script type="application/json" id="packet-manifest">' + safeJsonForScriptTag(manifest) + '</script>\n' +
-      '<script>' + scriptBody + '</script>\n' +
-      '</body>\n</html>\n';
-  }
-
-  function cleanPipeText(str, maxLen) {
-    return String(str == null ? '' : str)
-      .replace(/\|/g, ' - ')
-      .replace(/[\r\n\t]+/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, maxLen || 300);
-  }
-
-  function choiceLabelOf(ch) {
-    if (typeof ch === 'string' || typeof ch === 'number') return cleanPipeText(ch, 180);
-    if (ch && typeof ch === 'object') {
-      return cleanPipeText(ch.label || ch.text || ch.word || ch.value || ch.meaning || '', 180);
-    }
-    return '';
-  }
-
-  function choiceValueOf(ch) {
-    if (typeof ch === 'string' || typeof ch === 'number') return cleanPipeText(ch, 180);
-    if (ch && typeof ch === 'object') {
-      return cleanPipeText(ch.value != null ? ch.value : (ch.id != null ? ch.id : (ch.label || ch.text || ch.word || '')), 180);
-    }
-    return '';
-  }
-
-  function extractFormFromPacket(htmlText, verifyCore) {
-    var core = verifyCore || (root && root.AlloPacketVerify);
-    if (!core || typeof core.readParts !== 'function') {
-      return { ok: false, error: 'Packet reader helper is unavailable on this page.' };
-    }
-    var parsed = core.readParts(String(htmlText || ''));
-    if (!parsed || !parsed.ok || !parsed.lesson || !Array.isArray(parsed.lesson.blocks)) {
-      return { ok: false, error: 'That file does not look like a saved offline Packets HTML file.' };
-    }
-    var lesson = parsed.lesson;
-    var title = cleanPipeText(lesson.title || lesson.lessonTitle || 'Packets Quick Check', 120) || 'Packets Quick Check';
-    var lines = [];
-    var seen = Object.create(null);
-    var skipped = 0;
-
-    function pushLine(line) {
-      if (!line || lines.length >= 60) return;
-      var k = line.toLowerCase();
-      if (seen[k]) return;
-      seen[k] = true;
-      lines.push(line);
-    }
-
-    function formatMcLine(prompt, rawChoices, answer) {
-      var p = cleanPipeText(prompt, 400);
-      if (!p) return '';
-      var opts = [];
-      var ansClean = cleanPipeText(answer, 180).toLowerCase();
-      var matched = false;
-      for (var i = 0; i < rawChoices.length && opts.length < 10; i++) {
-        var c = rawChoices[i];
-        var lbl = choiceLabelOf(c);
-        var val = choiceValueOf(c);
-        if (!lbl) continue;
-        var isRight = (c && typeof c === 'object' && (c.correct === true || c.isCorrect === true)) ||
-          (ansClean && (lbl.toLowerCase() === ansClean || val.toLowerCase() === ansClean));
-        if (isRight && !matched) {
-          matched = true;
-          opts.push('*' + lbl);
-        } else {
-          opts.push(lbl);
-        }
-      }
-      if (opts.length >= 2) return p + ' | ' + opts.join(' | ');
-      return p;
-    }
-
-    for (var b = 0; b < lesson.blocks.length && lines.length < 60; b++) {
-      var block = lesson.blocks[b];
-      if (!block || !Array.isArray(block.items)) continue;
-      var act = String(block.activity || '');
-      for (var i = 0; i < block.items.length && lines.length < 60; i++) {
-        var it = block.items[i];
-        if (!it || typeof it !== 'object') { skipped++; continue; }
-        // Maze reading blanks
-        if (Array.isArray(it.blanks) && it.blanks.length) {
-          for (var j = 0; j < it.blanks.length && lines.length < 60; j++) {
-            var bl = it.blanks[j];
-            if (!bl || !Array.isArray(bl.choices) || bl.choices.length < 2) { skipped++; continue; }
-            var ctx = cleanPipeText(bl.sentence || bl.context || ('Blank ' + (j + 1) + ' in ' + title), 360);
-            var ans = bl.correct != null ? bl.correct : (bl.answer != null ? bl.answer : bl.target);
-            pushLine(formatMcLine(ctx, bl.choices, ans));
-          }
-          continue;
-        }
-        var rawChoices = Array.isArray(it.choices) ? it.choices
-          : (Array.isArray(it.options) ? it.options : null);
-        var ansVal = it.answer != null ? it.answer
-          : (it.correct != null ? it.correct : (it.target != null ? it.target : ''));
-        if (rawChoices && rawChoices.length >= 2) {
-          var q = it.prompt || it.question || it.sentence || it.clue || it.stem || '';
-          if (!q && act === 'vocab_meaning' && it.word) q = 'What does "' + it.word + '" mean?';
-          else if (!q && act === 'vocab_word' && it.meaning) q = 'Which word matches: ' + it.meaning;
-          else if (!q && act === 'vocab_blank' && it.sentence) q = it.sentence;
-          else if (!q && it.word) q = 'Choose the match for "' + it.word + '"';
-          var line = formatMcLine(q, rawChoices, ansVal);
-          if (line) pushLine(line);
-          else skipped++;
-          continue;
-        }
-        if (/^math_/.test(act) && (it.word || it.prompt || it.problem)) {
-          var expr = cleanPipeText(it.word || it.prompt || it.problem, 200);
-          if (expr) pushLine('Solve: ' + expr);
-          else skipped++;
-          continue;
-        }
-        if (it.prompt || it.question) {
-          pushLine(cleanPipeText(it.prompt || it.question, 400));
-          continue;
-        }
-        skipped++;
-      }
-    }
-    if (!lines.length) {
-      return { ok: false, error: 'No quiz questions or math items were found inside that packet.' };
-    }
-    return { ok: true, title: title, lines: lines, skipped: skipped, text: lines.join('\n') };
+  function extractFormFromPacket(html, verifyCore) {
+    return quiz ? quiz.extractFormFromPacket(html, verifyCore) : { ok: false, error: quizMissing };
   }
 
   function mimeForFile(file) {
@@ -578,18 +153,31 @@
   }
 
   async function postJson(fetchImpl, url, body) {
-    var res = await fetchImpl(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      redirect: 'follow',
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      body: JSON.stringify(body)
-    });
-    if (!res.ok) throw new Error('Could not reach the Class Mailbox (HTTP ' + res.status + ').');
-    var data = await res.json();
-    if (!data || typeof data !== 'object') throw new Error('Unexpected response from Class Mailbox.');
-    return data;
+    var checking = body.a === 'hello' || body.a === 'auth' || body.a === 'checkdrive';
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timeout = controller && setTimeout(function () { controller.abort(); }, checking ? 30000 : 120000);
+    try {
+      var res = await fetchImpl(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        signal: controller ? controller.signal : undefined,
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('Could not reach the Class Mailbox (HTTP ' + res.status + ').');
+      var data = await res.json();
+      if (!data || typeof data !== 'object') throw new Error('Unexpected response from Class Mailbox.');
+      return data;
+    } catch (err) {
+      if (controller && controller.signal.aborted) throw new Error(checking
+        ? 'Mailbox check timed out. Check the connection and try again.'
+        : 'Delivery could not be confirmed. Check your Google Drive before retrying to avoid duplicates.');
+      throw err;
+    } finally {
+      if (timeout) clearTimeout(timeout);
+    }
   }
 
   async function collectReadinessReport(doc, win, sessionInfo) {
@@ -647,9 +235,10 @@
     if (sessionInfo && sessionInfo.connected) {
       var caps = sessionInfo.caps || {};
       var wsDom = sessionInfo.workspaceDomain ? ('Workspace domain: ' + sessionInfo.workspaceDomain) : 'Personal Google account deployment';
-      mbStatus = 'ready';
+      mbStatus = caps.driveVerified === false ? 'warn' : 'ready';
       mbDetail = 'Connected (' + wsDom + (caps.version ? (', v' + caps.version) : '') +
         (caps.deliver ? ', Drive/Docs/Sheets' : '') + (caps.forms ? ', Forms' : '') + ')';
+      if (caps.driveVerified === false) mbDetail += '. Update the script to test storage before relying on this mailbox.';
     }
 
     var checks = [
@@ -830,8 +419,9 @@
       var hasForms = caps.indexOf('form') >= 0 || caps.indexOf('forms') >= 0;
       var lines = [
         'Mailbox version: v' + conn.version + ' · Deployment: ' + (conn.workspaceDomain ? 'Google Workspace (' + conn.workspaceDomain + ')' : 'Standard Apps Script (/macros/s/...)'),
-        'School domain lock: ' + (domainLock ? 'Locked to ' + domainLock : 'Not locked (any verified script.google.com mailbox)'),
-        'Supported targets: ' + (caps.length ? caps.join(', ') : 'drive, doc, slides, sheet') + (hasForms ? '' : ' (add Forms scope in appsscript.json if needed)')
+        'Address filter · ' + (domainLock ? domainLock : 'Any supported Apps Script address') + '. This does not check student sign-in.',
+        'File types · ' + caps.filter(function (cap) { return cap !== 'form' && cap !== 'forms'; }).join(', '),
+        'Google Forms · ' + (conn.driveVerified ? (hasForms && conn.forms ? 'Authorized' : 'Optional permission is off') : 'Update the script to check permission')
       ];
       lines.forEach(function (txt) {
         var p = doc.createElement('p');
@@ -874,8 +464,9 @@
         }
         $('form-title').value = extracted.title;
         $('form-items').value = extracted.text;
+        warnIfUnkeyedPacket(extracted);
         updateFormPreview();
-        $('drive-form-status').textContent = 'Imported ' + extracted.lines.length + ' question(s) from ' + file.name + '. Review or edit below, then press Create Google Form.';
+        $('drive-form-status').textContent = 'Imported ' + extracted.lines.length + ' question(s) from ' + file.name + '.' + packetImportNote(extracted) + (extracted.skipped ? ' Skipped ' + extracted.skipped + ' unsupported items.' : '') + ' Review before sending.';
         return true;
       }, function () {
         if (!silentIfUnsupported) $('drive-form-status').textContent = 'Could not read that HTML file.';
@@ -928,14 +519,29 @@
       list.hidden = false;
     }
 
+    // Keep files bound to the deployment the teacher actually tested. A
+    // second login or delayed connection file must not retarget a batch.
+    var checkingConnection = false;
+    function lockConnectionFields(locked) {
+      ['drive-endpoint', 'drive-token', 'drive-load-conn', 'drive-conn-file', 'drive-connect'].forEach(function (id) {
+        if ($(id)) $(id).disabled = locked;
+      });
+    }
     function setConnected(conn) {
       session = conn;
+      lockConnectionFields(!!conn);
       $('drive-send-section').hidden = !conn;
       if ($('drive-form-section')) $('drive-form-section').hidden = false;
       $('drive-disconnect').hidden = !conn;
       renderCapabilities(conn);
       if (!conn) {
         $('drive-token').value = '';
+        queuedFiles = [];
+        $('drive-file').value = '';
+        $('drive-name').value = '';
+        updateQueueUi();
+        $('drive-file-status').textContent = '';
+        $('drive-form-status').textContent = '';
         showLink($('drive-file-link'), '');
         showLink($('drive-form-link'), '');
         if ($('drive-results-list')) { $('drive-results-list').replaceChildren(); $('drive-results-list').hidden = true; }
@@ -1021,6 +627,7 @@
       var _h = win && win.AlloPacketStudioHelpers;
       if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(f, 32768) : f.size > 32768) { $('drive-connect-status').textContent = 'Choose a small Class Mailbox connection file (.json).'; return; }
       f.text().then(function (txt) {
+        if (checkingConnection || session) return;
         var parsed = parseConnectionFile(txt);
         if (!parsed) { $('drive-connect-status').textContent = 'That file is not a valid Class Mailbox connection file.'; return; }
         if (parsed.adminToken.indexOf('lite1_') === 0) {
@@ -1031,16 +638,18 @@
         $('drive-token').value = parsed.adminToken;
         $('drive-connect-status').textContent = 'Connection details loaded into this tab. Press Connect mailbox to verify.';
       }, function () {
-        $('drive-connect-status').textContent = 'Could not read that file.';
+        if (!checkingConnection && !session) $('drive-connect-status').textContent = 'Could not read that file.';
       });
     });
 
     $('drive-disconnect').addEventListener('click', function () {
+      if (sendingBatch) cancelRequested = true;
       setConnected(null);
       $('drive-connect-status').textContent = 'Disconnected. Token cleared from memory.';
     });
 
     $('drive-connect').addEventListener('click', async function () {
+      if (session || checkingConnection) return;
       var v = validateEndpoint($('drive-endpoint').value, domainLock);
       if (!v.ok) { $('drive-connect-status').textContent = v.error; return; }
       var token = String($('drive-token').value || '').trim();
@@ -1053,6 +662,8 @@
         return;
       }
       $('drive-connect-status').textContent = 'Checking Class Mailbox connection…';
+      checkingConnection = true;
+      lockConnectionFields(true);
       try {
         var hello = await postJson(win.fetch.bind(win), v.url, { a: 'hello' });
         var helloCheck = classifyMailboxHello(hello);
@@ -1065,16 +676,34 @@
           $('drive-connect-status').textContent = 'Check your Class Mailbox address and private admin token.';
           return;
         }
+        var verified = hello.driveCheck === 1;
+        if (verified) {
+          $('drive-connect-status').textContent = 'Teacher token accepted. Checking a temporary file in your private Drive folder…';
+          var probe = await postJson(win.fetch.bind(win), v.url, { a: 'checkdrive', admin: token });
+          if (!probe.ok || probe.drive !== true) {
+            $('drive-connect-status').textContent = probe.e === 'drive-migration'
+              ? 'Set mailbox_folder_id to your existing private folder ID in Script properties. For an empty mailbox, run startNewMailboxFolder.'
+              : 'Drive test failed (' + String(probe.e || 'unverified') + '). Check the Full manifest and run testMailboxDrive as the deploying teacher.';
+            return;
+          }
+        } else if (Number(hello.v) >= 36) throw new Error('Update the Full script to verify Drive access before sending.');
         $('drive-token').value = '';
-        setConnected({ url: v.url, admin: token, version: hello.v, workspaceDomain: v.workspaceDomain, delivery: hello.delivery });
-        $('drive-connect-status').textContent = 'Connected to your Class Mailbox (v' + hello.v + '). Ready to send files privately to your Google Drive.';
+        setConnected({ url: v.url, admin: token, version: hello.v, workspaceDomain: v.workspaceDomain,
+          driveVerified: verified, forms: verified ? probe.forms === true : null, delivery: hello.delivery });
+        $('drive-connect-status').textContent = 'Connected to your Class Mailbox (v' + hello.v + '). ' +
+          (verified ? 'Drive storage verified.' : 'Teacher token accepted. Update the script to test Drive and optional Forms access.') +
+          ' Disconnect to switch mailboxes.';
       } catch (err) {
         $('drive-connect-status').textContent = (err && err.message) || 'Could not reach the Class Mailbox.';
+      } finally {
+        checkingConnection = false;
+        lockConnectionFields(!!session);
       }
     });
 
     $('drive-send-file').addEventListener('click', async function () {
       if (!session || sendingBatch) return;
+      var destination = session;
       var input = $('drive-file');
       var files = queuedFiles.length ? queuedFiles.slice() : Array.prototype.slice.call((input && input.files) || []);
       if (!files.length) { $('drive-file-status').textContent = 'Choose a file to send first.'; return; }
@@ -1088,19 +717,22 @@
         var file = files[0];
         var _h = win && win.AlloPacketStudioHelpers;
         if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, MAX_BYTES) : file.size > MAX_BYTES) { $('drive-file-status').textContent = 'This file is over 20 MB. Choose a smaller file.'; return; }
+        $('drive-send-file').disabled = true;
         $('drive-file-status').textContent = 'Sending privately to your Google Drive…';
         try {
           var buf = await file.arrayBuffer();
+          if (session !== destination) return;
           var mime = mimeForFile(file);
           var name = String($('drive-name').value || file.name || 'Packets document').trim().slice(0, 120);
-          var reply = await postJson(win.fetch.bind(win), session.url, {
+          var reply = await postJson(win.fetch.bind(win), destination.url, {
             a: 'deliver',
-            admin: session.admin,
+            admin: destination.admin,
             name: name,
             mime: mime,
             convert: convert,
             dataB64: bytesToBase64(new Uint8Array(buf))
           });
+          if (session !== destination) return;
           if (!reply.ok) {
             $('drive-file-status').textContent = reply.e === 'bad-mime'
               ? 'That file type is not accepted for Google Drive delivery.'
@@ -1110,7 +742,9 @@
           $('drive-file-status').textContent = 'Saved "' + (reply.name || name) + '" privately in your Google Drive.' + (reply.converted ? ' Converted to Google format.' : '');
           showLink($('drive-file-link'), reply.url, 'Open in Google Drive');
         } catch (err) {
-          $('drive-file-status').textContent = (err && err.message) || 'Could not deliver the file.';
+          if (session === destination) $('drive-file-status').textContent = (err && err.message) || 'Could not deliver the file.';
+        } finally {
+          $('drive-send-file').disabled = false;
         }
         return;
       }
@@ -1134,14 +768,16 @@
         }
         try {
           var fbuf = await f.arrayBuffer();
-          var freply = await postJson(win.fetch.bind(win), session.url, {
+          if (cancelRequested || session !== destination) break;
+          var freply = await postJson(win.fetch.bind(win), destination.url, {
             a: 'deliver',
-            admin: session.admin,
+            admin: destination.admin,
             name: fname,
             mime: mimeForFile(f),
             convert: convert,
             dataB64: bytesToBase64(new Uint8Array(fbuf))
           });
+          if (session !== destination) break;
           if (!freply.ok) {
             failed++;
             appendResultRow(fname, '', freply.e === 'bad-mime' ? 'File type not supported' : (freply.d || freply.e || 'Delivery error'), true);
@@ -1150,6 +786,7 @@
             appendResultRow(freply.name || fname, freply.url, freply.converted ? 'Converted in Google Drive' : 'Saved in Google Drive', false);
           }
         } catch (err) {
+          if (session !== destination) break;
           failed++;
           appendResultRow(fname, '', (err && err.message) || 'Network error', true);
         }
@@ -1157,6 +794,7 @@
       sendingBatch = false;
       $('drive-send-file').disabled = false;
       if ($('drive-cancel-batch')) $('drive-cancel-batch').hidden = true;
+      if (session !== destination) return;
       $('drive-file-status').textContent = (cancelRequested ? 'Stopped early. ' : 'Batch complete. ') +
         'Sent ' + sent + ' of ' + files.length + ' file(s)' + (failed ? ' (' + failed + ' skipped or failed).' : '.');
     });
@@ -1189,8 +827,9 @@
           }
           $('form-title').value = extracted.title;
           $('form-items').value = extracted.text;
+          warnIfUnkeyedPacket(extracted);
           updateFormPreview();
-          $('drive-form-status').textContent = 'Imported ' + extracted.lines.length + ' question(s) from ' + f.name + '. Review or edit below, then press Create Google Form.';
+          $('drive-form-status').textContent = 'Imported ' + extracted.lines.length + ' question(s) from ' + f.name + '.' + packetImportNote(extracted) + (extracted.skipped ? ' Skipped ' + extracted.skipped + ' unsupported items.' : '') + ' Review before sending.';
         }, function () {
           $('drive-form-status').textContent = 'Could not read that HTML file.';
         });
@@ -1203,33 +842,47 @@
         return;
       }
       var title = String($('form-title').value || '').trim().slice(0, 120) || 'Packets Quick Check';
-      var rawItems = parseFormLines($('form-items').value);
-      if (!rawItems.length) { $('drive-form-status').textContent = 'Enter at least one question line first.'; return; }
+      if (session.forms === false) {
+        $('drive-form-status').textContent = 'Optional Forms access is off. Ask school IT before adding the Forms permission and redeploying.';
+        return;
+      }
       var formB = !!($('form-shuffle') && $('form-shuffle').checked);
-      var items = (formB && win.AlloPacketQuizExport && typeof win.AlloPacketQuizExport.shuffleQuizChoices === 'function')
-        ? win.AlloPacketQuizExport.shuffleQuizChoices(rawItems, title + '|form-b')
-        : rawItems;
+      var graded = !!$('form-is-quiz').checked;
+      var plan = prepareGoogleForm($('form-items').value, title, formB, graded);
+      if (plan.issue) {
+        showLink($('drive-form-link'), '');
+        $('drive-form-status').textContent = plan.issue;
+        return;
+      }
+      var items = plan.items;
       var formTitle = (formB && !/\(form\s*b\)/i.test(title)) ? (title + ' (Form B)') : title;
+      var destination = session;
+      $('drive-send-form').disabled = true;
       $('drive-form-status').textContent = 'Creating Google Form in your Drive…';
       showLink($('drive-form-link'), '');
       try {
-        var reply = await postJson(win.fetch.bind(win), session.url, {
+        var reply = await postJson(win.fetch.bind(win), destination.url, {
           a: 'deliverform',
-          admin: session.admin,
+          admin: destination.admin,
           title: formTitle,
-          quiz: !!$('form-is-quiz').checked,
+          quiz: graded,
           items: items
         });
+        if (destination !== session) return;
         if (!reply.ok) {
           $('drive-form-status').textContent = reply.e === 'forms-scope'
             ? 'Your Class Mailbox does not have the optional Forms scope enabled yet. Add https://www.googleapis.com/auth/forms to appsscript.json and redeploy.'
             : (reply.d || 'Could not create the Google Form (' + (reply.e || 'error') + ').');
           return;
         }
-        $('drive-form-status').textContent = 'Created Google Form with ' + (reply.items || items.length) + ' item(s) in your Drive.';
         showLink($('drive-form-link'), reply.editUrl || reply.url, 'Open Form editor');
+        $('drive-form-status').textContent = $('drive-form-link').hidden
+          ? 'Delivery could not be verified. Check the Form in Drive before retrying.'
+          : formReceipt(reply, items.length);
       } catch (err) {
-        $('drive-form-status').textContent = (err && err.message) || 'Could not create the Google Form.';
+        if (destination === session) $('drive-form-status').textContent = (err && err.message) || 'Could not create the Google Form.';
+      } finally {
+        $('drive-send-form').disabled = false;
       }
     });
 
@@ -1237,7 +890,7 @@
       var hint = $('form-parse-hint');
       var box = $('form-items');
       if (!hint || !box) return;
-      hint.textContent = summarizeFormDraft(box.value).message;
+      hint.textContent = quiz ? quiz.summarizeFormDraft(box.value).message : quizMissing;
     }
     if ($('form-items')) {
       $('form-items').addEventListener('input', updateFormPreview);
@@ -1266,8 +919,9 @@
         var f = $('form-bank-file').files && $('form-bank-file').files[0];
         $('form-bank-file').value = '';
         if (!f) return;
+        if (f.size > 2 * 1024 * 1024) { $('drive-form-status').textContent = 'Choose a quiz bank up to 2 MB.'; return; }
         readFileAsUtf8(f).then(function (txt) {
-          var qe = win.AlloPacketQuizExport;
+          var qe = quiz;
           if (!qe || typeof qe.parseImportedQuizText !== 'function') {
             $('drive-form-status').textContent = 'CSV / Aiken quiz importer is unavailable on this page.';
             return;
@@ -1285,31 +939,69 @@
         });
       });
     }
-    if ($('form-save-json')) {
-      $('form-save-json').addEventListener('click', function () {
-        var items = parseFormLines($('form-items') ? $('form-items').value : '');
-        if (!items.length) {
-          $('drive-form-status').textContent = 'Enter at least one question above before saving a draft.';
+    function checkedQuiz() {
+      if (!quiz || !quiz.readFormLines) { $('drive-form-status').textContent = quizMissing; return null; }
+      var result = quiz.readFormLines($('form-items').value);
+      if (!result.items.length) {
+        $('drive-form-status').textContent = result.error || 'Enter at least one question above first.';
+        return null;
+      }
+      return result.items;
+    }
+    function quizOptions() {
+      function checked(id) { return !!($(id) && $(id).checked); }
+      var title = ($('form-title') && $('form-title').value.trim()) || 'Packets Quick Check';
+      return {
+        title: title,
+        slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 44) || 'packets-quiz',
+        homeLang: formLangSel ? formLangSel.value : '',
+        stationBilingual: win.AlloPacketStationBilingual,
+        verifyCore: win.AlloPacketVerify,
+        docxLib: win.AlloPacketDocx,
+        zipLib: win.AlloPacketZip,
+        shuffleChoices: checked('form-shuffle'), checkMode: checked('form-check-mode'),
+        teacherReview: checked('form-teacher-review'), readAloud: checked('form-read-aloud'),
+        alternateForms: !$('form-alternate-forms') || checked('form-alternate-forms')
+      };
+    }
+    function saveQuizFile(name, data, type, detail) {
+      try {
+        if (quiz.downloadQuizFile(doc, win, name, data, type)) {
+          $('drive-form-status').textContent = 'Download requested for ' + name + '. ' + detail + ' Works offline with zero mailbox needed.';
           return;
         }
-        var qe = win.AlloPacketQuizExport;
-        var title = ($('form-title') && $('form-title').value.trim()) || 'Packets Quick Check';
-        var formB = !!($('form-shuffle') && $('form-shuffle').checked);
-        var checkMode = !!($('form-check-mode') && $('form-check-mode').checked);
-        var readAloud = !!($('form-read-aloud') && $('form-read-aloud').checked);
-        var draft = (qe && typeof qe.buildQuizDraftObject === 'function')
-          ? qe.buildQuizDraftObject({ title: title, homeLang: formLangSel ? formLangSel.value : '', shuffleChoices: formB, checkMode: checkMode, readAloud: readAloud, text: $('form-items').value })
-          : { kind: 'alloflow-quiz-draft/1', version: 1, title: title, homeLang: formLangSel ? formLangSel.value : '', shuffleChoices: formB, checkMode: checkMode, readAloud: readAloud, text: $('form-items').value };
-        var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 44) || 'packets-quiz';
-        var fname = slug + '-quiz-draft.json';
-        var url = win.URL && typeof win.URL.createObjectURL === 'function'
-          ? win.URL.createObjectURL(new win.Blob([JSON.stringify(draft, null, 2) + '\n'], { type: 'application/json;charset=utf-8' })) : '';
-        if (!url) { $('drive-form-status').textContent = 'Could not start download in this browser.'; return; }
-        var a = doc.createElement('a');
-        a.href = url; a.download = fname; a.hidden = true;
-        var okD = false;
-        try { doc.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0); }
-        if (okD) $('drive-form-status').textContent = 'Saved reusable draft ' + fname + ' (' + items.length + ' question(s), zero PII).';
+      } catch (_) {}
+      $('drive-form-status').textContent = 'Could not start the download. Your questions are still here.';
+    }
+    function warnIfUnkeyedPacket(extracted) {
+      if (extracted.teacherReview && $('form-teacher-review')) {
+        $('form-teacher-review').checked = true;
+        setGradingChoice();
+      }
+    }
+    function packetImportNote(extracted) {
+      return extracted.teacherReview ? ' This student copy contains no key. Use the teacher draft to restore answers.' : '';
+    }
+    function setGradingChoice() {
+      if ($('form-check-mode') && $('form-teacher-review')) $('form-check-mode').disabled = $('form-teacher-review').checked;
+    }
+    if ($('form-teacher-review')) $('form-teacher-review').addEventListener('change', setGradingChoice);
+    setGradingChoice();
+
+    if ($('form-save-json')) {
+      $('form-save-json').addEventListener('click', function () {
+        if (!quiz || !quiz.buildQuizDraftObject) { $('drive-form-status').textContent = quizMissing; return; }
+        var options = quizOptions();
+        options.text = $('form-items').value;
+        if (!options.text.trim()) { $('drive-form-status').textContent = 'Enter a question before saving a draft.'; return; }
+        try {
+          var draft = quiz.buildQuizDraftObject(options);
+          var parsed = quiz.readFormLines(options.text);
+          saveQuizFile(options.slug + '-quiz-draft.json', JSON.stringify(draft, null, 2) + '\n', 'application/json;charset=utf-8',
+            (parsed.error || parsed.items.length + ' questions.') + (draft.version === 2 ? ' Open in an updated version of AlloFlow.' : ''));
+        } catch (err) {
+          $('drive-form-status').textContent = err.message || 'Could not save the draft. Your questions are still here.';
+        }
       });
     }
     if ($('form-load-json') && $('form-json-file')) {
@@ -1318,8 +1010,9 @@
         var f = $('form-json-file').files && $('form-json-file').files[0];
         $('form-json-file').value = '';
         if (!f) return;
+        if (f.size > 2 * 1024 * 1024) { $('drive-form-status').textContent = 'Choose a quiz draft up to 2 MB.'; return; }
         readFileAsUtf8(f).then(function (txt) {
-          var qe = win.AlloPacketQuizExport;
+          var qe = quiz;
           if (!qe || typeof qe.parseQuizDraftFile !== 'function') {
             $('drive-form-status').textContent = 'Quiz draft loader is unavailable on this page.';
             return;
@@ -1332,8 +1025,10 @@
           if ($('form-shuffle')) $('form-shuffle').checked = !!got.draft.shuffleChoices;
           if ($('form-check-mode')) $('form-check-mode').checked = !!got.draft.checkMode;
           if ($('form-read-aloud')) $('form-read-aloud').checked = !!got.draft.readAloud;
+          if ($('form-teacher-review')) $('form-teacher-review').checked = !!got.draft.teacherReview;
+          setGradingChoice();
           updateFormPreview();
-          $('drive-form-status').textContent = 'Loaded draft "' + got.draft.title + '" (' + got.draft.itemsCount + ' question(s)).';
+          $('drive-form-status').textContent = got.warning || 'Loaded draft "' + got.draft.title + '" (' + got.draft.itemsCount + ' question(s)).';
         }, function () {
           $('drive-form-status').textContent = 'Could not read that JSON file.';
         });
@@ -1388,169 +1083,63 @@
       });
     }
 
-    if ($('form-download-offline-quiz')) {
-      $('form-download-offline-quiz').addEventListener('click', function () {
-        var items = parseFormLines($('form-items') ? $('form-items').value : '');
-        if (!items.length) {
-          $('drive-form-status').textContent = 'Enter at least one question above before downloading an offline student quiz.';
+    function quizDownload(id, kind) {
+      if (!$(id)) return;
+      $(id).addEventListener('click', function () {
+        var items = checkedQuiz();
+        if (!items) return;
+        // Freeze the form, options and assignment list before awaiting a helper.
+        var o = quizOptions();
+        var stem = o.slug + (o.shuffleChoices ? '-form-b' : '');
+        if (kind === 'paper' || kind === 'student') {
+          o.studentOnly = kind === 'student';
+          saveQuizFile(stem + (o.studentOnly ? '-student-print.html' : '-paper-quiz-and-key.html'),
+            quiz.buildPrintableFormQuizHtml(o.title, items, o), 'text/html;charset=utf-8',
+            items.length + ' questions. ' + (o.studentOnly ? 'Student pages only.' : 'Give students every question page before the teacher key.'));
           return;
         }
-        var title = ($('form-title') && $('form-title').value.trim()) || 'Packets Quick Check';
-        var formB = !!($('form-shuffle') && $('form-shuffle').checked);
-        var exporter = (win.AlloPacketQuizExport && typeof win.AlloPacketQuizExport.buildOfflineStudentQuizHtml === 'function')
-          ? win.AlloPacketQuizExport.buildOfflineStudentQuizHtml : buildOfflineStudentQuizHtml;
-        withFormQr(function (qrOpts) {
-          var html = exporter(title, items, {
-            verifyCore: win.AlloPacketVerify,
-            homeLang: formLangSel ? formLangSel.value : '',
-            stationBilingual: win.AlloPacketStationBilingual,
-            shuffleChoices: formB,
-            checkMode: !!($('form-check-mode') && $('form-check-mode').checked),
-            readAloud: !!($('form-read-aloud') && $('form-read-aloud').checked),
-            qrPublicKey: qrOpts.qrPublicKey,
-            qrCrypto: qrOpts.qrCrypto
-          });
-          var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 44) || 'packets-quiz';
-          var fname = slug + (formB ? '-form-b' : '') + '-offline-student-quiz.html';
-          var url = win.URL && typeof win.URL.createObjectURL === 'function'
-            ? win.URL.createObjectURL(new win.Blob([html], { type: 'text/html;charset=utf-8' })) : '';
-          if (!url) {
-            $('drive-form-status').textContent = 'Could not start download in this browser.';
-            return;
-          }
-          var a = doc.createElement('a');
-          a.href = url;
-          a.download = fname;
-          a.hidden = true;
-          var okD = false;
-          try {
-            doc.body.appendChild(a);
-            a.click();
-            okD = true;
-          } finally {
-            if (a.parentNode) a.parentNode.removeChild(a);
-            setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
-          }
-          if (okD) $('drive-form-status').textContent = 'Downloaded ' + fname + ' (' + items.length + ' self-grading offline questions, SHA-256 CSP, exports Results CSV' + (qrOpts.qrPublicKey ? ' & Sealed QR' : '') + ' — zero mailbox needed).';
-        });
-      });
-    }
-    if ($('form-download-paper')) {
-      $('form-download-paper').addEventListener('click', function () {
-        var items = parseFormLines($('form-items') ? $('form-items').value : '');
-        if (!items.length) {
-          $('drive-form-status').textContent = 'Enter at least one question above before downloading a paper quiz.';
+        if (kind === 'word') {
+          var word = quiz.buildQuizDocx(o.title, items, o);
+          $('drive-form-status').textContent = word && o.docxLib && o.docxLib.downloadDocx(word, win, doc)
+            ? 'Download requested for ' + word.filename + '. Includes a separate teacher key. Works offline with zero mailbox needed.'
+            : 'Word (.docx) export is unavailable in this browser.';
           return;
         }
-        var title = ($('form-title') && $('form-title').value.trim()) || 'Packets Quick Check';
-        var formB = !!($('form-shuffle') && $('form-shuffle').checked);
-        var paperBuilder = (win.AlloPacketQuizExport && typeof win.AlloPacketQuizExport.buildPrintableFormQuizHtml === 'function')
-          ? win.AlloPacketQuizExport.buildPrintableFormQuizHtml : buildPrintableFormQuizHtml;
-        var html = paperBuilder(title, items, {
-          homeLang: formLangSel ? formLangSel.value : '',
-          stationBilingual: win.AlloPacketStationBilingual,
-          shuffleChoices: formB
-        });
-        var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 44) || 'packets-quiz';
-        var fname = slug + (formB ? '-form-b' : '') + '-paper-quiz-and-key.html';
-        var url = win.URL && typeof win.URL.createObjectURL === 'function'
-          ? win.URL.createObjectURL(new win.Blob([html], { type: 'text/html;charset=utf-8' })) : '';
-        if (!url) {
-          $('drive-form-status').textContent = 'Could not start download in this browser.';
-          return;
+        var roster;
+        if (kind === 'class') {
+          roster = quiz.checkRosterCodes($('form-roster-codes') ? $('form-roster-codes').value : '');
+          if (!roster.ok) { $('drive-form-status').textContent = roster.error; return; }
         }
-        var a = doc.createElement('a');
-        a.href = url;
-        a.download = fname;
-        a.hidden = true;
-        var okD = false;
-        try {
-          doc.body.appendChild(a);
-          a.click();
-          okD = true;
-        } finally {
-          if (a.parentNode) a.parentNode.removeChild(a);
-          setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
-        }
-        if (okD) $('drive-form-status').textContent = 'Downloaded ' + fname + ' (' + items.length + ' questions' + (formB ? ', Form B shuffled' : '') + ' + detached teacher answer key; works offline with zero mailbox needed).';
-      });
-    }
-    if ($('form-download-docx')) {
-      $('form-download-docx').addEventListener('click', function () {
-        var items = parseFormLines($('form-items') ? $('form-items').value : '');
-        if (!items.length) {
-          $('drive-form-status').textContent = 'Enter at least one question above before downloading a Word quiz.';
-          return;
-        }
-        var title = ($('form-title') && $('form-title').value.trim()) || 'Packets Quick Check';
-        var formB = !!($('form-shuffle') && $('form-shuffle').checked);
-        var docxBuilder = win.AlloPacketQuizExport && win.AlloPacketQuizExport.buildQuizDocx;
-        var res = typeof docxBuilder === 'function'
-          ? docxBuilder(title, items, {
-              homeLang: formLangSel ? formLangSel.value : '',
-              shuffleChoices: formB,
-              docxLib: win.AlloPacketDocx
-            })
-          : null;
-        if (!res || !win.AlloPacketDocx || !win.AlloPacketDocx.downloadDocx(res, win, doc)) {
-          $('drive-form-status').textContent = 'Word (.docx) export is unavailable in this browser.';
-          return;
-        }
-        $('drive-form-status').textContent = 'Downloaded ' + res.filename + ' (editable Word quiz + detached teacher answer key; works offline with zero mailbox needed).';
-      });
-    }
-    if ($('form-download-zip')) {
-      $('form-download-zip').addEventListener('click', function () {
-        var items = parseFormLines($('form-items') ? $('form-items').value : '');
-        if (!items.length) {
-          $('drive-form-status').textContent = 'Enter at least one question above before downloading a Classroom Quiz Kit.';
-          return;
-        }
-        var title = ($('form-title') && $('form-title').value.trim()) || 'Packets Quick Check';
-        var zipBuilder = win.AlloPacketQuizExport && win.AlloPacketQuizExport.buildQuizClassroomZip;
-        if (typeof zipBuilder !== 'function') {
-          $('drive-form-status').textContent = 'Classroom Quiz Kit (.zip) export is unavailable in this browser.';
+        if (!o.verifyCore || typeof o.verifyCore.sha256 !== 'function') {
+          $('drive-form-status').textContent = 'Offline quiz verification is unavailable. Reload the page before exporting a student file.';
           return;
         }
         withFormQr(function (qrOpts) {
-          var kit = zipBuilder(title, items, {
-            homeLang: formLangSel ? formLangSel.value : '',
-            stationBilingual: win.AlloPacketStationBilingual,
-            verifyCore: win.AlloPacketVerify,
-            zipLib: win.AlloPacketZip,
-            docxLib: win.AlloPacketDocx,
-            checkMode: !!($('form-check-mode') && $('form-check-mode').checked),
-            readAloud: !!($('form-read-aloud') && $('form-read-aloud').checked),
-            qrPublicKey: qrOpts.qrPublicKey,
-            qrCrypto: qrOpts.qrCrypto
-          });
-          if (!kit) {
-            $('drive-form-status').textContent = 'Classroom Quiz Kit (.zip) export is unavailable in this browser.';
+          Object.assign(o, qrOpts);
+          if (kind === 'offline') {
+            saveQuizFile(stem + '-offline-student-quiz.html', quiz.buildOfflineStudentQuizHtml(o.title, items, o),
+              'text/html;charset=utf-8', items.length + ' questions. SHA-256 CSP. ' + (o.teacherReview
+                ? 'Teacher scoring. No key in the student file.' : 'Offline scoring. The file contains answers.'));
             return;
           }
-          var url = win.URL && typeof win.URL.createObjectURL === 'function'
-            ? win.URL.createObjectURL(new win.Blob(kit.parts, { type: 'application/zip' })) : '';
-          if (!url) {
-            $('drive-form-status').textContent = 'Could not start download in this browser.';
+          var kit = roster ? quiz.buildPersonalizedQuizClassZip(o.title, items, roster.codes, o)
+            : quiz.buildQuizClassroomZip(o.title, items, o);
+          if (!kit || kit.assignmentWarning) {
+            $('drive-form-status').textContent = (kit && kit.assignmentWarning) || 'Could not prepare the quiz ZIP.';
             return;
           }
-          var a = doc.createElement('a');
-          a.href = url;
-          a.download = kit.filename;
-          a.hidden = true;
-          var okD = false;
-          try {
-            doc.body.appendChild(a);
-            a.click();
-            okD = true;
-          } finally {
-            if (a.parentNode) a.parentNode.removeChild(a);
-            setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
-          }
-          if (okD) $('drive-form-status').textContent = 'Downloaded ' + kit.filename + ' (' + kit.count + ' files: Form A + Form B student HTML' + (qrOpts.qrPublicKey ? ' with Sealed QR' : '') + ', paper backups, editable Word .docx & README; works offline with zero mailbox needed).';
+          saveQuizFile(kit.filename, kit.parts, 'application/zip', roster
+            ? kit.studentCount + ' personalized quizzes. Follow the assignment map and keep the key pages private.'
+            : 'Teacher kit with ' + kit.count + ' files. Share only the student HTML files.');
         });
       });
     }
+    quizDownload('form-download-offline-quiz', 'offline');
+    quizDownload('form-download-paper', 'paper');
+    quizDownload('form-student-print', 'student');
+    quizDownload('form-download-docx', 'word');
+    quizDownload('form-download-zip', 'kit');
+    quizDownload('form-download-class-zip', 'class');
     if ($('form-import-roster') && $('form-roster-file')) {
       $('form-import-roster').addEventListener('click', function () { $('form-roster-file').click(); });
       $('form-roster-file').addEventListener('change', function () {
@@ -1558,7 +1147,7 @@
         $('form-roster-file').value = '';
         if (!f) return;
         readFileAsUtf8(f).then(function (txt) {
-          var qe = win.AlloPacketQuizExport;
+          var qe = quiz;
           if (!qe || typeof qe.extractCodeNamesFromRoster !== 'function') {
             $('drive-form-status').textContent = 'Roster importer is unavailable on this page.';
             return;
@@ -1572,76 +1161,20 @@
         });
       });
     }
-    if ($('form-download-class-zip')) {
-      $('form-download-class-zip').addEventListener('click', function () {
-        var items = parseFormLines($('form-items') ? $('form-items').value : '');
-        if (!items.length) {
-          $('drive-form-status').textContent = 'Enter at least one question above before downloading a Personalized Class Quiz Pack.';
-          return;
-        }
-        var qe = win.AlloPacketQuizExport;
-        if (!qe || typeof qe.buildPersonalizedQuizClassZip !== 'function' || typeof qe.parseRosterCodeList !== 'function') {
-          $('drive-form-status').textContent = 'Personalized Class Quiz Pack (.zip) export is unavailable in this browser.';
-          return;
-        }
-        var codes = qe.parseRosterCodeList($('form-roster-codes') ? $('form-roster-codes').value : '');
-        if (!codes.length) {
-          $('drive-form-status').textContent = 'Enter or import at least one student code name first.';
-          return;
-        }
-        var title = ($('form-title') && $('form-title').value.trim()) || 'Packets Quick Check';
-        var alternateForms = !$('form-alternate-forms') || !!$('form-alternate-forms').checked;
-        withFormQr(function (qrOpts) {
-          var kit = qe.buildPersonalizedQuizClassZip(title, items, codes, {
-            homeLang: formLangSel ? formLangSel.value : '',
-            stationBilingual: win.AlloPacketStationBilingual,
-            verifyCore: win.AlloPacketVerify,
-            zipLib: win.AlloPacketZip,
-            docxLib: win.AlloPacketDocx,
-            alternateForms: alternateForms,
-            checkMode: !!($('form-check-mode') && $('form-check-mode').checked),
-            readAloud: !!($('form-read-aloud') && $('form-read-aloud').checked),
-            qrPublicKey: qrOpts.qrPublicKey,
-            qrCrypto: qrOpts.qrCrypto
-          });
-          if (!kit) {
-            $('drive-form-status').textContent = 'Personalized Class Quiz Pack (.zip) export is unavailable in this browser.';
-            return;
-          }
-          var url = win.URL && typeof win.URL.createObjectURL === 'function'
-            ? win.URL.createObjectURL(new win.Blob(kit.parts, { type: 'application/zip' })) : '';
-          if (!url) {
-            $('drive-form-status').textContent = 'Could not start download in this browser.';
-            return;
-          }
-          var a = doc.createElement('a');
-          a.href = url;
-          a.download = kit.filename;
-          a.hidden = true;
-          var okD = false;
-          try {
-            doc.body.appendChild(a);
-            a.click();
-            okD = true;
-          } finally {
-            if (a.parentNode) a.parentNode.removeChild(a);
-            setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0);
-          }
-          if (okD) $('drive-form-status').textContent = 'Downloaded ' + kit.filename + ' (' + kit.studentCount + ' personalized student HTML quizzes' + (alternateForms ? ', alternating Form A / Form B' : '') + (qrOpts.qrPublicKey ? ', Sealed QR enabled' : '') + ' + paper backups, Word .docx & assignment map CSV; works offline with zero mailbox needed).';
-        });
-      });
-    }
 
     if (win.location && win.location.hash && win.location.hash.indexOf('form-lines=') >= 0) {
-      var formDraft = parseFormDraftHash(win.location.hash);
+      var formDraft = quiz ? quiz.parseFormDraftHash(win.location.hash) : { error: quizMissing };
       try { win.history.replaceState(null, '', win.location.pathname + (win.location.search || '')); } catch (_) {}
-      if (formDraft) {
+      if (formDraft && !formDraft.text) {
+        $('drive-form-status').textContent = formDraft.error;
+      } else if (formDraft) {
         if ($('drive-form-section')) $('drive-form-section').hidden = false;
         if ($('form-title')) $('form-title').value = formDraft.title;
         if ($('form-items')) $('form-items').value = formDraft.text;
         updateFormPreview();
         if ($('drive-form-status')) {
-          $('drive-form-status').textContent = 'Loaded ' + formDraft.items.length + ' auto-graded quiz question(s) ("' + formDraft.title + '"). Connect your Class Mailbox above to create a Google Form, or download the offline paper quiz & key now.';
+          var allKeyed = formDraft.items.every(function (q) { return q.type === 'mc' && !!q.correct; });
+          $('drive-form-status').textContent = formDraft.error || 'Loaded ' + formDraft.items.length + (allKeyed ? ' auto-graded' : '') + ' quiz question(s) ("' + formDraft.title + '"). Connect your Class Mailbox above to create a Google Form, or download the offline paper quiz & key now.';
         }
       }
     }
@@ -1806,7 +1339,7 @@
             '--- FILE 1: appsscript.json (ANYONE_ANONYMOUS, zero OAuth scopes) ---',
             src.manifestJson,
             '',
-            '--- OPTIONAL FILE 1B: appsscript.json (DOMAIN-locked, zero OAuth scopes) ---',
+            '--- FILE 1B for IT testing only. DOMAIN access needs a separate signed-in integration. Standard Packets requests omit credentials. ---',
             src.domainManifestJson || '',
             '',
             '--- FILE 2: Code.gs ---',
@@ -1845,8 +1378,9 @@
         workspaceDomain: session.workspaceDomain || '',
         caps: {
           version: session.version,
-          deliver: del.indexOf('file') >= 0 || del.indexOf('drive') >= 0 || del.indexOf('doc') >= 0,
-          forms: del.indexOf('form') >= 0 || del.indexOf('forms') >= 0
+          driveVerified: session.driveVerified,
+          deliver: session.driveVerified === true && (del.indexOf('file') >= 0 || del.indexOf('drive') >= 0 || del.indexOf('doc') >= 0),
+          forms: session.forms === true && (del.indexOf('form') >= 0 || del.indexOf('forms') >= 0)
         }
       };
     }
@@ -1921,11 +1455,14 @@
     validateEndpoint: validateEndpoint,
     classifyMailboxHello: classifyMailboxHello,
     parseConnectionFile: parseConnectionFile,
-    parseFormLines: parseFormLines,
-    parseFormDraftHash: parseFormDraftHash,
-    summarizeFormDraft: summarizeFormDraft,
-    buildPrintableFormQuizHtml: buildPrintableFormQuizHtml,
-    buildOfflineStudentQuizHtml: buildOfflineStudentQuizHtml,
+    googleFormIssue: googleFormIssue,
+    prepareGoogleForm: prepareGoogleForm,
+    formReceipt: formReceipt,
+    parseFormLines: quiz && quiz.parseFormLines,
+    parseFormDraftHash: quiz && quiz.parseFormDraftHash,
+    summarizeFormDraft: quiz && quiz.summarizeFormDraft,
+    buildPrintableFormQuizHtml: quiz && quiz.buildPrintableFormQuizHtml,
+    buildOfflineStudentQuizHtml: quiz && quiz.buildOfflineStudentQuizHtml,
     extractFormFromPacket: extractFormFromPacket,
     collectReadinessReport: collectReadinessReport,
     formatReadinessText: formatReadinessText,

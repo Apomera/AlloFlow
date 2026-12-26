@@ -297,7 +297,7 @@ describe('Wave 5 — P0 Security, Privacy & Data Integrity', () => {
       };
       const fakeWin = {
         closed: false,
-        document: { write: vi.fn(), close: vi.fn(), readyState: 'complete', images: [] },
+        document: { doctype: {}, replaceChild: vi.fn(), readyState: 'complete', images: [] },
         focus: vi.fn(),
         print: vi.fn(() => { events.push('print'); }),
         close: vi.fn(() => { fakeWin.closed = true; }),

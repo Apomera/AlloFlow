@@ -262,6 +262,17 @@ describe('5 include toggles and presets', () => {
       const grab = (name) => { const start = indexOfOrThrow(anti, `const ${name} = {`, { file }); const end = indexOfOrThrow(anti, '\n  };', { from: start, file }); return new Function('t', 'return ' + anti.slice(indexOfOrThrow(anti, '{', { from: start, file }), end + 4))(hostT); };
       const defaults = grab('DEFAULT_EXPORT_CONFIG');
       const presets = grab('BUILT_IN_PRESETS');
+      expect(defaults.includeStudentResponses).toBe(false);
+      for (const preset of Object.values(presets)) expect(preset.config.includeStudentResponses).toBe(false);
+      const start = anti.indexOf('const _migrateExportPreset =');
+      const end = anti.indexOf('const [exportPresets,', start);
+      const migrate = new Function('DEFAULT_EXPORT_CONFIG', '_EXPORT_PRESET_SCHEMA_VERSION',
+        anti.slice(start, end) + '\nreturn _migrateExportPreset;')(defaults, 6);
+      for (const config of [{}, { includeStudentResponses: false }, { includeStudentResponses: 'false' }, { includeStudentResponses: null }]) {
+        expect(migrate({ config }).config.includeStudentResponses).toBe(false);
+      }
+      const included = migrate({ config: { includeStudentResponses: true } });
+      expect(migrate(included).config.includeStudentResponses).toBe(true);
       const includeKeys = Object.keys(defaults).filter(k => /^include/.test(k));
       for (const k of ['includeConceptSort', 'includeMemoryAid', 'includeAppliedChallenge', 'includeTimeline', 'includeNoteTaking', 'includeAnchorChart', 'includeDirections', 'includeGeminiBridge']) {
         expect(defaults[k], k).toBe(true);

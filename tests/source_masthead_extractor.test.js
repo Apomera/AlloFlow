@@ -9,6 +9,7 @@ const {
   extractPage1MastheadFn,
   extractSourceMasthead,
   applySourceMastheadToHtml,
+  preparePageMasthead,
 } = require('../desktop/mcp/source_masthead_extractor.cjs');
 
 const SAMPLE_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
@@ -18,6 +19,35 @@ describe('Page-1 Source Masthead Extractor & Accessible HTML Injector', () => {
     expect(typeof extractPage1MastheadFn).toBe('function');
     expect(typeof extractSourceMasthead).toBe('function');
     expect(typeof applySourceMastheadToHtml).toBe('function');
+  });
+
+  it('runs the trusted extractor directly and keeps the image tied to its own page', async () => {
+    const input = { b64: 'fixture', workers: ['local-worker'] };
+    let apply;
+    const page = {
+      async evaluate(fn, options) {
+        expect(fn).toBe(extractPage1MastheadFn);
+        expect(options).toEqual(input);
+        return { found: true, method: 'xobject', dataUrl: SAMPLE_PNG, width: 120, height: 44 };
+      },
+      async exposeFunction(name, fn) {
+        expect(name).toBe('__mcpApplySourceMasthead');
+        apply = fn;
+      },
+    };
+    expect(await preparePageMasthead(page, input)).toEqual({ found: true, method: 'xobject', width: 120, height: 44 });
+    const result = await apply('<html><body><header><h1>Practice</h1></header></body></html>',
+      { dataUrl: 'data:image/png;base64,AAAA' });
+    expect(result.injected).toBe(true);
+    expect(result.html).toContain(SAMPLE_PNG);
+    expect(result.html).not.toContain('base64,AAAA');
+  });
+
+  it('keeps missing and failed extraction distinct and installs no callback in either case', async () => {
+    const page = { evaluate: async () => ({ found: false, reason: 'empty-pdf' }) };
+    expect(await preparePageMasthead(page, {})).toEqual({ found: false, reason: 'empty-pdf' });
+    page.evaluate = async () => { throw new Error('sensitive document text'); };
+    expect(await preparePageMasthead(page, {})).toEqual({ found: false, reason: 'masthead-preparation-failed' });
   });
 
   it('injects masthead cleanly inside <header> with decorative alt="" by default and stays idempotent', () => {

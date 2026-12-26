@@ -1,10 +1,11 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import { afterAll,beforeAll,describe,expect,it } from 'vitest';
 import { chromium } from 'playwright';
 import { loadTool,prepareStemBrowserRender,renderTool,resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 import { auditTextSpacingReflow } from './helpers/stem_wcag_browser_checks.js';
 const appCss=fs.readFileSync('app/static/css/'+fs.readdirSync('app/static/css').find(f=>/^main\.[a-z0-9]+\.css$/i.test(f)),'utf8');
-const axe=fs.readFileSync('node_modules/axe-core/axe.min.js','utf8');
+const axe=fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'),'utf8');
 const scene={objects:[{id:1,type:'prism',position:[0,0,0],u:[1,0,0],v:[0,1,0],w:[0,0,1]}],selection:1};
 const notebookEntry={id:'height-study',title:'Height investigation',unit:'unit',before:scene,after:{objects:[{...scene.objects[0],w:[0,0,2]}],selection:1},prediction:'I predict twice the volume.',transformation:'Double only the height.',explanation:'The volume doubled; the surface area grew from 6 to 10 square units.',experiment:{id:'height',objectId:1,predictionLocked:true,predictionSpoken:false}};
 const cases=[
@@ -19,6 +20,42 @@ const cases=[
 ];
 describe('Geometry improvement browser layout and accessibility',()=>{
  let browser;beforeAll(async()=>{browser=await chromium.launch({headless:true});},60000);afterAll(async()=>{await browser?.close();},60000);
+ it('keeps both toolbar menus inside the sandbox when the actions wrap', async () => {
+   resetStemLab();
+   loadTool('stem_lab/stem_tool_geosandbox.js', 'geoSandbox');
+   const rendered = prepareStemBrowserRender(renderTool('geoSandbox', { _threeLoaded: true, geoSandbox: {} }));
+   const page = await browser.newPage({ viewport: { width: 320, height: 820 } });
+   try {
+     await page.setContent('<!doctype html><html lang="en"><head><style>' + appCss +
+       '</style></head><body><main style="padding:24px">' + rendered.html + '</main></body></html>');
+     for (const css of rendered.cssSheets) await page.addStyleTag({ content: css });
+     const tools = page.locator('#allo-geo-sandbox .geo-header-actions details');
+     expect(await tools.count()).toBe(2);
+     for (const width of [320, 360, 768, 1280]) {
+       await page.setViewportSize({ width, height: 820 });
+       for (const index of [0, 1]) {
+         const tool = tools.nth(index);
+         await tool.locator('summary').press('Enter');
+         await page.keyboard.press('Tab');
+         const menu = tool.locator('.geo-more-menu');
+         expect(await menu.isVisible()).toBe(true);
+         expect(await menu.evaluate(el => el.contains(document.activeElement))).toBe(true);
+         const clipped = await menu.evaluate(el => {
+           const frame = el.closest('#allo-geo-sandbox').getBoundingClientRect();
+           return [el, ...el.querySelectorAll('button')].some(node => {
+             const box = node.getBoundingClientRect();
+             return box.left < frame.left - 1 || box.right > frame.right + 1;
+           });
+         });
+         expect(clipped, 'menu ' + index + ' at ' + width + 'px').toBe(false);
+         expect(await page.locator('.geo-header-actions details[open]').count()).toBe(1);
+       }
+       await tools.last().locator('summary').press('Enter');
+     }
+   } finally {
+     await page.close();
+   }
+ }, 60000);
  for(const testCase of cases)it(testCase.name,async()=>{
   resetStemLab();loadTool('stem_lab/stem_tool_geosandbox.js','geoSandbox');const rendered=prepareStemBrowserRender(renderTool('geoSandbox',testCase.data));
   const page=await browser.newPage({viewport:{width:320,height:760}});

@@ -682,7 +682,7 @@ var _lazyIcon = function (name) {
     var listenLabel = _quizGradedCopy('common.listen', 'Listen');
     var loadingLabel = _quizGradedCopy('common.loading', 'Loading…');
     var stopLabel = _quizGradedCopy('common.stop', 'Stop');
-    var ariaBase = _quizGradedCopy('a11y.read_aloud', 'Listen to question');
+    var ariaBase = p.label || _quizGradedCopy('a11y.read_aloud', 'Listen to question');
     var num = p.itemNumber != null ? p.itemNumber : (typeof p.questionIdx === 'number' ? p.questionIdx + 1 : null);
     var ariaLabel = num != null ? ariaBase + ' ' + num : ariaBase;
     var spokenText = _quizPlain(p.text != null ? p.text : _quizReadAloudText(p.q)).replace(/\s+/g, ' ').trim();
@@ -738,13 +738,15 @@ var _lazyIcon = function (name) {
     var DictationBtn = typeof window !== 'undefined' && (window.AlloModules?.DictationButton || window.AlloDictationButton);
     var useVoiceBtn = typeof window !== 'undefined' && !!window.AlloFlowVoice;
     var fieldId = 'reasoning-' + reasoningHelpId;
-    return <div className="my-3 block text-sm font-semibold text-slate-800"><label htmlFor={fieldId} className="block">{q.explanationPrompt || _quizGradedCopy("quiz.ui.explain_why_your_answer_fits", "Explain why your answer fits.")}<span id={reasoningHelpId} className="block text-xs font-normal text-slate-600">{q.requireReasoning ? _quizGradedCopy("quiz.ui.required_explanation_reviewed_separately_fro", "Required explanation; reviewed separately from the choice score.") : _quizGradedCopy("quiz.ui.optional_explanation_reviewed_separately_fro", "Optional explanation; reviewed separately from the choice score.")}</span></label><textarea id={fieldId} ref={p.inputRef} aria-label={_quizResponseLabel(p, q.explanationPrompt || 'Explain why your answer fits.')} required={!!q.requireReasoning} aria-describedby={reasoningHelpId} value={p.value || ''} onChange={event => p.onChange(event.target.value)} disabled={p.disabled} rows={3} maxLength={4000} className="mt-2 block w-full rounded-lg border border-slate-400 bg-white p-3 font-normal text-slate-800 disabled:bg-slate-50" />{p.allowDictation !== false && !p.disabled && (useVoiceBtn ? <QuizVoiceInputButton value={p.value || ''} onChange={p.onChange} disabled={p.disabled} allowDictation={p.allowDictation} label={_quizGradedCopy("quiz.ui.dictate_explanation", "Dictate explanation")} /> : DictationBtn ? <div className="mt-1.5"><DictationBtn label={_quizGradedCopy("quiz.ui.dictate_explanation", "Dictate explanation")} disabled={p.disabled} onTranscript={function (spoken) { var prev = String(p.value || '').trimEnd(); p.onChange((prev ? prev + ' ' : '') + spoken); }} /></div> : null)}</div>;
+    return <div className="my-3 block text-sm font-semibold text-slate-800"><label htmlFor={fieldId} className="block">{q.explanationPrompt || _quizGradedCopy("quiz.ui.explain_why_your_answer_fits", "Explain why your answer fits.")}<span id={reasoningHelpId} className="block text-xs font-normal text-slate-600">{q.requireReasoning ? _quizGradedCopy("quiz.ui.required_explanation_reviewed_separately_fro", "Required explanation; reviewed separately from the choice score.") : _quizGradedCopy("quiz.ui.optional_explanation_reviewed_separately_fro", "Optional explanation; reviewed separately from the choice score.")}</span></label><textarea id={fieldId} ref={p.inputRef} aria-label={_quizResponseLabel(p, q.explanationPrompt || 'Explain why your answer fits.')} required={!!q.requireReasoning} aria-describedby={reasoningHelpId} value={p.value || ''} onChange={event => p.onChange(event.target.value)} disabled={p.disabled} rows={3} maxLength={4000} className="mt-2 block w-full rounded-lg border border-slate-400 bg-white p-3 font-normal text-slate-800 disabled:bg-slate-50" />{p.allowDictation !== false && !p.disabled && (useVoiceBtn ? <QuizVoiceInputButton value={p.value || ''} onChange={p.onChange} disabled={p.disabled} allowDictation={p.allowDictation} label={_quizGradedCopy("quiz.ui.dictate_explanation", "Dictate explanation")} /> : DictationBtn ? <div className="mt-1.5"><QuizFallbackDictation component={DictationBtn} label={_quizGradedCopy("quiz.ui.dictate_explanation", "Dictate explanation")} disabled={p.disabled} value={p.value} onChange={p.onChange} /></div> : null)}</div>;
   }
   function AssessmentLearningOptions(p) {
     var q = p.q || {}, patch = p.patch, type = q.type || 'mcq';
     var numeric = Object.assign({ allowEquivalentUnits: false, valueWeight: 0.5 }, q.numericSettings || {});
     if (type === 'likert' || type === 'opinion-mcq') return null;
     var configuredCount = 0;
+    if (type === 'mcq' && typeof q.transferPrompt === 'string' && q.transferPrompt.trim()) configuredCount += 1;
+    if (type === 'mcq' && _quizTransferCriteria(q).length) configuredCount += 1;
     if (String(q.explanation || '').trim()) configuredCount += 1;
     if (['mcq', 'multi-select'].includes(type) && Array.isArray(q.optionFeedback) && q.optionFeedback.some(function (v) { return typeof v === 'string' && v.trim(); })) configuredCount += 1;
     if (type === 'fill-blank' && q.fillBlankPolicy && q.fillBlankPolicy !== 'normalized') configuredCount += 1;
@@ -767,17 +769,113 @@ var _lazyIcon = function (name) {
       {type === 'sequence-sense' && <label className="block text-xs font-bold text-slate-800">{_quizGradedCopy("quiz.ui.sequence_activity", "Sequence activity")}<select value={q.sequenceMode || 'diagnostic'} onChange={e => patch({ sequenceMode: e.target.value })} className="mt-1 block w-full rounded border border-slate-400 bg-white p-2"><option value="diagnostic">{_quizGradedCopy("quiz.ui.diagnose_repair_and_identify_the_principle", "Diagnose, repair and identify the principle")}</option><option value="arrange-explain">{_quizGradedCopy("quiz.ui.arrange_and_identify_the_principle", "Arrange and identify the principle")}</option></select></label>}
       {['relation-mismatch', 'answer-evidence'].includes(type) && <><label className="flex gap-2 text-xs font-bold text-slate-800"><input type="checkbox" checked={!!q.requireReasoning} onChange={e => patch({ requireReasoning: e.target.checked })} />{_quizGradedCopy("quiz.ui.require_a_brief_explanation", "Require a brief explanation")}</label><label className="block text-xs font-bold text-slate-800">{_quizGradedCopy("quiz.ui.explanation_prompt", "Explanation prompt")}<input value={q.explanationPrompt || ''} onChange={e => patch({ explanationPrompt: e.target.value })} className="mt-1 block w-full rounded border border-slate-400 bg-white p-2" /></label><p className="text-xs text-slate-700">{_quizGradedCopy("quiz.ui.the_explanation_is_saved_for_review", "The explanation is saved for review and does not change the automatic choice score.")}</p></>}
       {type === 'numeric-response' && <><label className="flex gap-2 text-xs font-bold text-slate-800"><input type="checkbox" checked={numeric.allowEquivalentUnits} onChange={e => patch({ numericSettings: { ...numeric, allowEquivalentUnits: e.target.checked } })} />{_quizGradedCopy("quiz.ui.accept_equivalent_units_with_conversion", "Accept equivalent units with conversion")}</label><label className="block text-xs font-bold text-slate-800">{_quizGradedCopy("quiz.ui.value_share_of_partial_credit", "Value share of partial credit")}<select value={numeric.valueWeight} onChange={e => patch({ numericSettings: { ...numeric, valueWeight: Number(e.target.value) } })} className="mt-1 block w-full rounded border border-slate-400 bg-white p-2"><option value={0.5}>{_quizGradedCopy("quiz.ui.50_value_50_unit", "50% value / 50% unit")}</option><option value={0.75}>{_quizGradedCopy("quiz.ui.75_value_25_unit", "75% value / 25% unit")}</option><option value={0.9}>{_quizGradedCopy("quiz.ui.90_value_10_unit", "90% value / 10% unit")}</option><option value={1}>{_quizGradedCopy("quiz.ui.100_value", "100% value")}</option></select></label></>}
+      {type === 'mcq' && <label className="block text-xs font-bold text-slate-800">
+        {_quizGradedCopy("quiz.ui.apply_this_idea_to_a_new", "Apply this idea to a new example (unscored)")}
+        <textarea data-quiz-transfer-input rows={2} value={typeof q.transferPrompt === 'string' ? q.transferPrompt : ''}
+          onChange={e => patch({ transferPrompt: e.target.value })}
+          className="mt-1 block w-full rounded border border-slate-400 bg-white p-2 font-normal text-slate-800 resize-y" />
+      </label>}
+      {type === 'mcq' && <label className="block text-xs font-bold text-slate-800">
+        {_quizGradedCopy("quiz.ui.practice_criteria_input", "Student self-check for the new example (one item per line)")}
+        <textarea data-quiz-transfer-criteria rows={2}
+          value={Array.isArray(q.transferCriteria) ? q.transferCriteria.filter(v => typeof v === 'string').join('\n') : ''}
+          onChange={e => patch({ transferCriteria: e.target.value ? e.target.value.split('\n') : [] })}
+          className="mt-1 block w-full resize-y rounded border border-slate-400 bg-white p-2 font-normal text-slate-800" />
+        <span className="font-normal">{_quizGradedCopy("quiz.ui.practice_criteria_help", "Students see this checklist with the practice prompt. Describe what to show and leave out answers and teacher notes.")}</span>
+      </label>}
       <label className="block text-xs font-bold text-slate-800">{_quizGradedCopy("quiz.ui.explanation_answer_rationale", "Explanation / answer rationale")}<textarea data-quiz-explanation-input rows={2} value={q.explanation || ''} onChange={e => patch({ explanation: e.target.value })} placeholder={_quizGradedCopy("quiz.ui.explain_why_the_answer_is_correct", "Explain why the answer is correct (shown after checking or in answer key).")} className="mt-1 block w-full rounded border border-slate-400 bg-white p-2 font-normal text-slate-800 resize-y" /></label>
       </div>
     </details>;
   }
+  function _quizTransferCriteria(q) {
+    return Array.isArray(q?.transferCriteria)
+      ? q.transferCriteria.filter(text => typeof text === 'string' && text.trim()) : [];
+  }
+  function _quizTransferVersion(q) {
+    var prompt = typeof q?.transferPrompt === 'string' ? q.transferPrompt.trim() : '';
+    return _quizAssessmentItemSignature({ type: 'mcq',
+      question: prompt || String(q?.conceptLabel || ''), options: _quizTransferCriteria(q) });
+  }
+  // This is a learner's own check. Keep marks on this screen, outside the
+  // response draft, submission, teacher report and scoring path.
+  function AssessmentExampleChecklist(p) {
+    var [marked, setMarked] = React.useState([]);
+    React.useEffect(function () {
+      setMarked(previous => previous.length ? [] : previous);
+    }, [p.response]);
+    var title = _quizGradedCopy("quiz.ui.practice_check_title", "Check your example");
+    // Speech normalizes whitespace. Keep a pause between short checklist
+    // items even when the author wrote a phrase without a final stop.
+    var spoken = p.criteria.map((value, index) => {
+      var text = value.trim();
+      return index + 1 < p.criteria.length && !/[.!?…。！？؟۔।]$/.test(text) ? text + '.' : text;
+    }).join(' ');
+    return <fieldset data-review-practice-criteria className="mt-3 min-w-0 rounded-lg border border-indigo-200 bg-white px-3 pb-2 text-slate-900">
+      <legend className="px-1 text-sm font-bold text-indigo-950">{title}</legend>
+      <p className="mt-1 text-sm">{_quizGradedCopy("quiz.ui.practice_check_help", "Mark each part you can show. These optional checks reset when you edit your example or leave this screen.")}</p>
+      <QuizListenButton text={spoken} label={_quizGradedCopy("quiz.ui.practice_check_listen", "Listen to the checklist")} callTTS={p.callTTS} />
+      <div id={p.id}>
+        {p.criteria.map((text, i) => <label key={i}
+          className="flex min-h-11 cursor-pointer items-start gap-2 py-2 text-sm leading-relaxed">
+          <input type="checkbox" checked={marked.includes(i)} className="mt-0.5 h-5 w-5 shrink-0 accent-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            onChange={event => {
+              var on = event.target.checked;
+              setMarked(previous => on ? previous.concat(i) : previous.filter(index => index !== i));
+            }} />
+          <span dir="auto" className="min-w-0 whitespace-pre-wrap break-words" style={{ overflowWrap: 'anywhere' }}>{text}</span>
+        </label>)}
+      </div>
+      <p role="status" className="text-sm font-semibold text-indigo-900">{_quizGradedCopy("quiz.ui.practice_check_count", "{checked} of {total} checked", { checked: marked.length, total: p.criteria.length })}</p>
+    </fieldset>;
+  }
+  function _quizTransferAvailable(q) {
+    return !!q && !q.keyWithheld && !_quizIsAnswerKeyDisputed(q) && _quizKeyCheck(q)?.status !== 'stale';
+  }
   function AssessmentTransferPractice(p) {
+    if (p.gradedMode || p.deferFeedback || p.hideAnswerGuides || p.quickCheckMode || !_quizTransferAvailable(p.q)) return null;
+    return <AssessmentImmediateExample key={JSON.stringify([p.draftNamespace, p.questionIdx, _quizTransferVersion(p.q)])} {...p} />;
+  }
+  function AssessmentImmediateExample(p) {
     var q = p.q || {}, key = 'q-' + p.questionIdx;
-    var [response, setResponse] = _quizUseDraftField(p.draftNamespace, key, 'transferResponse', '');
+    // Editing a practice prompt must never invalidate the main answer. A
+    // response without a matching task stays readable but is not resubmitted.
+    var criteria = _quizTransferCriteria(q);
+    var version = _quizTransferVersion(q);
+    var [savedVersion, setVersion] = _quizUseDraftField(p.draftNamespace, key, 'transferVersion', '');
+    var [savedResponse, writeResponse] = _quizUseDraftField(p.draftNamespace, key, 'transferResponse', '');
+    var previous = typeof savedResponse === 'string' && savedResponse.trim() && savedVersion !== version ? savedResponse : '';
+    // Leave the previous text visible while the learner writes a replacement.
+    var [earlier, keepEarlier] = React.useState(previous);
+    var response = previous || typeof savedResponse !== 'string' ? '' : savedResponse;
+    function setResponse(value) {
+      if (previous && previous !== earlier) keepEarlier(previous);
+      if (savedVersion !== version) setVersion(version);
+      writeResponse(typeof value === 'function' ? value(response) : value);
+    }
     var transferFieldId = React.useId();
     var DictationBtn = typeof window !== 'undefined' && (window.AlloModules?.DictationButton || window.AlloDictationButton);
     var useVoiceBtn = typeof window !== 'undefined' && !!window.AlloFlowVoice;
-    return <details className="mt-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950"><summary className="cursor-pointer font-bold">{_quizGradedCopy("quiz.ui.apply_this_idea_to_a_new", "Apply this idea to a new example (unscored)")}</summary><p className="mt-2">{q.transferPrompt || (_quizGradedCopy("quiz.ui.describe_a_different_example_of", "Describe a different example of") + " ") + (q.conceptLabel || _quizGradedCopy("quiz.ui.this_idea", "this idea")) + (" " + _quizGradedCopy("quiz.ui.and_explain_how_the_idea_applies", "and explain how the idea applies. Use the lesson to check your reasoning."))}</p>{Array.isArray(q.transferCriteria) && <ul className="my-2 list-disc ps-5">{q.transferCriteria.map((text, i) => <li key={i}>{text}</li>)}</ul>}<div className="mt-2 block font-semibold"><label htmlFor={transferFieldId} className="block">{_quizGradedCopy("quiz.ui.your_new_example", "Your new example")}</label><textarea id={transferFieldId} value={response} onChange={e => setResponse(e.target.value)} rows={3} className="mt-1 block w-full rounded border border-slate-400 bg-white p-2 font-normal text-slate-800" />{p.allowDictation !== false && (useVoiceBtn ? <QuizVoiceInputButton value={response} onChange={setResponse} allowDictation={p.allowDictation} label={_quizGradedCopy("quiz.ui.dictate_new_example", "Dictate new example")} /> : DictationBtn ? <div className="mt-1.5"><DictationBtn label={_quizGradedCopy("quiz.ui.dictate_new_example", "Dictate new example")} onTranscript={function (spoken) { var prev = String(response || '').trimEnd(); setResponse((prev ? prev + ' ' : '') + spoken); }} /></div> : null)}</div><p className="mt-2 text-xs">{_quizGradedCopy("quiz.ui.practice_is_separate_from_your_assessment", "Practice is separate from your assessment score. Compare your example with the lesson, or ask your teacher for feedback.")}</p></details>;
+    var customPrompt = typeof q.transferPrompt === 'string' ? q.transferPrompt.trim() : '';
+    var prompt = customPrompt || (_quizGradedCopy("quiz.ui.describe_a_different_example_of", "Describe a different example of") + " ") + (q.conceptLabel || _quizGradedCopy("quiz.ui.this_idea", "this idea")) + (" " + _quizGradedCopy("quiz.ui.and_explain_how_the_idea_applies", "and explain how the idea applies. Use the lesson to check your reasoning."));
+    return <details data-assessment-transfer={customPrompt ? 'authored' : 'general'} className="mt-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950">
+      <summary className="cursor-pointer font-bold min-h-11 content-center">{_quizGradedCopy("quiz.ui.apply_this_idea_to_a_new", "Apply this idea to a new example (unscored)")}</summary>
+      <p id={transferFieldId + '-prompt'} className="my-2">{prompt}</p>
+      {customPrompt && <QuizListenButton text={prompt} label={_quizGradedCopy("quiz.ui.listen_to_example", "Listen to the new example")} callTTS={p.callTTS} />}
+      {(previous || earlier) && <div data-assessment-earlier-example className="mt-2 rounded border border-slate-300 bg-white p-2 text-sm text-slate-900">
+        <p className="font-semibold">{_quizGradedCopy("quiz.ui.practice_earlier_task", "This is an earlier example. Check the current instructions before writing a new one. Writing here replaces the earlier text.")}</p>
+        <p className="mt-1 whitespace-pre-wrap break-words">{previous || earlier}</p>
+      </div>}
+      <div className="mt-2 block font-semibold"><label htmlFor={transferFieldId} className="block">{_quizGradedCopy("quiz.ui.your_new_example", "Your new example")}</label><textarea aria-describedby={transferFieldId + '-prompt' + (criteria.length ? ' ' + transferFieldId + '-criteria' : '')} id={transferFieldId} value={response} onChange={e => setResponse(e.target.value)} rows={3} className="mt-1 block w-full rounded border border-slate-400 bg-white p-2 font-normal text-slate-800" />{p.allowDictation !== false && (useVoiceBtn ? <QuizVoiceInputButton value={response} onChange={setResponse} allowDictation={p.allowDictation} label={_quizGradedCopy("quiz.ui.dictate_new_example", "Dictate new example")} /> : DictationBtn ? <div className="mt-1.5"><QuizFallbackDictation component={DictationBtn} label={_quizGradedCopy("quiz.ui.dictate_new_example", "Dictate new example")} value={response} onChange={setResponse} /></div> : null)}</div>
+      {criteria.length > 0 && <AssessmentExampleChecklist
+        id={transferFieldId + '-criteria'} criteria={criteria} response={response} callTTS={p.callTTS} />}
+      <p className="mt-2 text-xs">{_quizGradedCopy("quiz.ui.practice_is_separate_from_your_assessment", "Practice is separate from your assessment score. Compare your example with the lesson, or ask your teacher for feedback.")}</p>
+    </details>;
+  }
+  function _quizChoiceFeedback(q, index) {
+    if (!q || q.keyWithheld || !Number.isInteger(index) || index < 0 || !Array.isArray(q.options) ||
+        !Array.isArray(q.optionFeedback) || q.options.length !== q.optionFeedback.length || index >= q.options.length ||
+        _quizIsAnswerKeyDisputed(q) || _quizKeyCheck(q)?.status === 'stale') return '';
+    return typeof q.optionFeedback[index] === 'string' ? q.optionFeedback[index].trim() : '';
   }
   function _quizRecordPracticeAttempt(p, answer, confidence) {
     if (!p.draftNamespace || p.draftNamespace.startsWith('assess-preview:')) return;
@@ -794,6 +892,8 @@ var _lazyIcon = function (name) {
     var attempts = Array.isArray(prior) ? prior : [];
     if (attempts.length && attempts[attempts.length - 1].response === summary) return;
     var entry = { response: summary, confidence: confidence || null, timestamp: Date.now() };
+    // Offered feedback is an opportunity for support, not proof that it was read.
+    if (!p.deferFeedback && !p.gradedMode && _quizChoiceFeedback(q, answer.optionIdx)) entry.feedbackOffered = true;
     _quizWriteDraftField(p.draftNamespace, key, 'practiceAttempts', attempts.length >= 10 ? [attempts[0]].concat(attempts.slice(-8), entry) : attempts.concat(entry));
   }
   function AssessmentPracticeHistory(p) {
@@ -1333,7 +1433,7 @@ var _lazyIcon = function (name) {
   // live_aac and firestore_sync). The release payload sends the learner-safe rest.
   var _QUIZ_WITHHELD_KEY_FIELDS = ['correctAnswer', 'correctAnswers', 'correctIndex', 'correctIndices', 'correct', 'correctEvidence', 'expectedEvidence', 'correctValue', 'tolerance', 'acceptableUnits',
     'expectedAnswer', 'expectedFill', 'acceptableAlternatives', 'rubric', 'sampleAnswer', 'exemplarAnswer', 'modelAnswer', 'referenceAnswer', 'answer', 'answerKey',
-    'sourceEvidence', 'explanation', 'answerExplanation', 'rationale', 'feedback', 'optionFeedback', 'factCheck', 'keyCheck', 'distractorQuality',
+    'sourceEvidence', 'explanation', 'answerExplanation', 'rationale', 'feedback', 'optionFeedback', 'transferPrompt', 'transferCriteria', 'factCheck', 'keyCheck', 'distractorQuality',
     'intentionallyWrongIndex', 'orderingPrinciple', 'wrongPairIndex', 'correctPartnerForWrong', 'correctOrder', 'correctSequence'];
   var _QUIZ_RELEASE_KEY_FIELDS = _QUIZ_WITHHELD_KEY_FIELDS.filter(function (field) { return ['answerKey', 'factCheck', 'keyCheck', 'distractorQuality'].indexOf(field) < 0; });
   function _quizSequenceDisplayForm(q) {
@@ -1864,12 +1964,19 @@ var _lazyIcon = function (name) {
   }
   function _quizNormalizeDeliverySettings(raw) {
     var source = raw && typeof raw === 'object' ? raw : {};
+    // An omitted timing means immediate practice. Older packs also use
+    // "after-submission". Never turn an unknown explicit value into an early hint.
+    var requested = typeof source.feedbackTiming === 'string' ? source.feedbackTiming.trim().toLowerCase() : '';
+    var feedbackTiming = 'after-submit';
+    if (source.feedbackTiming === undefined || requested === 'immediate') feedbackTiming = 'immediate';
+    else if (requested === 'teacher-release') feedbackTiming = 'teacher-release';
+    else if (requested.startsWith('teacher')) feedbackTiming = 'teacher-graded';
     var minutes = Math.max(0, Math.min(240, Number(source.timeLimitMinutes) || 0));
     var extension = Math.max(1, Math.min(60, Number(source.extensionMinutes) || 5));
     var warning = Math.max(1, Math.min(15, Number(source.warningMinutes) || 2));
     return {
       profile: source.profile || 'flexible',
-      feedbackTiming: ['after-submit','teacher-release','teacher-graded'].includes(source.feedbackTiming) ? source.feedbackTiming : 'immediate',
+      feedbackTiming: feedbackTiming,
       feedbackReleasedFor: typeof source.feedbackReleasedFor === 'string' ? source.feedbackReleasedFor : '',
       pacing: source.pacing === 'one-at-a-time' ? 'one-at-a-time' : 'all-at-once',
       timeLimitMinutes: minutes,
@@ -2011,7 +2118,7 @@ var _lazyIcon = function (name) {
     var needsAttention = !preview && (status.state === 'error' || status.state === 'restored' || conflict);
     var message = conflict ? tr('quiz.draft.conflict', 'This answer changed in another tab. Choose which changes to keep.') : status.reason === 'newer-attempt' ? tr('quiz.draft.newer_attempt', 'A newer attempt is open in another tab. Download this draft before switching.') : preview ? tr('quiz.draft.preview', 'Preview responses stay in this preview.') : status.state === 'restored' ? tr('quiz.draft.restored', 'Restored your saved work from this device.') : status.state === 'saved' ? (timeLabel ? _quizFill(tr('quiz.draft.saved_at', 'Saved locally at {time}.'), { time: timeLabel }) : tr('quiz.draft.saved', 'Saved locally.')) : status.state === 'error' ? tr('quiz.draft.unsaved', 'Your latest answers are not saved on this device.') : status.state === 'pending' ? tr('quiz.draft.saving', 'Saving your answers…') : tr('quiz.draft.automatic', 'Answers save automatically on this device.');
     if (p.compact && !needsAttention) {
-      return <div data-assessment-draft-status className="inline-flex flex-wrap items-center gap-2 text-xs text-slate-700"><span role="status" aria-live="polite" className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold text-slate-700"><span aria-hidden="true">{status.state === 'pending' ? '⏳' : '✓'}</span><span>{message}</span></span>{!preview && typeof p.onDownload === 'function' && <details className="relative"><summary className="cursor-pointer list-none rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('quiz.review.download_draft', 'Download draft')} <span aria-hidden="true">▾</span></summary><div className="mt-1.5 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-700 shadow-sm"><span>{tr('quiz.draft.expiration', 'Drafts expire after 7 days.')}</span><button type="button" className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-bold text-slate-800 hover:bg-slate-50" onClick={p.onDownload}>{tr('quiz.review.download_draft', 'Download draft')}</button></div></details>}</div>;
+      return <div data-assessment-draft-status data-assessment-compact-save className="ms-auto flex flex-wrap items-center justify-end gap-x-2 text-xs text-slate-700"><span role="status" aria-live="polite" className="inline-flex items-center gap-1 font-semibold text-slate-700"><span aria-hidden="true">{status.state === 'pending' ? '⏳' : '✓'}</span><span>{message}</span></span>{!preview && typeof p.onDownload === 'function' && <details className="relative max-w-full"><summary className="cursor-pointer list-none rounded-lg min-h-11 content-center px-1 py-1 text-xs font-bold text-indigo-800 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('quiz.review.download_draft', 'Download draft')} <span aria-hidden="true">▾</span></summary><div className="mt-1.5 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-700 shadow-sm"><span>{tr('quiz.draft.expiration', 'Drafts expire after 7 days.')}</span><button type="button" className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-bold text-slate-800 hover:bg-slate-50" onClick={p.onDownload}>{tr('quiz.review.download_draft', 'Download draft')}</button></div></details>}</div>;
     }
     return <div data-assessment-draft-status className={'rounded-lg border px-3 py-2 flex flex-wrap items-center gap-2 text-xs ' + (!preview && status.state === 'error' ? 'bg-amber-50 border-amber-300 text-amber-900' : status.state === 'restored' ? 'bg-sky-50 border-sky-200 text-sky-900' : 'bg-white border-slate-200 text-slate-700')}><div className="basis-full min-w-0 flex-1 sm:basis-0" role="status" aria-live="polite"><strong>{message}</strong>{!preview && <span className="ms-1">{status.state === 'error' ? tr('quiz.draft.recovery_help', 'Keep this page open. Retry saving or download a copy before leaving.') : tr('quiz.draft.expiration', 'Drafts expire after 7 days.')}</span>}</div>{!preview && status.state === 'error' && <button type="button" className="min-h-11 rounded-lg border border-amber-400 bg-white px-3 py-2 font-bold text-amber-950" onClick={function () { _quizSaveWorkingDraft(p.namespace, conflict); }}>{conflict ? tr('quiz.draft.keep_changes', 'Save my changes') : tr('quiz.draft.retry', 'Retry save')}</button>}{!preview && conflict && <button type="button" className="min-h-11 rounded-lg border border-amber-400 bg-white px-3 py-2 font-bold text-amber-950" onClick={function () { _quizUseSavedDraft(p.namespace); }}>{tr('quiz.draft.use_saved', 'Use saved answers')}</button>}{!preview && typeof p.onDownload === 'function' && <button type="button" className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 font-bold text-slate-800" onClick={p.onDownload}>{tr('quiz.review.download_draft', 'Download draft')}</button>}</div>;
   }
@@ -2134,6 +2241,23 @@ var _lazyIcon = function (name) {
       }
       if (typeof p.onSubmit === 'function') p.onSubmit();
     }
+    function revealReviewQuestion(event) {
+      // Tab can land on a partially visible question. Move only the dialog,
+      // never the lesson behind it or a button under a pointer.
+      var row = event.currentTarget;
+      var panel = dialogRef.current;
+      if (!panel || !panel.clientHeight || !row.matches(':focus-visible')) return;
+      var actions = panel.querySelector('[data-assessment-review-actions]');
+      var bounds = panel.getBoundingClientRect();
+      var top = bounds.top + 6;
+      var bottom = bounds.bottom - 6;
+      if (actions && window.getComputedStyle(actions).position === 'sticky') {
+        bottom = Math.min(bottom, actions.getBoundingClientRect().top - 6);
+      }
+      var rect = row.getBoundingClientRect();
+      if (rect.top < top || rect.height > bottom - top) panel.scrollTop += rect.top - top;
+      else if (rect.bottom > bottom) panel.scrollTop += rect.bottom - bottom;
+    }
     function goToQuestion(questionIdx) {
       if (typeof p.onGo !== 'function') return;
       // The host focuses the selected question after it closes this dialog.
@@ -2162,7 +2286,7 @@ var _lazyIcon = function (name) {
           var answeredLabel = item.answered ? tr('quiz.review.answered', 'Answered') : tr('quiz.review.unanswered', 'Unanswered');
           var flagLabel = item.flagged ? tr('quiz.review.flagged', 'Flagged') : '';
           var numberLabel = _quizFill(tr('quiz.review.question_number', 'Question {number}'), { number: item.questionIdx + 1 });
-          return <li key={item.questionIdx}><button type="button" data-assessment-review-question={item.questionIdx} aria-label={[numberLabel, answeredLabel, flagLabel, item.label].filter(Boolean).join('. ')} onClick={function () { goToQuestion(item.questionIdx); }} className="w-full min-h-11 flex items-center gap-3 text-start rounded-lg border border-slate-200 p-3 hover:border-indigo-400 hover:bg-indigo-50">
+          return <li key={item.questionIdx}><button type="button" data-assessment-review-question={item.questionIdx} onFocus={revealReviewQuestion} aria-label={[numberLabel, answeredLabel, flagLabel, item.label].filter(Boolean).join('. ')} onClick={function () { goToQuestion(item.questionIdx); }} className="w-full min-h-11 flex items-center gap-3 text-start rounded-lg border border-slate-200 p-3 hover:border-indigo-400 hover:bg-indigo-50">
             <span aria-hidden="true" className={'w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-black ' + (item.answered ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900')}>{item.answered ? '✓' : '—'}</span>
             <span className="flex-grow min-w-0"><span className="block text-xs font-bold text-slate-600">{numberLabel + ' · ' + answeredLabel + (flagLabel ? ' · ' + flagLabel : '')}</span><span className="block text-sm text-slate-800 break-words">{item.label}</span></span>{item.flagged && <span aria-hidden="true" className="text-amber-800 font-black">⚑</span>}
           </button></li>;
@@ -2171,7 +2295,7 @@ var _lazyIcon = function (name) {
         {progress.reflectionTotal > 0 && <p className="mt-3 text-xs text-slate-600">{_quizFill(tr('quiz.review.reflections', 'Reflections completed: {answered} / {total}'), { answered: progress.reflectionAnswered, total: progress.reflectionTotal })}</p>}
         {confirmIncomplete && <div id="assessment-review-incomplete" className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" role="alert">{_quizFill(tr('quiz.review.incomplete', 'Unanswered questions: {count}. Submit anyway, or return to finish them.'), { count: progress.unanswered })}</div>}
         {p.submissionError && <div ref={errorRef} data-assessment-submit-error role="alert" tabIndex={-1} className="mt-4 rounded-lg border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900">{p.submissionError}</div>}
-        <div className="sticky bottom-0 mt-5 flex items-center justify-end gap-2 flex-wrap border-t border-slate-200 bg-white pt-3 no-print print:hidden">
+        <div data-assessment-review-actions className="sticky bottom-0 mt-5 flex items-center justify-end gap-2 flex-wrap border-t border-slate-200 bg-white pt-3 no-print print:hidden">
           {!p.preview && typeof p.onDownloadDraft === 'function' && <button type="button" onClick={p.onDownloadDraft} className="min-h-11 rounded-lg border border-indigo-300 bg-white px-4 py-2 text-sm font-bold text-indigo-900">{tr('quiz.review.download_draft', 'Download draft')}</button>}
           <button type="button" onClick={p.onClose} className="min-h-11 px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-bold">{tr('quiz.review.keep_working', 'Keep working')}</button>
           <button type="button" onClick={requestSubmit} disabled={p.preview} aria-describedby={confirmIncomplete ? 'assessment-review-incomplete' : undefined} className={'min-h-11 px-4 py-2 rounded-lg text-white text-sm font-black ' + (confirmIncomplete ? 'bg-amber-700 hover:bg-amber-800' : 'bg-indigo-600 hover:bg-indigo-700')}>{p.preview ? tr('quiz.review.preview_disabled', 'Submission disabled in preview') : confirmIncomplete ? tr('quiz.review.submit_incomplete', 'Submit with unanswered items') : tr('quiz.review.submit', 'Submit assessment')}</button>
@@ -3060,15 +3184,37 @@ var _lazyIcon = function (name) {
         } catch (e) {}
       }
     }
-    var hasOptionFeedback = !!(p.feedbackShown && !idkMarked && Array.isArray(p.q?.optionFeedback) && p.q.optionFeedback[p.selectedOptionIdx]);
+    var feedbackAllowed = !!(p.feedbackShown && !idkMarked && !p.deferFeedback && !p.gradedMode && !p.q?.keyWithheld);
     var mcqCorrectKey = _quizMcqCorrectAnswer(p.q);
     var mcqKeyDisputed = _quizIsAnswerKeyDisputed(p.q);
     var selectedOptText = Array.isArray(p.q?.options) && typeof p.selectedOptionIdx === 'number' ? p.q.options[p.selectedOptionIdx] : null;
-    var showImmediateOutcome = !!(p.showImmediateResult && p.feedbackShown && !idkMarked && selectedOptText != null && mcqCorrectKey != null && mcqCorrectKey !== '' && !mcqKeyDisputed);
+    var showImmediateOutcome = !!(p.showImmediateResult && feedbackAllowed && selectedOptText != null && mcqCorrectKey != null && mcqCorrectKey !== '' && !mcqKeyDisputed);
     var immediateCorrect = showImmediateOutcome && _quizAnswerMatches(selectedOptText, mcqCorrectKey);
+    var optionFeedback = feedbackAllowed ? _quizChoiceFeedback(p.q, p.selectedOptionIdx) : '';
     var authoredRationale = showImmediateOutcome && immediateCorrect ? (_quizStudentExplanation(p.q, false) || '') : '';
-    if (!allowIDK && !allowConfidence && !aiExplainerEnabled && !showImmediateOutcome && !hasOptionFeedback && !(p.feedbackShown && !idkMarked)) return null;
-    return <div className="mt-3 ms-0 sm:ms-9 space-y-2"><div data-assessment-option-feedback-status role="status" aria-live="polite" aria-atomic="true">{showImmediateOutcome && <div data-assessment-mcq-result className={'mb-2 rounded-lg border p-3 text-sm ' + (immediateCorrect ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-amber-300 bg-amber-50 text-amber-950')}><p className="font-bold">{immediateCorrect ? '✓ ' + _quizGradedCopy('quiz.student.status_correct', 'Correct') : _quizGradedCopy('quiz.student.status_not_yet', 'Not yet') + (" " + _quizGradedCopy("quiz.ui.review_the_question_and_try_another", "— review the question and try another choice."))}</p>{authoredRationale && <div className="mt-1.5 text-sm text-slate-800">{_quizRichBlock(authoredRationale)}</div>}</div>}{hasOptionFeedback && <p data-assessment-option-feedback className="rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950">{_quizRich(p.q.optionFeedback[p.selectedOptionIdx])}</p>}</div>{p.feedbackShown && !idkMarked && <><AssessmentPracticeHistory {...p} /><AssessmentTransferPractice {...p} /></>}{(aiExplainerEnabled || allowIDK) && <div className="flex items-center gap-2 flex-wrap">{aiExplainerEnabled && !explainer.open && <button type="button" onClick={requestExplainer} className="min-h-11 text-xs font-bold px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white transition-colors motion-reduce:transition-none" aria-label={t("a11y.explain_concept")} title={t("tooltips.quick_ai_explanation")}><span aria-hidden="true">🤖 </span>{t("ui_common.explain_concept_action")}</button>}{allowIDK && !idkMarked && <button type="button" onClick={markIDK} className="min-h-11 text-xs font-semibold px-2.5 py-1 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 transition-colors motion-reduce:transition-none" aria-label={_quizGradedCopy("quiz.ui.i_dont_know_skip_without_penalty", "I don't know — skip without penalty")} title={_quizGradedCopy("quiz.ui.skip_without_penalty", "Skip without penalty.")}><span aria-hidden="true">🤔 </span>{_quizGradedCopy('ui_common.i_dont_know', "I don't know")}</button>}{idkMarked && <span className="text-xs uppercase font-bold px-2 py-0.5 rounded bg-sky-200 text-sky-900">{_quizGradedCopy("quiz.ui.marked_i_dont_know_2", "Marked \"I don't know\"")}</span>}</div>}{explainer.open && <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-lg"><div className="flex items-center justify-between gap-2 mb-1"><div className="text-xs uppercase font-bold tracking-wider text-indigo-700">{_quizGradedCopy("quiz.ui.quick_explanation", "🤖 Quick explanation")}</div><button type="button" onClick={function () { explainerReqRef.current += 1; setExplainer({ open: false, loading: false, text: '', error: '' }); }} aria-label={_quizGradedCopy("common.close", "Dismiss explanation")} title={_quizGradedCopy("common.close", "Dismiss explanation")} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-indigo-700 hover:bg-indigo-100 text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">✕</span></button></div>{explainer.loading && <p className="text-sm text-indigo-700 italic">{_quizGradedCopy("quiz.ui.generating_explanation", "Generating explanation…")}</p>}{explainer.text && <div className="text-sm text-slate-800 leading-relaxed">{_quizRichBlock(explainer.text)}</div>}{explainer.error && <p className="text-sm text-rose-700">{explainer.error}</p>}{explainer.text && typeof p.callTTS === 'function' && <button type="button" onClick={function () {
+    if (authoredRationale.trim() === optionFeedback) authoredRationale = '';
+    if (!allowIDK && !allowConfidence && !aiExplainerEnabled && !feedbackAllowed) return null;
+    var authoredExample = typeof p.q?.transferPrompt === 'string' && !!p.q.transferPrompt.trim();
+    // A second attempt opens the new example even if the learner still needs help.
+    // Keep their response separate from the score, and let them revisit the clue.
+    var practice = feedbackAllowed && authoredExample ? _quizReadWorkingDraft(p.draftNamespace)?.items?.['q-' + p.questionIdx] : null;
+    var showExample = feedbackAllowed && !mcqKeyDisputed && (!authoredExample || immediateCorrect ||
+      (Array.isArray(practice?.practiceAttempts) && practice.practiceAttempts.length >= 2) || !!practice?.transferResponse);
+    return <div data-assessment-choice-practice className="mt-3 ms-0 sm:ms-9 space-y-2">
+      <div data-assessment-choice-review>
+        <div data-assessment-option-feedback-status role="status" aria-live="polite" aria-atomic="true">
+          {showImmediateOutcome && <div data-assessment-mcq-result className={'mb-2 rounded-lg border p-3 text-sm ' + (immediateCorrect ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-amber-300 bg-amber-50 text-amber-950')}>
+            <p className="font-bold">{immediateCorrect ? '✓ ' + _quizGradedCopy('quiz.student.status_correct', 'Correct') : _quizGradedCopy('quiz.student.status_not_yet', 'Not yet') + (optionFeedback ? '' : " " + _quizGradedCopy("quiz.ui.review_the_question_and_try_another", "— review the question and try another choice."))}</p>
+            {authoredRationale && <div className="mt-1.5 text-sm text-slate-800">{_quizRichBlock(authoredRationale)}</div>}
+            {optionFeedback && <p data-assessment-option-feedback className="mt-1.5">{_quizRich(optionFeedback)}</p>}
+          </div>}
+          {!showImmediateOutcome && optionFeedback && <p data-assessment-option-feedback className="rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950">{_quizRich(optionFeedback)}</p>}
+        </div>
+        {optionFeedback && <QuizListenButton text={optionFeedback} label={_quizGradedCopy('quiz.ui.listen_to_feedback', 'Listen to feedback')} callTTS={p.callTTS} />}
+        {feedbackAllowed && <AssessmentPracticeHistory {...p} />}
+      </div>
+      {showExample && <AssessmentTransferPractice {...p} />}
+      {(aiExplainerEnabled || allowIDK) && <div className="flex items-center gap-2 flex-wrap">{aiExplainerEnabled && !explainer.open && <button type="button" onClick={requestExplainer} className="min-h-11 text-xs font-bold px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white transition-colors motion-reduce:transition-none" aria-label={t("a11y.explain_concept")} title={t("tooltips.quick_ai_explanation")}><span aria-hidden="true">🤖 </span>{t("ui_common.explain_concept_action")}</button>}{allowIDK && !idkMarked && <button type="button" onClick={markIDK} className="min-h-11 text-xs font-semibold px-2.5 py-1 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 transition-colors motion-reduce:transition-none" aria-label={_quizGradedCopy("quiz.ui.i_dont_know_skip_without_penalty", "I don't know — skip without penalty")} title={_quizGradedCopy("quiz.ui.skip_without_penalty", "Skip without penalty.")}><span aria-hidden="true">🤔 </span>{_quizGradedCopy('ui_common.i_dont_know', "I don't know")}</button>}{idkMarked && <span className="text-xs uppercase font-bold px-2 py-0.5 rounded bg-sky-200 text-sky-900">{_quizGradedCopy("quiz.ui.marked_i_dont_know_2", "Marked \"I don't know\"")}</span>}</div>}{explainer.open && <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-lg"><div className="flex items-center justify-between gap-2 mb-1"><div className="text-xs uppercase font-bold tracking-wider text-indigo-700">{_quizGradedCopy("quiz.ui.quick_explanation", "🤖 Quick explanation")}</div><button type="button" onClick={function () { explainerReqRef.current += 1; setExplainer({ open: false, loading: false, text: '', error: '' }); }} aria-label={_quizGradedCopy("common.close", "Dismiss explanation")} title={_quizGradedCopy("common.close", "Dismiss explanation")} className="inline-flex h-8 w-8 items-center justify-center rounded-md text-indigo-700 hover:bg-indigo-100 text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">✕</span></button></div>{explainer.loading && <p className="text-sm text-indigo-700 italic">{_quizGradedCopy("quiz.ui.generating_explanation", "Generating explanation…")}</p>}{explainer.text && <div className="text-sm text-slate-800 leading-relaxed">{_quizRichBlock(explainer.text)}</div>}{explainer.error && <p className="text-sm text-rose-700">{explainer.error}</p>}{explainer.text && typeof p.callTTS === 'function' && <button type="button" onClick={function () {
           try { _quizSpeakAloud(explainer.text, p.callTTS); } catch (e) {}
         }} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900" aria-label={t("a11y.read_aloud")}>{_quizGradedCopy("quiz.ui.read_aloud", "🔊 Read aloud")}</button>}</div>}{allowConfidence && !p.confidencePlacedAbove && <div role="group" aria-label={_quizGradedCopy('quiz.student.confidence_before', 'Before checking: how sure are you?')} className="flex items-center gap-2 flex-wrap text-xs"><span className="text-slate-600 font-semibold">{_quizGradedCopy('quiz.student.confidence_before', 'Before checking: how sure are you?')}</span>{['knew', 'guessed', 'no-idea'].map(function (lvl) {
           var labels = {
@@ -5577,6 +5723,29 @@ var _lazyIcon = function (name) {
       ready: valid > 0
     };
   }
+  // Transcription can finish after the learner edits the same field. Read
+  // its last committed text and callback, never the snapshot from mic start.
+  function useQuizTranscript(p) {
+    var field = React.useRef(null);
+    React.useLayoutEffect(function () {
+      field.current = p.disabled || p.allowDictation === false ? null : { value: p.value, change: p.onChange };
+      return function () { field.current = null; };
+    });
+    return function (spoken, isFinal) {
+      var active = field.current;
+      var clean = typeof spoken === 'string' ? spoken.trim() : '';
+      if (!active || !clean || isFinal === false || typeof active.change !== 'function') return;
+      var prior = String(active.value ?? '');
+      // Keep typed line breaks and multiple results delivered in one frame.
+      active.value = prior + (prior && !/\s$/.test(prior) ? ' ' : '') + clean;
+      active.change(active.value);
+    };
+  }
+  function QuizFallbackDictation(p) {
+    var DictationBtn = p.component;
+    var append = useQuizTranscript(p);
+    return <DictationBtn label={p.label} disabled={p.disabled} onTranscript={append} />;
+  }
   function QuizVoiceInputButton(p) {
     var statusState = React.useState({ state: 'idle', engineLabel: '', privacy: '', message: '' });
     var status = statusState[0];
@@ -5590,22 +5759,28 @@ var _lazyIcon = function (name) {
     var coordinatedFallbackPresent = !!(voice && typeof voice.acquireVoiceSession === 'function');
     var sharedSupported = sharedServicePresent && voice.isDictationSupported();
     var supported = p.allowDictation !== false && (sharedServicePresent ? sharedSupported : (nativeSupported && coordinatedFallbackPresent));
-    React.useEffect(function () {
+    var enabled = supported && !p.disabled;
+    var appendTranscript = useQuizTranscript(p);
+    React.useLayoutEffect(function () {
       mountedRef.current = true;
+      setStatus(prev => prev.state === 'idle' ? prev : { state: 'idle' });
       return function () {
         mountedRef.current = false;
-        try { if (controllerRef.current) controllerRef.current.abort('unmount'); } catch (e) {}
+        var handoff = voiceHandoffRef.current;
+        var current = controllerRef.current;
         controllerRef.current = null;
+        // Allow a synchronous release to restore previously active Voice Access.
+        // The field is already detached, so even an abort result cannot write.
+        try { if (current) current.abort('unmount'); } catch (e) {}
+        handoff.ended = true;
       };
-    }, []);
-    function appendTranscript(transcript) {
-      var clean = String(transcript || '').trim();
-      if (!clean || typeof p.onChange !== 'function') return;
-      var prior = String(p.value || '').trim();
-      p.onChange((prior ? prior + ' ' : '') + clean);
+    }, [enabled, voice]);
+    function acceptTranscript(token, spoken, isFinal) {
+      var handoff = voiceHandoffRef.current;
+      if (mountedRef.current && token === handoff.token && !handoff.ended) appendTranscript(spoken, isFinal);
     }
     function beginVoiceHandoff() {
-      var next = { token: voiceHandoffRef.current.token + 1, restore: false };
+      var next = { token: voiceHandoffRef.current.token + 1, restore: false, ended: false };
       try {
         var loop = window.__alloVoiceLoop;
         var wasActive = !!(loop && typeof loop.isActive === 'function' && loop.isActive());
@@ -5643,9 +5818,14 @@ var _lazyIcon = function (name) {
       }, 150);
     }
     function updateDictationStatus(nextStatus, token) {
+      var handoff = voiceHandoffRef.current;
+      if (handoff.token !== token || handoff.ended) return;
       var next = nextStatus && typeof nextStatus === 'object' ? nextStatus : { state: 'idle' };
       if (mountedRef.current) setStatus(next);
-      if (next.state === 'idle' || next.state === 'error') restoreVoiceAccess(token, next.reason || '');
+      if (next.state === 'idle' || next.state === 'error') {
+        handoff.ended = true;
+        restoreVoiceAccess(token, next.reason || '');
+      }
     }
     function createNativeFallback(token) {
       var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -5666,14 +5846,16 @@ var _lazyIcon = function (name) {
       recognition.interimResults = false;
       recognition.lang = typeof document !== 'undefined' && document.documentElement.lang ? document.documentElement.lang : 'en-US';
       recognition.onstart = function () {
+        if (terminal) return;
         active = true;
         updateDictationStatus({ state: 'listening', engineLabel: window.__alloLocalSRShim ? 'On-device Whisper' : 'Browser speech service', privacy: window.__alloLocalSRShim ? 'Audio stays on this device.' : 'Your browser may send audio to its speech provider.', message: 'Listening...' }, token);
       };
       recognition.onresult = function (event) {
-        var transcript = event && event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : '';
-        appendTranscript(transcript);
+        var result = event?.results?.[event.resultIndex || 0];
+        if (!terminal && result) acceptTranscript(token, result[0]?.transcript, result.isFinal);
       };
       recognition.onerror = function (event) {
+        if (terminal) return;
         active = false;
         terminal = true;
         release('error');
@@ -5738,7 +5920,7 @@ var _lazyIcon = function (name) {
           continuous: false,
           restartOnEnd: false,
           lang: typeof document !== 'undefined' && document.documentElement.lang ? document.documentElement.lang : 'en-US',
-          onTranscript: appendTranscript,
+          onTranscript: function (text, isFinal) { acceptTranscript(handoffToken, text, isFinal); },
           onStateChange: function (nextStatus) { updateDictationStatus(nextStatus, handoffToken); }
         });
       } else {
@@ -5750,7 +5932,7 @@ var _lazyIcon = function (name) {
         return;
       }
       try {
-        if (current.start() === false) restoreVoiceAccess(handoffToken, 'start-failed');
+        if (current.start() === false) updateDictationStatus({ state: 'idle', reason: 'start-failed' }, handoffToken);
       } catch (e) {
         updateDictationStatus({ state: 'error', engineLabel: '', privacy: '', reason: 'start-error', message: 'Dictation was unavailable.' }, handoffToken);
       }
@@ -5789,10 +5971,21 @@ var _lazyIcon = function (name) {
       return exact >= 0 ? exact : previous.findIndex(function (value) { return _quizAnswerMatches(value, key); });
     }
     function updatedKey(key) {
+      if (key == null || !String(key).trim()) return key;
       var index = keyIndex(key);
       if (index < 0) return key;
       var nextIndex = sourceIndexes.indexOf(index);
       return nextIndex >= 0 ? values[nextIndex] : '';
+    }
+    if (field === 'options' && (q.type || 'mcq') === 'mcq' && (removing || adding)) {
+      // Imported questions can also carry a numeric key. Follow the surviving row,
+      // and require a new choice if the teacher removes the answer.
+      var answer = _quizMcqCorrectAnswer(q);
+      var keyedRow = Number.isInteger(q.correctIndex) && _quizAnswerMatches(previous[q.correctIndex], answer)
+        ? q.correctIndex : keyIndex(answer);
+      var nextKey = keyedRow >= 0 ? sourceIndexes.indexOf(keyedRow) : -1;
+      if (removing && keyedRow === change.index) update.correctAnswer = '';
+      if (Number.isInteger(q.correctIndex)) update.correctIndex = nextKey < 0 ? null : nextKey;
     }
     if (q.type === 'multi-select' && field === 'options') {
       var keys = Array.isArray(q.correctAnswers) ? q.correctAnswers : [];
@@ -5845,13 +6038,22 @@ var _lazyIcon = function (name) {
     var a = p.authoring || {};
     var typeState = React.useState('mcq');
     var busy = !!(a.addingAfter && a.addingAfter[-1]);
+    var aiDoor = _quizAiDoor(t);
+    var controlSize = { minHeight: 44, maxWidth: '100%' };
     if (typeof a.onAddItem !== 'function') return null;
     return <div role="group" aria-label={t('quiz.authoring.empty_label')} data-assess-empty-add data-help-key="quiz_empty_add_panel" className="rounded-xl border-2 border-dashed border-indigo-300 bg-indigo-50/60 p-4 space-y-2">
       <p className="text-sm font-bold text-slate-800">{t('quiz.authoring.empty_title')}</p>
       <div className="flex items-end gap-2 flex-wrap">
-        <label className="text-xs font-semibold text-slate-700" htmlFor="assess-empty-add-type">{t('quiz.authoring.item_type')}<select id="assess-empty-add-type" value={typeState[0]} onChange={function (event) { typeState[1](event.target.value); }} className="block mt-1 text-xs border-slate-300 rounded p-1.5 bg-white">{_QUIZ_AUTHOR_TYPES.map(function (entry) { return <option key={entry[0]} value={entry[0]}>{_quizAuthorTypeLabel(entry[0])}</option>; })}</select></label>
-        <button type="button" disabled={busy} onClick={function () { a.onAddItem(-1, typeState[0], 'ai'); }} className="px-2 py-1 rounded bg-indigo-600 text-white text-xs font-semibold disabled:opacity-40">{busy ? t('quiz.authoring.writing') : t('quiz.authoring.write_for_me')}</button>
-        <button type="button" onClick={function () { a.onAddItem(-1, typeState[0], 'blank'); }} className="px-2 py-1 rounded bg-white border border-slate-300 text-xs font-semibold">{t('quiz.authoring.start_blank')}</button>
+        <label className="text-xs font-semibold text-slate-700" style={{ maxWidth: '100%' }} htmlFor="assess-empty-add-type">{t('quiz.authoring.item_type')}<select style={controlSize} id="assess-empty-add-type" value={typeState[0]} onChange={function (event) { typeState[1](event.target.value); }} className="block mt-1 text-xs border-slate-300 rounded p-1.5 bg-white">{_QUIZ_AUTHOR_TYPES.map(function (entry) { return <option key={entry[0]} value={entry[0]}>{_quizAuthorTypeLabel(entry[0])}</option>; })}</select></label>
+        <button type="button" data-assess-first-blank style={controlSize} disabled={busy} onClick={function () { a.onAddItem(-1, typeState[0], 'blank'); }} className="px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold disabled:opacity-50">{t('quiz.authoring.start_blank')}</button>
+        {aiDoor?.disabled && typeof aiDoor.onDoorway === 'function' ? (
+          <details data-assess-first-ai-setup className="max-w-full text-sm text-slate-700">
+            <summary style={controlSize} className="cursor-pointer content-center font-semibold">{t('quiz.authoring.write_for_me')}</summary>
+            {p.children}
+          </details>
+        ) : (
+          <button type="button" style={controlSize} disabled={busy || !!aiDoor?.disabled} title={aiDoor?.title} onClick={function () { a.onAddItem(-1, typeState[0], 'ai'); }} className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm font-semibold disabled:opacity-50">{busy ? t('quiz.authoring.writing') : t('quiz.authoring.write_for_me')}</button>
+        )}
       </div>
     </div>;
   }
@@ -5916,8 +6118,23 @@ var _lazyIcon = function (name) {
     var smallButton = 'px-2 py-1 rounded bg-white border border-slate-300 text-xs font-semibold disabled:opacity-30';
     var typeOptions = _QUIZ_AUTHOR_TYPES.map(function (entry) { return <option key={entry[0]} value={entry[0]}>{_quizAuthorTypeLabel(entry[0])}</option>; });
     var aiDoor = _quizAiDoor(t), aiOff = !!(aiDoor && aiDoor.disabled), aiTitle = aiOff ? aiDoor.title : undefined;
-    return <div data-assess-item-actions role="group" aria-label={questionLabel} className="mb-3 rounded-lg border border-indigo-200 bg-indigo-50/60 p-2 space-y-2">
+    return <div data-assess-item-actions role="group" aria-label={questionLabel} className="my-3 rounded-lg border border-indigo-200 bg-indigo-50/60 p-2 space-y-2">
+      {currentType === 'mcq' && Array.isArray(q.options) && <div data-assess-mcq-key className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <label className="text-xs font-semibold text-slate-700">{t('quiz.authoring.correct_answer')}
+          <select style={controlSize} value={_quizMcqCorrectAnswer(q) ?? ''} onChange={function (event) {
+            var select = event.target;
+            var patch = { correctAnswer: select.value };
+            if (Object.prototype.hasOwnProperty.call(q, 'correctIndex')) patch.correctIndex = select.selectedIndex > 0 ? select.selectedIndex - 1 : null;
+            action(p.questionIdx, 'patch', patch);
+          }} className="block w-full mt-1 text-xs border-slate-300 rounded p-1.5 bg-white">
+            <option value="">{t('quiz.authoring.choose_answer')}</option>
+            {q.options.map(function (option, index) { return <option key={index} value={option} disabled={!String(option ?? '').trim()}>{String.fromCharCode(65 + index)}. {String(option ?? '').trim() ? _quizPlain(option) : t('quiz.authoring.option_n', { n: index + 1 })}</option>; })}
+          </select>
+        </label>
+        <label className="text-xs font-semibold text-slate-700">{t('quiz.authoring.concept_label')}<input style={controlSize} value={q.conceptLabel || ''} onChange={function (event) { action(p.questionIdx, 'patch', { conceptLabel: event.target.value }); }} className="block w-full mt-1 text-xs border-slate-300 rounded p-1.5 bg-white" /></label>
+      </div>}
       <div className="flex items-center gap-2 flex-wrap">
+        {p.verifyAction}
         <button type="button" style={controlSize} disabled={structureDisabled || p.questionIdx <= 0} onClick={function () { action(p.questionIdx, 'move', -1); }} className={smallButton}>{t('common.move_up')}</button>
         <button type="button" style={controlSize} disabled={structureDisabled || p.questionIdx >= p.totalQuestions - 1} onClick={function () { action(p.questionIdx, 'move', 1); }} className={smallButton}>{t('common.move_down')}</button>
         <button type="button" style={controlSize} disabled={structureDisabled} onClick={function () { action(p.questionIdx, 'duplicate'); }} className={smallButton}>{t('common.duplicate')}</button>
@@ -5940,10 +6157,6 @@ var _lazyIcon = function (name) {
         </div>
         <p className="text-xs text-slate-600">{t('quiz.authoring.add_help')}</p>
         {aiOff && <QuizAiSetupNotice t={t} />}
-      </div>}
-      {currentType === 'mcq' && Array.isArray(q.options) && <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <label className="text-xs font-semibold text-slate-700">{t('quiz.authoring.correct_answer')}<select style={controlSize} value={_quizMcqCorrectAnswer(q) || ''} onChange={function (event) { action(p.questionIdx, 'patch', { correctAnswer: event.target.value }); }} className="block w-full mt-1 text-xs border-slate-300 rounded p-1.5 bg-white"><option value="">{t('quiz.authoring.choose_answer')}</option>{q.options.map(function (option, index) { return <option key={index} value={option}>{option ? _quizPlain(option) : t('quiz.authoring.option_n', { n: index + 1 })}</option>; })}</select></label>
-        <label className="text-xs font-semibold text-slate-700">{t('quiz.authoring.concept_label')}<input style={controlSize} value={q.conceptLabel || ''} onChange={function (event) { action(p.questionIdx, 'patch', { conceptLabel: event.target.value }); }} className="block w-full mt-1 text-xs border-slate-300 rounded p-1.5 bg-white" /></label>
       </div>}
     </div>;
   }
@@ -6809,6 +7022,22 @@ var _lazyIcon = function (name) {
     for (var i = 0; i < serialized.length; i++) { hash ^= serialized.charCodeAt(i); hash = Math.imul(hash, 16777619); }
     return 'assess-item-v1:' + (hash >>> 0).toString(36);
   }
+  function _quizPracticeEvidence(question, item, settings, keysWithheld) {
+    if (!item) return {};
+    var evidence = {};
+    if (Array.isArray(item.practiceAttempts)) evidence.practice = item.practiceAttempts;
+    if (keysWithheld || typeof item.transferResponse !== 'string' || !item.transferResponse.trim()) return evidence;
+    var delivery = _quizNormalizeDeliverySettings(settings);
+    if (delivery.feedbackTiming === 'immediate' && !delivery.quickCheckMode &&
+        _quizTransferAvailable(question) && item.transferVersion === _quizTransferVersion(question)) {
+      evidence.transferResponse = item.transferResponse;
+      evidence.transferScored = false;
+      if (typeof question.transferPrompt === 'string' && question.transferPrompt.trim()) {
+        evidence.transferPrompt = question.transferPrompt.trim();
+      }
+    }
+    return evidence;
+  }
   function _quizResponseSnapshot(data, items, meta) {
     var questions = data && Array.isArray(data.questions) ? data.questions : [];
     var responses = items && typeof items === 'object' ? items : {};
@@ -6825,7 +7054,7 @@ var _lazyIcon = function (name) {
         answer = hasResponse ? _quizAttemptAnswer(question, i, responses) : null;
       } catch (e) {}
       if (isAnswered) answered++;
-      return { number: i + 1, type: question.type || 'mcq', question: String(question.question || question.contextSentence || '').slice(0, 500), questionSignature: _quizAssessmentItemSignature(question), answered: isAnswered, hasResponse: hasResponse, response: response, answer: answer, confidence: _quizAttemptConfidence(question, i, responses), ...(Array.isArray(responses['q-' + i]?.practiceAttempts) ? { practice: responses['q-' + i].practiceAttempts } : {}), ...(typeof responses['q-' + i]?.transferResponse === 'string' ? { transferResponse: responses['q-' + i].transferResponse } : {}) };
+      return { number: i + 1, type: question.type || 'mcq', question: String(question.question || question.contextSentence || '').slice(0, 500), questionSignature: _quizAssessmentItemSignature(question), answered: isAnswered, hasResponse: hasResponse, response: response, answer: answer, confidence: _quizAttemptConfidence(question, i, responses), ..._quizPracticeEvidence(question, responses['q-' + i], data.deliverySettings, data.answerKeysWithheld) };
     });
     return Object.assign({
       kind: 'alloflow-assessment-responses', version: 1, answered: answered, responded: rows.filter(function (row) { return row.hasResponse; }).length, total: questions.length, items: rows,
@@ -6867,7 +7096,12 @@ var _lazyIcon = function (name) {
     var valid = snapshot.items.every(function (row, index) {
       var q = questions[index], type = q.type || 'mcq', answer = row.answer, item = {};
       items['q-' + index] = item;
-      if (typeof row.transferResponse === 'string') item.transferResponse = row.transferResponse;
+      if (typeof row.transferResponse === 'string') {
+        item.transferResponse = row.transferResponse;
+        // Older files carry the prompt, not our local practice version.
+        if (typeof row.transferPrompt === 'string' && row.transferPrompt.trim() &&
+            typeof q.transferPrompt === 'string' && row.transferPrompt.trim() === q.transferPrompt.trim()) item.transferVersion = _quizTransferVersion(q);
+      }
       if (Array.isArray(row.practice)) item.practiceAttempts = row.practice.filter(entry => entry && typeof entry.response === 'string').slice(0, 10).map(entry => ({ response: entry.response, confidence: ['knew', 'guessed', 'no-idea'].includes(entry.confidence) ? entry.confidence : null, timestamp: Number(entry.timestamp) || 0 }));
       if (['knew', 'guessed', 'no-idea'].includes(row.confidence)) {
         if (type === 'mcq') items.root.mcqConfidence[index] = row.confidence; else item.confidence = row.confidence;
@@ -6956,10 +7190,10 @@ var _lazyIcon = function (name) {
     if (display !== q && q.type === 'sequence-sense') key.correctOrder = q.items.map(function (_, rank) { return q.presentedOrder.indexOf(rank); });
     return key;
   }
-  // Fingerprint of the grading key alone (not explanations). Drafts ignore the
-  // key; a release stays valid only for the key it carried.
+  // Bind the release to the key and its choice-specific practice. Editing
+  // either requires a new release without displacing the learner's draft.
   var _QUIZ_GRADING_KEY_FIELDS = ['correctAnswer', 'correctAnswers', 'correctIndex', 'correctEvidence', 'expectedFill', 'acceptableAlternatives', 'expectedAnswer', 'exemplarAnswer', 'sampleAnswer', 'modelAnswer', 'referenceAnswer', 'rubric',
-    'correctValue', 'tolerance', 'acceptableUnits', 'correctOrder', 'correctSequence', 'intentionallyWrongIndex', 'orderingPrinciple', 'wrongPairIndex', 'correctPartnerForWrong'];
+    'correctValue', 'tolerance', 'acceptableUnits', 'correctOrder', 'correctSequence', 'intentionallyWrongIndex', 'orderingPrinciple', 'wrongPairIndex', 'correctPartnerForWrong', 'optionFeedback', 'transferPrompt', 'transferCriteria'];
   function _quizReleaseKeyVersion(data) {
     var text = JSON.stringify((data && Array.isArray(data.questions) ? data.questions : []).map(function (q) {
       var key = _quizReleaseKeyObject(q), grading = {};
@@ -7073,11 +7307,93 @@ var _lazyIcon = function (name) {
     }
     return { status: 'teacher-review', confidence: confidence, answer: answer };
   }
+  // Released follow-up writing is private to this tab. It must never enter the
+  // submitted response, the working draft, the portfolio or the live delivery queue.
+  function _quizReviewPracticeKey(namespace, i) {
+    return 'alloflow_assess_practice_v1:' + namespace + ':q-' + i;
+  }
+  function _quizReviewPracticeContext(namespace, receipt, q, i) {
+    var prompt = typeof q.transferPrompt === 'string' ? q.transferPrompt.trim() : '';
+    var criteria = _quizTransferCriteria(q);
+    var version = _quizAssessmentItemSignature(q) + ':' + _quizTransferVersion(q);
+    var owner = receipt?.attemptId || receipt?.submittedAt;
+    var key = namespace && owner && !namespace.startsWith('assess-preview:')
+      ? _quizReviewPracticeKey(namespace, i) : '';
+    var scope = JSON.stringify([namespace, owner, receipt?.submittedAt, i, version]);
+    return { key: key, scope: scope, prompt: prompt, criteria: criteria };
+  }
+  function _quizReadReviewPractice(ctx) {
+    if (ctx.key) {
+      try {
+        var stored = window.sessionStorage.getItem(ctx.key);
+        if (stored) {
+          var row = JSON.parse(stored);
+          if (row && row.scope === ctx.scope && typeof row.text === 'string' && Number.isFinite(row.updatedAt) &&
+              Date.now() - row.updatedAt <= _QUIZ_DRAFT_MAX_AGE_MS) return { text: row.text, status: 'saved' };
+        }
+        return { text: '', status: 'ready' };
+      } catch (_) {}
+    }
+    return { text: '', status: 'memory' };
+  }
+  function AssessmentReviewPractice(p) {
+    var ctx = p.context;
+    var fieldId = React.useId();
+    var [draft, setDraft] = React.useState(function () {
+      return p.cache.current.get(ctx.scope) || _quizReadReviewPractice(ctx);
+    });
+    var DictationBtn = typeof window !== 'undefined' && (window.AlloModules?.DictationButton || window.AlloDictationButton);
+    var useVoiceBtn = typeof window !== 'undefined' && !!window.AlloFlowVoice;
+    var prompt = ctx.prompt || (_quizGradedCopy("quiz.ui.write_a_different_example_of", "Write a different example of") + " " +
+      (p.q.conceptLabel || _quizGradedCopy("quiz.ui.this_idea", "this idea")) + " " +
+      _quizGradedCopy("quiz.ui.practice_explain_link", "in your own words. How does your example show the idea?"));
+    function edit(text) {
+      var next = { text: text, status: 'memory' };
+      // Save synchronously on input so a filter change, navigation or refresh cannot lose the last character.
+      if (ctx.key) {
+        try {
+          var storage = window.sessionStorage;
+          if (text) {
+            var record = JSON.stringify({ scope: ctx.scope, updatedAt: Date.now(), text: text });
+            storage.setItem(ctx.key, record);
+            if (storage.getItem(ctx.key) === record) next.status = 'saved';
+          } else {
+            storage.removeItem(ctx.key);
+            next.status = storage.getItem(ctx.key) === null ? 'cleared' : 'error';
+          }
+        } catch (_) { next.status = 'error'; }
+      }
+      p.cache.current.set(ctx.scope, next);
+      setDraft(next);
+    }
+    var status = draft.status === 'saved' ? _quizGradedCopy("quiz.ui.practice_saved_tab", "Draft saved in this tab only.")
+      : draft.status === 'ready' ? _quizGradedCopy("quiz.ui.practice_ready_tab", "Your practice draft stays in this tab.")
+      : draft.status === 'cleared' ? _quizGradedCopy("quiz.ui.practice_cleared", "Practice draft cleared.")
+      : !draft.text && draft.status === 'error' ? _quizGradedCopy("quiz.ui.practice_clear_failed", "Storage is unavailable. An older draft may still appear when you reopen this tab.")
+      : _quizGradedCopy("quiz.ui.practice_memory", "Only on this screen. Copy your example before leaving.");
+    return <details data-assessment-review-practice={p.index} className="rounded-lg border border-indigo-200 bg-indigo-50/60 p-3 text-sm text-indigo-950">
+      <summary className="min-h-11 cursor-pointer content-center font-bold">{_quizGradedCopy("quiz.ui.apply_this_idea_to_a_new_2", "Apply this idea to a new example (unscored practice)")}</summary>
+      <p id={fieldId + '-prompt'} className="mt-2 whitespace-pre-wrap break-words">{prompt}</p>
+      <QuizListenButton text={prompt} label={_quizGradedCopy("quiz.ui.listen_to_example", "Listen to the new example")} callTTS={p.callTTS} />
+      <label htmlFor={fieldId} className="mt-3 block font-semibold">{_quizGradedCopy("quiz.ui.practice_example_for_question", "Practice example for question") + " " + (p.index + 1)}</label>
+      <textarea id={fieldId} rows={3} value={draft.text} onChange={event => edit(event.target.value)}
+        aria-describedby={fieldId + '-prompt' + (ctx.criteria.length ? ' ' + fieldId + '-criteria' : '') + ' ' + fieldId + '-notice'}
+        className="mt-1 block w-full rounded border border-slate-400 bg-white p-2 text-base text-slate-900" />
+      {p.allowDictation !== false && (useVoiceBtn
+        ? <QuizVoiceInputButton value={draft.text} onChange={edit} allowDictation={p.allowDictation} label={_quizGradedCopy("quiz.ui.dictate_new_example", "Dictate new example")} />
+        : DictationBtn ? <QuizFallbackDictation component={DictationBtn} label={_quizGradedCopy("quiz.ui.dictate_new_example", "Dictate new example")} value={draft.text} onChange={edit} /> : null)}
+      {ctx.criteria.length > 0 && <AssessmentExampleChecklist id={fieldId + '-criteria'}
+        criteria={ctx.criteria} response={draft.text} callTTS={p.callTTS} />}
+      <p id={fieldId + '-notice'} className="mt-2 text-sm">{_quizGradedCopy("quiz.ui.practice_private", "This draft is private. It does not change your submission or score.")}</p>
+      <p role="status" data-review-practice-status={draft.status} className="mt-1 text-sm font-semibold">{status}</p>
+    </details>;
+  }
+
   function AssessmentAttemptFeedback(p) {
     var tr = typeof p.copy === 'function' ? p.copy : _quizPlainCopy;
     var [filter, setFilter] = React.useState('all');
     var [explainers, setExplainers] = React.useState({});
-    var [practiceDrafts, setPracticeDrafts] = React.useState({});
+    var practiceDrafts = React.useRef(new Map());
     var explainerReqRef = React.useRef({});
     var questions = Array.isArray(p.data && p.data.questions) ? p.data.questions : [];
     var responses = p.receipt && p.receipt.responses || {};
@@ -7198,7 +7514,10 @@ var _lazyIcon = function (name) {
         var expState = explainers[i] || { open: false, loading: false, text: '', error: '' };
         var isReviewItem = entry.status === 'needs-review' || entry.status === 'partial' || entry.status === 'idk' || entry.status === 'unanswered';
         var mcqDisputed = keyCheck && keyCheck.status === 'disputed';
-        var pickedOptionFeedback = (q.type || 'mcq') === 'mcq' && !mcqDisputed && entry.answer && typeof entry.answer.optionIdx === 'number' && Array.isArray(q.optionFeedback) ? q.optionFeedback[entry.answer.optionIdx] : '';
+        var canPractice = !p.gradedMode && !p.hideAnswerGuides && !q.keyWithheld && !mcqDisputed && keyCheck?.status !== 'stale';
+        var priorExample = canPractice && responses['q-' + i]?.transferResponse;
+        var practiceContext = canPractice && isReviewItem ? _quizReviewPracticeContext(p.practiceNamespace, p.receipt, q, i) : null;
+        var pickedOptionFeedback = (q.type || 'mcq') === 'mcq' && !p.gradedMode && !p.hideAnswerGuides && !mcqDisputed ? _quizChoiceFeedback(q, entry.answer?.optionIdx) : '';
         return <article key={i} id={'assessment-feedback-item-' + (i + 1)} className="rounded-xl border border-slate-300 bg-white p-4 text-slate-800 scroll-mt-24">
           <div className="flex items-start justify-between gap-2 flex-wrap">
             <h3 className="font-bold flex-1 min-w-0">{(i + 1) + '. '}{_quizRich(q.question)}</h3>
@@ -7221,6 +7540,12 @@ var _lazyIcon = function (name) {
           {pickedOptionFeedback && <p data-assessment-debrief-option-feedback className="mt-2 rounded-lg border border-indigo-200 bg-indigo-50 p-2.5 text-sm text-indigo-950">{_quizRich(pickedOptionFeedback)}</p>}
           <div className="mt-3" data-assessment-answer-guide>{(q.type || 'mcq') === 'mcq' ? <p className="text-sm"><strong>{tr('quiz.attempt.answer_guide', 'Answer guide:') + ' '}</strong>{mcqDisputed ? tr('quiz.attempt.key_under_review', 'Your teacher is reviewing this answer.') : _quizMcqCorrectAnswer(q) || tr('quiz.attempt.teacher_review', 'Teacher review')}</p> : <AssessmentPresentationItem q={q} showAnswer={true} onToggleAnswer={null} formatInlineText={p.formatInlineText} readOnly={true} />}</div>
           {explanation && <div data-assessment-explanation className="mt-3 text-sm">{_quizRichBlock(explanation)}</div>}
+          {typeof priorExample === 'string' && priorExample.trim() && <div data-assessment-prior-example className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">
+            <p className="font-semibold">{responses['q-' + i].transferVersion === _quizTransferVersion(q)
+              ? _quizGradedCopy("quiz.ui.practice_previous", "Your earlier example (unscored)")
+              : _quizGradedCopy("quiz.ui.practice_earlier_label", "Earlier example for a different or unverified prompt (unscored)")}</p>
+            <p className="mt-1 whitespace-pre-wrap break-words">{priorExample}</p>
+          </div>}
           {isReviewItem && <div className="mt-3 pt-3 border-t border-slate-200 space-y-2">
             {aiExplainerReady && !expState.open && <button type="button" data-assessment-post-explain={i} onClick={function () { requestConceptExplainer(q, i, entry.answer && entry.answer.optionText || ''); }} className="min-h-11 rounded-lg bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white transition-colors motion-reduce:transition-none">{_quizGradedCopy("quiz.ui.explain_this_concept", "🤖 Explain this concept")}</button>}
             {expState.open && <div className="rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm">
@@ -7233,11 +7558,8 @@ var _lazyIcon = function (name) {
               {expState.error && <p className="text-rose-700">{expState.error}</p>}
               {expState.text && typeof p.callTTS === 'function' && <button type="button" onClick={function () { _quizSpeakAloud(expState.text, p.callTTS); }} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900">{_quizGradedCopy("quiz.ui.read_aloud", "🔊 Read aloud")}</button>}
             </div>}
-            <details className="rounded-lg border border-indigo-200 bg-indigo-50/60 p-3 text-sm text-indigo-950">
-              <summary className="cursor-pointer font-bold text-xs">{_quizGradedCopy("quiz.ui.apply_this_idea_to_a_new_2", "Apply this idea to a new example (unscored practice)")}</summary>
-              <p className="mt-2 text-xs">{q.transferPrompt || ((_quizGradedCopy("quiz.ui.write_a_different_example_of", "Write a different example of") + " ") + (q.conceptLabel || _quizGradedCopy("quiz.ui.this_idea", "this idea")) + (" " + _quizGradedCopy("quiz.ui.in_your_own_words_this_stays", "in your own words. This stays private for practice and does not change your submitted responses.")))}</p>
-              <textarea aria-label={(_quizGradedCopy("quiz.ui.practice_example_for_question", "Practice example for question") + " ") + (i + 1)} rows={2} value={practiceDrafts[i] || ''} onChange={function (ev) { var val = ev.target.value; setPracticeDrafts(function (prev) { return Object.assign({}, prev, { [i]: val }); }); }} className="mt-2 block w-full rounded border border-slate-300 bg-white p-2 text-xs text-slate-800" />
-            </details>
+            {practiceContext && <AssessmentReviewPractice key={practiceContext.scope} context={practiceContext}
+              cache={practiceDrafts} index={i} q={q} callTTS={p.callTTS} allowDictation={p.allowDictation} />}
           </div>}
         </article>;
       })}
@@ -7374,7 +7696,27 @@ var _lazyIcon = function (name) {
     style.textContent =
       '[data-quiz-view="true"] button,[data-quiz-view="true"] a,[data-quiz-view="true"] summary,[data-quiz-view="true"] [role="button"],[data-quiz-view="true"] [role="tab"],[data-quiz-view="true"] input,[data-quiz-view="true"] select,[data-quiz-view="true"] textarea,[data-quiz-view="true"] label{touch-action:manipulation}' +
       '[data-quiz-view="true"] [data-quiz-pres-indent]{margin-inline-start:0}' +
+      '[data-quiz-view="true"] [id^="assessment-question-"]{scroll-margin-block-start:1rem}' +
+      '[data-quiz-view="true"] :is(button,input,select,textarea,[tabindex],[role="button"]){scroll-margin-block-end:min(30vh,var(--alloflow-fab-stack-clear,6rem))}' +
+      '[data-quiz-view="true"] :is([data-assess-mcq-prompt],[data-assess-mcq-choice])::placeholder{color:#475569;opacity:1;font-weight:400}' +
+      '[data-quiz-view="true"] [data-assess-mcq-choice]{field-sizing:content;min-height:44px;max-height:16em}' +
+      '[data-quiz-view="true"] [data-assessment-skip]{display:inline-flex;align-items:center;min-block-size:44px;padding:.5rem .875rem;border-radius:.75rem;background:#4338ca;color:white;font-weight:700}' +
       '[data-quiz-view="true"] [data-quiz-tools-pad]{padding-inline-end:5rem}' +
+      'body:not(:has(.alloflow-student-tools-launcher)) [data-quiz-view="true"] [data-assessment-learner-flow] [data-quiz-tools-pad]{padding-inline-end:0}' +
+      '@media (max-width:639px){' +
+      ' [data-assessment-learner-flow] [data-assessment-student-view]{padding:.5rem;overflow-wrap:anywhere}' +
+      ' [data-assessment-student-view] [data-quiz-tools-pad]:first-child > div:first-child{flex:1 1 5rem}' +
+      ' [data-assessment-student-view] [data-quiz-tools-pad]:first-child button{padding-inline:.625rem}' +
+      ' [data-assessment-student-view] [data-assessment-jump] summary{font-size:.75rem}' +
+      ' [data-assessment-student-view] [data-assessment-jump][open]{flex-basis:100%}' +
+      ' [data-assessment-student-view] [data-assessment-draft-status]{min-width:0;max-width:100%}' +
+      ' [data-assessment-student-view] [data-quiz-tools-pad] [data-assessment-compact-save]{flex:1 1 8rem;text-align:end}' +
+      ' [data-assessment-learner-flow] [data-quiz-karaoke-bar]{margin-block-end:.5rem}' +
+      '}' +
+      '[data-assessment-choice-practice]:has(> [data-assessment-transfer="authored"][open]) > [data-assessment-choice-review]{display:none}' +
+      '[data-quiz-view="true"] [data-assessment-progress-line]{display:none;pointer-events:none}' +
+      '@media (min-width:768px) and (min-height:38rem){[data-quiz-view="true"] [data-assessment-progress-line]{display:block;position:sticky;top:0;inline-size:100%;block-size:4px;accent-color:#4338ca}}' +
+      '@media (max-width:479px){[data-quiz-view="true"] [data-assessment-learner-flow] [id^="assessment-question-"]{padding:1rem .875rem;min-width:0;overflow-wrap:anywhere}}' +
       '@media (min-width:768px){[data-quiz-view="true"] [data-quiz-pres-indent]{margin-inline-start:3.5rem}[data-quiz-view="true"] [data-quiz-tools-pad]{padding-inline-end:0}[data-quiz-view="true"] [data-assessment-submit-footer]{padding-inline-end:1rem}}' +
       '[data-quiz-view="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
       ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #fbbf24 !important;outline-offset:2px !important}' +
@@ -7588,6 +7930,21 @@ var _lazyIcon = function (name) {
     var earlierWork = earlierWorkState[0];
     var draftNamespace = learnerBaseDraftNamespace && !attemptReceipt ? learnerBaseDraftNamespace : '';
     var [externalWork, setExternalWork] = React.useState(null);
+    var _quizReceiptSig = _quizFeedbackSignature(assessmentData);
+    var _prevAttemptKeyRef = React.useRef(learnerBaseDraftNamespace + '|' + _quizReceiptSig);
+    React.useEffect(function () {
+      var nextKey = learnerBaseDraftNamespace + '|' + _quizReceiptSig;
+      if (_prevAttemptKeyRef.current === nextKey) return;
+      _prevAttemptKeyRef.current = nextKey;
+      setExternalWork(null);
+      if (!learnerBaseDraftNamespace) { setAttemptReceipt(null); return; }
+      if (!props._assessmentPreview) _quizPrepareDraft(learnerBaseDraftNamespace, [
+        { namespace: _quizPreviousDraftNamespace(_quizPreviousStableAssessmentData(assessmentData), activeSessionCode, props.generatedContent?.id) + learnerDraftSuffix, signature: _quizPreviousFeedbackSignature(_quizPreviousStableAssessmentData(assessmentData)) },
+        { namespace: _quizPreviousDraftNamespace(assessmentData, activeSessionCode, props.generatedContent?.id) + learnerDraftSuffix, signature: _quizPreviousFeedbackSignature(assessmentData) },
+        { namespace: _quizPreviousDraftNamespace(_quizStableAssessmentData(assessmentData), activeSessionCode, props.generatedContent?.id) + learnerDraftSuffix, signature: _quizPreviousFeedbackSignature(_quizStableAssessmentData(assessmentData)) }
+      ], draftContext);
+      setAttemptReceipt(_quizReadAttemptReceipt(learnerBaseDraftNamespace, _quizReceiptSig));
+    }, [learnerBaseDraftNamespace, _quizReceiptSig]);
     React.useEffect(function () {
       if (!learnerBaseDraftNamespace || props._assessmentPreview) return;
       function receive(event) {
@@ -7615,15 +7972,39 @@ var _lazyIcon = function (name) {
     var addingState = React.useState({});
     var addingAfter = addingState[0];
     var setAddingAfter = addingState[1];
-    function focusAssessmentItem(index) {
-      setTimeout(function () {
-        var item = document.getElementById('assessment-question-' + index);
-        if (!item) return;
-        if (item.scrollIntoView) item.scrollIntoView({ block: 'center', behavior: 'auto' });
-        var field = item.querySelector('textarea');
-        if (field) field.focus({ preventScroll: true });
-      }, 60);
+    // An edit card can be taller than the viewport. Reveal the prompt itself
+    // after React inserts it, scoped to this editor (including a second open quiz).
+    var assessmentContentRef = React.useRef(null);
+    var pendingInsertRef = React.useRef(null);
+    // The first speakable word adds the audio bar above the questions. Keep
+    // the author's cursor in place, including when they erase the last word.
+    var showQuizAudioBar = !!(KR && quizAudio && quizAudio.totalCount > 0);
+    var audioBarAnchorRef = React.useRef(null);
+    function captureQuizAudioAnchor(event) {
+      audioBarAnchorRef.current = null;
+      var field = event.target;
+      if (field !== document.activeElement || !field.matches('textarea, input') || !field.closest('[id^="assessment-question-"]')) return;
+      if (showQuizAudioBar && field.value.trim()) return;
+      var pane = field.closest('#allo-resource');
+      if (pane) audioBarAnchorRef.current = { field, pane, shown: showQuizAudioBar, top: field.getBoundingClientRect().top };
     }
+    React.useLayoutEffect(function () {
+      var anchor = audioBarAnchorRef.current;
+      audioBarAnchorRef.current = null;
+      if (!anchor || anchor.shown === showQuizAudioBar || document.activeElement !== anchor.field || !anchor.field.isConnected) return;
+      var shift = anchor.field.getBoundingClientRect().top - anchor.top;
+      if (Math.abs(shift) > 0.5) anchor.pane.scrollTop += shift;
+    }, [showQuizAudioBar, assessmentData.questions]);
+    React.useLayoutEffect(function () {
+      var pending = pendingInsertRef.current;
+      pendingInsertRef.current = null;
+      if (!pending || assessmentData.questions?.length !== pending.count) return;
+      var item = assessmentContentRef.current?.querySelector('#assessment-question-' + pending.index);
+      if (!item) return;
+      var field = item.querySelector('textarea');
+      if (field) field.focus({ preventScroll: true });
+      (field || item).scrollIntoView?.({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    }, [assessmentData.questions]);
     // Teacher-added items land right after the chosen item; afterIdx -1 adds the first item.
     async function addAssessmentItem(afterIdx, type, mode) {
       if (typeof props.handleQuizQuestionAction !== 'function') return;
@@ -7631,9 +8012,9 @@ var _lazyIcon = function (name) {
       var label = _quizAuthorTypeLabel(type);
       var placed = afterIdx + 2;
       if (mode !== 'ai') {
+        pendingInsertRef.current = { index: afterIdx + 1, count: questions.length + 1 };
         props.handleQuizQuestionAction(afterIdx, 'insert', { question: _quizBlankItem(type) });
         if (typeof props.addToast === 'function') props.addToast(t('quiz.authoring.toast_blank_added', { type: label, n: placed }), 'success');
-        focusAssessmentItem(afterIdx + 1);
         return;
       }
       if (!_quizAiOn(props.callGemini, 'text')) return;
@@ -7659,9 +8040,9 @@ var _lazyIcon = function (name) {
         item.type = type;
         item.id = 'assessment-item-' + Date.now();
         item = _quizBalanceReplacementKeys(currentProps.generatedContent?.data?.questions, -1, _quizAuthoringPayload(item));
+        pendingInsertRef.current = { index: afterIdx + 1, count: (currentProps.generatedContent?.data?.questions || []).length + 1 };
         currentProps.handleQuizQuestionAction(afterIdx, 'insert', { question: item });
         if (typeof currentProps.addToast === 'function') currentProps.addToast(t('quiz.authoring.toast_added', { type: label, n: placed }), 'success');
-        focusAssessmentItem(afterIdx + 1);
       } catch (error) {
         if (authoringRequests.current(request) && typeof props.addToast === 'function') props.addToast(error && error.message ? error.message : t('quiz.authoring.toast_add_failed'), 'error');
       } finally {
@@ -7983,7 +8364,7 @@ var _lazyIcon = function (name) {
     }
     function downloadAssessmentAttempt() {
       if (!attemptReceipt || props._assessmentPreview) return;
-      var exported = { title: assessmentData.title || _quizGradedCopy("quiz.ui.assessment", "Assessment"), attemptId: attemptReceipt.attemptId, submittedAt: attemptReceipt.submittedAt, delivery: attemptReceipt.delivery, responses: (assessmentData.questions || []).map((q,i) => ({ question: q.question, type: q.type || 'mcq', response: _quizAttemptAnswer(q,i,attemptReceipt.responses || {}), confidence: _quizAttemptConfidence(q,i,attemptReceipt.responses || {}), ...(attemptReceipt.responses?.['q-' + i]?.practiceAttempts ? { practice: attemptReceipt.responses['q-' + i].practiceAttempts } : {}), ...(typeof attemptReceipt.responses?.['q-' + i]?.transferResponse === 'string' ? { transferResponse: attemptReceipt.responses['q-' + i].transferResponse } : {}) })), reflections: attemptReceipt.responses?.root?.reflectionAnswers || {} };
+      var exported = { title: assessmentData.title || _quizGradedCopy("quiz.ui.assessment", "Assessment"), attemptId: attemptReceipt.attemptId, submittedAt: attemptReceipt.submittedAt, delivery: attemptReceipt.delivery, responses: (assessmentData.questions || []).map((q,i) => ({ question: q.question, type: q.type || 'mcq', response: _quizAttemptAnswer(q,i,attemptReceipt.responses || {}), confidence: _quizAttemptConfidence(q,i,attemptReceipt.responses || {}), ..._quizPracticeEvidence(q, attemptReceipt.responses?.['q-' + i], deliverySettings, assessmentData.answerKeysWithheld) })), reflections: attemptReceipt.responses?.root?.reflectionAnswers || {} };
       var url = URL.createObjectURL(new Blob([JSON.stringify(exported, null, 2)], { type: 'application/json' }));
       var link = document.createElement('a'); link.href = url; link.download = 'assessment-attempt.json'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
     }
@@ -8057,6 +8438,10 @@ var _lazyIcon = function (name) {
         if (typeof props.addToast === 'function') props.addToast(message, 'error');
         return;
       }
+      // Only a confirmed, successful retake clears the learner's private examples.
+      if (Array.isArray(assessmentData?.questions)) assessmentData.questions.forEach(function (_, i) {
+        try { window.sessionStorage.removeItem(_quizReviewPracticeKey(learnerBaseDraftNamespace, i)); } catch (_) {}
+      });
       recordAssessmentResponses('assessmentSubmitted', null);
       var restarted = _quizReadWorkingDraft(learnerBaseDraftNamespace), restartedMeta = restarted.items?.root?.attemptMeta || {};
       recordAssessmentResponses('assessmentDraft', _quizResponseSnapshot(assessmentData, restarted.items, { status: 'in-progress', attemptId: restartedMeta.attemptId || '', startedAt: restartedMeta.startedAt || null }));
@@ -8508,6 +8893,33 @@ var _lazyIcon = function (name) {
     var isPresentationMode = canFacilitateAssessment && !!props.isPresentationMode;
     var isReviewGame = canPlayAssessmentGames && !!props.isReviewGame;
     var isEditingQuiz = !!(props.isEditingQuiz && isTeacherMode && !isParentMode && !isIndependentMode);
+    // A software keyboard may shrink only the visual viewport, after insertion
+    // has already focused the prompt. Move this pane by just the clipped amount.
+    React.useEffect(function () {
+      if (!isEditingQuiz || typeof window === 'undefined') return;
+      var viewport = window.visualViewport;
+      function revealActiveField() {
+        var field = document.activeElement;
+        if (!assessmentContentRef.current?.contains(field) || !field.matches('textarea, input, select') || !field.closest('[id^="assessment-question-"]')) return;
+        var pane = field.closest('#allo-resource');
+        if (!pane) return;
+        var bounds = pane.getBoundingClientRect();
+        var box = field.getBoundingClientRect();
+        var inset = parseFloat(window.getComputedStyle(pane).scrollPaddingBlockStart) || 0;
+        var screenTop = viewport?.offsetTop || 0;
+        var top = Math.max(bounds.top + inset, screenTop) + 8;
+        var bottom = Math.min(bounds.bottom, screenTop + (viewport?.height || window.innerHeight)) - 8;
+        if (!box.height || box.height > bottom - top) return; // Leave oversized fields to native caret scrolling.
+        if (box.bottom > bottom) pane.scrollTop += box.bottom - bottom;
+        else if (box.top < top) pane.scrollTop -= top - box.top;
+      }
+      window.addEventListener('resize', revealActiveField);
+      viewport?.addEventListener('resize', revealActiveField);
+      return function () {
+        window.removeEventListener('resize', revealActiveField);
+        viewport?.removeEventListener('resize', revealActiveField);
+      };
+    }, [isEditingQuiz]);
     var [quizGamesOpen, setQuizGamesOpen] = React.useState(false);
     var quizGamesButtonRef = React.useRef(null);
     var quizGamesPanelRef = React.useRef(null);
@@ -9200,6 +9612,13 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
     var drawerTools = canExportQti || canPreviewAsStudent || (canDownloadQuizPortfolio && isTeacherMode) ? <div data-assessment-drawer-tools className="flex flex-wrap gap-2">{canPreviewAsStudent && <button type="button" data-assessment-preview-toggle onClick={props._onPreviewAsStudent} className="min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-900">{quizCopy('quiz.preview_as_student', 'Preview as student')}</button>}{canExportQti && <button type="button" data-assessment-export-qti onClick={handleExportQTI} className="flex items-center gap-2 min-h-11 px-3 py-2 rounded-lg text-sm font-bold bg-white text-teal-700 border border-teal-200 hover:bg-teal-50 transition-all motion-reduce:transition-none" title={t('export_menu.qti')}><FolderDown size={14} aria-hidden="true" /> {t('quiz.export_qti_btn')}</button>}{canDownloadQuizPortfolio && isTeacherMode && <button type="button" data-quiz-open-offline-export="true" onClick={handleOpenOfflineQuizPacket} className="flex items-center gap-2 min-h-11 px-3 py-2 rounded-lg text-sm font-bold bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 transition-colors motion-reduce:transition-none" title="Open in AlloFlow Packets to build an air-gapped offline self-grading quiz (.html) or 22-language printable paper exit ticket">Offline Quiz Packet →</button>}{canDownloadQuizPortfolio && isTeacherMode && <button type="button" data-quiz-download-portfolio="true" onClick={function () { handleDownloadQuizPortfolio(false); }} className="flex items-center gap-2 min-h-11 px-3 py-2 rounded-lg text-sm font-bold bg-white text-indigo-800 border border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none" title={quizCopy('quiz.download_portfolio_tip', 'Download an offline-safe HTML study/results portfolio')}>📄 {quizCopy('quiz.download_portfolio', 'Portfolio HTML')}</button>}</div> : null;
     // Students, parents and student preview get the portfolio download outside the teacher drawer.
     var learnerPortfolioButton = canDownloadQuizPortfolio && !isTeacherMode ? <div data-quiz-learner-portfolio className="flex"><button type="button" data-quiz-download-portfolio="true" onClick={function () { handleDownloadQuizPortfolio(false); }} className="flex items-center gap-2 min-h-11 px-3 py-2 rounded-lg text-sm font-bold bg-white text-indigo-800 border border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none"><span aria-hidden="true">📄</span> {quizCopy('quiz.download_my_portfolio', 'Download my portfolio')}</button></div> : null;
+    // Put the first item before optional settings. The live dashboard and
+    // active game views still own their respective screens.
+    var emptyAddPanel = isEditingQuiz && !assessmentData.questions?.length
+      && !(activeSessionCode && sessionData?.quizState?.isActive)
+      && !(escapeRoomState.isActive && !escapeRoomState.livePublished && !(activeSessionCode && (sessionData?.escapeRoomState?.isActive || sessionData?.escapeRoomState?.isGameOver)))
+      ? <AssessmentEmptyAddPanel authoring={assessmentAuthoring}>{isTeacherMode && !isParentMode && <QuizAiSetupNotice t={t} />}</AssessmentEmptyAddPanel>
+      : null;
     var settingsDrawer = drawerQuality || deliverySettingsPanel || drawerTools ? <section data-assessment-settings-drawer className="rounded-xl border border-slate-300 bg-white"><button type="button" data-assessment-settings-toggle aria-expanded={settingsDrawerOpen} aria-controls="assessment-settings-panel" onClick={function () { settingsDrawerOpenState[1](!settingsDrawerOpen); }} className="w-full min-h-11 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 p-3 text-start focus-visible:ring-2 focus-visible:ring-indigo-600"><span className="text-sm font-bold text-slate-800">{quizCopy('quiz.settings_drawer', 'Settings, preview and export')}</span><span className="text-xs text-slate-600">{[_deliveryProfileLabel, _feedbackTimingLabel].filter(Boolean).join(' · ')}</span></button><div id="assessment-settings-panel" hidden={!settingsDrawerOpen} style={{ display: settingsDrawerOpen ? undefined : 'none' }} className="space-y-3 p-3 pt-0">{drawerTools}{drawerQuality}{deliverySettingsPanel}</div></section> : null;
     var isStudentShell = !canFacilitateAssessment && !isReviewGame && !escapeRoomState.isActive && !isPresentationMode;
     var draftStatusPanel = draftNamespace && !isEditingQuiz && !isPresentationMode && !isReviewGame ? <AssessmentDraftStatus namespace={draftNamespace} onDownload={downloadAssessmentDraft} copy={quizT} compact={isStudentShell} /> : null;
@@ -9259,7 +9678,7 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
       return function () { window.removeEventListener('keydown', onStudentQuizKeyDown); };
     }, [draftNamespace, isEditingQuiz, isPresentationMode, isReviewGame, escapeRoomState.isActive, reviewOpen, assessmentQuestionCount, currentQuestionIdx, deliverySettings.allowFlagging, studentMcqAnswers, studentMcqConfidence, quickCheckActive, assessmentData]);
     var reviewProgress = draftNamespace ? _quizBuildAttemptProgress(assessmentData, _quizReadWorkingDraft(draftNamespace)) : null;
-    var studentFeedbackCopy = gradedMode || deliverySettings.feedbackTiming === 'teacher-graded' ? quizT('quiz.graded.feedback_note', 'Graded: answer feedback is withheld until your teacher checks your work.') : quickCheckActive && deliverySettings.feedbackTiming === 'teacher-release' ? 'Quick check mode: answer feedback stays hidden until you submit and your teacher releases it.' : quickCheckActive ? quizT('quiz.quick_check.feedback_note', 'Quick check mode: answer feedback stays hidden until you submit.') : deliverySettings.feedbackTiming === 'immediate' ? 'Practice feedback is available as you check responses.' : deliverySettings.feedbackTiming === 'teacher-release' ? 'Answer feedback stays hidden until you submit and your teacher releases it.' : 'Answer feedback stays hidden until you submit the assessment.';
+    var studentFeedbackCopy = gradedMode || deliverySettings.feedbackTiming === 'teacher-graded' ? quizT('quiz.graded.feedback_note', 'Graded: answer feedback is withheld until your teacher checks your work.') : quickCheckActive && deliverySettings.feedbackTiming === 'teacher-release' ? 'Quick check mode: answer feedback stays hidden until you submit and your teacher releases it.' : quickCheckActive ? quizT('quiz.quick_check.feedback_note', 'Quick check mode: answer feedback stays hidden until you submit.') : deliverySettings.feedbackTiming === 'immediate' ? quizCopy('quiz.feedback_immediate', 'Immediate practice feedback') : deliverySettings.feedbackTiming === 'teacher-release' ? 'Answer feedback stays hidden until you submit and your teacher releases it.' : 'Answer feedback stays hidden until you submit the assessment.';
     var stepperItems = reviewProgress && Array.isArray(reviewProgress.items) ? reviewProgress.items : [];
     var quizProgressPct = reviewProgress && reviewProgress.total > 0 ? Math.round((reviewProgress.answered / reviewProgress.total) * 100) : 0;
     var jumpToNextFlagged = function () {
@@ -9279,16 +9698,25 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
     // and Review & submit (top row) and Next (progress row) are right-most, so without
     // that clearance the launcher covered them whenever the row scrolled to the
     // bottom of the screen.
-    var learnerAttemptPanel = draftNamespace && !isEditingQuiz && !isPresentationMode && !isReviewGame ? <section data-assessment-student-view={!canFacilitateAssessment ? '' : undefined} className="no-print print:hidden sticky top-2 z-20 rounded-2xl border border-indigo-200 bg-white/95 p-3.5 shadow-sm backdrop-blur-sm space-y-2.5" aria-label={_quizGradedCopy("quiz.ui.assessment_progress_and_submission", "Assessment progress and submission")}>
+    function skipToAssessmentQuestions(event) {
+      const root = event.currentTarget.closest('[data-quiz-view]');
+      const target = root?.querySelector('[id^="assessment-question-"]');
+      if (!target) return;
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+      target.scrollIntoView?.({ block: 'start', inline: 'nearest', behavior: 'instant' });
+    }
+    var showQuestionNavigation = (deliverySettings.showProgress || oneQuestionAtATime) && assessmentQuestionCount > 0;
+    var compactSaveInNavigation = isStudentShell && !oneQuestionAtATime && showQuestionNavigation && !props._assessmentPreview;
+    var learnerAttemptPanel = draftNamespace && !isEditingQuiz && !isPresentationMode && !isReviewGame ? <section data-assessment-student-view={!canFacilitateAssessment ? '' : undefined} className="no-print print:hidden rounded-xl border border-indigo-200 bg-white/95 p-3 space-y-2" aria-label={_quizGradedCopy("quiz.ui.assessment_progress_and_submission", "Assessment progress and submission")}>
       <div data-quiz-tools-pad className="flex flex-wrap items-center justify-between gap-2 pe-20 md:pe-0">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
-          {!canFacilitateAssessment && <h2 className="text-sm font-black text-indigo-950">{quizCopy('quiz.student_view_title', 'Your assessment')}</h2>}
+          {!canFacilitateAssessment && <h2 className="sr-only">{quizCopy('quiz.student_view_title', 'Your assessment')}</h2>}
           {_showModeBanner && <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-900"><span aria-hidden="true">{_modeStrat.icon}</span>{_modeStrat.label}</span>}
           {!canFacilitateAssessment && <span data-assessment-feedback-note className="text-xs text-slate-600">{studentFeedbackCopy}</span>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {!props._assessmentPreview && draftStatusPanel}
-          {deliverySettings.showProgress && reviewProgress && <span data-assessment-answered-count className="rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-xs font-bold text-indigo-900">{reviewProgress.answered + ' / ' + reviewProgress.total}</span>}
+          {deliverySettings.showProgress && reviewProgress && <span role="status" aria-label={quizCopy('quiz.progress_answered', 'answered')} data-assessment-answered-count className="rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-xs font-bold text-indigo-900">{reviewProgress.answered + ' / ' + reviewProgress.total}</span>}
           {deliverySettings.showProgress && reviewProgress && reviewProgress.unanswered > 0 && <button type="button" data-assessment-unanswered-jump="true" onClick={jumpToNextUnanswered} title={_quizGradedCopy("quiz.ui.jump_to_unanswered_question", "Jump to next unanswered question")} aria-label={_quizGradedCopy("quiz.ui.jump_to_unanswered_question", "Jump to next unanswered question") + ' (' + reviewProgress.unanswered + ')'} className="min-h-11 rounded-full border border-indigo-300 bg-white px-3 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-50 focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none">{_quizGradedCopy("quiz.ui.next_unanswered", "Next unanswered")} →</button>}
           {deliverySettings.showProgress && reviewProgress && reviewProgress.flagged > 0 && <button type="button" data-assessment-flagged-jump onClick={jumpToNextFlagged} title={_quizGradedCopy("quiz.ui.jump_to_flagged_question", "Jump to next flagged question")} className="min-h-11 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 hover:bg-amber-100 focus-visible:ring-2 focus-visible:ring-amber-600 transition-colors motion-reduce:transition-none">⚑ {reviewProgress.flagged} {_quizGradedCopy("quiz.review.flagged", "flagged").toLowerCase()}</button>}
           <button type="button" aria-haspopup="dialog" onClick={function () { setReviewOpen(true); }} className="min-h-11 text-xs font-black px-3.5 py-2 rounded-lg bg-indigo-700 text-white hover:bg-indigo-800 focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none">{_quizGradedCopy('quiz.student.review_submit', 'Review & submit')}</button>
@@ -9297,17 +9725,21 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
       {deliverySettings.showProgress && reviewProgress && reviewProgress.total > 0 && <div data-assessment-progress-bar role="progressbar" aria-label={_quizGradedCopy("quiz.ui.assessment_completion_progress", "Assessment completion progress")} aria-valuenow={reviewProgress.answered} aria-valuemin={0} aria-valuemax={reviewProgress.total} className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-indigo-600 transition-all duration-300 motion-reduce:transition-none" style={{ width: quizProgressPct + '%' }} /></div>}
       {gradedMode && <p data-assessment-graded-banner className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-950">{quizT('quiz.graded.student_banner', 'Graded: answers are not shown here. Your teacher will check them after you submit.')}</p>}
       <AssessmentTimerBar enabled={deliverySettings.timeLimitMinutes > 0} remainingSeconds={assessmentTimer.remainingSeconds} running={assessmentTimer.running} expired={assessmentTimer.expired} warningMinutes={deliverySettings.warningMinutes} extensionMinutes={deliverySettings.extensionMinutes} onTogglePause={toggleAssessmentTimer} onExtend={extendAssessmentTimer} />
-      {(deliverySettings.showProgress || oneQuestionAtATime) && assessmentQuestionCount > 0 && <div data-quiz-tools-pad className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 pe-20 md:pe-0">
-        {deliverySettings.showProgress && <span className="text-xs font-bold text-slate-700 shrink-0">{oneQuestionAtATime ? (_quizGradedCopy("quiz.ui.question", "Question") + " ") + (currentQuestionIdx + 1) + ' of ' + assessmentQuestionCount : assessmentQuestionCount + ' questions'}</span>}
-        {deliverySettings.showProgress && stepperItems.length > 0 && stepperItems.length <= 25 && <nav aria-label={_quizGradedCopy("quiz.ui.jump_to_question", "Jump to question")} data-assessment-stepper className="flex flex-wrap items-center gap-1">{stepperItems.map(function (item) {
+      {showQuestionNavigation && <div data-quiz-tools-pad className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 pe-20 md:pe-0">
+        {deliverySettings.showProgress && oneQuestionAtATime && <span className="text-xs font-bold text-slate-700">{_quizFill(quizCopy('quiz.question_progress', 'Question {current} of {total}'), { current: currentQuestionIdx + 1, total: assessmentQuestionCount })}</span>}
+        {deliverySettings.showProgress && stepperItems.length > 0 && stepperItems.length <= 25 && <details data-assessment-jump className="min-w-0 max-w-full">
+          <summary className="min-h-11 cursor-pointer content-center text-sm font-bold text-indigo-800">{_quizGradedCopy("quiz.ui.jump_to_question", "Jump to question")}</summary>
+          <nav aria-label={_quizGradedCopy("quiz.ui.jump_to_question", "Jump to question")} data-assessment-stepper className="flex flex-wrap items-center gap-1">{stepperItems.map(function (item) {
           var isCurrent = item.questionIdx === currentQuestionIdx;
           var stateText = (item.answered ? 'answered' : 'unanswered') + (item.flagged ? ', flagged' : '');
           return <button key={item.questionIdx} type="button" onClick={function () { goToAssessmentQuestion(item.questionIdx); }} aria-current={isCurrent ? 'step' : undefined} aria-label={(_quizGradedCopy("quiz.ui.question", "Question") + " ") + (item.questionIdx + 1) + ', ' + stateText} className={'min-w-11 h-8 px-1.5 rounded-lg border text-xs font-bold inline-flex items-center justify-center gap-0.5 focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none ' + (isCurrent && oneQuestionAtATime ? 'border-indigo-700 bg-indigo-700 text-white' : item.flagged ? 'border-amber-400 bg-amber-50 text-amber-950 hover:bg-amber-100' + (isCurrent ? ' ring-2 ring-indigo-500' : '') : item.answered ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100' + (isCurrent ? ' ring-2 ring-indigo-500' : '') : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50' + (isCurrent ? ' ring-2 ring-indigo-500' : ''))}><span>{item.questionIdx + 1}</span>{item.flagged ? <span aria-hidden="true">⚑</span> : item.answered && !(isCurrent && oneQuestionAtATime) ? <span aria-hidden="true">✓</span> : null}</button>;
-        })}</nav>}
+        })}</nav></details>}
         {deliverySettings.showProgress && stepperItems.length > 25 && <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700"><span>{_quizGradedCopy("quiz.ui.jump_to_question", "Jump to question")}</span><select data-assessment-stepper-select aria-label={_quizGradedCopy("quiz.ui.jump_to_question", "Jump to question")} value={currentQuestionIdx} onChange={function (e) { goToAssessmentQuestion(Number(e.target.value)); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800">{stepperItems.map(function (item) { return <option key={item.questionIdx} value={item.questionIdx}>{(_quizGradedCopy("quiz.ui.question", "Question") + " ") + (item.questionIdx + 1) + (item.answered ? ' ✓' : '') + (item.flagged ? ' ⚑' : '')}</option>; })}</select></label>}
         {!oneQuestionAtATime && <span data-assessment-kbd-hint className="hidden lg:inline-flex ms-auto text-xs font-medium text-slate-600">{_quizGradedCopy("quiz.ui.kbd_shortcuts_hint", "Keys: 1–4 choose · F flag · [ / ] jump")}</span>}
         {oneQuestionAtATime && <div className="ms-auto flex items-center gap-2"><span data-assessment-kbd-hint className="hidden lg:inline-flex text-xs font-medium text-slate-600">{_quizGradedCopy("quiz.ui.kbd_shortcuts_hint", "Keys: 1–4 choose · F flag · [ / ] jump")}</span><button type="button" onClick={function () { goToAssessmentQuestion(currentQuestionIdx - 1); }} disabled={currentQuestionIdx <= 0} className="min-h-11 text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-900 hover:bg-indigo-50 disabled:opacity-40 transition-colors motion-reduce:transition-none">{_quizGradedCopy("quiz.ui.previous", "Previous")}</button><button type="button" onClick={function () { goToAssessmentQuestion(currentQuestionIdx + 1); }} disabled={currentQuestionIdx >= assessmentQuestionCount - 1} className="min-h-11 text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-900 hover:bg-indigo-50 disabled:opacity-40 transition-colors motion-reduce:transition-none">{_quizGradedCopy("quiz.ui.next", "Next")}</button></div>}
+        {compactSaveInNavigation && draftStatusPanel}
       </div>}
+      {!props._assessmentPreview && !compactSaveInNavigation && draftStatusPanel}
     </section> : null;
     var reviewDialog = <AssessmentReviewDialog preview={!!props._assessmentPreview} open={reviewOpen} progress={reviewProgress} submissionError={submissionError} onDownloadDraft={downloadAssessmentDraft} onClose={function () { setReviewOpen(false); }} onGo={goToAssessmentQuestion} onSubmit={submitAssessmentAttempt} copy={quizT} />;
     function getQuizReflections() {
@@ -10155,7 +10587,9 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
       return <section data-assessment-external-change role="alert" className="space-y-4 rounded-xl border border-amber-300 bg-amber-50 p-6 text-amber-950"><h2 className="text-lg font-bold">{quizT('quiz.draft.external_title', 'This assessment changed in another tab.')}</h2><p>{quizT('quiz.draft.external_help', 'You can download the answers from this tab before opening the latest attempt.')}</p><div className="flex flex-wrap gap-3"><button type="button" onClick={downloadAssessmentDraft} className="min-h-11 rounded-lg border border-amber-400 bg-white px-4 py-2 font-bold">{quizT('quiz.review.download_draft', 'Download draft')}</button><button type="button" onClick={function () { _quizResetWorkingDraft(learnerBaseDraftNamespace); props._onAssessmentStorageRefresh?.(); }} className="min-h-11 rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white">{quizT('quiz.draft.open_latest', 'Open latest attempt')}</button></div></section>;
     }
     if (attemptReceipt && !isTeacherMode && !isParentMode && !isEditingQuiz && !isPresentationMode && !isReviewGame) {
-      return <div className="space-y-6">{modeBanner}<AssessmentSubmittedPanel receipt={attemptReceipt} sending={deliveryBusy} canRetry={!!activeSessionCode && attemptReceipt.sessionCode === activeSessionCode && attemptReceipt.activityId === String(sessionData?.quizState?.activityId || '')} onRetry={() => deliverAssessmentReceipt(attemptReceipt)} onDownload={downloadAssessmentAttempt} onStartAnother={startAnotherAssessmentAttempt} allowRetakes={canStartAnotherAttempt} restartError={restartError} copy={quizT} includedInSubmitWork={!!recordResponsesRef.current} />{canDownloadQuizPortfolio && <div className="flex justify-end"><button type="button" data-quiz-download-portfolio="true" onClick={function () { handleDownloadQuizPortfolio(false); }} className="min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-white px-3.5 py-2 text-xs font-bold text-indigo-900 hover:bg-indigo-50 transition-colors motion-reduce:transition-none">📄 {quizCopy('quiz.download_portfolio', 'Download Study Portfolio (HTML)')}</button></div>}{gradedMode ? <p data-assessment-graded-waiting role="status" className="rounded-xl border border-slate-300 bg-white p-4 text-slate-800">{quizT('quiz.graded.submitted', 'Your responses are saved. Your teacher will check your answers.')}</p> : ((attemptReceipt.feedbackTiming || deliverySettings.feedbackTiming) !== 'teacher-release' && deliverySettings.feedbackTiming !== 'teacher-release') || feedbackReleased ? <AssessmentAttemptFeedback data={releasedData || assessmentData} receipt={attemptReceipt} formatInlineText={formatInlineText} copy={quizT} callGemini={props.callGemini} callTTS={props.callTTS} gradeLevel={props.gradeLevel} sourceContext={inputText} scoringPolicy={scoringPolicy} /> : <p data-assessment-feedback-waiting role="status" className="rounded-xl border border-slate-300 bg-white p-4 text-slate-800">{quizT('quiz.attempt.feedback_waiting', 'Your responses are saved. Feedback will appear here when your teacher releases it.')}</p>}</div>;
+      return <div className="space-y-6">{modeBanner}<AssessmentSubmittedPanel receipt={attemptReceipt} sending={deliveryBusy} canRetry={!!activeSessionCode && attemptReceipt.sessionCode === activeSessionCode && attemptReceipt.activityId === String(sessionData?.quizState?.activityId || '')} onRetry={() => deliverAssessmentReceipt(attemptReceipt)} onDownload={downloadAssessmentAttempt} onStartAnother={startAnotherAssessmentAttempt} allowRetakes={canStartAnotherAttempt} restartError={restartError} copy={quizT} includedInSubmitWork={!!recordResponsesRef.current} />{canDownloadQuizPortfolio && <div className="flex justify-end"><button type="button" data-quiz-download-portfolio="true" onClick={function () { handleDownloadQuizPortfolio(false); }} className="min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-white px-3.5 py-2 text-xs font-bold text-indigo-900 hover:bg-indigo-50 transition-colors motion-reduce:transition-none">📄 {quizCopy('quiz.download_portfolio', 'Download Study Portfolio (HTML)')}</button></div>}{gradedMode ? <p data-assessment-graded-waiting role="status" className="rounded-xl border border-slate-300 bg-white p-4 text-slate-800">{quizT('quiz.graded.submitted', 'Your responses are saved. Your teacher will check your answers.')}</p> : ((attemptReceipt.feedbackTiming || deliverySettings.feedbackTiming) !== 'teacher-release' && deliverySettings.feedbackTiming !== 'teacher-release') || feedbackReleased ? <AssessmentAttemptFeedback data={releasedData || assessmentData} receipt={attemptReceipt}
+        practiceNamespace={props._assessmentPreview || ((_quizIsSharedStudentDevice() || window.__alloSharedDevice === true) && !props.user?.uid && !props.learnerResponseScope) ? '' : learnerBaseDraftNamespace}
+        allowDictation={allowDictation} formatInlineText={formatInlineText} copy={quizT} callGemini={props.callGemini} callTTS={props.callTTS} gradeLevel={props.gradeLevel} sourceContext={inputText} scoringPolicy={scoringPolicy} /> : <p data-assessment-feedback-waiting role="status" className="rounded-xl border border-slate-300 bg-white p-4 text-slate-800">{quizT('quiz.attempt.feedback_waiting', 'Your responses are saved. Feedback will appear here when your teacher releases it.')}</p>}</div>;
     }
     // FixItDesk is defined in fix_it_desk_source.jsx, which the build appends to this file.
     if (fixItOpen && canPlayAssessmentGames && (isTeacherMode || !activeSessionCode)) {
@@ -10164,7 +10598,10 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
     if (soloQuestOpen && canPlayAssessmentGames && (isTeacherMode || !activeSessionCode)) {
       return soloQuestSetup.ready && window.AlloModules?.ConceptQuestSolo ? <window.AlloModules.ConceptQuestSolo generatedContent={soloQuestContent} inputText={inputText} callGemini={isTeacherMode || _quizAiOn(props.callGemini) ? props.callGemini : null} user={props.user} appId={appId} t={t} onSafetyFlag={props.onSafetyFlag} onClose={closeSoloQuest}/> : <section className="rounded-xl border border-indigo-200 bg-indigo-50 p-5"><p role={soloQuestSetup.failed ? 'alert' : 'status'}>{soloQuestSetup.failed ? quizCopy('concept_quest.solo_load_failed', 'Concept Quest could not load. Check your connection and try again.') : quizCopy('concept_quest.solo_loading', 'Loading Concept Quest...')}</p><div className="mt-3 flex gap-2">{soloQuestSetup.failed && <button type="button" onClick={soloQuestSetup.retry} className="min-h-11 rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white">{quizCopy('common.retry', 'Retry')}</button>}<button type="button" onClick={closeSoloQuest} className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 font-bold">{quizCopy('common.close', 'Close')}</button></div></section>;
     }
-    return <QuizKaraokeContext.Provider value={quizKaraokeCtx}><div className="space-y-6">{isTeacherMode && !isParentMode && <QuizAiSetupNotice t={t} />}{!isEditingQuiz && Array.isArray(assessmentData.questions) && assessmentData.questions.length > 0 && <button type="button" data-assessment-skip onClick={function () { var target = document.querySelector('[id^="assessment-question-"]'); if (!target) return; if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1'); target.focus(); }} className="sr-only focus:not-sr-only focus:inline-block focus:rounded focus:bg-indigo-700 focus:px-3 focus:py-2 focus:font-bold focus:text-white">{quizCopy('quiz.skip_to_questions', 'Skip to the questions')}</button>}{boardSetupOpen && canPlayAssessmentGames && (isTeacherMode || !activeSessionCode) && (boardSetup.ready && window.AlloModules?.LessonBoardSetup ? <window.AlloModules.LessonBoardSetup history={props.history} callImagen={props.callImagen} callGemini={isTeacherMode || _quizAiOn(props.callGemini) ? props.callGemini : null} inputText={props.inputText} generatedContent={generatedContent} language={leveledTextLanguage === 'All selected languages' ? props.selectedLanguages?.[0] || 'English' : leveledTextLanguage || 'English'} activeSessionCode={activeSessionCode} appId={appId} sessionData={sessionData} user={props.user} allowLive={!!(isTeacherMode && activeSessionCode)} t={t} onClose={() => setBoardSetupOpen(false)} onLaunched={() => setEscapeRoomState(previous => ({ ...previous, isActive: false, isGenerating: false, isPreview: false }))}/> : <div className="rounded-xl border border-teal-200 bg-teal-50 p-4"><p role={boardSetup.failed ? 'alert' : 'status'}>{boardSetup.failed ? t('lesson_board.load_failed', { defaultValue: 'The lesson board could not load. Check your connection and try again.' }) : t('lesson_board.loading', { defaultValue: 'Loading the lesson board…' })}</p>{boardSetup.failed && <button type="button" data-retry-lesson-board onClick={boardSetup.retry} className="me-3 font-bold">{t('common.retry', { defaultValue: 'Retry' })}</button>}<button type="button" onClick={() => setBoardSetupOpen(false)}>{t('common.close')}</button></div>)}{connectedSetupOpen && canPlayAssessmentGames && (isTeacherMode || !activeSessionCode) && (connectedSetup.ready && window.AlloModules?.ConnectedEscapeRoomSetup ? <window.AlloModules.ConnectedEscapeRoomSetup callGemini={isTeacherMode || _quizAiOn(props.callGemini) ? props.callGemini : null} inputText={props.inputText} generatedContent={generatedContent} language={leveledTextLanguage === 'All selected languages' ? props.selectedLanguages?.[0] || 'English' : leveledTextLanguage || 'English'} activeSessionCode={activeSessionCode} appId={appId} sessionData={sessionData} user={props.user} allowLive={!!(isTeacherMode && activeSessionCode)} learnerMode={!!isIndependentMode} t={t} onClose={() => setConnectedSetupOpen(false)} onLaunched={() => setEscapeRoomState(previous => ({ ...previous, isActive: false, isGenerating: false, isPreview: false }))} /> : <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4"><p role={connectedSetup.failed ? 'alert' : 'status'}>{connectedSetup.failed ? t('connected_escape.load_failed', { defaultValue: 'The escape room could not load. Check your connection and try again.' }) : t('connected_escape.loading', { defaultValue: 'Loading the escape room…' })}</p>{connectedSetup.failed && <button type="button" data-retry-connected-room onClick={connectedSetup.retry} className="me-3 font-bold">{t('common.retry', { defaultValue: 'Retry' })}</button>}<button type="button" onClick={() => setConnectedSetupOpen(false)}>{t('common.close')}</button></div>)}{puzzlePending && canPlayAssessmentGames && <div data-puzzle-challenge-loading className="rounded-xl border border-fuchsia-200 bg-fuchsia-50 p-4 text-fuchsia-950"><p role={puzzleSetup.failed ? 'alert' : 'status'}>{puzzleSetup.failed ? quizCopy('quiz.puzzle_load_failed', 'Puzzle Challenge could not load. Check your connection and try again.') : quizCopy('quiz.puzzle_loading', 'Loading Puzzle Challenge. It will open by itself.')}</p><div className="mt-3 flex gap-2">{puzzleSetup.failed && <button type="button" data-retry-puzzle-challenge onClick={() => { waitForPuzzleChallenge(); puzzleSetup.retry(); }} className="min-h-11 rounded-lg bg-fuchsia-800 px-4 py-2 font-bold text-white">{t('common.retry', { defaultValue: 'Retry' })}</button>}<button type="button" onClick={() => { setPuzzlePending(false); setTimeout(() => quizGamesButtonRef.current?.focus(), 0); }} className="min-h-11 rounded-lg border border-fuchsia-300 bg-white px-4 py-2 font-bold">{t('common.cancel', { defaultValue: 'Cancel' })}</button></div></div>}{!canFacilitateAssessment && !isReviewGame && !escapeRoomState.isActive && !learnerAttemptPanel && <section data-assessment-student-view className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-indigo-950"><h2 className="text-base font-bold">{quizCopy('quiz.student_view_title','Your assessment')}</h2><p className="mt-1 text-sm">{quizCopy('quiz.student_view_help','Answer the questions below. You can review your responses before submitting.')}</p></section>}{classExplainerBanner}{isTeacherMode && activeSessionCode && sessionData?.quizState?.isActive && deliverySettings.feedbackTiming === 'teacher-release' && <section data-assessment-live-feedback-release className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-indigo-950"><h2 className="text-base font-bold">{_quizGradedCopy("quiz.ui.student_feedback", "Student feedback")}</h2><p className="mt-1 text-sm">{_quizGradedCopy("quiz.ui.students_can_view_answer_guides_after", "Students can view answer guides after submitting and receiving your release.")}</p><button type="button" data-assessment-release-feedback onClick={releaseAssessmentFeedback} disabled={feedbackReleased || feedbackReleaseBusy} className="mt-3 min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">{feedbackReleased ? _quizGradedCopy("quiz.ui.feedback_released", "Feedback released") : feedbackReleaseBusy ? _quizGradedCopy("quiz.ui.releasing_feedback", "Releasing feedback...") : _quizGradedCopy("quiz.ui.release_feedback_to_students", "Release feedback to students")}</button>{feedbackReleaseError && <p role="alert" className="mt-2 text-sm text-red-800">{feedbackReleaseError}</p>}</section>}{learnerAttemptPanel}{!isPresentationMode && !isReviewGame && <>{(!learnerAttemptPanel || canFacilitateAssessment) && modeBanner}{explainerPanel}{assessmentAudit.ready ? null : qualityReviewPanel}{settingsDrawer}{learnerPortfolioButton}</>}{!canFacilitateAssessment && !isPresentationMode && !isReviewGame && !learnerAttemptPanel && <p data-assessment-feedback-note className="rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-800">{studentFeedbackCopy}</p>}{!props._assessmentPreview && !learnerAttemptPanel && draftStatusPanel}{earlierWork && <section data-assessment-earlier-work className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-950"><p>{earlierWork.assessmentIdentity ? quizT('quiz.earlier_version_note', 'Your saved work from an earlier version of this assignment is available to download. The questions have changed, so these answers have been kept separate.') : quizT('quiz.earlier_work_note', 'Earlier saved work is available for this question set. It may belong to another assignment or an earlier version, so it has not been added to this attempt.')}</p><div className="mt-2 flex flex-wrap gap-2"><button type="button" onClick={downloadEarlierAssessmentWork} className="min-h-11 rounded-lg border border-sky-400 bg-white px-3 py-2 font-bold">{quizT('quiz.download_earlier_work', 'Download earlier work')}</button><button type="button" onClick={function () { earlierWorkState[1](null); }} className="min-h-11 rounded-lg px-3 py-2 font-bold">{quizT('common.dismiss', 'Dismiss')}</button></div></section>}{reviewDialog}{canPlayAssessmentGames && <div data-assessment-facilitator-tools className="bg-teal-50 p-4 rounded-xl border border-teal-200 mb-6"><p className="mb-3 text-sm text-teal-900"><strong>{_quizGradedCopy("quiz.ui.udl_goal", "UDL Goal:")}</strong> {_quizGradedCopy("quiz.ui.providing_options_for_action_and_expression", "Providing options for action and expression. Frequent formative assessments help track progress and adjust instruction.")}</p><div className="flex items-center gap-2 flex-wrap">{isTeacherMode && activeSessionCode && !sessionData?.quizState?.isActive && <><button type="button" onClick={handleStartLiveSession} disabled={!!sessionData?.escapeRoomState?.isActive} className={'flex items-center gap-2 min-h-11 px-3 py-2 rounded-lg text-sm font-bold transition-all motion-reduce:transition-none shadow-sm bg-indigo-600 text-white hover:bg-indigo-700 animate-pulse ring-2 ring-indigo-200 ' + quizreducedMotionClass} title={t('quiz.launch_live_tooltip')}><Wifi size={14} /> {t('quiz.launch_live_btn')}</button><div className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 border border-orange-100 rounded-full animate-in motion-reduce:animate-none fade-in duration-300"><Users size={12} className="text-orange-700" /><span className="text-xs font-black text-orange-700">{Object.keys(sessionData?.roster || {}).length} {t('quiz.lobby_waiting') || "Ready"}</span></div><button type="button" onClick={handleToggleInteractive} className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-lg text-sm font-bold transition-all motion-reduce:transition-none shadow-sm ${sessionData?.forceStatic ? 'bg-slate-800 text-white hover:bg-slate-700' : 'bg-white text-slate-700 border border-slate-400 hover:bg-slate-50'}`} title={t('session.toggle_interactive_title')}>{sessionData?.forceStatic ? <Lock size={12} /> : <Unlock size={12} />}{sessionData?.forceStatic ? t('session.static_only') : t('session.interactive')}</button></>}<>{canFacilitateAssessment && <button type="button" data-assessment-presentation-toggle aria-label={isPresentationMode ? quizCopy('quiz.exit_presentation', 'Exit presentation') : quizCopy('quiz.present_questions','Present questions')} aria-pressed={!!isPresentationMode} onClick={handleToggleIsPresentationMode} disabled={isReviewGame || isEditingQuiz || !!escapeRoomState.isActive || isTeacherMode && (sessionData?.quizState?.isActive || sessionData?.escapeRoomState?.isActive)} className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-lg text-sm font-bold transition-all motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${isPresentationMode ? 'bg-indigo-600 text-white hover:bg-indigo-700 ring-2 ring-indigo-200' : 'bg-white text-indigo-600 border border-indigo-200 hover:bg-indigo-50'}`} title={t('quiz.presentation')}>{isPresentationMode ? <CheckCircle size={14} /> : <MonitorPlay size={14} />}{isPresentationMode ? quizCopy('quiz.exit_presentation', 'Exit presentation') : quizCopy('quiz.present_questions','Present questions')}</button>}</>{!isPresentationMode && !escapeRoomState.isActive && !(isTeacherMode && activeSessionCode && sessionData?.quizState?.isActive) && translationToggle('min-h-11 flex items-center gap-2 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50')}<button type="button" ref={quizGamesButtonRef} data-quiz-games-toggle aria-expanded={quizGamesOpen} aria-controls="quiz-games-tools" onClick={() => setQuizGamesOpen(open => !open)} className="min-h-11 flex items-center gap-2 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50"><Gamepad2 size={16} aria-hidden="true"/>{isIndependentMode ? quizCopy('quiz.practice_games','Practice games') : t('common.start_game')}<span aria-hidden="true">{quizGamesOpen ? '▴' : '▾'}</span></button>
+    function renderMcqFactCheck(i, q) {
+      return isTeacherMode && <button type="button" aria-label={isFactChecking[i] ? t('quiz.verifying') : q.factCheck ? t('quiz.reverify') : t('quiz.fact_check')} onClick={() => handleFactCheck(i)} disabled={isFactChecking[i] || !!_quizAiDoor(t)?.disabled} className={`flex-shrink-0 flex items-center gap-1 text-xs font-bold px-2 py-1 rounded border transition-colors motion-reduce:transition-none ${q.factCheck ? 'text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border-indigo-200' : 'text-teal-800 bg-teal-50 hover:bg-teal-100 border-teal-200'}`} title={_quizAiDoor(t)?.title || t('quiz.verify_tooltip')}>{isFactChecking[i] ? <RefreshCw size={12} className={"animate-spin " + quizreducedMotionClass} /> : q.factCheck ? <RefreshCw size={12} /> : <ShieldCheck size={12} />}{isFactChecking[i] ? t('quiz.verifying') : q.factCheck ? t('quiz.reverify') : t('quiz.fact_check')}</button>;
+    }
+    return <QuizKaraokeContext.Provider value={quizKaraokeCtx}><div className={isStudentShell ? 'space-y-3' : 'space-y-6'} ref={assessmentContentRef} onChangeCapture={isEditingQuiz && KR ? captureQuizAudioAnchor : undefined} data-assessment-learner-flow={isStudentShell || undefined}>{isStudentShell && learnerAttemptPanel && deliverySettings.showProgress && reviewProgress && reviewProgress.total > 0 && <progress data-assessment-progress-line aria-hidden="true" value={reviewProgress.answered} max={reviewProgress.total} />}{!isEditingQuiz && Array.isArray(assessmentData.questions) && assessmentData.questions.length > 0 && <button type="button" data-assessment-skip onClick={skipToAssessmentQuestions}>{quizCopy('quiz.skip_to_questions', 'Skip to the questions')}</button>}{boardSetupOpen && canPlayAssessmentGames && (isTeacherMode || !activeSessionCode) && (boardSetup.ready && window.AlloModules?.LessonBoardSetup ? <window.AlloModules.LessonBoardSetup history={props.history} callImagen={props.callImagen} callGemini={isTeacherMode || _quizAiOn(props.callGemini) ? props.callGemini : null} inputText={props.inputText} generatedContent={generatedContent} language={leveledTextLanguage === 'All selected languages' ? props.selectedLanguages?.[0] || 'English' : leveledTextLanguage || 'English'} activeSessionCode={activeSessionCode} appId={appId} sessionData={sessionData} user={props.user} allowLive={!!(isTeacherMode && activeSessionCode)} t={t} onClose={() => setBoardSetupOpen(false)} onLaunched={() => setEscapeRoomState(previous => ({ ...previous, isActive: false, isGenerating: false, isPreview: false }))}/> : <div className="rounded-xl border border-teal-200 bg-teal-50 p-4"><p role={boardSetup.failed ? 'alert' : 'status'}>{boardSetup.failed ? t('lesson_board.load_failed', { defaultValue: 'The lesson board could not load. Check your connection and try again.' }) : t('lesson_board.loading', { defaultValue: 'Loading the lesson board…' })}</p>{boardSetup.failed && <button type="button" data-retry-lesson-board onClick={boardSetup.retry} className="me-3 font-bold">{t('common.retry', { defaultValue: 'Retry' })}</button>}<button type="button" onClick={() => setBoardSetupOpen(false)}>{t('common.close')}</button></div>)}{connectedSetupOpen && canPlayAssessmentGames && (isTeacherMode || !activeSessionCode) && (connectedSetup.ready && window.AlloModules?.ConnectedEscapeRoomSetup ? <window.AlloModules.ConnectedEscapeRoomSetup callGemini={isTeacherMode || _quizAiOn(props.callGemini) ? props.callGemini : null} inputText={props.inputText} generatedContent={generatedContent} language={leveledTextLanguage === 'All selected languages' ? props.selectedLanguages?.[0] || 'English' : leveledTextLanguage || 'English'} activeSessionCode={activeSessionCode} appId={appId} sessionData={sessionData} user={props.user} allowLive={!!(isTeacherMode && activeSessionCode)} learnerMode={!!isIndependentMode} t={t} onClose={() => setConnectedSetupOpen(false)} onLaunched={() => setEscapeRoomState(previous => ({ ...previous, isActive: false, isGenerating: false, isPreview: false }))} /> : <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4"><p role={connectedSetup.failed ? 'alert' : 'status'}>{connectedSetup.failed ? t('connected_escape.load_failed', { defaultValue: 'The escape room could not load. Check your connection and try again.' }) : t('connected_escape.loading', { defaultValue: 'Loading the escape room…' })}</p>{connectedSetup.failed && <button type="button" data-retry-connected-room onClick={connectedSetup.retry} className="me-3 font-bold">{t('common.retry', { defaultValue: 'Retry' })}</button>}<button type="button" onClick={() => setConnectedSetupOpen(false)}>{t('common.close')}</button></div>)}{puzzlePending && canPlayAssessmentGames && <div data-puzzle-challenge-loading className="rounded-xl border border-fuchsia-200 bg-fuchsia-50 p-4 text-fuchsia-950"><p role={puzzleSetup.failed ? 'alert' : 'status'}>{puzzleSetup.failed ? quizCopy('quiz.puzzle_load_failed', 'Puzzle Challenge could not load. Check your connection and try again.') : quizCopy('quiz.puzzle_loading', 'Loading Puzzle Challenge. It will open by itself.')}</p><div className="mt-3 flex gap-2">{puzzleSetup.failed && <button type="button" data-retry-puzzle-challenge onClick={() => { waitForPuzzleChallenge(); puzzleSetup.retry(); }} className="min-h-11 rounded-lg bg-fuchsia-800 px-4 py-2 font-bold text-white">{t('common.retry', { defaultValue: 'Retry' })}</button>}<button type="button" onClick={() => { setPuzzlePending(false); setTimeout(() => quizGamesButtonRef.current?.focus(), 0); }} className="min-h-11 rounded-lg border border-fuchsia-300 bg-white px-4 py-2 font-bold">{t('common.cancel', { defaultValue: 'Cancel' })}</button></div></div>}{!canFacilitateAssessment && !isReviewGame && !escapeRoomState.isActive && !learnerAttemptPanel && <section data-assessment-student-view className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-indigo-950"><h2 className="text-base font-bold">{quizCopy('quiz.student_view_title','Your assessment')}</h2><p className="mt-1 text-sm">{quizCopy('quiz.student_view_help','Answer the questions below. You can review your responses before submitting.')}</p></section>}{classExplainerBanner}{isTeacherMode && activeSessionCode && sessionData?.quizState?.isActive && deliverySettings.feedbackTiming === 'teacher-release' && <section data-assessment-live-feedback-release className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-indigo-950"><h2 className="text-base font-bold">{_quizGradedCopy("quiz.ui.student_feedback", "Student feedback")}</h2><p className="mt-1 text-sm">{_quizGradedCopy("quiz.ui.students_can_view_answer_guides_after", "Students can view answer guides after submitting and receiving your release.")}</p><button type="button" data-assessment-release-feedback onClick={releaseAssessmentFeedback} disabled={feedbackReleased || feedbackReleaseBusy} className="mt-3 min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">{feedbackReleased ? _quizGradedCopy("quiz.ui.feedback_released", "Feedback released") : feedbackReleaseBusy ? _quizGradedCopy("quiz.ui.releasing_feedback", "Releasing feedback...") : _quizGradedCopy("quiz.ui.release_feedback_to_students", "Release feedback to students")}</button>{feedbackReleaseError && <p role="alert" className="mt-2 text-sm text-red-800">{feedbackReleaseError}</p>}</section>}{learnerAttemptPanel}{!isPresentationMode && !isReviewGame && <>{(!learnerAttemptPanel || canFacilitateAssessment) && modeBanner}{explainerPanel}{emptyAddPanel}{assessmentAudit.ready ? null : qualityReviewPanel}{settingsDrawer}{!learnerAttemptPanel && learnerPortfolioButton}</>}{!canFacilitateAssessment && !isPresentationMode && !isReviewGame && !learnerAttemptPanel && <p data-assessment-feedback-note className="rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-800">{studentFeedbackCopy}</p>}{!props._assessmentPreview && !learnerAttemptPanel && draftStatusPanel}{earlierWork && <section data-assessment-earlier-work className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-950"><p>{earlierWork.assessmentIdentity ? quizT('quiz.earlier_version_note', 'Your saved work from an earlier version of this assignment is available to download. The questions have changed, so these answers have been kept separate.') : quizT('quiz.earlier_work_note', 'Earlier saved work is available for this question set. It may belong to another assignment or an earlier version, so it has not been added to this attempt.')}</p><div className="mt-2 flex flex-wrap gap-2"><button type="button" onClick={downloadEarlierAssessmentWork} className="min-h-11 rounded-lg border border-sky-400 bg-white px-3 py-2 font-bold">{quizT('quiz.download_earlier_work', 'Download earlier work')}</button><button type="button" onClick={function () { earlierWorkState[1](null); }} className="min-h-11 rounded-lg px-3 py-2 font-bold">{quizT('common.dismiss', 'Dismiss')}</button></div></section>}{reviewDialog}{canPlayAssessmentGames && <div data-assessment-facilitator-tools className="bg-teal-50 p-4 rounded-xl border border-teal-200 mb-6"><p className="mb-3 text-sm text-teal-900"><strong>{_quizGradedCopy("quiz.ui.udl_goal", "UDL Goal:")}</strong> {_quizGradedCopy("quiz.ui.providing_options_for_action_and_expression", "Providing options for action and expression. Frequent formative assessments help track progress and adjust instruction.")}</p><div className="flex items-center gap-2 flex-wrap">{isTeacherMode && activeSessionCode && !sessionData?.quizState?.isActive && <><button type="button" onClick={handleStartLiveSession} disabled={!!sessionData?.escapeRoomState?.isActive} className={'flex items-center gap-2 min-h-11 px-3 py-2 rounded-lg text-sm font-bold transition-all motion-reduce:transition-none shadow-sm bg-indigo-600 text-white hover:bg-indigo-700 animate-pulse ring-2 ring-indigo-200 ' + quizreducedMotionClass} title={t('quiz.launch_live_tooltip')}><Wifi size={14} /> {t('quiz.launch_live_btn')}</button><div className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 border border-orange-100 rounded-full animate-in motion-reduce:animate-none fade-in duration-300"><Users size={12} className="text-orange-700" /><span className="text-xs font-black text-orange-700">{Object.keys(sessionData?.roster || {}).length} {t('quiz.lobby_waiting') || "Ready"}</span></div><button type="button" onClick={handleToggleInteractive} className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-lg text-sm font-bold transition-all motion-reduce:transition-none shadow-sm ${sessionData?.forceStatic ? 'bg-slate-800 text-white hover:bg-slate-700' : 'bg-white text-slate-700 border border-slate-400 hover:bg-slate-50'}`} title={t('session.toggle_interactive_title')}>{sessionData?.forceStatic ? <Lock size={12} /> : <Unlock size={12} />}{sessionData?.forceStatic ? t('session.static_only') : t('session.interactive')}</button></>}<>{canFacilitateAssessment && <button type="button" data-assessment-presentation-toggle aria-label={isPresentationMode ? quizCopy('quiz.exit_presentation', 'Exit presentation') : quizCopy('quiz.present_questions','Present questions')} aria-pressed={!!isPresentationMode} onClick={handleToggleIsPresentationMode} disabled={isReviewGame || isEditingQuiz || !!escapeRoomState.isActive || isTeacherMode && (sessionData?.quizState?.isActive || sessionData?.escapeRoomState?.isActive)} className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-lg text-sm font-bold transition-all motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${isPresentationMode ? 'bg-indigo-600 text-white hover:bg-indigo-700 ring-2 ring-indigo-200' : 'bg-white text-indigo-600 border border-indigo-200 hover:bg-indigo-50'}`} title={t('quiz.presentation')}>{isPresentationMode ? <CheckCircle size={14} /> : <MonitorPlay size={14} />}{isPresentationMode ? quizCopy('quiz.exit_presentation', 'Exit presentation') : quizCopy('quiz.present_questions','Present questions')}</button>}</>{!isPresentationMode && !escapeRoomState.isActive && !(isTeacherMode && activeSessionCode && sessionData?.quizState?.isActive) && translationToggle('min-h-11 flex items-center gap-2 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50')}<button type="button" ref={quizGamesButtonRef} data-quiz-games-toggle aria-expanded={quizGamesOpen} aria-controls="quiz-games-tools" onClick={() => setQuizGamesOpen(open => !open)} className="min-h-11 flex items-center gap-2 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50"><Gamepad2 size={16} aria-hidden="true"/>{isIndependentMode ? quizCopy('quiz.practice_games','Practice games') : t('common.start_game')}<span aria-hidden="true">{quizGamesOpen ? '▴' : '▾'}</span></button>
       {isReviewGame && <button type="button" onClick={handleToggleIsReviewGame} className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-start text-sm font-bold text-slate-800 hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed"><XCircle size={16} aria-hidden="true"/>{quizCopy('quiz.exit_review_game', 'Exit review game')}</button>}
       {escapeRoomState.isActive && !escapeRoomState.livePublished && !(isTeacherMode && activeSessionCode && (sessionData?.escapeRoomState?.isActive || sessionData?.escapeRoomState?.isGameOver)) && <button type="button" data-quiz-exit-puzzle onClick={() => {
             closeQuizGames();
@@ -10442,16 +10879,16 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
                 }
                 return <button type="button" key={optIdx} aria-pressed={isSelected} onClick={() => handlePresentationOptionClick(i, opt)} disabled={showAnswer} className={`p-5 rounded-xl text-start font-bold text-lg transition-all motion-reduce:transition-none duration-200 flex items-center gap-4 group w-full ${btnClass}`}><div className="shrink-0">{icon}</div><div className="min-w-0 flex-grow">{q.optionImageUrls?.[optIdx] && <img src={q.optionImageUrls[optIdx]} alt={_quizAuthoredImageAlt(q.optionImageAltTexts?.[optIdx])} className="mb-3 h-32 w-full rounded object-contain"/>}<span className="me-2">{String.fromCharCode(65 + optIdx)}.</span>{formatInlineText(opt, false)}{q.options_en && q.options_en[optIdx] && <QuizTranslationText as="div" className="text-sm font-normal opacity-80 italic mt-1">{formatInlineText(q.options_en[optIdx], false)}</QuizTranslationText>}</div></button>;
               })}</div><div data-quiz-pres-indent className="mt-6 ms-0 md:ms-14 flex items-center justify-between border-t border-slate-100 pt-4 flex-wrap gap-2"><div role="status" aria-live="polite" className="min-h-11 flex items-center relative">{isAnswered && !isCorrectlyAnswered && showAnswer && <span data-presentation-selection-feedback className="text-red-700 font-bold flex items-center gap-2 animate-in motion-reduce:animate-none fade-in slide-in-from-left-2"><XCircle size={18} /> {quizCopy('quiz.presentation_selection_differs','The selected option differs from the answer guide.')}</span>}{isAnswered && isCorrectlyAnswered && showAnswer && <span data-presentation-selection-feedback className="text-green-700 font-bold flex items-center gap-2 animate-in motion-reduce:animate-none zoom-in duration-300 overflow-visible"><Sparkles size={18} /> {t('quiz.presentation_correct')}<ConfettiExplosion /></span>}</div><div className="flex gap-2">{_quizStudentExplanation(q, true) && <button type="button" aria-expanded={!!showExplanation} aria-label={showExplanation ? t('quiz.hide_explanation') : t('quiz.show_explanation')} onClick={() => togglePresentationExplanation(i)} className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors motion-reduce:transition-none flex items-center gap-2 ${showExplanation ? 'bg-yellow-100 text-yellow-900' : 'bg-white border border-slate-400 text-slate-600 hover:bg-slate-50'}`}>{showExplanation ? <ChevronUp size={14} /> : <Info size={14} />}{showExplanation ? t('quiz.hide_explanation') : t('quiz.show_explanation')}</button>}<button type="button" aria-label={showAnswer ? t('quiz.hide_answer') : t('quiz.reveal_answer')} onClick={() => togglePresentationAnswer(i)} aria-expanded={!!showAnswer} className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors motion-reduce:transition-none flex items-center gap-2 ${showAnswer ? 'bg-slate-200 text-slate-700' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'}`}>{showAnswer ? <Eye size={14} /> : <MousePointerClick size={14} />}{showAnswer ? t('quiz.hide_answer') : t('quiz.reveal_answer')}</button></div></div>{showExplanation && _quizStudentExplanation(q, true) && <div data-quiz-pres-indent className="mt-4 ms-0 md:ms-14 p-4 bg-yellow-50 border border-yellow-100 rounded-xl animate-in motion-reduce:animate-none slide-in-from-top-2"><div className="prose prose-sm text-slate-700 max-w-none leading-relaxed">{renderFormattedText(_quizStudentExplanation(q, true))}</div></div>}</div>;
-        })}{presentationReflections.length > 0 && (presentationAllQuestions || presentationCurrent === presentationSlides.length - 1 || !presentationSlides.length) && <section className="bg-indigo-900 text-white p-4 sm:p-8 rounded-2xl shadow-xl mt-8"><h3 className="text-xl font-bold mb-6 flex items-center gap-2"><MessageSquare size={24} className="text-indigo-300" /> {t('quiz.presentation_discussion')}</h3><div className="space-y-8">{presentationReflections.map((ref, i) => <div key={i} className="bg-indigo-800/50 p-6 rounded-xl border border-indigo-700"><p className="text-2xl font-medium leading-relaxed">{_quizRich(typeof ref === 'string' ? ref : ref.text)}</p>{ref?.text_en && <QuizTranslationText as="p" className="text-lg text-indigo-200 italic mt-4">{_quizRich(ref.text_en)}</QuizTranslationText>}</div>)}</div></section>}</div> : <div className="space-y-6">{!canPlayAssessmentGames && canToggleTranslations && <div className="no-print flex justify-end">{translationToggle('min-h-11 flex items-center gap-2 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50')}</div>}{KR && quizAudio && quizAudio.totalCount > 0 && <div data-quiz-karaoke-bar="true" className="no-print flex flex-wrap items-center justify-end gap-2"><KR.KaraokeAudioControls audio={quizAudio} isTeacherMode={Boolean(isTeacherMode && !isParentMode)} t={t} /></div>}{isEditingQuiz && !(generatedContent?.data?.questions || []).length && <AssessmentEmptyAddPanel authoring={assessmentAuthoring} />}{(Array.isArray(generatedContent?.data?.questions) ? generatedContent.data.questions : []).map((q, i) => oneQuestionAtATime && i !== currentQuestionIdx ? null : !q ? null : q.type && q.type !== 'mcq' ? <div key={i} data-karaoke-active={quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'true' : undefined} className={quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'rounded-xl ring-2 ring-amber-400' : undefined}><FreeformItemsBlock questions={generatedContent.data.questions} compact={true} sourceContext={_quizResolveBoundSource(generatedContent, inputText)} deferFeedback={deferFeedback} feedbackTiming={gradedMode ? 'teacher-graded' : deliverySettings.feedbackTiming} registerVoiceController={registerQuizItemVoiceController} visibleQuestionIdx={i} flaggedQuestions={flaggedQuestions} allowFlagging={deliverySettings.allowFlagging} onToggleFlag={toggleQuestionFlag} draftNamespace={draftNamespace} callGemini={props.callGemini} onSafetyFlag={props.onSafetyFlag} callTTS={props.callTTS} gradeLevel={generatedContent?.data?.gradeLevel || props.gradeLevel} targetStandards={generatedContent?.data?.targetStandards || props.standardsInput} QuizAIHelpers={window.AlloModules && window.AlloModules.QuizAIHelpers} modeStrategy={_modeStrat} scoringPolicy={scoringPolicy} onSubmitLiveAnswer={onSubmitLiveAnswer} allowDictation={allowDictation} isEditingQuiz={isEditingQuiz} onQuestionAction={props.handleQuizQuestionAction} onRegenerateQuestion={regenerateAssessmentQuestion} regeneratingQuestions={regeneratingQuestions} authoring={assessmentAuthoring} />{q.type === 'answer-evidence' && isTeacherMode && (!isIndependentMode || showQuizAnswers) && (q.factCheck ? function () {
+        })}{presentationReflections.length > 0 && (presentationAllQuestions || presentationCurrent === presentationSlides.length - 1 || !presentationSlides.length) && <section className="bg-indigo-900 text-white p-4 sm:p-8 rounded-2xl shadow-xl mt-8"><h3 className="text-xl font-bold mb-6 flex items-center gap-2"><MessageSquare size={24} className="text-indigo-300" /> {t('quiz.presentation_discussion')}</h3><div className="space-y-8">{presentationReflections.map((ref, i) => <div key={i} className="bg-indigo-800/50 p-6 rounded-xl border border-indigo-700"><p className="text-2xl font-medium leading-relaxed">{_quizRich(typeof ref === 'string' ? ref : ref.text)}</p>{ref?.text_en && <QuizTranslationText as="p" className="text-lg text-indigo-200 italic mt-4">{_quizRich(ref.text_en)}</QuizTranslationText>}</div>)}</div></section>}</div> : <div className="space-y-6">{!canPlayAssessmentGames && canToggleTranslations && <div className="no-print flex justify-end">{translationToggle('min-h-11 flex items-center gap-2 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50')}</div>}{showQuizAudioBar && <div data-quiz-karaoke-bar="true" className="no-print flex flex-wrap items-center justify-end gap-2"><KR.KaraokeAudioControls audio={quizAudio} isTeacherMode={Boolean(isTeacherMode && !isParentMode)} t={t} /></div>}{(Array.isArray(generatedContent?.data?.questions) ? generatedContent.data.questions : []).map((q, i) => oneQuestionAtATime && i !== currentQuestionIdx ? null : !q ? null : q.type && q.type !== 'mcq' ? <div key={i} data-karaoke-active={quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'true' : undefined} className={quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'rounded-xl ring-2 ring-amber-400' : undefined}><FreeformItemsBlock questions={generatedContent.data.questions} compact={true} sourceContext={_quizResolveBoundSource(generatedContent, inputText)} deferFeedback={deferFeedback} feedbackTiming={gradedMode ? 'teacher-graded' : deliverySettings.feedbackTiming} registerVoiceController={registerQuizItemVoiceController} visibleQuestionIdx={i} flaggedQuestions={flaggedQuestions} allowFlagging={deliverySettings.allowFlagging} onToggleFlag={toggleQuestionFlag} draftNamespace={draftNamespace} callGemini={props.callGemini} onSafetyFlag={props.onSafetyFlag} callTTS={props.callTTS} gradeLevel={generatedContent?.data?.gradeLevel || props.gradeLevel} targetStandards={generatedContent?.data?.targetStandards || props.standardsInput} QuizAIHelpers={window.AlloModules && window.AlloModules.QuizAIHelpers} modeStrategy={_modeStrat} scoringPolicy={scoringPolicy} onSubmitLiveAnswer={onSubmitLiveAnswer} allowDictation={allowDictation} isEditingQuiz={isEditingQuiz} onQuestionAction={props.handleQuizQuestionAction} onRegenerateQuestion={regenerateAssessmentQuestion} regeneratingQuestions={regeneratingQuestions} authoring={assessmentAuthoring} />{q.type === 'answer-evidence' && isTeacherMode && (!isIndependentMode || showQuizAnswers) && (q.factCheck ? function () {
             var keyCheck = _quizKeyCheck(q, quizFactCheckMarkers) || { status: 'unclear', suggestedAnswer: '' };
             var disputed = keyCheck.status === 'disputed', confirmed = keyCheck.status === 'confirmed';
             return <div data-quiz-key-check={keyCheck.status} className={'mt-3 p-3 pe-20 border rounded-lg text-xs flex gap-2 items-start animate-in motion-reduce:animate-none slide-in-from-top-2 relative ' + (disputed ? 'bg-rose-50 border-rose-300 text-rose-900' : confirmed ? 'bg-yellow-50 border-yellow-100 text-yellow-800' : 'bg-amber-50 border-amber-300 text-amber-900')}>{confirmed && <Stamp label={t('quiz.verified_stamp')} position="top-2 end-2" size="small" />}<button type="button" aria-label={isFactChecking[i] ? t('quiz.verifying') : t('quiz.reverify')} onClick={() => handleFactCheck?.(i)} disabled={isFactChecking[i] || !!_quizAiDoor(t)?.disabled} className="absolute bottom-2 end-2 min-h-11 min-w-11 inline-flex items-center justify-center p-2 text-yellow-800 hover:bg-yellow-100 rounded-full transition-colors motion-reduce:transition-none" title={t('quiz.regenerate_check')}><RefreshCw size={14} className={isFactChecking[i] ? "animate-spin " + quizreducedMotionClass : ""} /></button><Sparkles size={14} className={'mt-0.5 shrink-0 ' + (disputed ? 'text-rose-700' : 'text-amber-800')} /><div className="flex-grow">{!confirmed && <p className="mb-2 text-sm font-bold">{disputed ? quizT('quiz.key_quality.key_disputed', 'Key disputed') : keyCheck.status === 'stale' ? quizT('quiz.key_quality.check_stale', 'Answer key changed since this check') : quizT('quiz.key_quality.check_unclear', 'Check needs review')}</p>}<div className="whitespace-pre-line leading-relaxed text-slate-700">{renderFormattedText(_quizFactCheckText(q.factCheck))}</div></div></div>;
-          }() : <div className="mt-2 flex justify-end"><button type="button" aria-label={isFactChecking[i] ? t('quiz.verifying') : t('quiz.fact_check')} onClick={() => handleFactCheck?.(i)} disabled={isFactChecking[i] || !!_quizAiDoor(t)?.disabled} className="flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded border text-teal-800 bg-teal-50 hover:bg-teal-100 border-teal-200 transition-colors motion-reduce:transition-none" title={_quizAiDoor(t)?.title || t('quiz.verify_tooltip')}>{isFactChecking[i] ? <RefreshCw size={12} className={"animate-spin " + quizreducedMotionClass} /> : <ShieldCheck size={12} />}{isFactChecking[i] ? t('quiz.verifying') : t('quiz.fact_check')}</button></div>)}</div> : <div key={i} id={'assessment-question-' + i} data-quiz-active-question={!isEditingQuiz && currentQuestionIdx === i ? 'true' : undefined} onFocus={!isEditingQuiz ? () => setCurrentQuestionIdx(i) : undefined} onClick={!isEditingQuiz ? () => setCurrentQuestionIdx(i) : undefined} data-karaoke-active={quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'true' : undefined} className={`p-6 rounded-xl border shadow-sm relative group/question scroll-mt-24 transition-colors motion-reduce:transition-none ${quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'bg-amber-50/40 border-amber-400 ring-2 ring-amber-400' : 'bg-white border-slate-400'}`}>{q.imageUrl && <div className="relative mb-3"><img src={q.imageUrl} alt={_quizAuthoredImageAlt(q.imageAltText)} loading="lazy" className="w-full max-h-64 object-contain rounded-lg border border-slate-200 bg-slate-50" />{renderImageRefineOverlay(i, 'question', null, false)}</div>}<div className="flex flex-wrap justify-between items-start mb-4 gap-3"><div className="flex-grow min-w-0 flex gap-3"><span className="bg-slate-100 text-slate-600 w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 mt-1.5">{i + 1}</span><div className="flex-grow min-w-0 space-y-2">{isEditingQuiz ? <><textarea aria-label={t('quiz.edit_question') || 'Edit question'} value={q.question} onChange={e => handleQuizChange(i, 'question', e.target.value)} className="w-full font-bold text-slate-800 bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-slate-50 focus:ring-2 focus:ring-indigo-200 rounded px-2 py-1  resize-none transition-all motion-reduce:transition-none" rows={getRows(q.question)} />{q.question_en !== undefined && <QuizTranslationText as="textarea" aria-label={t('quiz.edit_question_english') || 'Edit question English translation'} value={q.question_en || ''} onChange={e => handleQuizChange(i, 'question', e.target.value, null, true)} className="w-full text-sm text-slate-600 italic bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-slate-50 focus:ring-2 focus:ring-indigo-200 rounded px-2 py-1  resize-none transition-all motion-reduce:transition-none" rows={getRows(q.question_en || '')} placeholder={t('common.placeholder_english_trans')} />}</> : <><p id={'assessment-q-stem-' + i} data-quiz-question-stem={i} onMouseUp={() => handleQuestionTextSelect(i, q)} className="font-bold text-slate-800 px-2 py-1 break-words">{_quizRich(q.question)}</p>{q.question_en && <><QuizTranslationText as="p" className="text-sm text-slate-600 italic px-2 break-words">{_quizRich(q.question_en)}</QuizTranslationText><QuizTranslationListenButton text={q.question_en} /></>}{_aiExplainerEnabled && highlightExplain && highlightExplain.qIdx === i && <div data-quiz-highlight-explainer={i} className="mt-1.5 rounded-lg border border-indigo-200 bg-indigo-50/95 p-2.5 text-xs text-slate-800 shadow-sm"><div className="flex items-center justify-between gap-2">{!highlightExplain.text && !highlightExplain.loading && !highlightExplain.error ? <button type="button" onClick={() => runHighlightExplain(highlightExplain)} className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-indigo-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">🤖</span><span>{_quizGradedCopy("quiz.ui.explain_highlight", 'Explain "{phrase}"').replace('{phrase}', highlightExplain.phrase.length > 42 ? highlightExplain.phrase.slice(0, 42) + '…' : highlightExplain.phrase)}</span></button> : <span className="text-xs font-bold uppercase tracking-wider text-indigo-800"><span aria-hidden="true">🤖 </span>{highlightExplain.phrase.length > 48 ? highlightExplain.phrase.slice(0, 48) + '…' : highlightExplain.phrase}</span>}<button type="button" onClick={() => setHighlightExplain(null)} aria-label={_quizGradedCopy("common.close", "Dismiss explanation")} title={_quizGradedCopy("common.close", "Dismiss explanation")} className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-indigo-700 hover:bg-indigo-100 font-bold focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">✕</span></button></div>{highlightExplain.loading && <p className="mt-1.5 italic text-indigo-700">{_quizGradedCopy("quiz.ui.generating_explanation", "Generating explanation…")}</p>}{highlightExplain.text && <div className="mt-1.5 text-sm leading-relaxed text-slate-800">{_quizRichBlock(highlightExplain.text)}</div>}{highlightExplain.error && <p className="mt-1.5 text-rose-700">{highlightExplain.error}</p>}{highlightExplain.text && typeof props.callTTS === 'function' && <button type="button" onClick={() => { try { _quizSpeakAloud(highlightExplain.text, props.callTTS); } catch (e) {} }} className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900">{_quizGradedCopy("quiz.ui.read_aloud", "🔊 Read aloud")}</button>}</div>}</>}</div></div><div className="flex items-center gap-1.5 max-w-full flex-wrap justify-end">{!isEditingQuiz && <QuizListenButton q={q} questionIdx={i} itemNumber={i + 1} callTTS={props.callTTS} />}{!isEditingQuiz && deliverySettings.allowFlagging && <AssessmentQuestionFlagButton flagged={!!flaggedQuestions[i]} onToggle={function () { toggleQuestionFlag(i); }} />}{isTeacherMode && <button type="button" aria-label={isFactChecking[i] ? t('quiz.verifying') : q.factCheck ? t('quiz.reverify') : t('quiz.fact_check')} onClick={() => handleFactCheck(i)} disabled={isFactChecking[i] || !!_quizAiDoor(t)?.disabled} className={`flex-shrink-0 flex items-center gap-1 text-xs font-bold px-2 py-1 rounded border transition-colors motion-reduce:transition-none ${q.factCheck ? 'text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border-indigo-200' : 'text-teal-800 bg-teal-50 hover:bg-teal-100 border-teal-200'}`} title={_quizAiDoor(t)?.title || t('quiz.verify_tooltip')}>{isFactChecking[i] ? <RefreshCw size={12} className={"animate-spin " + quizreducedMotionClass} /> : q.factCheck ? <RefreshCw size={12} /> : <ShieldCheck size={12} />}{isFactChecking[i] ? t('quiz.verifying') : q.factCheck ? t('quiz.reverify') : t('quiz.fact_check')}</button>}</div></div>{isEditingQuiz && <AssessmentItemActions q={q} questionIdx={i} totalQuestions={generatedContent.data.questions.length} onAction={props.handleQuizQuestionAction} onRegenerate={regenerateAssessmentQuestion} regenerating={!!regeneratingQuestions[i]} {..._quizAuthoringActionProps(assessmentAuthoring, i)} />}{!isEditingQuiz && !isTeacherMode && !isParentMode && !deferFeedback && !quickCheckActive && _modeStrat?.render?.allowConfidenceRating && <div role="group" aria-label={_quizGradedCopy('quiz.student.confidence_before', 'Before checking: how sure are you?')} className="mb-3 ms-0 sm:ms-9 flex items-center gap-2 flex-wrap text-xs" data-assessment-mcq-confidence-top><span className="text-slate-600 font-semibold">{_quizGradedCopy('quiz.student.confidence_before', 'Before checking: how sure are you?')}</span>{['knew', 'guessed', 'no-idea'].map(function (lvl) { var labels = { knew: _quizGradedCopy('quiz.student.confidence_know_now', 'I know this'), guessed: _quizGradedCopy('quiz.student.confidence_unsure_now', 'I am unsure'), 'no-idea': _quizGradedCopy('quiz.student.confidence_need_support', 'I need support') }; var active = (studentMcqConfidence[i] || null) === lvl; var locked = (studentMcqAnswers[i] !== undefined && studentMcqAnswers[i] !== null) || _quizReadDraftField(draftNamespace, 'q-' + i, 'idk').value === true; return <button key={lvl} type="button" aria-pressed={active} disabled={locked} onClick={function () { if (!locked) setMcqConfidence(i, lvl, q); }} className={'min-h-11 px-2.5 py-1 rounded-lg border transition-colors motion-reduce:transition-none disabled:opacity-60 ' + (active ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50')}>{labels[lvl]}</button>; })}</div>}<div role={!isEditingQuiz ? 'group' : undefined} aria-labelledby={!isEditingQuiz ? 'assessment-q-stem-' + i : undefined} className="grid grid-cols-1 sm:grid-cols-2 gap-3 ms-0 sm:ms-9">{(Array.isArray(q.options) ? q.options : []).map((opt, optIdx) => <div key={optIdx} role={!isEditingQuiz ? 'button' : undefined} tabIndex={!isEditingQuiz ? 0 : undefined} aria-pressed={!isEditingQuiz ? studentMcqAnswers[i] === optIdx : undefined} aria-keyshortcuts={!isEditingQuiz && optIdx < 6 ? `${optIdx + 1} ${String.fromCharCode(65 + optIdx)}` : undefined} aria-disabled={!isEditingQuiz && quickCheckActive && studentMcqAnswers[i] !== undefined && studentMcqAnswers[i] !== null ? true : undefined} onClick={!isEditingQuiz ? () => selectMcqOption(i, optIdx, opt, q) : undefined} onKeyDown={!isEditingQuiz ? e => {
+          }() : <div className="mt-2 flex justify-end"><button type="button" aria-label={isFactChecking[i] ? t('quiz.verifying') : t('quiz.fact_check')} onClick={() => handleFactCheck?.(i)} disabled={isFactChecking[i] || !!_quizAiDoor(t)?.disabled} className="flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded border text-teal-800 bg-teal-50 hover:bg-teal-100 border-teal-200 transition-colors motion-reduce:transition-none" title={_quizAiDoor(t)?.title || t('quiz.verify_tooltip')}>{isFactChecking[i] ? <RefreshCw size={12} className={"animate-spin " + quizreducedMotionClass} /> : <ShieldCheck size={12} />}{isFactChecking[i] ? t('quiz.verifying') : t('quiz.fact_check')}</button></div>)}</div> : <div key={i} id={'assessment-question-' + i} data-quiz-active-question={!isEditingQuiz && currentQuestionIdx === i ? 'true' : undefined} onFocus={!isEditingQuiz ? () => setCurrentQuestionIdx(i) : undefined} onClick={!isEditingQuiz ? () => setCurrentQuestionIdx(i) : undefined} data-karaoke-active={quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'true' : undefined} className={`p-6 rounded-xl border shadow-sm relative group/question scroll-mt-24 transition-colors motion-reduce:transition-none ${quizAudio && quizAudio.isPlaying && quizAudio.activeGroupKey === 'q:' + i ? 'bg-amber-50/40 border-amber-400 ring-2 ring-amber-400' : 'bg-white border-slate-400'}`}>{q.imageUrl && <div className="relative mb-3"><img src={q.imageUrl} alt={_quizAuthoredImageAlt(q.imageAltText)} loading="lazy" className="w-full max-h-64 object-contain rounded-lg border border-slate-200 bg-slate-50" />{renderImageRefineOverlay(i, 'question', null, false)}</div>}<div className="flex flex-wrap justify-between items-start mb-4 gap-3"><div className="flex-grow min-w-0 flex gap-3"><span className="bg-slate-100 text-slate-600 w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 mt-1.5">{i + 1}</span><div className="flex-grow min-w-0 space-y-2">{isEditingQuiz ? <><textarea data-assess-mcq-prompt aria-label={(t('quiz.edit_question') || 'Edit question') + ' ' + (i + 1)} placeholder={_quizGradedCopy('quiz.authoring.prompt_placeholder', 'Write your question')} value={q.question} onChange={e => handleQuizChange(i, 'question', e.target.value)} className="w-full font-bold text-slate-800 bg-white border border-slate-500 hover:border-indigo-600 focus:border-indigo-500 focus:bg-slate-50 focus:ring-2 focus:ring-indigo-200 rounded px-2 py-1 resize-y transition-colors motion-reduce:transition-none" rows={getRows(q.question)} />{q.question_en !== undefined && <QuizTranslationText as="textarea" aria-label={t('quiz.edit_question_english') || 'Edit question English translation'} value={q.question_en || ''} onChange={e => handleQuizChange(i, 'question', e.target.value, null, true)} className="w-full text-sm text-slate-600 italic bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-slate-50 focus:ring-2 focus:ring-indigo-200 rounded px-2 py-1  resize-none transition-all motion-reduce:transition-none" rows={getRows(q.question_en || '')} placeholder={t('common.placeholder_english_trans')} />}</> : <><p id={'assessment-q-stem-' + i} data-quiz-question-stem={i} onMouseUp={() => handleQuestionTextSelect(i, q)} className="font-bold text-slate-800 px-2 py-1 break-words">{_quizRich(q.question)}</p>{q.question_en && <><QuizTranslationText as="p" className="text-sm text-slate-600 italic px-2 break-words">{_quizRich(q.question_en)}</QuizTranslationText><QuizTranslationListenButton text={q.question_en} /></>}{_aiExplainerEnabled && highlightExplain && highlightExplain.qIdx === i && <div data-quiz-highlight-explainer={i} className="mt-1.5 rounded-lg border border-indigo-200 bg-indigo-50/95 p-2.5 text-xs text-slate-800 shadow-sm"><div className="flex items-center justify-between gap-2">{!highlightExplain.text && !highlightExplain.loading && !highlightExplain.error ? <button type="button" onClick={() => runHighlightExplain(highlightExplain)} className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-indigo-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">🤖</span><span>{_quizGradedCopy("quiz.ui.explain_highlight", 'Explain "{phrase}"').replace('{phrase}', highlightExplain.phrase.length > 42 ? highlightExplain.phrase.slice(0, 42) + '…' : highlightExplain.phrase)}</span></button> : <span className="text-xs font-bold uppercase tracking-wider text-indigo-800"><span aria-hidden="true">🤖 </span>{highlightExplain.phrase.length > 48 ? highlightExplain.phrase.slice(0, 48) + '…' : highlightExplain.phrase}</span>}<button type="button" onClick={() => setHighlightExplain(null)} aria-label={_quizGradedCopy("common.close", "Dismiss explanation")} title={_quizGradedCopy("common.close", "Dismiss explanation")} className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-indigo-700 hover:bg-indigo-100 font-bold focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">✕</span></button></div>{highlightExplain.loading && <p className="mt-1.5 italic text-indigo-700">{_quizGradedCopy("quiz.ui.generating_explanation", "Generating explanation…")}</p>}{highlightExplain.text && <div className="mt-1.5 text-sm leading-relaxed text-slate-800">{_quizRichBlock(highlightExplain.text)}</div>}{highlightExplain.error && <p className="mt-1.5 text-rose-700">{highlightExplain.error}</p>}{highlightExplain.text && typeof props.callTTS === 'function' && <button type="button" onClick={() => { try { _quizSpeakAloud(highlightExplain.text, props.callTTS); } catch (e) {} }} className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900">{_quizGradedCopy("quiz.ui.read_aloud", "🔊 Read aloud")}</button>}</div>}</>}</div></div>{!isEditingQuiz && <div className="flex items-center gap-1.5 max-w-full flex-wrap justify-end"><QuizListenButton q={q} questionIdx={i} itemNumber={i + 1} callTTS={props.callTTS} />{deliverySettings.allowFlagging && <AssessmentQuestionFlagButton flagged={!!flaggedQuestions[i]} onToggle={function () { toggleQuestionFlag(i); }} />}{renderMcqFactCheck(i, q)}</div>}</div>{!isEditingQuiz && !isTeacherMode && !isParentMode && !deferFeedback && !quickCheckActive && _modeStrat?.render?.allowConfidenceRating && <div role="group" aria-label={_quizGradedCopy('quiz.student.confidence_before', 'Before checking: how sure are you?')} className="mb-3 ms-0 sm:ms-9 flex items-center gap-2 flex-wrap text-xs" data-assessment-mcq-confidence-top><span className="text-slate-600 font-semibold">{_quizGradedCopy('quiz.student.confidence_before', 'Before checking: how sure are you?')}</span>{['knew', 'guessed', 'no-idea'].map(function (lvl) { var labels = { knew: _quizGradedCopy('quiz.student.confidence_know_now', 'I know this'), guessed: _quizGradedCopy('quiz.student.confidence_unsure_now', 'I am unsure'), 'no-idea': _quizGradedCopy('quiz.student.confidence_need_support', 'I need support') }; var active = (studentMcqConfidence[i] || null) === lvl; var locked = (studentMcqAnswers[i] !== undefined && studentMcqAnswers[i] !== null) || _quizReadDraftField(draftNamespace, 'q-' + i, 'idk').value === true; return <button key={lvl} type="button" aria-pressed={active} disabled={locked} onClick={function () { if (!locked) setMcqConfidence(i, lvl, q); }} className={'min-h-11 px-2.5 py-1 rounded-lg border transition-colors motion-reduce:transition-none disabled:opacity-60 ' + (active ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50')}>{labels[lvl]}</button>; })}</div>}<div role={!isEditingQuiz ? 'group' : undefined} aria-labelledby={!isEditingQuiz ? 'assessment-q-stem-' + i : undefined} className="grid grid-cols-1 sm:grid-cols-2 gap-3 ms-0 sm:ms-9">{(Array.isArray(q.options) ? q.options : []).map((opt, optIdx) => <div key={optIdx} role={!isEditingQuiz ? 'button' : undefined} tabIndex={!isEditingQuiz ? 0 : undefined} aria-pressed={!isEditingQuiz ? studentMcqAnswers[i] === optIdx : undefined} aria-keyshortcuts={!isEditingQuiz && optIdx < 6 ? `${optIdx + 1} ${String.fromCharCode(65 + optIdx)}` : undefined} aria-disabled={!isEditingQuiz && quickCheckActive && studentMcqAnswers[i] !== undefined && studentMcqAnswers[i] !== null ? true : undefined} onClick={!isEditingQuiz ? () => selectMcqOption(i, optIdx, opt, q) : undefined} onKeyDown={!isEditingQuiz ? e => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
                 selectMcqOption(i, optIdx, opt, q);
               }
-            } : undefined} className={`p-2 rounded-lg border text-sm relative group/option ${!isEditingQuiz && quickCheckActive && studentMcqAnswers[i] !== undefined && studentMcqAnswers[i] !== null ? 'cursor-not-allowed' + (studentMcqAnswers[i] !== optIdx ? ' opacity-60' : '') : !isEditingQuiz ? 'cursor-pointer hover:bg-indigo-50/40 transition-colors motion-reduce:transition-none' : ''} ${showQuizAnswers && (isTeacherMode || isParentMode) && _quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) ? 'bg-green-50 border-green-200 ring-1 ring-green-200' : studentMcqAnswers[i] === optIdx ? 'bg-indigo-50 border-indigo-300 ring-2 ring-indigo-400' : 'bg-slate-50 border-slate-100'}`}>{Array.isArray(q.optionImageUrls) && q.optionImageUrls[optIdx] && <div className="relative mb-2"><img src={q.optionImageUrls[optIdx]} alt={_quizAuthoredImageAlt(Array.isArray(q.optionImageAltTexts) ? q.optionImageAltTexts[optIdx] : '')} loading="lazy" className="w-full h-24 object-contain rounded bg-white border border-slate-200" />{renderImageRefineOverlay(i, 'option', optIdx, true)}</div>}{!isEditingQuiz && studentMcqAnswers[i] === optIdx && <span data-assessment-selected-choice aria-hidden="true" className="mb-1 inline-flex items-center gap-1 rounded border border-current px-1.5 py-0.5 text-xs font-bold">✓ {quizCopy('quiz.selected_choice', 'Selected')}</span>}<div className="flex items-start gap-2"><span className="mt-1.5 text-slate-600">{String.fromCharCode(65 + optIdx)}.</span><div className="flex-grow">{isEditingQuiz ? <><textarea aria-label={t('quiz.edit_option') || 'Edit answer option'} value={opt} onChange={e => handleQuizChange(i, 'option', e.target.value, optIdx)} className={`w-full bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 rounded px-1 py-0.5  resize-none transition-all motion-reduce:transition-none ${showQuizAnswers && (isTeacherMode || isParentMode) && _quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) ? 'text-green-800 font-medium' : 'text-slate-600'}`} rows={getRows(opt, 30)} />{q.options_en && <QuizTranslationText as="textarea" aria-label={t('quiz.edit_option_translation') || 'Edit option translation'} value={q.options_en[optIdx] || ''} onChange={e => handleQuizChange(i, 'option', e.target.value, optIdx, true)} className="w-full text-xs text-slate-600 bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 rounded px-1 py-0.5  resize-none transition-all motion-reduce:transition-none mt-1" rows={getRows(q.options_en[optIdx] || '', 30)} placeholder={t('common.placeholder_option_trans')} />}</> : <><p className={`px-1 py-0.5 ${showQuizAnswers && (isTeacherMode || isParentMode) && _quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) ? 'text-green-800 font-medium' : 'text-slate-600'}`}>{_quizRich(opt)}</p>{q.options_en && q.options_en[optIdx] && <QuizTranslationText as="p" className="text-xs text-slate-600 mt-1 px-1 italic">{_quizRich(q.options_en[optIdx])}</QuizTranslationText>}</>}</div>{isEditingQuiz && Array.isArray(q.options) && q.options.length > 2 && typeof props.handleQuizQuestionAction === 'function' && <button type="button" data-quiz-remove-mcq-option={`${i}-${optIdx}`} onClick={() => { const nextOpts = q.options.filter((_, idx) => idx !== optIdx); props.handleQuizQuestionAction(i, 'patch', _quizAuthoringListPatch(q, 'options', nextOpts, { type: 'remove', index: optIdx })); }} aria-label={_quizGradedCopy("quiz.ui.remove_option", "Remove option {v1}", { v1: String.fromCharCode(65 + optIdx) })} title={_quizGradedCopy("quiz.ui.remove_option_2", "Remove option")} className="shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 text-xs font-bold">×</button>}</div>{showQuizAnswers && (isTeacherMode || isParentMode) && _quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) && <div className="absolute top-2 end-2 text-green-700"><CheckCircle2 size={14} /></div>}{isEditingQuiz && !_quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) && Array.isArray(q.distractorQuality) && function () {
+            } : undefined} className={`p-2 rounded-lg border text-sm relative group/option ${!isEditingQuiz && quickCheckActive && studentMcqAnswers[i] !== undefined && studentMcqAnswers[i] !== null ? 'cursor-not-allowed' + (studentMcqAnswers[i] !== optIdx ? ' opacity-60' : '') : !isEditingQuiz ? 'cursor-pointer hover:bg-indigo-50/40 transition-colors motion-reduce:transition-none' : ''} ${showQuizAnswers && (isTeacherMode || isParentMode) && _quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) ? 'bg-green-50 border-green-200 ring-1 ring-green-200' : studentMcqAnswers[i] === optIdx ? 'bg-indigo-50 border-indigo-300 ring-2 ring-indigo-400' : 'bg-slate-50 border-slate-100'}`}>{Array.isArray(q.optionImageUrls) && q.optionImageUrls[optIdx] && <div className="relative mb-2"><img src={q.optionImageUrls[optIdx]} alt={_quizAuthoredImageAlt(Array.isArray(q.optionImageAltTexts) ? q.optionImageAltTexts[optIdx] : '')} loading="lazy" className="w-full h-24 object-contain rounded bg-white border border-slate-200" />{renderImageRefineOverlay(i, 'option', optIdx, true)}</div>}{!isEditingQuiz && studentMcqAnswers[i] === optIdx && <span data-assessment-selected-choice aria-hidden="true" className="mb-1 inline-flex items-center gap-1 rounded border border-current px-1.5 py-0.5 text-xs font-bold">✓ {quizCopy('quiz.selected_choice', 'Selected')}</span>}<div className="flex items-start gap-2"><span className="shrink-0 whitespace-nowrap text-slate-600">{String.fromCharCode(65 + optIdx)}.</span><div className="flex-grow min-w-0">{isEditingQuiz ? <><textarea data-assess-mcq-choice={optIdx} aria-label={(t('quiz.edit_option') || 'Edit answer option') + ' ' + String.fromCharCode(65 + optIdx) + ' · ' + _quizGradedCopy('quiz.review.question_number', 'Question {number}', { number: i + 1 })} placeholder={_quizGradedCopy('quiz.authoring.choice_placeholder', 'Enter a choice')} value={opt} onChange={e => handleQuizChange(i, 'option', e.target.value, optIdx)} className={`block w-full bg-white border border-slate-500 hover:border-indigo-600 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 rounded px-2 py-1 resize-y transition-colors motion-reduce:transition-none ${showQuizAnswers && (isTeacherMode || isParentMode) && _quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) ? 'text-green-800 font-medium' : 'text-slate-600'}`} rows={getRows(opt, 30)} />{q.options_en && <QuizTranslationText as="textarea" aria-label={t('quiz.edit_option_translation') || 'Edit option translation'} value={q.options_en[optIdx] || ''} onChange={e => handleQuizChange(i, 'option', e.target.value, optIdx, true)} className="w-full text-xs text-slate-600 bg-transparent border border-transparent hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 rounded px-1 py-0.5  resize-none transition-all motion-reduce:transition-none mt-1" rows={getRows(q.options_en[optIdx] || '', 30)} placeholder={t('common.placeholder_option_trans')} />}</> : <><p className={`px-1 py-0.5 ${showQuizAnswers && (isTeacherMode || isParentMode) && _quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) ? 'text-green-800 font-medium' : 'text-slate-600'}`}>{_quizRich(opt)}</p>{q.options_en && q.options_en[optIdx] && <QuizTranslationText as="p" className="text-xs text-slate-600 mt-1 px-1 italic">{_quizRich(q.options_en[optIdx])}</QuizTranslationText>}</>}</div>{isEditingQuiz && Array.isArray(q.options) && q.options.length > 2 && typeof props.handleQuizQuestionAction === 'function' && <button type="button" data-quiz-remove-mcq-option={`${i}-${optIdx}`} onClick={() => { const nextOpts = q.options.filter((_, idx) => idx !== optIdx); props.handleQuizQuestionAction(i, 'patch', _quizAuthoringListPatch(q, 'options', nextOpts, { type: 'remove', index: optIdx })); }} aria-label={_quizGradedCopy("quiz.ui.remove_option", "Remove option {v1}", { v1: String.fromCharCode(65 + optIdx) })} title={_quizGradedCopy("quiz.ui.remove_option_2", "Remove option")} className="shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 text-xs font-bold">×</button>}</div>{showQuizAnswers && (isTeacherMode || isParentMode) && _quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) && <div className="absolute top-2 end-2 text-green-700"><CheckCircle2 size={14} /></div>}{isEditingQuiz && !_quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) && Array.isArray(q.distractorQuality) && function () {
                 var dq = q.distractorQuality.find(function (d) {
                   return d && d.distractor === opt;
                 });
@@ -10460,7 +10897,7 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
                       e.stopPropagation();
                       improveDistractor(i, optIdx, opt, dq.reason || '');
                     }} disabled={!!isImprovingDistractor[i + ':' + optIdx] || !!_quizAiDoor(t)?.disabled} className="text-xs font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50" aria-label={isImprovingDistractor[i + ':' + optIdx] ? _quizGradedCopy("quiz.ui.rewriting_distractor", "Rewriting distractor") : _quizGradedCopy("quiz.ui.rewrite_this_distractor_to_encode_a", "Rewrite this distractor to encode a real misconception")} title={t("tooltips.rewrite_distractor")}><span aria-hidden="true">✨ </span>{isImprovingDistractor[i + ':' + optIdx] ? _quizGradedCopy("quiz.ui.rewriting_2", "rewriting…") : 'improve'}</button></>}</div>;
-              }()}</div>)}</div>{isEditingQuiz && Array.isArray(q.options) && q.options.length < 6 && typeof props.handleQuizQuestionAction === 'function' && <div className="ms-0 sm:ms-9 mt-2"><button type="button" data-quiz-add-mcq-option={i} onClick={() => { const nextOpts = q.options.concat(['']); props.handleQuizQuestionAction(i, 'patch', _quizAuthoringListPatch(q, 'options', nextOpts, { type: 'add', index: q.options.length })); }} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100">{_quizGradedCopy("quiz.ui.add_choice", "+ Add choice")}</button></div>}{isEditingQuiz && <AssessmentLearningOptions q={q} patch={changes => props.handleQuizQuestionAction?.(i, 'patch', changes)} />}{!isEditingQuiz && !isTeacherMode && !isParentMode && deferFeedback && !quickCheckActive && _modeStrat?.render?.allowConfidenceRating && <label data-assessment-mcq-deferred-confidence={i} className="mt-3 ms-0 sm:ms-9 block text-xs font-semibold text-slate-700">{_quizGradedCopy("quiz.ui.confidence_optional", "Confidence (optional)")}<select value={studentMcqConfidence[i] || ''} onChange={function (e) { setMcqConfidence(i, e.target.value || null, q); }} className="mt-1 block w-full max-w-xs min-h-11 rounded-lg border border-slate-400 bg-white px-2.5 py-1.5 text-sm text-slate-800"><option value="">{_quizGradedCopy("quiz.ui.choose_confidence", "Choose confidence")}</option><option value="knew">{_quizGradedCopy("quiz.ui.i_know_this", "I know this")}</option><option value="guessed">{_quizGradedCopy("quiz.ui.i_am_unsure", "I am unsure")}</option><option value="no-idea">{_quizGradedCopy("quiz.ui.i_need_support", "I need support")}</option></select></label>}{!deferFeedback && !isTeacherMode && !isParentMode && <McqEnhancements q={q} sourceContext={_quizResolveBoundSource(generatedContent, inputText)} selectedOptionIdx={studentMcqAnswers[i]} feedbackShown={studentMcqAnswers[i] !== undefined && studentMcqAnswers[i] !== null} showImmediateResult={!deferFeedback && !isTeacherMode && !isParentMode} confidencePlacedAbove={!isEditingQuiz && !deferFeedback && !quickCheckActive} questionIdx={i} draftNamespace={draftNamespace} modeStrategy={_modeStrat} callGemini={props.callGemini} callTTS={props.callTTS} gradeLevel={props.gradeLevel} onSubmitLiveAnswer={onSubmitLiveAnswer} currentConfidence={studentMcqConfidence[i] || null} onSetConfidence={function (lvl) {
+              }()}</div>)}</div>{isEditingQuiz && Array.isArray(q.options) && q.options.length < 6 && typeof props.handleQuizQuestionAction === 'function' && <div className="ms-0 sm:ms-9 mt-2"><button type="button" data-quiz-add-mcq-option={i} onClick={() => { const nextOpts = q.options.concat(['']); props.handleQuizQuestionAction(i, 'patch', _quizAuthoringListPatch(q, 'options', nextOpts, { type: 'add', index: q.options.length })); }} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100">{_quizGradedCopy("quiz.ui.add_choice", "+ Add choice")}</button></div>}{isEditingQuiz && <AssessmentItemActions verifyAction={renderMcqFactCheck(i, q)} q={q} questionIdx={i} totalQuestions={generatedContent.data.questions.length} onAction={props.handleQuizQuestionAction} onRegenerate={regenerateAssessmentQuestion} regenerating={!!regeneratingQuestions[i]} {..._quizAuthoringActionProps(assessmentAuthoring, i)} />}{isEditingQuiz && <AssessmentLearningOptions q={q} patch={changes => props.handleQuizQuestionAction?.(i, 'patch', changes)} />}{!isEditingQuiz && !isTeacherMode && !isParentMode && deferFeedback && !quickCheckActive && _modeStrat?.render?.allowConfidenceRating && <label data-assessment-mcq-deferred-confidence={i} className="mt-3 ms-0 sm:ms-9 block text-xs font-semibold text-slate-700">{_quizGradedCopy("quiz.ui.confidence_optional", "Confidence (optional)")}<select value={studentMcqConfidence[i] || ''} onChange={function (e) { setMcqConfidence(i, e.target.value || null, q); }} className="mt-1 block w-full max-w-xs min-h-11 rounded-lg border border-slate-400 bg-white px-2.5 py-1.5 text-sm text-slate-800"><option value="">{_quizGradedCopy("quiz.ui.choose_confidence", "Choose confidence")}</option><option value="knew">{_quizGradedCopy("quiz.ui.i_know_this", "I know this")}</option><option value="guessed">{_quizGradedCopy("quiz.ui.i_am_unsure", "I am unsure")}</option><option value="no-idea">{_quizGradedCopy("quiz.ui.i_need_support", "I need support")}</option></select></label>}{!deferFeedback && !isTeacherMode && !isParentMode && <McqEnhancements q={q} sourceContext={_quizResolveBoundSource(generatedContent, inputText)} selectedOptionIdx={studentMcqAnswers[i]} feedbackShown={studentMcqAnswers[i] !== undefined && studentMcqAnswers[i] !== null} showImmediateResult={!deferFeedback && !isTeacherMode && !isParentMode} confidencePlacedAbove={!isEditingQuiz && !deferFeedback && !quickCheckActive} questionIdx={i} draftNamespace={draftNamespace} modeStrategy={_modeStrat} callGemini={props.callGemini} callTTS={props.callTTS} gradeLevel={props.gradeLevel} onSubmitLiveAnswer={onSubmitLiveAnswer} currentConfidence={studentMcqConfidence[i] || null} onSetConfidence={function (lvl) {
             setMcqConfidence(i, lvl, q);
           }} onClearMcqSelection={function () {
             setStudentMcqAnswers(function (prev) {
@@ -10498,7 +10935,7 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
                 }} placeholder={t("placeholders.reflection_here")} className="w-full text-sm text-slate-800 bg-white border border-indigo-200 hover:border-indigo-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 rounded px-2 py-1  resize-y transition-all motion-reduce:transition-none" rows={4} /><QuizVoiceInputButton value={refDraft} onChange={function (value) { setReflectionDraft(0, value); }} allowDictation={allowDictation} label={_quizGradedCopy("quiz.ui.dictate_reflection", "Dictate reflection")} /><div className="flex items-center gap-2 mt-2"><button type="button" onClick={function () {
                     submitReflection(0);
                   }} disabled={!refDraft.trim()} className="text-xs font-bold px-3 py-1.5 rounded bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed">{t("ui_common.submit_reflection")}</button>{!refDraft.trim() && <span className="text-xs italic text-slate-600">{_quizGradedCopy('quiz.student.type_to_enable_submit', 'Type a response to enable submit')}</span>}</div>{refEntry.safetyNotice && <div role="alert" data-quiz-reflection-safety-notice="true" className="mt-2 rounded-lg border-2 border-rose-300 bg-rose-50 p-3 text-xs font-semibold text-rose-950">{refEntry.safetyNotice}</div>}</div>;
-            }())}</>}</div>}{learnerAttemptPanel && assessmentQuestionCount > 0 && <div data-assessment-submit-footer className="flex justify-end rounded-xl border border-indigo-200 bg-indigo-50 p-4 pe-20 md:pe-4"><button type="button" onClick={function () { setReviewOpen(true); }} className="min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-800">{_quizGradedCopy('quiz.student.review_submit', 'Review & submit')}</button></div>}</div>}</div></QuizKaraokeContext.Provider>;
+            }())}</>}</div>}{learnerAttemptPanel && assessmentQuestionCount > 0 && <div data-assessment-submit-footer className="flex justify-end rounded-xl border border-indigo-200 bg-indigo-50 p-4 pe-20 md:pe-4"><button type="button" onClick={function () { setReviewOpen(true); }} className="min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-800">{_quizGradedCopy('quiz.student.review_submit', 'Review & submit')}</button></div>}{learnerAttemptPanel && learnerPortfolioButton}</div>}</div></QuizKaraokeContext.Provider>;
   }
   QuizView.voiceBoundary = Object.freeze({
     controlEvent: QUIZ_VOICE_CONTROL_EVENT,

@@ -115,6 +115,10 @@ function _ensureDirectionsResultA11yCss() {
   const style = document.createElement('style');
   style.id = DIRECTIONS_RESULT_A11Y_CSS_ID;
   style.textContent = [
+    '[data-directions-heading] h1, [data-directions-station-links] { overflow-wrap: anywhere; }',
+    '[data-directions-actions] button { flex: 1 1 5.25rem; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }',
+    '[data-directions-station-links] :where(li, button, [data-station-title]) { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }',
+    '[data-directions-station-links] button :where(svg, [aria-hidden="true"]) { flex-shrink: 0; }',
     '[data-directions-result="true"] :where(button, a, summary, input, select, textarea, label, [role="button"]) { touch-action: manipulation; box-sizing: border-box; }',
     '[data-directions-result="true"] :where(button, a, summary, input, select, textarea, [role="button"], [tabindex]):focus-visible { outline: 3px solid #4338ca; outline-offset: 2px; }',
     ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-directions-result="true"]:not(:where(.allo-rt-light *)) :focus-visible { outline: 3px solid #fbbf24 !important; outline-offset: 2px !important; }',
@@ -520,12 +524,32 @@ function DirectionsResultView({
   const copyNotice = copyNoticeState[0];
   const updateCopyNotice = copyNoticeState[1];
   const copyTimerRef = typeof React.useRef === 'function' ? React.useRef(null) : { current: null };
-  const openGoalCount = goals.filter(goal => !goal.missing && !goal.done).length;
+  const openGoals = goals.filter(goal => !goal.missing && !goal.done);
+  const openGoalCount = openGoals.length;
   const goalProgressPct = goalTotal > 0 ? Math.round((doneCount / goalTotal) * 100) : 0;
   const stationProgressPct = stations.length > 0 ? Math.round((visitedCount / stations.length) * 100) : 0;
   const canFilterGoals = goals.length >= 3 && openGoalCount > 0 && doneCount > 0;
   const effectiveGoalFilter = canFilterGoals && goalFilter === 'open' ? 'open' : 'all';
-  const displayedGoals = effectiveGoalFilter === 'open' ? goals.filter(goal => !goal.done) : goals;
+  const displayedGoals = effectiveGoalFilter === 'open' ? openGoals : goals;
+  const hasManualGoals = displayedGoals.some(goal => !goal.missing && goal.kind === 'manual');
+  const hasAutomaticGoals = displayedGoals.some(goal => !goal.missing && goal.kind !== 'manual');
+  let goalNote = '';
+  if (hasManualGoals && hasAutomaticGoals) {
+    goalNote = text('signalsNote', 'Check the boxes yourself. Other available goals update on this device as you work.', 500);
+  } else if (hasManualGoals) {
+    goalNote = text('directions.goals_manual_note', 'Check a box when you meet that goal. Select it again to uncheck it.', 500);
+  } else if (hasAutomaticGoals) {
+    goalNote = text('directions.goals_automatic_note', 'These goals update on this device as you work.', 500);
+  }
+  const pendingGoalFocus = typeof React.useRef === 'function' ? React.useRef(null) : { current: null };
+  const goalControls = 'li input[type="checkbox"], [data-directions-goal-jump]';
+  const toggleGoal = (goal, box) => {
+    if (effectiveGoalFilter === 'open' && box && box.checked && box.ownerDocument.activeElement === box) {
+      const group = box.closest('[data-help-key="directions_goals"]');
+      if (group) pendingGoalFocus.current = { group, box, index: Array.from(group.querySelectorAll(goalControls)).indexOf(box) };
+    }
+    onToggleManual(goal.id);
+  };
   const mountedRef = typeof React.useRef === 'function' ? React.useRef(true) : { current: true };
   const speakingRef = typeof React.useRef === 'function' ? React.useRef(false) : { current: false };
   speakingRef.current = isSpeaking;
@@ -537,6 +561,20 @@ function DirectionsResultView({
     speechListenerRef.current = null;
   };
   if (typeof React.useEffect === 'function') {
+    // A checked row disappears from To do. Keep the learner at the same list
+    // position only if that removal left focus on the document itself.
+    React.useEffect(() => {
+      const pending = pendingGoalFocus.current;
+      if (!pending) return;
+      pendingGoalFocus.current = null;
+      const { group, box, index } = pending;
+      if (box.isConnected || !group.isConnected || index < 0) return;
+      const doc = group.ownerDocument;
+      if (doc.activeElement !== doc.body) return;
+      const controls = group.querySelectorAll(goalControls);
+      const next = controls[Math.min(index, controls.length - 1)] || group.querySelector('[data-directions-goal-filter="open"]');
+      if (next) next.focus();
+    });
     React.useEffect(() => {
       _ensureDirectionsResultA11yCss();
       mountedRef.current = true;
@@ -769,9 +807,11 @@ function DirectionsResultView({
     <div data-directions-result="true" data-help-key="directions_result_panel" className="max-w-2xl mx-auto p-4">
       <div className="bg-white rounded-2xl border-2 border-amber-200 shadow-lg p-5">
         <span role="status" aria-live="polite" className="sr-only">{copyNotice}</span>
-        <div className="flex items-center gap-2 mb-3 flex-wrap">
-          <ClipboardList size={20} className="text-amber-700" aria-hidden="true" />
+        <div data-directions-heading="true" className="flex items-start gap-2 mb-3">
+          <ClipboardList size={20} className="text-amber-700 shrink-0 mt-1" aria-hidden="true" />
           <h1 className="text-lg font-bold text-slate-800 flex-1 min-w-0">{resolvedTitle}</h1>
+        </div>
+        <div data-directions-actions="true" className="flex flex-wrap items-stretch gap-2 mb-3">
           <button
             type="button"
             data-directions-listen="true"
@@ -922,7 +962,7 @@ function DirectionsResultView({
         )}
 
         {stations.length > 0 && (
-          <div className="mb-4">
+          <div data-directions-station-links="true" className="mb-4">
             {goalTotal === 0 && (
               <div className="mb-3">
                 <div className="flex items-center justify-between gap-2 mb-1">
@@ -955,7 +995,7 @@ function DirectionsResultView({
                   className="min-h-11 flex items-center gap-2 px-3 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-sm shadow-sm transition-all motion-reduce:transition-none"
                 >
                   <span aria-hidden="true">{nextStation.icon}</span>
-                  <span>{text('mapNextLabel', 'Go here next') + ': ' + (nextStation.title || nextStation.typeLabel).slice(0, 40)}</span>
+                  <span data-station-title="next">{text('mapNextLabel', 'Go here next') + ': '}<bdi>{nextStation.title || nextStation.typeLabel}</bdi></span>
                   <ArrowRight size={15} aria-hidden="true" />
                 </button>
                 {nextGoalLabel && (
@@ -971,7 +1011,7 @@ function DirectionsResultView({
                     className="min-h-11 flex items-center gap-1 px-2 py-1 bg-white border border-amber-200 hover:border-amber-400 text-amber-800 font-semibold rounded-lg text-xs transition-all motion-reduce:transition-none"
                   >
                     <span aria-hidden="true">{station.icon}</span>
-                    <span>{text('mapAlsoReady', 'or') + ' ' + (station.title || station.typeLabel).slice(0, 26)}</span>
+                    <span data-station-title="alternate">{text('mapAlsoReady', 'or') + ' '}<bdi>{station.title || station.typeLabel}</bdi></span>
                   </button>
                 ))}
               </div>
@@ -989,7 +1029,7 @@ function DirectionsResultView({
                       className={'min-h-11 flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold border transition-all motion-reduce:transition-none ' + (station.visited ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:border-emerald-400' : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-400')}
                     >
                       <span aria-hidden="true">{station.icon}</span>
-                      <span>{(station.title || station.typeLabel).slice(0, 30)}</span>
+                      <span data-station-title="jump" dir="auto">{station.title || station.typeLabel}</span>
                       <span className="sr-only">{', ' + station.typeLabel + (station.visited ? ', ' + text('mapVisitedSr', 'already visited') : '')}</span>
                     </button>
                   </li>
@@ -1119,7 +1159,7 @@ function DirectionsResultView({
                       <input
                         type="checkbox"
                         checked={goal.done}
-                        onChange={() => onToggleManual(goal.id)}
+                        onChange={event => toggleGoal(goal, event.currentTarget)}
                         className="w-4 h-4 accent-emerald-600 flex-shrink-0"
                       />
                       <span className={'text-sm ' + (goal.done ? 'text-emerald-700 line-through decoration-emerald-300' : 'text-slate-700')}>
@@ -1154,7 +1194,7 @@ function DirectionsResultView({
               );
               })}
             </ul>
-            <p className="text-xs text-slate-600 mt-3">{bt(text('signalsNote', 'Goals check themselves on this device as you play and earn XP, and your own checkmarks count too.', 500))}</p>
+            {goalNote && <p data-directions-goal-note="true" className="text-xs text-slate-600 mt-3">{bt(goalNote)}</p>}
           </div>
         )}
       </div>

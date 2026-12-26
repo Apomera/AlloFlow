@@ -7,6 +7,10 @@
   'use strict';
 
   var VERSION = 'alloflow-reading-pathway-bank/1';
+  var checks = root && root.AlloPathwayChecks;
+  if (!checks && typeof module !== 'undefined' && module.exports && typeof require === 'function') {
+    checks = require('./packets_pathway_checks.js');
+  }
 
   var STRANDS = [
     { id: 'phonological', label: 'Hearing Sounds', shortLabel: 'Sounds', summary: 'Rhyming, syllable beats, and hearing individual sounds in spoken words.' },
@@ -260,9 +264,98 @@
     },
   ];
 
-  // Compact helper to build rich 3-step items without verbose boilerplate.
+  // Spread answer positions across a ten-item step and across placement
+  // pairs. A shared ordering on screen and in the saved packet also keeps
+  // read-aloud, keyboard shortcuts and returned choices in sync.
+  function positionSeed(label) {
+    var n = 0;
+    for (var i = 0; i < label.length; i++) n = (Math.imul(n, 31) + label.charCodeAt(i)) | 0;
+    n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
+    n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
+    return (n ^ (n >>> 16)) >>> 0;
+  }
+
+  function blockPosition(seed, offset, size, count, shift) {
+    var slots = [];
+    for (var i = 0; i < size; i++) slots.push((i + shift) % count);
+    for (var j = size - 1; j > 0; j--) {
+      var draw = Math.floor(positionSeed(seed + '-' + j) * (j + 1) / 4294967296);
+      var swap = slots[j];
+      slots[j] = slots[draw];
+      slots[draw] = swap;
+    }
+    return slots[offset];
+  }
+
+  function placeKey(it, field, key, position) {
+    var values = it[field];
+    if (!Array.isArray(values) || position === it[key] || !Number.isInteger(position) ||
+        position < 0 || position >= values.length || !Number.isInteger(it[key]) ||
+        it[key] < 0 || it[key] >= values.length) return it;
+    var moved = Object.assign({}, it);
+    moved[field] = values.slice();
+    moved[field].splice(position, 0, moved[field].splice(it[key], 1)[0]);
+    moved[key] = position;
+    return moved;
+  }
+
+  function orderPracticeChoices(it) {
+    // Picture arrays, assembled clauses and the tactile activities have
+    // their own keyed controls. Only rearrange plain multiple choice.
+    if (!it || (it.itemType && it.itemType !== 'mc' && it.itemType !== 'sentence_cloze')) return it;
+    var numbered = /^s\d+_(0[1-9]|10)$/.exec(it.id);
+    function position(field) {
+      var count = Array.isArray(it[field]) ? it[field].length : 0;
+      if (count < 2) return -1;
+      var seed = field + '/' + it.step + '/';
+      if (numbered) return blockPosition(seed, Number(numbered[1]) - 1, 10, count, 10 * (it.step - 1));
+      return Math.floor(positionSeed(seed + it.id) * count / 4294967296);
+    }
+    it = placeKey(it, 'choices', 'answer', position('choices'));
+    return placeKey(it, 'guidedChoices', 'guidedAnswer', position('guidedChoices'));
+  }
+
+  // Keep answer positions stable across redraws, narration, retries and printable windows.
+  // Never mutate a shared bank entry or change the word that earns credit.
+  function preparePracticeItem(it) {
+    // Some punctuation questions include a literal space as a choice.
+    // Name that option in the question, speech, lesson and returned evidence.
+    if (it && /^syntax_/.test(it.skillCode)) {
+      var withLabel = function (list) {
+        return Array.isArray(list) && list.some(function (s) { return typeof s === 'string' && !s.trim(); })
+          ? list.map(function (s) { return typeof s === 'string' && !s.trim() ? 'No punctuation' : s; }) : list;
+      };
+      var choices = withLabel(it.choices);
+      var guided = withLabel(it.guidedChoices);
+      var test = it.microLesson && withLabel(it.microLesson.checkChoices);
+      if (choices !== it.choices || guided !== it.guidedChoices || (test && test !== it.microLesson.checkChoices)) {
+        it = Object.assign({}, it, { choices: choices, guidedChoices: guided,
+          microLesson: it.microLesson && Object.assign({}, it.microLesson, { checkChoices: test }) });
+      }
+    }
+    // Keep a worked spelling out of the independent prompt. A sound-blending
+    // task still needs its sounds, and a word-building task needs its parts.
+    if (it && !it.guidedPreview && it.strand === 'phonics' && it.step >= 3 && (!it.itemType || it.itemType === 'mc') &&
+        it.choices && !/[+_]/.test(it.stimulus) && !/\bblend (?:all|these|the sounds)\b/i.test(it.prompt)) {
+      var letters = String(it.stimulus || '').toLowerCase().replace(/[^a-z]/g, '');
+      if (letters && letters === String(it.choices[it.answer]).toLowerCase()) it = Object.assign({}, it, { guidedPreview: true });
+    }
+    it = orderPracticeChoices(it);
+    if (checks) it = checks.prepare(it);
+    var lesson = it && it.microLesson;
+    if (!lesson || !Array.isArray(lesson.checkChoices) || lesson.checkChoices.length !== 2) return it;
+    var seed = it.step + '/' + it.id;
+    var h = 0;
+    for (var n = 0; n < seed.length; n += 1) h = (Math.imul(h, 31) + seed.charCodeAt(n)) | 0;
+    var position = (Math.imul(h, 2654435761) >>> 31);
+    if (position === lesson.checkAnswer) return it;
+    return Object.assign({}, it, { microLesson: Object.assign({}, lesson, {
+      checkChoices: lesson.checkChoices.slice().reverse(), checkAnswer: position,
+    }) });
+  }
+
   function item(cfg) {
-    return {
+    return preparePracticeItem({
       id: cfg.id,
       step: cfg.step,
       strand: cfg.strand,
@@ -278,7 +371,7 @@
       guidedHint: cfg.guidedHint,
       microLesson: cfg.microLesson,
       targetWord: cfg.targetWord || '',
-    };
+    });
   }
 
   // 100 structured-literacy items (10 per milestone across Steps 1-10) covering all 6 strands.
@@ -866,7 +959,7 @@
     }),
     item({
       id: 's4_03', step: 4, strand: 'phonics', skillCode: 'digraph_ck', skillName: 'ck after short vowel', targetWord: 'duck',
-      prompt: 'How do we spell /k/ right after a single short vowel in DUCK?', stimulus: 'd · u · /k/',
+      prompt: 'Spell the name of a bird that quacks. What spells /k/ after the short vowel?', stimulus: 'd · u · /k/',
       choices: ['duk', 'duck', 'duc', 'dukk'], answer: 1,
       guidedChoices: ['duck', 'duk'], guidedAnswer: 0,
       visualCue: 'd-[u]-[ck]',
@@ -1596,7 +1689,7 @@
     }),
     item({
       id: 's8_04', step: 8, strand: 'phonics', skillCode: 'dge_tch', skillName: '-dge and -tch after short vowels', targetWord: 'bridge',
-      prompt: 'Which ending spells /j/ right after a single short vowel in BRIDGE?', stimulus: 'br · [i] · /j/',
+      prompt: 'Spell the word for a structure that carries a road over a river. Which ending spells /j/?', stimulus: 'br · [i] · /j/',
       choices: ['brige', 'bridge', 'brij', 'bridg'], answer: 1,
       guidedChoices: ['bridge', 'brige'], guidedAnswer: 0,
       visualCue: 'br-[i]-[dge]  (d protects the short vowel)',
@@ -2079,26 +2172,29 @@
   // Quick Adaptive Placement Bank: 2 clean calibrated items per Step (1..10) = 20 items.
   var PLACEMENT_ITEMS = [
     { id: 'pl_1a', step: 1, strand: 'phonological', prompt: 'Which word rhymes with SUN?', stimulus: 'sun', choices: ['fun', 'sit', 'cup', 'dog'], answer: 0 },
-    { id: 'pl_1b', step: 1, strand: 'phonological', prompt: 'How many syllable beats are in TIGER?', stimulus: 'ti · ger', choices: ['1 beat', '2 beats', '3 beats', '4 beats'], answer: 1 },
+    { id: 'pl_1b', step: 1, strand: 'phonological', prompt: 'How many syllable beats are in TIGER?', stimulus: 'tiger', choices: ['1 beat', '2 beats', '3 beats', '4 beats'], answer: 1 },
     { id: 'pl_2a', step: 2, strand: 'phonological', prompt: 'Blend /m/ · /a/ · /p/.', stimulus: '/m/ · /a/ · /p/', choices: ['mop', 'map', 'mat', 'nap'], answer: 1 },
     { id: 'pl_2b', step: 2, strand: 'phonics', prompt: 'Which word has the short /e/ sound (like EDGE)?', stimulus: 'short /e/', choices: ['pig', 'peg', 'pug', 'pat'], answer: 1 },
-    { id: 'pl_3a', step: 3, strand: 'phonics', prompt: 'Choose the right spelling for /h/ · /o/ · /p/.', stimulus: 'h · o · p', choices: ['hap', 'hop', 'hip', 'hub'], answer: 1 },
-    { id: 'pl_3b', step: 3, strand: 'comprehension', prompt: 'Which word completes: The tired cat took a long ___.', stimulus: 'The tired cat took a long ___.', choices: ['map', 'nap', 'tap', 'cap'], answer: 1 },
+    { id: 'pl_3a', step: 3, strand: 'phonics', prompt: 'Choose the right spelling for /h/ · /o/ · /p/.', stimulus: 'The frog can ___.', choices: ['hap', 'hop', 'hip', 'hub'], answer: 1 },
+    { id: 'pl_3b', step: 3, strand: 'comprehension', prompt: 'Which word completes the sentence?', stimulus: 'The tired cat took a long ___.', choices: ['map', 'nap', 'tap', 'cap'], answer: 1 },
     { id: 'pl_4a', step: 4, strand: 'phonics', prompt: 'Choose the right spelling for /d/ · /u/ · /k/ after a short vowel.', stimulus: 'd · u · /k/', choices: ['duk', 'duck', 'duc', 'dukk'], answer: 1 },
-    { id: 'pl_4b', step: 4, strand: 'phonics', prompt: 'Which word starts with the /sh/ digraph?', stimulus: '/sh/ · /i/ · /p/', choices: ['chip', 'ship', 'sip', 'skip'], answer: 1 },
-    { id: 'pl_5a', step: 5, strand: 'phonics', prompt: 'Choose the right spelling for /p/ · /l/ · /a/ · /n/ · /t/.', stimulus: 'pl · a · nt', choices: ['plan', 'pant', 'plant', 'plate'], answer: 2 },
-    { id: 'pl_5b', step: 5, strand: 'phonics', prompt: 'Choose the right spelling for /l/ · /a/ · /m/ · /p/.', stimulus: 'l · a · mp', choices: ['lap', 'lamp', 'limp', 'lump'], answer: 1 },
+    { id: 'pl_4b', step: 4, strand: 'phonics', prompt: 'Which word starts with the /sh/ digraph?', stimulus: 'Listen for the first sound.', choices: ['chip', 'ship', 'sip', 'skip'], answer: 1 },
+    { id: 'pl_5a', step: 5, strand: 'phonics', prompt: 'Choose the right spelling for /p/ · /l/ · /a/ · /n/ · /t/.', stimulus: 'Water the ___.', choices: ['plan', 'pant', 'plant', 'plate'], answer: 2 },
+    { id: 'pl_5b', step: 5, strand: 'phonics', prompt: 'Choose the right spelling for /l/ · /a/ · /m/ · /p/.', stimulus: 'Turn on the ___.', choices: ['lap', 'lamp', 'limp', 'lump'], answer: 1 },
     { id: 'pl_6a', step: 6, strand: 'phonics', prompt: 'Add silent e to CAP to spell the long /a/ word.', stimulus: 'cap + e', choices: ['clap', 'cape', 'cope', 'caps'], answer: 1 },
     { id: 'pl_6b', step: 6, strand: 'phonics', prompt: 'Combine MAKE + ING cleanly.', stimulus: 'make + ing', choices: ['makeing', 'making', 'makking', 'mackin'], answer: 1 },
-    { id: 'pl_7a', step: 7, strand: 'phonics', prompt: 'Spell the word for water falling from clouds: /r/ · /ay/ · /n/.', stimulus: 'r · [ai] · n', choices: ['ran', 'rain', 'rayn', 'rane'], answer: 1 },
-    { id: 'pl_7b', step: 7, strand: 'phonics', prompt: 'Which word has the r-controlled /or/ sound?', stimulus: 'h · [or] · n', choices: ['hard', 'horn', 'herd', 'hurt'], answer: 1 },
+    { id: 'pl_7a', step: 7, strand: 'phonics', prompt: 'Spell the word for water falling from clouds: /r/ · /ay/ · /n/.', stimulus: 'The ___ fell from the clouds.', choices: ['ran', 'rain', 'rayn', 'rane'], answer: 1 },
+    { id: 'pl_7b', step: 7, strand: 'phonics', prompt: 'Which word has the r-controlled /or/ sound?', stimulus: 'Listen for the vowel sound.', choices: ['hard', 'horn', 'herd', 'hurt'], answer: 1 },
     { id: 'pl_8a', step: 8, strand: 'phonics', prompt: 'Choose the right spelling for /b/ · /r/ · /i/ · /j/.', stimulus: 'br · i · /j/', choices: ['brige', 'bridge', 'brij', 'bridg'], answer: 1 },
-    { id: 'pl_8b', step: 8, strand: 'phonics', prompt: 'In which word does C make the soft /s/ sound?', stimulus: 'c + e, i, or y', choices: ['cabin', 'city', 'cup', 'cold'], answer: 1 },
+    { id: 'pl_8b', step: 8, strand: 'phonics', prompt: 'In which word does C make the soft /s/ sound?', stimulus: 'Say the first sound in each word.', choices: ['cabin', 'city', 'cup', 'cold'], answer: 1 },
     { id: 'pl_9a', step: 9, strand: 'structural', prompt: 'How do we split CANDLE using the consonant-le rule?', stimulus: 'c a n d l e', choices: ['cand · le', 'can · dle', 'ca · ndle', 'c · andle'], answer: 1 },
     { id: 'pl_9b', step: 9, strand: 'structural', prompt: 'Where should we split RABBIT into two closed syllables?', stimulus: 'r a b b i t', choices: ['ra · bbit', 'rab · bit', 'rabb · it', 'r · abbit'], answer: 1 },
     { id: 'pl_10a', step: 10, strand: 'structural', prompt: 'Break UNHELPFUL into prefix + base + suffix.', stimulus: 'unhelpful', choices: ['un · help · ful', 'unh · elp · ful', 'un · hel · pful', 'unhelp · f · ul'], answer: 0 },
     { id: 'pl_10b', step: 10, strand: 'vocabulary', prompt: 'The root PORT means "carry." What does TRANSPORT mean?', stimulus: 'trans + port', choices: ['Look closely', 'Carry across from one place to another', 'Write a report', 'Build a bridge'], answer: 1 },
-  ];
+  ].map(function (question, i) {
+    var slot = blockPosition('placement/' + Math.floor(i / 4), i % 4, 4, 4, 0);
+    return placeKey(question, 'choices', 'answer', slot);
+  });
 
   function getMilestone(step) {
     var n = Math.max(1, Math.min(MILESTONES.length, Math.round(Number(step) || 1)));
@@ -2122,7 +2218,392 @@
     return PLACEMENT_ITEMS.filter(function (it) { return it.step === n; });
   }
 
+  // Each five-minute lesson uses a separate exit question. Teacher keys stay
+  // off the printable sheet and are never added to a student's results.
+  function lesson(studio, goal, model, first, second, exit, key, words) {
+    return { studio: studio, goal: goal, model: model, together: [first, second],
+      exit: exit, key: key, words: words ? words.split(' ') : [] };
+  }
+
+  var TEACHER_LESSONS = {
+    parts: lesson('sentence', 'Use a word’s job in a sentence to identify its part of speech.',
+      '“The quiet dog walks quietly.” Quiet describes the dog. Quietly tells how the dog walks. I find what each word describes.',
+      'Read “A bright light shines brightly.” Which word describes light? Which describes shines?',
+      'Compare “We plan a trip” and “We made a plan.” Which plan is an action?',
+      'In “The careful artist paints slowly,” identify the word that describes the artist and the word that describes the action.',
+      'Careful is an adjective describing artist. Slowly is an adverb describing paints.'),
+    tense: lesson('sentence', 'Match verb forms to the time of each action.',
+      '“Last night I walked home and open the gate.” Last night places both events in the past. I change open to opened.',
+      'Read “We planted seeds and water them yesterday.” Mark the time clue and repair the second verb.',
+      'Change the sentence to describe a regular habit. Start with “Every week.”',
+      'Revise “Last week we build a shelter and tested it.” Explain the two verb forms.',
+      '“Last week we built a shelter and tested it.” Both events happened in the past. Built is the irregular past of build.'),
+    participle: lesson('sentence', 'Choose the past participle that follows have, has or had.',
+      '“We have seen the play.” Saw works in “we saw,” but after have I use seen. I say both sentences to check.',
+      'Compare “They wrote a letter” and “They have written a letter.” Underline the helping verb.',
+      'Change “She took the bus” to a sentence beginning “She has …”.',
+      'Choose the form in “They had (went / gone) home before the rain.” What happened first?',
+      'Had gone. They went home before the rain. Gone follows had.'),
+    pronoun: lesson('sentence', 'Make it clear which person or thing a pronoun means.',
+      '“Ari told Lee that he won.” I cannot tell who won. If Lee won, I write “Ari told Lee about Lee’s win.”',
+      'Read “The bowl hit the table and it cracked.” Name two things that might have cracked.',
+      'Rewrite the sentence so a reader knows the bowl cracked.',
+      'Revise “The coach thanked the captain because she helped” so the captain clearly did the helping.',
+      '“The coach thanked the captain for the captain’s help.” Accept any clear revision, such as “The captain helped, so the coach thanked her.”'),
+    caseForm: lesson('sentence', 'Choose a pronoun by its job in a sentence.',
+      '“They sent a note to Jo and me.” I remove Jo and hear “to me.” The pronoun is the object of to.',
+      'Try “Lee and (I / me) took the train.” Cover Lee and choose the subject.',
+      'Compare “for us” and “we waited.” Which pronoun follows a preposition?',
+      'Choose the pronoun in “The librarian saved seats for Alex and (I / me).” Show your check.',
+      'For me. Me is the object of for.'),
+    commas: lesson('sentence', 'Use commas to show where an extra or opening phrase ends.',
+      '“The bridge, built in May, is open.” I lift out built in May. A full sentence remains. Two commas mark the extra detail.',
+      'Read “Our guide Mia, a local artist, led the tour.” Read it again without the extra description.',
+      'Move “after the show ended” to the start of “We left after the show ended.” Mark the end of the opening clause.',
+      'Add commas in “The moon bright against the sky lit the path.” Check by removing the description.',
+      '“The moon, bright against the sky, lit the path.” Both sides of the extra phrase need punctuation.'),
+    joining: lesson('sentence', 'Join two complete thoughts without running them together.',
+      '“The train arrived, we boarded.” Each part could stand alone. I add a joining word. “The train arrived, and we boarded.”',
+      'Find both complete thoughts in “The shop closed, but the lights stayed on.” What does but signal?',
+      'Join “I was early” and “I waited” with a comma and so.',
+      'Repair “The clouds cleared, we saw the stars” in two ways.',
+      'Use a period between the clauses and capitalize We, or add and after the comma. Accept another grammatical join.'),
+    possession: lesson('sentence', 'Use an apostrophe to show ownership or a missing letter.',
+      '“The bird’s nest” belongs to one bird. “The birds’ nests” belong to several birds. I find the owner before placing the apostrophe.',
+      'How would you write the bags belonging to two students? Mark the plural word first.',
+      'Read “It’s in its box.” Which word expands to it is? Which shows possession?',
+      'Write a phrase for the collars belonging to three dogs.',
+      'The dogs’ collars. The apostrophe follows the plural s.'),
+    hyphen: lesson('sentence', 'Link words that act together before a noun.',
+      '“A ten-minute walk” describes the walk with a number and a unit. I connect the two words and use singular minute.',
+      'Change “The test lasted two hours” into “It was a ___ test.”',
+      'Compare “a well-lit hall” with “a brightly lit hall.” The -ly adverb already shows how the words fit.',
+      'Rewrite “a trip lasting five days” as “a ___ trip.”',
+      'A five-day trip. Keep day singular and use a hyphen.'),
+    dash: lesson('sentence', 'Set off an interruption with matching punctuation.',
+      '“Our last bus—the only one after dark—was late.” The extra detail sits between two dashes. The main sentence still works without it.',
+      'Find the added detail in “One thing remained—the final test.” Why is one dash enough at the end?',
+      'Place “a skilled sailor” in the middle of “Pat won the race.” Mark both edges of the addition.',
+      'Insert dashes in “The pier our usual meeting spot was closed.” Read the main thought by itself.',
+      '“The pier—our usual meeting spot—was closed.” The pier was closed is the main thought.'),
+    ending: lesson('spelling', 'Listen for a final sound that takes three letters.',
+      'I say “catch.” I hear three sounds. The letters tch work together for /ch/ after the short a.',
+      'Map the sounds of “match.” Which letters share the last box?',
+      'Do the same with “badge.” Circle the letters for the last sound.',
+      'Spell “edge.” Mark the final sound and the letters that represent it.',
+      'The final sound is /j/, spelled dge after short e.',
+      'catch match pitch fetch badge bridge edge judge'),
+    silent: lesson('spelling', 'Identify letters that are silent at the beginning of a word.',
+      'In “knee,” I hear /n/ at the start. I see kn. The k is silent in this word.',
+      'Read “knock” and “knot.” Underline the letter you hear at the start.',
+      'Now read “write” and “wrap.” What sound starts both words?',
+      'Read “wrist” and “knife.” Cross out the silent letter in each opening pair.',
+      'The w in wrist and the k in knife are silent.',
+      'knee know knock knot write wrap wrist knife'),
+    flexible: lesson('spelling', 'Try a second vowel sound and check it against a familiar word.',
+      'Read “snow” and “now.” Both have ow. The first word rhymes with go, while the second rhymes with how.',
+      'Sort “show” and “cow” by the sound in snow or now. Read them aloud.',
+      'Compare “saw” with “fault.” Which letters spell the vowel sound in each word?',
+      'Read “grow” and “brown.” Which ow sounds like the end of snow? Use that word in a sentence.',
+      'Grow rhymes with snow. The ow in brown has the sound in now.',
+      'snow now show cow saw fault grow brown'),
+    rhyme: lesson('sounds', 'Hear the same ending in two spoken words.',
+      'Say “boat, goat.” Stretch the part after the first sound. I hear /ōt/ at the end of both.',
+      'Say “sun, fun, sit.” Which two end the same way?',
+      'Say “top, mop.” Change the first sound in top to /h/. Does it still rhyme?',
+      'Listen to “log, leg, dog.” Point or say which two rhyme. Say the matching part.',
+      'Log and dog share the ending /og/. Accept a local pronunciation or substitute a familiar rhyming pair.'),
+    beats: lesson('sounds', 'Hear the beats in a spoken word.',
+      'Say “rainbow.” Move one counter for rain and one for bow. I hear two beats.',
+      'Say “sunshine” and slide a counter for each beat. Join the parts again.',
+      'Compare “fish” and “banana.” Which needs more counters?',
+      'Say “picnic.” Show each beat with a counter. Join the beats to say the whole word.',
+      'Two counters, one for pic and one for nic.'),
+    firstSound: lesson('sounds', 'Match a spoken sound to a letter.',
+      'Stretch the first sound in “moon.” I hear /m/. I can show that sound with m.',
+      'Listen to “sun” and “sock.” Find the letter for the sound they start with.',
+      'Say “map” and “mat” slowly. Point to the letter for their shared first sound.',
+      'Listen to “fan, fish, van.” Which two start alike? Show the letter for that sound.',
+      'Fan and fish begin with /f/, spelled f.'),
+    soundMap: lesson('sounds', 'Pull a word apart into sounds, then blend it again.',
+      'Say “mat.” Move three counters as you say /m/ /ă/ /t/. Slide them together and say mat.',
+      'Map the sounds in “sun.” Touch the first and last counters as you say their sounds.',
+      'Change the first sound of “sun” to /r/. Blend the new word.',
+      'Map the sounds of “lip.” Then change the last sound to /d/. Say the new word.',
+      'Three sounds. Changing /p/ to /d/ makes lid.'),
+    short: lesson('chain', 'Read the middle vowel when one sound changes.',
+      'Read “map.” Point to the middle letter. Change a to o and blend “mop.” The first and last sounds stay in place.',
+      'Build “sat.” Swap a for i. Slide through all three sounds.',
+      'Change “sit” to “sip.” Did the middle sound change?',
+      'Read “pin” and “pan.” Underline what changed and explain how it changed the sound.',
+      'The middle changed from i to a. Listen for the two distinct short vowels.',
+      'map mop top tap tip sip sit sat'),
+    digraph: lesson('chain', 'Keep the two letters of a digraph together for one sound.',
+      'In “ship” I move three counters. The letters sh share the first counter, then i and p each get one.',
+      'Map “chip.” Compare the first counter with the one for “ship.”',
+      'Change “chip” to “chop.” Touch the two letters that stay together.',
+      'Say “shop.” Draw a box for each sound. Write its letters in the boxes.',
+      'Three boxes. Put sh together in the first, then o, then p.',
+      'ship chip chop shop shot shut hut nut'),
+    doubled: lesson('spelling', 'Notice a doubled final letter after a short vowel.',
+      'Say “hill.” I hear one /l/ sound at the end. In this short word I write ll after the short i.',
+      'Read “miss” and “mess.” Underline the short vowels and circle the doubled endings.',
+      'Say “off.” How many /f/ sounds do you hear? How many letters spell that sound?',
+      'Write “bell” as in “Ring the bell.” Explain the last sound and its spelling.',
+      'The final sound is /l/, written ll after the short e.',
+      'hill fill bell well miss mess off puff'),
+    blend: lesson('chain', 'Keep each sound in a consonant blend.',
+      'Say “plan.” Tap /p/ then /l/ before the vowel. I hear four sounds in plan and three in pan.',
+      'Read “lip” and “slip.” Slide in a counter for the extra sound.',
+      'Read “stop.” Remove the first sound and read what remains.',
+      'Read “tent” and “ten.” Show which sound disappears and where.',
+      'The last /t/ disappears. Keep /n/ and /t/ separate in tent.',
+      'pan plan plant pant ant at sat slat'),
+    silentE: lesson('chain', 'Compare a short vowel with its long sound before silent e.',
+      'Read “kit.” Add e to make “kite.” The e is silent here and the i changes to its long sound.',
+      'Build “hop” and “hope.” Underline the vowel sound that changes.',
+      'Read “cape.” Cover the final e and read the shorter word.',
+      'Read “rid” and “ride.” What changed in the spelling and in the sound?',
+      'The final e in ride is silent. The i changes from short to long.',
+      'cap cape tape tap tip rip rid ride'),
+    vowelTeam: lesson('spelling', 'Read a vowel team as one vowel sound.',
+      'In “rain” I underline ai. It spells one long a sound. In “day” I hear the same sound spelled ay.',
+      'Read “wait” and “way.” Mark which letters spell the long a.',
+      'Find the teams in “seat” and “seed.” Say the vowel sound they share.',
+      'Read “play” and “plain.” Underline the vowel team in each and compare the sounds.',
+      'Ay in play and ai in plain both spell long a.',
+      'rain train wait plain day play stay way'),
+    rVowel: lesson('spelling', 'Read the vowel and r as a unit.',
+      'In “farm” I see ar together. In “form” the vowel before r changes. I listen for the difference.',
+      'Read “park” and “pork.” Mark the two letters in each vowel pattern.',
+      'Compare “bird” and “turn.” Circle the vowel plus r in each.',
+      'Read “star” and “storm.” Which letters belong with r? Explain how you know.',
+      'Mark ar in star and or in storm. Accept the reader’s dialect for the vowel sounds.',
+      'farm form park pork star storm bird turn'),
+    glide: lesson('spelling', 'Spot two spellings of a gliding vowel sound.',
+      'Read “coin” and “toy.” I hear the same sound. I see oi in coin and oy at the end of toy.',
+      'Find the vowel sounds in “join” and “joy.” How are they written?',
+      'Now compare “out” and “owl.” Say their shared vowel sound slowly.',
+      'Read “foil” and “boy.” Mark the spelling of the shared vowel sound.',
+      'Oi in foil and oy in boy spell the same vowel sound.',
+      'coin join soil foil toy joy boy enjoy'),
+    complex: lesson('spelling', 'Read a familiar letter group as a unit.',
+      'I find igh in “light.” The three letters work together for one long i. I blend /l/ /ī/ /t/.',
+      'Read “sigh” and “sight.” Which sound was added?',
+      'Compare “right” and “night.” Circle the group for long i.',
+      'Read “bright.” Show the letters that spell its vowel sound. Blend all the sounds.',
+      'Igh spells long i. Listen for both sounds in the opening blend br.',
+      'high sight sigh light right night tight bright'),
+    soft: lesson('spelling', 'Test the sound of c or g by reading what comes next.',
+      'Compare “cat” and “cent.” Before e, the c in cent sounds like /s/. I read the word to check.',
+      'Read “cup” and “city.” Point to the letter after c each time.',
+      'Compare “game” and “gem.” Which g sounds like the first sound in jam?',
+      'Read “race” and “camp.” Mark the c in each and explain its sound.',
+      'In race, c before e represents /s/. In camp, c before a represents /k/.',
+      'cent city race ice cat cup gem game'),
+    syllable: lesson('morphology', 'Read longer words in pronounceable parts.',
+      'Mark the two vowel sounds in “sunset.” I see two familiar parts, sun and set. I blend them and check the meaning.',
+      'Mark the beats in “rabbit.” Try reading rab, then bit, then the whole word.',
+      'Read “robot.” Try the long o in the first open syllable. Say the word naturally.',
+      'Divide “napkin” into two readable parts. Read each part, then read the whole word.',
+      'Nap and kin. Each part has a vowel sound.',
+      'sunset rabbit robot picnic napkin basket magnet cabin'),
+    affixes: lesson('morphology', 'Use a base and its affixes to explain the whole word.',
+      'In “reusable,” I know use. Re- means again and -able means it can be done. A reusable bag can be used again.',
+      'Take apart “unhelpful.” How does each part change help?',
+      'Compare “careful” with “careless.” Describe how the endings change the meaning.',
+      'A label says “refillable.” Explain which parts tell you what can happen to the bottle.',
+      'Re- means again, fill is the base, and -able means it can be done. The bottle can be filled again.',
+      'reuse reusable helpful unhelpful careful careless refill refillable'),
+    roots: lesson('morphology', 'Use a shared root and context to infer word meaning.',
+      'Compare “transport” and “portable.” I see port in both. Transport carries things across a distance. A portable radio can be carried.',
+      'Spot graph in “autograph” and “biography.” How does writing connect the two?',
+      'Compare “inspect” and “spectator.” Explain how looking is involved in each.',
+      'A country exports wheat. A second country imports it. Use port and the prefixes to explain the difference.',
+      'Port means carry. Exports go out of a country and imports come into one.',
+      'transport portable export import autograph biography inspect spectator'),
+    suffix: lesson('morphology', 'Use a suffix to predict the job of a word.',
+      'The team decided. Their decision surprised us. Decide is an action. Decision names its result. The suffix and the spelling change together.',
+      'Compare “They inform us” with “We need information.” Which word names a thing?',
+      'Turn “They prepare the room” into a sentence with “preparation.”',
+      'Complete “The group acts quickly. Its quick ___ saves time.” Name the part of speech of the missing word.',
+      'Action is a noun. The ending -ion changes act into a word that names what the group did.',
+      'decide decision inform information prepare preparation act action'),
+    vocabulary: lesson('vocab', 'Use a sentence clue to check an unfamiliar word.',
+      '“We had to mend the torn net before we could fish.” Torn tells me something was broken. If I substitute fix for mend, the sentence makes sense.',
+      '“The hut was tiny. Only one person fit inside.” Which words help explain tiny?',
+      '“He dashed to catch the bus.” Try ran and rested. Explain which fits the situation.',
+      '“My boots were damp after the light rain, so I left them to dry.” Explain damp and point to a clue.',
+      'Damp means a little wet. The light rain or the need to dry the boots supports that meaning.',
+      'mend tiny dash damp'),
+    academic: lesson('vocab', 'Choose a precise meaning and test it in context.',
+      '“Use records to verify the date.” I substitute check whether the date is accurate. Records are evidence, so that meaning fits.',
+      '“Two witnesses corroborated the account by giving the same details.” Which phrase shows how they supported the account?',
+      '“The result is tentative until a second trial.” Would final or provisional preserve the meaning? Why?',
+      '“The policy is feasible. We have enough staff, funding and time to carry it out.” Paraphrase feasible and cite the clue.',
+      'Possible to carry out. Staff, funding and time provide a reason the plan could work.',
+      'verify corroborate tentative feasible'),
+    interpret: lesson('vocab', 'Explain what a result means using specific data.',
+      'Class trips rose from 2 in spring to 6 in fall. I interpret the figures by explaining the change. The class took three times as many trips in fall.',
+      'The library lent 10 books on Monday and 15 on Tuesday. What changed? Include a number.',
+      'Does this prove why borrowing changed? Explain which information is missing.',
+      'Seedlings measured 4 cm in week one and 9 cm in week two. Interpret the measurements in one sentence.',
+      'The seedlings grew 5 cm in one week. Accept another accurate comparison tied to both measurements.',
+      'interpret compare evidence change'),
+    phrase: lesson('fluency', 'Group words that belong together and reread for meaning.',
+      'Listen as I group “After lunch / we sat in the sun.” I keep after lunch together because it tells when.',
+      'Echo “At the gate / the dog waits.” Which part tells where?',
+      'Mark a natural pause in “When the sun came out, we ran.” Read it together.',
+      'Read “At the end of the day, we walked home.” Mark a helpful pause. What does the first group tell you?',
+      'A pause after day separates the time phrase from what happened. Accept other phrasing that preserves the meaning.'),
+    heart: lesson('fluency', 'Read a familiar word accurately across sentences.',
+      'I read “The bag is here.” I point to the, say it, cover it and find it in “I see the bag.”',
+      'Write the focus word. Say it slowly and mark the spellings you already know. Notice any unexpected part together.',
+      'Build a new sentence with that word. Read it together, then move the word card to a new spot.',
+      'Find the focus word in a different sentence your teacher writes. Read the sentence and explain what it means.',
+      'Check for accurate recognition in the new sentence and a sensible explanation. Give time to read.'),
+    clause: lesson('sentence', 'Find the main clause that can stand alone.',
+      '“Even though it rained” leaves me waiting. I add “the team played.” The main clause has a subject and verb and gives a complete thought.',
+      'Find the complete thought in “When the bell rang, the doors opened.”',
+      'Finish “Although the room was crowded, …” with a subject and verb. Read it back.',
+      'Rewrite “After the final train left” as a complete sentence, keeping the opening words.',
+      'For example, “After the final train left, the platform emptied.” Look for a main clause and a comma after the opening clause.'),
+    agreement: lesson('sentence', 'Match the verb to the subject across an intervening phrase.',
+      '“The box of tools is heavy.” I cover of tools. Box is the subject, so I choose is.',
+      'Read “The results of the study (show / shows) a trend.” Cover the phrase and choose the verb.',
+      'Change results to result. What changes in the verb? Explain why.',
+      'Choose and explain the verb in “The list of deadlines (is / are) on the wall.”',
+      'Is agrees with the singular subject list. Of deadlines describes the list.'),
+    cause: lesson('sentence', 'Connect a reason with its result.',
+      '“Because the trail flooded, we took the road.” I put because before the cause. Taking the road is what followed.',
+      'Name the cause and effect in “The paper curled because it got wet.”',
+      'Move the reason to the front. Add the comma where the opening clause ends.',
+      'Join “The battery was empty” and “The lamp went out” using because. Explain the relationship.',
+      'The lamp went out because the battery was empty. Also accept a correctly punctuated sentence beginning with Because.'),
+    contrast: lesson('sentence', 'Connect two ideas that pull in different directions.',
+      '“The route was longer. Nevertheless, we arrived early.” The second fact is surprising given the first. Nevertheless signals that contrast.',
+      '“The sample was small. ___, the pattern was clear.” Choose However or Therefore. Explain the relationship.',
+      'Link the same two ideas with although. Which part needs a main clause?',
+      'Join “The team had little time” and “It finished early” with a transition showing an unexpected result.',
+      'For example, “The team had little time. However, it finished early.” The transition must preserve the contrast.'),
+    modifier: lesson('sentence', 'Put the person or thing being described next to the opening phrase.',
+      '“Carrying the box, the door swung shut.” A door cannot carry a box. I write “Carrying the box, I saw the door swing shut.”',
+      'In “Running for the bus, Maya dropped her keys,” who ran? Point to the word that proves it.',
+      'Repair “Using a ruler, the distance was measured by Sam.” Put the person who measured first after the comma.',
+      'Repair “Reading the report, a mistake caught Jo’s eye.” Name the reader in your revision.',
+      '“Reading the report, Jo spotted a mistake.” Jo must be the person doing the reading.'),
+    parallel: lesson('sentence', 'Keep the members of a list in the same grammatical form.',
+      '“We plan, test and revising.” I compare the forms. I change the last verb to revise so all three fit after we.',
+      'Complete “The job includes sorting, measuring and ___.” Try record or recording.',
+      'Change “to test, to record and comparing” to three matching forms.',
+      'Revise “The team collected data, made a chart and was writing a report” to describe three completed actions.',
+      '“The team collected data, made a chart and wrote a report.” Each verb is in the simple past.'),
+    punctuation: lesson('sentence', 'Punctuate a transition between two complete thoughts.',
+      '“It was late. We stayed.” Each thought can stand alone. I link the clauses with a semicolon and put a comma after however. “It was late; however, we stayed.”',
+      'Read “The road closed; therefore, we turned back.” Cover the transition and check each clause.',
+      'Try a period in place of the semicolon. What else changes?',
+      'Join “The gate was locked” and “we waited outside” in one sentence using therefore.',
+      '“The gate was locked; therefore, we waited outside.” Check the semicolon and the comma after therefore.'),
+    colon: lesson('sentence', 'Introduce a list or explanation after a complete thought.',
+      '“I packed three things: a map, a pen and water.” The words before the colon form a full sentence. The list explains three things.',
+      'Does “We need” stand alone before a list? Add “two supplies” to complete the thought.',
+      'Finish “The data revealed a pattern” with a colon and an explanation.',
+      'Write a sentence that introduces the list “light, water and warmth” with a colon.',
+      'For example, “The seedlings need three things: light, water and warmth.” Check for a complete thought before the colon.'),
+    concise: lesson('sentence', 'Cut repeated ideas while keeping important details.',
+      '“At this point in time, we currently have six samples.” Now and currently repeat the time. “We have six samples” keeps the fact.',
+      'Shorten “due to the fact that” to one word. Try it in a sentence.',
+      'Remove the repeated meaning in “a small number of a few people.”',
+      'Revise “The two teams collaborated together in order to analyze the results.” Preserve the number and the purpose.',
+      'For example, “The two teams collaborated to analyze the results.”'),
+    voice: lesson('sentence', 'Show who acted and what they did.',
+      '“The route was drawn by a guide.” I find the actor after “by” and put the guide first. “A guide drew the route.” The action stays in the past.',
+      'Find the actor in “The samples were sorted by the class.” Start with that actor and keep the same action.',
+      'Rewrite “A warning was issued by the station.” Which words can disappear?',
+      'Put the actor first in “The bridges were inspected by two engineers last week.” Keep the count and the time.',
+      'Two engineers inspected the bridges last week. The actor, action, number and time all remain.'),
+    comparison: lesson('sentence', 'Compare like things by restoring words left out of a comparison.',
+      '“The east trail’s length exceeds the west trail.” I am comparing a length with a trail. “The east trail’s length exceeds that of the west trail.” Now both sides mean length.',
+      'In “Our costs were lower than theirs,” what noun does “theirs” stand for?',
+      'Explain two possible meanings of “Lee helped Jo more than Sam.” Supply the missing words for each.',
+      'Make this a comparison of distances. “The distances in the 2020 survey were greater than the 2024 survey.”',
+      'The distances in the 2020 survey were greater than those in the 2024 survey. “Those” stands for distances.'),
+    degrees: lesson('sentence', 'Choose a comparison that fits the number of items.',
+      'For two boxes I say “the heavier of the two.” For five I say “the heaviest of the five.” First I count the things being compared.',
+      'Which fits two bridges, “longer” or “longest”? Use it in a complete sentence.',
+      'Choose “more reliable” or “most reliable” for one instrument in a set of six. Explain your choice.',
+      'Complete both forms. “Of the two lanes, this is the ___ (wide). Of all seven lanes, it is the ___ (wide).”',
+      'Wider compares two. Widest identifies one within the full set.'),
+    register: lesson('sentence', 'Replace vague or loaded wording with observable facts.',
+      '“A ton of visitors loved it.” I check the notes and write “Thirty of forty visitors rated the tour highly.” Now a reader knows who, how many and what they reported.',
+      'A road opened six days late. Replace “the rollout was a total disaster” with an observation.',
+      'A report covers five parks. Replace “things got way better” with one fact that a visitor count could support.',
+      'The mean wait fell from twelve to nine minutes at one clinic. Replace “That awesome plan fixed everything” with a precise report.',
+      'For example, “The mean wait at the clinic fell by three minutes.” The observation by itself cannot establish a cause.'),
+    cohesion: lesson('sentence', 'Connect sentences by naming the idea that carries forward.',
+      '“The town opened a reading room. This change gave more readers a quiet space.” I name what “this” refers to and check that the second sentence adds information.',
+      'A river overflowed, and the next sentence starts “This event.” Replace “event” with a precise noun.',
+      'The club made fewer sales but earned more. Which connection fits, an expected result or a contrast? Supply a transition.',
+      'Link these facts with a short phrase naming the change. “Buses now arrive every ten minutes instead of every thirty. ___ shortened waits.”',
+      'For example, “This increase in service shortened waits.” It names the earlier change and connects it to its effect.'),
+    combine: lesson('sentence', 'Combine sentences without changing who did what.',
+      '“Alex found the shell. The shell was cracked.” The shell was cracked, so I write “Alex found a cracked shell.”',
+      'Combine “Bea is a painter. Bea runs the gallery.” Name Bea once and keep both facts.',
+      'Combine “A storm struck. The game ended.” Use “during” if you know only the timing.',
+      'Combine “The team tested a motor. The motor used solar power.” Keep the motor as the thing using solar power.',
+      'For example, “The team tested a motor powered by sunlight.” Both the testing and the power source are clear.'),
+    qualify: lesson('sentence', 'Match the strength of a claim to the evidence.',
+      'Two samples grew faster. I say “Growth was faster in these samples.” The evidence covers just those two samples.',
+      'A poll asked ten riders on one bus. Which is more precise, “all riders” or “the riders surveyed”? Why?',
+      'Replace “proves” with a verb that allows for another possible explanation.',
+      'A trial tested one class for a week. Revise “This plan always improves attendance” to fit a small positive result.',
+      'For example, “Attendance rose slightly in this class during the trial.” Limit the claim to the observation.'),
+    detail: lesson('comprehension', 'Find the words that answer a question.',
+      '“The pup hid in a box.” Where did the pup hide? I point to “in a box.” I use those words to answer.',
+      'Read “A cat sat on a mat.” Who sat down? Point to the words.',
+      'Where did the cat sit? Show how you know.',
+      'Read “Ben put a red cap on the bed.” What did Ben put on the bed? Show the words that tell you.',
+      'A red cap. Accept pointing to the phrase or reading it aloud.'),
+    sequence: lesson('comprehension', 'Put events in order using clues in the text.',
+      '“I got a cup. Then I filled it.” The word then tells me what happened second.',
+      'Read “We dug a pit and put a seed in it.” What had to happen first?',
+      'Add “Last, we put soil on top.” Retell the three actions in order.',
+      'Read “After Sam fed the dog, he got on the bus.” What did Sam do first? Point to the clue.',
+      'Sam fed the dog first. After tells how the events are ordered.'),
+    inference: lesson('comprehension', 'Connect two text clues to an idea the writer leaves unstated.',
+      '“Wet boots stood by the door. A coat dripped on the mat.” Both are wet. I think someone has just come in from rain or snow.',
+      'Read “The lights went out. Ari reached for a torch.” What might Ari need to do?',
+      'Which words support your idea? Could there be another explanation?',
+      '“Kim pulled a scarf up. Her breath made little clouds in the air.” What can you infer about the weather? Give two clues.',
+      'It is likely cold. The scarf and visible breath both support the inference.'),
+    mainIdea: lesson('comprehension', 'Find the idea that connects the details.',
+      '“Seeds travel on the wind. Some float on water.” My main idea is that seeds travel in different ways. It covers both details.',
+      '“Bats eat insects. Bats also carry pollen.” What is the topic?',
+      'Try the main idea “Bats help in different ways.” Check it against both details.',
+      '“Roots hold soil in place. They take in water for the plant.” Give a main idea that covers both details.',
+      'Roots have several jobs. Accept a response that accounts for both holding soil and taking in water.'),
+    evidence: lesson('comprehension', 'Choose the evidence that directly supports a claim.',
+      'The garden uses less water. A meter showed 20 fewer liters each week. The reading measures water use directly.',
+      'To check whether a trail is busier, compare counts from two Saturdays. Would a photo of a new sign help as much?',
+      'What would make those counts more comparable? Consider the hours observed.',
+      'A class claims lunch waste fell. It recorded 12 kg before a change and 8 kg after in equal weeks. The menu also changed color. Which detail supports the claim, and why?',
+      'The measured waste fell by 4 kg over comparable weeks. The color of the menu says nothing about weight.'),
+    craft: lesson('comprehension', 'Connect the writer’s wording to its effect.',
+      '“The last leaf clung to the branch.” Clung makes me picture a struggle to hold on. “Was on” gives less sense of effort.',
+      'Compare “The crowd spoke” and “The crowd whispered.” What changed in the scene?',
+      'Which verb makes a secret seem more likely? Explain the connection.',
+      'Compare “Rain tapped the roof” and “Rain hammered the roof.” Which sounds more intense? Explain the word choice.',
+      'Hammered suggests repeated forceful blows. Tapped suggests a lighter sound.'),
+    synthesis: lesson('comprehension', 'Combine two sources while respecting the limits of each.',
+      'A map shows a short route along the river. A notice says it floods in spring. Together they suggest a short route with a seasonal risk.',
+      'A timetable shows an early bus. A rider says it is crowded. What can each source tell us?',
+      'Would one rider’s report justify a claim about every bus? Frame a more precise statement.',
+      'A survey says most students want longer library hours. A budget lists funds for one extra afternoon. Propose a change and explain how both sources support it.',
+      'A trial of one extra afternoon responds to student interest and stays within the available funds. Look for both sources.'),
+  };
+
   var api = {
+    TEACHER_LESSONS: TEACHER_LESSONS,
     VERSION: VERSION,
     STRANDS: STRANDS,
     SECONDARY_TRACKS: SECONDARY_TRACKS,
@@ -2130,6 +2611,7 @@
     ITEMS: ITEMS,
     PLACEMENT_ITEMS: PLACEMENT_ITEMS,
     getMilestone: getMilestone,
+    preparePracticeItem: preparePracticeItem,
     getItemsForStep: getItemsForStep,
     getItemById: getItemById,
     getPlacementItemsForStep: getPlacementItemsForStep,

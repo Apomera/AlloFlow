@@ -36,7 +36,7 @@ function createWordSoundsCore(options = {}) {
   // Shared, lazy pronunciation data: keep the full dictionary out of each of
   // the three embedded core copies and out of lessons saved for students.
   const root = typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : {};
-  const scriptUrl = typeof document !== 'undefined' ? document.currentScript?.src || document.baseURI : '';
+  const scriptUrl = typeof document !== 'undefined' ? document.currentScript?.alloAssetUrl || document.currentScript?.src || document.baseURI : '';
   const pronunciationData = () => options.pronunciations || root.AlloModules?.WordSoundsPronunciations;
   const loadSyllablePronunciations = async () => {
     if (pronunciationData()?.lookup) return true;

@@ -96,6 +96,8 @@
     readingRuler: 'Reading ruler', boldStart: 'Bold word starts', magnifier: 'magnifier', readChoices: 'read choices aloud', readAloud: 'Read aloud', slowAudio: 'Slower audio (0.75x)', switchScan: 'Switch auto-scan' };
 
   var reader = window.AlloPacketResults;
+  var lessonTab = window.AlloPacketHandoff && window.AlloPacketHandoff.takeLessonTab
+    ? window.AlloPacketHandoff.takeLessonTab('results') : null;
   var followupKit = window.AlloPacketFollowup;
   var doc = document;
   var $ = function (id) { return doc.getElementById(id); };
@@ -239,8 +241,81 @@
   function formText(form) { return form && form !== 'custom' ? form : ''; }
   function valueText(value, percent) { return value === null || value === undefined ? 'No score' : value + (percent ? '%' : ''); }
   function sentence(text) { return text ? text.charAt(0).toUpperCase() + text.slice(1) : ''; }
+  function isExitTicket(s) {
+    return !!(s && s.items && s.items.length && s.items.every(function (it) { return it.activity === 'exit_ticket'; }));
+  }
+  function ticketLine(s) {
+    var graded = s.summary.given;
+    var manual = s.items.filter(function (it) { return it.practice && it.responses.length; }).length;
+    var skipped = s.items.filter(function (it) { return !it.responses.length; }).length;
+    var parts = [];
+    if (graded) parts.push(s.summary.correct + ' of ' + graded + ' correct on auto-graded items');
+    if (manual) parts.push(count(manual, 'answer') + ' for teacher review');
+    if (skipped) parts.push(skipped + ' unanswered');
+    return parts.join(' · ') || 'No responses';
+  }
+  // Work with the currently visible students. Populate a single response set
+  // on demand and discard its text when the teacher closes the disclosure.
+  function addTicketReview(host, rows) {
+    var tickets = [];
+    rows.forEach(function (student) {
+      student.sessions.slice().reverse().forEach(function (s) {
+        if (isExitTicket(s)) tickets.push({ student: student.label, session: s });
+      });
+    });
+    if (!tickets.length) return false;
+    var fold = el('details', 'ticket-review no-print');
+    var panel = el('div', 'ticket-review-panel');
+    add(host, add(fold, el('summary', '', 'Review exit tickets (' + tickets.length + ')'), panel));
+    fold.addEventListener('toggle', function () {
+      panel.textContent = '';
+      if (!fold.open) return;
+      var select = el('select');
+      var status = el('p', 'ticket-score');
+      status.setAttribute('role', 'status');
+      var answers = el('ol');
+      tickets.forEach(function (row, n) {
+        var s = row.session;
+        var title = [row.student, s.title || s.packetId, formText(s.form), showDate(s.date, true), (s.finishedLocal || '').slice(11, 16)].filter(Boolean);
+        var option = el('option', '', title.join(' · '));
+        option.value = String(n);
+        add(select, option);
+      });
+      add(panel, el('p', 'hint', 'Private answers. Close this section before sharing your screen.'),
+        add(el('label', '', 'Choose a return'), select), status, answers);
+      function review() {
+        answers.textContent = '';
+        var s = tickets[select.selectedIndex].session;
+        status.textContent = s.integrity === 'changed'
+          ? 'This file changed after it was saved. Check the original before using the results.'
+          : ticketLine(s);
+        s.items.forEach(function (it) {
+          var answer = it.responses.join(' | ');
+          var outcome = !answer ? 'No response' : it.practice ? 'For teacher review' :
+            it.correct ? (it.firstTry ? 'Correct on the first try' : 'Correct after a retry') : 'Review this answer';
+          var row = el('li');
+          var question = el('strong', '', it.word || 'Question ' + it.n);
+          question.dir = 'auto';
+          add(row, question, el('p', 'hint', outcome));
+          if (answer) {
+            var response = el('p', 'ticket-response', answer);
+            response.dir = 'auto';
+            add(row, response);
+          }
+          if (!it.practice && it.target) add(row, add(el('p', 'hint', 'Answer key · '), el('bdi', '', it.target)));
+          add(answers, row);
+        });
+      }
+      select.addEventListener('change', review);
+      review();
+    });
+    return true;
+  }
+
   function notesOf(s) {
-    var out = s.flags.map(function (flag) {
+    var out = s.flags.filter(function (flag) {
+      return flag !== 'no_score_line' || !isExitTicket(s);
+    }).map(function (flag) {
       if (flag === 'left_the_page' && s.score && s.score.hiddenS >= 1) return NOTES.left_the_page + ' (' + count(Math.round(s.score.hiddenS), 'second') + ' away in all)';
       if (flag === 'paused' && s.score && s.score.pausedS >= 1) return NOTES.paused + ' (' + count(Math.round(s.score.pausedS), 'second') + ' paused in all)';
       // 2026-11-23: which answer, and how often (the answer is the child's own text: shown as text only, by the caller).
@@ -477,6 +552,7 @@
   }
   function takeBundle(bundle, drop) {
     bundle.sessions.forEach(function (s) { addSession(s, drop, false); });
+    if (drop.allowChecklist && bundle.returnChecklist) restoreReturnChecklist(bundle.returnChecklist, drop);
     bundle.merges.forEach(function (row) {
       if (row.from && row.into && !(row.from in state.merges) && !wouldCycle(row.from, row.into)) {
         state.merges[row.from] = canonKey(row.into);
@@ -578,6 +654,9 @@
       }
       lastRemoved = null;
       var files = all.slice(0, reader.MAX_FILES);
+      // Only a single backup opened on a clean page can supply a class list.
+      drop.allowChecklist = !drop.had && !expectedCodes.length && all.length === 1 &&
+        !isZipFile(files[0]) && !(lists && lists.length);
       state.leftOut += all.length - files.length;
       say('Reading ' + count(files.length, 'file') + '.');
       var budget = reader.MAX_FILES;
@@ -686,6 +765,38 @@
       languageGoals: state.languageGoals,
       languageChecks: state.languageChecks });
   }
+  // Keep the list out of localStorage, automatic saves and ordinary results files.
+  // A teacher can explicitly include it in one private download.
+  function downloadBundle() {
+    var bundle = bundleNow();
+    if (expectedCodes.length && !state.sample && $('include-return-list') && $('include-return-list').checked) {
+      bundle.returnChecklist = {
+        codes: expectedCodes.slice(), activity: returnScope, fromDate: returnFrom,
+        repeats: state.duplicates.map(function (d) { return d.sessionId; }).filter(function (id) {
+          return !!state.byId[id];
+        }).slice(0, reader.MAX_SESSIONS)
+      };
+    }
+    return bundle;
+  }
+  function restoreReturnChecklist(data, drop) {
+    var kit = window.AlloPacketHandoff;
+    if (!data || !kit || !kit.classList || !$('class-returns') || expectedCodes.length || !state.sessions.length) return;
+    var parsed = kit.classList(data.codes.join('\n'), 500);
+    if (parsed.error || parsed.names.length !== data.codes.length) return;
+    resetReturns();
+    expectedCodes = parsed.names;
+    returnScope = data.activity;
+    returnFrom = data.fromDate;
+    data.repeats.forEach(function (id) {
+      var first = state.byId[id];
+      if (!first) return;
+      state.duplicates.push({ file: 'Duplicate recorded in backup', first: first.sourceFile, sessionId: id,
+        note: ' The saved checklist counted this result once.' });
+      drop.look++;
+    });
+    $('class-returns').open = true;
+  }
   function forgetStored() { try { storage().removeItem(STORE_KEY); } catch (_) { /* nothing was kept */ } }
   function persist() {
     if (!state.keep || state.sample) return;
@@ -748,6 +859,8 @@
     listRead++;
     expectedCodes = [];
     returnScope = returnFrom = '';
+    if ($('include-return-list')) $('include-return-list').checked = false;
+    show('include-return-list-wrap', false);
     if (!$('class-returns')) return;
     $('returns-codes').value = $('returns-file').value = '';
     $('returns-type').setAttribute('aria-expanded', 'false');
@@ -758,18 +871,20 @@
     ['returns-only', 'returns-packet', 'returns-from', 'returns-breakdown', 'returns-total', 'returns-error', 'returns-said'].forEach(function (id) { setText(id, ''); });
   }
   function returnActivity(s) {
-    return JSON.stringify([s.mode, s.packetId, s.title, s.form]);
+    return JSON.stringify([s.mode, s.packetId, s.packetVersion || '', s.title, s.form]);
   }
   function drawReturns() {
     var body = $('returns-breakdown'), pick = $('returns-packet'), from = $('returns-from');
+    show('include-return-list-wrap', !!expectedCodes.length && !!state.sessions.length && !state.sample);
     // A teacher who combined several versions has not chosen to include a later assignment.
-    var combined = returnScope === '*' && new Set(Array.from(pick.options, function (item) { return item.value; }));
+    var combined = returnScope === '*' && pick.options.length > 0 && new Set(Array.from(pick.options, function (item) { return item.value; }));
     body.textContent = pick.textContent = from.textContent = '';
     var activities = new Map(), labels = new Map();
     state.sessions.forEach(function (s) {
       var key = returnActivity(s);
       if (activities.has(key)) return;
-      var title = (s.title || s.packetId || 'Untitled') + (formText(s.form) ? ' · ' + s.form : '');
+      var title = (s.title || s.packetId || 'Untitled') + (formText(s.form) ? ' · ' + s.form : '') +
+        (s.packetVersion ? ' · Version ' + s.packetVersion : ' · Version unknown');
       activities.set(key, { title: title, id: s.packetId });
       labels.set(title, (labels.get(title) || 0) + 1);
     });
@@ -805,7 +920,7 @@
     }
     if (!activities.size) {
       report(count(expectedCodes.length, 'student') + ' on the list');
-      add(body, el('p', 'hint', 'Add student results to see who has turned in their work. This list stays in this tab only.'));
+      add(body, el('p', 'hint', 'Add student results to see who has turned in their work. The class list stays in this tab unless you save it with the results.'));
       return;
     }
     if (!returnScope) {
@@ -870,10 +985,84 @@
     group('Code names outside this list', Array.from(outside), true);
     group('Changed files left out of the count', Array.from(changedFiles), true);
     if (repeats) add(body, el('p', 'hint', count(repeats, 'duplicate copy', 'duplicate copies') + ' ignored. See Check what was read for details.'));
-    if (received.length && !state.sample) addReturnPractice(body, received.map(function (code) {
-      var key = keyOf(code);
-      return { label: code, key: key, sessions: Array.from(latest.get(key).values()) };
-    }));
+    // A return, a complete set of responses and success after another try are
+    // different observations. Ordinary access tools do not affect any count.
+    var ready = [], unfinished = [], unscored = [], retried = [], needsReview = [];
+    var firstTry = 0, afterRetry = 0, stillMissed = 0;
+    var hasTicketReturn = false;
+    received.forEach(function (code) {
+      var key = keyOf(code), sessions = [];
+      var partial = false, noScore = false, triedAgain = false, missed = false;
+      latest.get(key).forEach(function (s) {
+        var sum = s.summary || {}, probe = s.mode === 'probe';
+        // Quick Check returns have item-level answers, without a timed test score.
+        var ticket = isExitTicket(s);
+        if (ticket) hasTicketReturn = true;
+        if (ticket && s.items.some(function (it) { return !it.responses.length; })) partial = true;
+        if (probe && !(ticket && s.score && s.score.noScore === 'no_score_line') && (!s.score || s.score.noScore || s.score.score == null)) {
+          if (s.score && ['ended_early', 'time_up_away'].indexOf(s.score.completion) >= 0) partial = true;
+          else noScore = true;
+          return;
+        }
+        if (!sum.given) { noScore = true; return; }
+        if (!probe && (sum.attempted < sum.given || !s.finishedLocal)) { partial = true; return; }
+        if (!sum.attempted) { noScore = true; return; }
+        firstTry += sum.firstTry;
+        afterRetry += Math.max(0, sum.correct - sum.firstTry);
+        stillMissed += Math.max(0, sum.attempted - sum.correct);
+        if (sum.correct > sum.firstTry) triedAgain = true;
+        if (sum.attempted > sum.correct) missed = true;
+        sessions.push(s);
+      });
+      if (partial) unfinished.push(code);
+      if (noScore) unscored.push(code);
+      if (triedAgain) retried.push(code);
+      if (missed) needsReview.push(code);
+      if (sessions.length) ready.push({ label: code, key: key, sessions: sessions });
+    });
+    if (received.length) {
+      var note = el('div', 'return-next-step');
+      add(note, el('strong', '', 'Latest work for each student and activity'));
+      if (ready.length) {
+        add(note, el('p', '', count(ready.length, 'student') + ' with scored work. ' +
+          firstTry + ' correct on the first try, ' + afterRetry + ' correct after a retry, ' + stillMissed + ' still to review.'));
+      }
+      if (unfinished.length) add(note, el('p', '', 'Check unfinished work with the student before planning practice.'));
+      if (unscored.length) add(note, el('p', '', 'Review work without a score directly. A missing score does not count as a miss.'));
+      if (hasTicketReturn) add(note, el('p', 'hint', 'Use Review exit tickets in the group or student view to read answers. Only auto-graded items count toward the totals.'));
+      if (!unfinished.length && !unscored.length && ready.length && !afterRetry && !stillMissed) {
+        add(note, el('p', '', 'Try a new example to see whether the idea carries over.'));
+      }
+      add(body, note);
+      group('Check unfinished work', unfinished);
+      group('Work without a score', unscored);
+      group('Correct after a retry', retried);
+      group('Still to review', needsReview);
+    }
+    if (ready.length && !state.sample) addReturnPractice(body, ready);
+    if (lessonTab && !state.sample) {
+      var mapped = sessions.length > 0 && sessions.every(lessonTab.matches);
+      if (!mapped) {
+        add(body, el('p', 'hint', 'This selection includes a different packet or version. Choose the one you prepared in Lesson Map to share its totals.'));
+      } else {
+        var sendTotals = button('btn btn-small', 'Show totals in Lesson Map');
+        var status = el('p', 'hint', 'Only counts go to the open lesson on this device. Code names and answers stay here.');
+        status.setAttribute('role', 'status');
+        sendTotals.addEventListener('click', function () {
+          sendTotals.disabled = true;
+          status.textContent = 'Checking for the open lesson…';
+          lessonTab.sendTotals({ received: received.length, expected: expectedCodes.length, repeats: repeats,
+            scored: ready.length, retried: retried.length, review: needsReview.length,
+            unfinished: unfinished.length, unscored: unscored.length }, function (confirmed) {
+            sendTotals.disabled = false;
+            status.textContent = confirmed
+              ? 'Totals are on Lesson Map. Update them here after another return.'
+              : 'Could not confirm the update. Open Add up results again from the same lesson. Your results are still here.';
+          });
+        });
+        add(body, sendTotals, status);
+      }
+    }
   }
 
   // Use each student's Try again items, never their review items or total score.
@@ -920,6 +1109,15 @@
     var all = plan(learners);
     var kinds = Object.keys(titles).filter(function (kind) { return !!all[kind]; });
     if (!kinds.length) return;
+    var reason = el('p', 'return-reason');
+    function explain(kind) {
+      var missed = all[kind].missedItems || [];
+      reason.textContent = titles[kind] + ' can help with items missed on the first try' +
+        (missed.length ? ', including ' + missed.slice(0, 3).join(', ') : '') +
+        '. Review the students and adjust the group before opening practice.';
+    }
+    explain(kinds[0]);
+    add(host, reason);
     var fold = el('details', 'return-practice');
     add(host, add(fold, el('summary', '', 'Plan follow-up practice')));
     fold.addEventListener('toggle', function build() {
@@ -946,6 +1144,7 @@
       }
       fold.appendChild(review);
       function showGroup(kind) {
+        explain(kind);
         review.textContent = '';
         var candidates = groups[kind];
         var saved = selections[kind];
@@ -2732,8 +2931,9 @@
     if (countEl) {
       countEl.textContent = q ? (shown.length ? 'Showing ' + shown.length + ' of ' + model.learners.length + ' students.' : 'No students match "' + q + '".') : '';
     }
+    var hasTickets = addTicketReview(host, shown);
     // Results in which nothing is scored (a read-along, Letter Trace alone): say so; an empty space reads as a fault.
-    if (!tables.length) add(host, el('p', 'group-none', 'Nothing in these results is scored: they are practice that is never scored, such as a read-along. Choose One student to see what each student did.'));
+    if (!tables.length && !hasTickets) add(host, el('p', 'group-none', 'Nothing in these results is scored: they are practice that is never scored, such as a read-along. Choose One student to see what each student did.'));
     else if (q && !shown.length) add(host, el('p', 'hint', 'No students match "' + q + '". Clear the search box to show all ' + model.learners.length + ' students.'));
     else tables.forEach(function (spec, n) {
       var sort = state.sort[spec.id];
@@ -3880,7 +4080,7 @@
       add(gmfSec, el('p', 'hint', groupMathFam.disclaimer));
       var gmfRows = groupMathFam.buckets.map(function (b) {
         var famAct = b.firstTryPct < 85
-          ? navButton('Teach family live', b.familyHref + (b.studentsNeedingFocus.length ? ('&learners=' + encodeURIComponent(b.studentsNeedingFocus.slice(0, 6).join(','))) : ''))
+          ? navButton('Teach ' + b.label + ' with the focus group', b.familyHref + (b.studentsNeedingFocus.length ? ('&learners=' + encodeURIComponent(b.studentsNeedingFocus.slice(0, 6).join(','))) : ''))
           : 'Solid';
         return [
           b.label,
@@ -3948,7 +4148,7 @@
       if (!hasGroupLitSkill && typeof reader.masteryFocusWeekPlanHref === 'function') {
         var gmfWpHref = reader.masteryFocusWeekPlanHref(groupMathFam, groupLitSkill, { title: 'Group Math Mastery Focus Weekly Rotation' });
         if (gmfWpHref) {
-          var gmfOpenWpBtn = navButton('Open in Weekly Rotation Planner', gmfWpHref);
+          var gmfOpenWpBtn = navButton('Plan weekly practice for math fact groups', gmfWpHref);
           gmfOpenWpBtn.setAttribute('data-group-mastery-open-week', '1');
           gmfActions.appendChild(gmfOpenWpBtn);
         }
@@ -4039,7 +4239,7 @@
       if (typeof reader.masteryFocusWeekPlanHref === 'function') {
         var glsWpHref = reader.masteryFocusWeekPlanHref(groupMathFam, groupLitSkill, { title: 'Group Mastery Focus Weekly Rotation' });
         if (glsWpHref) {
-          var glsOpenWpBtn = navButton('Open in Weekly Rotation Planner', glsWpHref);
+          var glsOpenWpBtn = navButton(hasGroupMathFam ? 'Plan weekly practice for math and literacy groups' : 'Plan weekly practice for literacy groups', glsWpHref);
           glsOpenWpBtn.setAttribute('data-group-mastery-open-week', '1');
           glsActions.appendChild(glsOpenWpBtn);
         }
@@ -4237,7 +4437,7 @@
       if (typeof reader.flexibleSmallGroupsWeekPlanHref === 'function') {
         var gflWpHref = reader.flexibleSmallGroupsWeekPlanHref(groupFlex, { title: 'Flexible Small-Group Skill Rotation' });
         if (gflWpHref) {
-          var gflOpenWpBtn = navButton('Open in Weekly Rotation Planner', gflWpHref);
+          var gflOpenWpBtn = navButton('Plan weekly rotations for flexible groups', gflWpHref);
           gflOpenWpBtn.setAttribute('data-group-flexible-open-week', '1');
           gflActions.appendChild(gflOpenWpBtn);
         }
@@ -6931,6 +7131,7 @@
     var first = learner.sessions.filter(function (s) { return s.date; })[0];
     add(body, add(el('p', 'learner-line'), el('strong', '', learner.label), doc.createTextNode('. ' + count(learner.count, 'result') + (first ? ', ' + dateRange(first.date, learner.lastDate) : '') + '.')));
     if (learner.labels.length > 1) add(body, el('p', 'hint', 'Written in the files as: ' + learner.labels.join(', ') + '.'));
+    addTicketReview(body, [learner]);
     var measures = el('div', 'measures');
     redraws = [];
     var seriesList = reader.learnerSeries(learner, model);
@@ -7950,7 +8151,7 @@
           b.status,
           buildBucketTrendCell(b),
           b.sampleMissed.length ? b.sampleMissed.join(', ') : 'None',
-          b.firstTryPct < 85 ? navButton('Teach family live', b.familyHref + lmfTail) : 'Solid',
+          b.firstTryPct < 85 ? navButton('Teach ' + b.label + ' with this student', b.familyHref + lmfTail) : 'Solid',
         ];
       });
       add(lmfSec, plainTable('Math fact-family mastery for ' + learner.label, ['Fact family', 'First-try accuracy', 'Status', 'Trend', 'Sample misses', 'Action'], lmfRows, 'narrow'));
@@ -9131,7 +9332,7 @@
       var rows = list.length ? list.map(function (s) {
         var probe = s.mode === 'probe';
         var what = probe ? s.measureName + (formText(s.form) ? ', version ' + s.form : '') + (s.attempt ? ', try ' + s.attempt : '') : 'Practice: ' + s.title;
-        var result = probe ? probeScoreText(s) : s.summary.firstTryPct === null ? 'Not scored' : s.summary.firstTryPct + '% on the first try';
+        var result = isExitTicket(s) ? ticketLine(s) : probe ? probeScoreText(s) : s.summary.firstTryPct === null ? 'Not scored' : s.summary.firstTryPct + '% on the first try';
         var more = (probe ? [] : newFactsLines(s.newFacts)).concat(extraLines(s));
         if (probe && s.mazeNet) {
           more = more.concat(['Maze net: ' + s.mazeNet.net + ' (' + s.mazeNet.correct + ' right, ' + s.mazeNet.incorrect + ' wrong)']);
@@ -9143,6 +9344,7 @@
         if (cbLine) more = more.concat([cbLine]);
         // Practice that is never scored (Letter Trace alone): how much was done, not "0 of 0".
         var answered = !probe && !s.summary.given ? s.summary.done + ' done (practice, not scored)' : s.summary.attempted + ' of ' + s.summary.given;
+        if (isExitTicket(s)) answered = s.items.filter(function (it) { return it.responses.length; }).length + ' of ' + s.items.length;
         // A read-along and nothing else: its pages read, in place of "N done".
         if (ra && !s.summary.given && ra.pages === s.items.length) answered = ra.read + ' of ' + count(ra.pages, 'page') + ' read (practice, not scored)';
         var rem = button('btn btn-text btn-small no-print row-remove', 'Remove');
@@ -9681,10 +9883,11 @@
       return ensureSession.then(function (created) {
         if (!created || !created.session) return '';
         resultsVaultSession = created.session;
-        var locked = vault.lock(bundleNow(), resultsVaultSession);
+        var locked = vault.lock(downloadBundle(), resultsVaultSession);
         var name = (state.sample ? 'sample-' : '') + 'results-all__' + today() + '.locked' + '.json';
         if (saveFile(name, JSON.stringify(locked), 'application/json')) {
           unsavedEdits = false;
+          if ($('include-return-list')) $('include-return-list').checked = false;
           if (created.recoveryCode) showResultsRecoveryCode(created.recoveryCode);
           setText('take-said', created.recoveryCode
             ? ('Saved locked ' + name + '. Copy or write down the one-time recovery code shown above: ' + created.recoveryCode)
@@ -9697,8 +9900,9 @@
   }
   function saveBundle() {
     var name = (state.sample ? 'sample-' : '') + 'results-all__' + today() + '.json';
-    if (saveFile(name, JSON.stringify(bundleNow()), 'application/json')) {
+    if (saveFile(name, JSON.stringify(downloadBundle()), 'application/json')) {
       unsavedEdits = false;
+      if ($('include-return-list')) $('include-return-list').checked = false;
       setText('take-said', 'Saved ' + name + '. Drop it on this page later to open where you left off.');
       return name;
     }

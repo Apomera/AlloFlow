@@ -386,14 +386,18 @@ function ClassMailboxSetupView(props) {
   const _alloS2T = makeSessionText(props.t);
   const { pendingMailboxShare, cancelPendingMailboxShare, closeMailboxSetup, ClipboardList, Copy, ExternalLink, Eye, EyeOff, FolderDown, Maximize, Printer, Sparkles, X, addDirectionsToPack, alloPersistMailboxConfig, closeAllMailboxSessions, connectMailbox, copyMailboxScriptSource, copyToClipboard, deriveDirectionsDraft, directionsDeriving, exportMailboxConfig, handleRemoveLiveStudent, importMailboxConfig, mailboxScriptState, mbAdminInput, mbBusy, mbConfig, mbDirectionsDraft, mbHwEvidence, mbLive, mbMode, mbNow, mbQrSvg, mbQrError = false, mbResumable, mbRoster, mbShowAdmin, mbStatus, mbUrlInput, openStudentQrPreview, printQrSheet, requestEndLiveSession, resumeMailboxLiveSession, retryMailboxScriptSource, rotateMailboxAdmin, sendPackHome, setMbAdminInput, setMbConfig, setMbDirectionsDraft, setMbMode, setMbPanelOpen, setMbResumable, setMbShowAdmin, setMbStatus, setMbUrlInput, setShowDirectionsComposer, setShowSessionModal, shareFullPackToMailbox, startMailboxLiveSession, t } = props;
   const tx = _alloS2T;
-  const currentMailboxVersion = props.mailboxScriptVersion || 35;
+  const currentMailboxVersion = props.mailboxScriptVersion || 36;
+  const rememberControl = <label className="mb-3 flex min-h-11 cursor-pointer items-center gap-2 text-start text-xs font-semibold text-slate-700">
+    <input type="checkbox" checked={!!props.mbRemember} disabled={mbBusy} onChange={event => props.setMbRemember?.(event.target.checked)} />
+    {tx('mailbox.remember_private_device', 'Remember the address and teacher token on this private device. Leave off on shared computers.')}
+  </label>;
   const scriptEditorStep = () => {
     const template = tx('mailbox.open_script_editor', 'Open {link} using the same Google account.');
     const parts = template.split('{link}');
     const [before, after] = parts.length === 2 ? parts : ['Open ', ' using the same Google account.'];
     return <>{before}<a href="https://script.new" dir="ltr" target="_blank" rel="noopener noreferrer" className="font-mono font-bold text-indigo-700 underline underline-offset-2">script.new</a>{after}</>;
   };
-  const ownerManifest = "{\n  \"timeZone\": \"America/New_York\",\n  \"dependencies\": {},\n  \"exceptionLogging\": \"STACKDRIVER\",\n  \"runtimeVersion\": \"V8\",\n  \"webapp\": {\n    \"access\": \"ANYONE_ANONYMOUS\",\n    \"executeAs\": \"USER_DEPLOYING\"\n  },\n  \"oauthScopes\": [\n    \"https://www.googleapis.com/auth/userinfo.email\",\n    \"https://www.googleapis.com/auth/drive.file\",\n    \"https://www.googleapis.com/auth/script.external_request\"\n  ]\n}";
+  const ownerManifest = "{\n  \"timeZone\": \"America/New_York\",\n  \"dependencies\": {\n    \"enabledAdvancedServices\": [\n      { \"userSymbol\": \"Drive\", \"version\": \"v3\", \"serviceId\": \"drive\" }\n    ]\n  },\n  \"exceptionLogging\": \"STACKDRIVER\",\n  \"runtimeVersion\": \"V8\",\n  \"webapp\": {\n    \"access\": \"ANYONE_ANONYMOUS\",\n    \"executeAs\": \"USER_DEPLOYING\"\n  },\n  \"oauthScopes\": [\n    \"https://www.googleapis.com/auth/userinfo.email\",\n    \"https://www.googleapis.com/auth/drive.file\",\n    \"https://www.googleapis.com/auth/script.external_request\"\n  ]\n}";
   const liteManifest = "{\n  \"timeZone\": \"America/New_York\",\n  \"dependencies\": {},\n  \"exceptionLogging\": \"STACKDRIVER\",\n  \"runtimeVersion\": \"V8\",\n  \"webapp\": {\n    \"access\": \"ANYONE_ANONYMOUS\",\n    \"executeAs\": \"USER_DEPLOYING\"\n  },\n  \"oauthScopes\": []\n}";
   const closeSetup = typeof closeMailboxSetup === 'function' ? closeMailboxSetup : () => setMbPanelOpen(false);
   const connectionButtonRef = React.useRef(null);
@@ -404,13 +408,15 @@ function ClassMailboxSetupView(props) {
   // The prefix is a UI hint that survives existing config export and restore.
   // Authorization and accepted operations are always enforced by the script.
   const [liteSetup, setLiteSetup] = React.useState(true);
-  const liteKey = React.useRef('');
   const lite = mbConfig ? String(mbConfig.admin || '').startsWith('lite1_') : liteSetup && !pendingMailboxShare;
   const copyLite = async () => {
     try {
-      const bytes = window.crypto.getRandomValues(new Uint8Array(32));
-      const key = liteKey.current && liteKey.current === mbAdminInput ? liteKey.current
-        : 'lite1_' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+      const typed = String(mbAdminInput || '').trim();
+      if (!mbConfig && typed && !/^lite1_[A-Za-z0-9_-]{18,90}$/.test(typed)) {
+        setMbStatus(tx('mailbox.lite_token_invalid', 'Use your private lite1_ token or clear the token field to create one for a new project.'));
+        return;
+      }
+      const key = mbConfig || typed ? typed : 'lite1_' + Array.from(window.crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
       const marker = "var PRECONFIGURED_ADMIN_TOKEN = '';";
       if (!mailboxLiteSource.includes(marker)) throw Error('Missing token placeholder');
       // Existing deployments already have an admin property. Never copy a
@@ -423,7 +429,6 @@ function ClassMailboxSetupView(props) {
         setMbStatus(tx('mailbox.lite_updated', 'Update copied. Replace Code.gs in the same Lite project, save and deploy a new version of the existing web app.'));
         return;
       }
-      liteKey.current = key;
       setMbAdminInput(key);
       setMbStatus(tx('mailbox.lite_copied', 'Lite script copied. Keep this tab open and paste only into your private project.'));
     } catch (_) {
@@ -482,12 +487,14 @@ function ClassMailboxSetupView(props) {
                     onClick={() => {
                       if (lite === isLite) return;
                       setLiteSetup(isLite);
+                      props.setMbRemember?.(false);
+                      setMbShowAdmin(false);
                       setMbAdminInput('');
                       setMbUrlInput('');
                       setMbStatus('');
                     }}>
                     <b className="block text-sm">{isLite ? tx('mailbox.lite_option', 'Mailbox Lite (pilot)') : tx('mailbox.full_option', 'Full mailbox')}</b>
-                    {isLite ? tx('mailbox.lite_features', 'Live sessions only') : tx('mailbox.full_features', 'Live sessions and Drive')}
+                    {isLite ? tx('mailbox.lite_for_class', 'Teach live or collect work in class. Keep this tab open and save results locally.') : tx('mailbox.full_for_later', 'Host assignments, collect work later and keep submissions in your Drive.')}
                   </button>)}
                 </div>
               </fieldset>
@@ -541,7 +548,7 @@ function ClassMailboxSetupView(props) {
                   <li>{t('mailbox.live_messages_and_class_state_bounded') || 'Live messages and class state: bounded Apps Script cache, normally expiring within 45 minutes to 6 hours and eligible for earlier eviction.'}</li>
                   <li>{t('mailbox.session_recovery_marker_and_random_secret') || 'Session recovery marker and random secret: Script Properties for at most 6 hours.'}</li>
 {!lite && <>                  <li>{t('mailbox.hosted_homework_and_completed_mailbox_submission') || 'Hosted homework and completed mailbox submissions: ordinary files in your private “AlloFlow Class Mailbox” Drive folder until you delete them.'}</li>
-                  <li>{t('mailbox.admin_token_recovery_note_the_same') || 'Admin-token recovery note: the same private Drive folder. It is never placed in a student QR.'}</li></>}
+                  <li>{tx('mailbox.private_note_opt_in', 'A teacher token copy is optional. Only the script owner can create one by running saveMailboxRecoveryNote in the editor. Replace it after rotating the token.')}</li></>}
                   <li>{t('mailbox.no_mailbox_content_is_stored_on') || 'No mailbox content is stored on an AlloFlow-operated server.'}</li>
                 </ul>
               </details>
@@ -577,19 +584,22 @@ function ClassMailboxSetupView(props) {
                   <li>{t('mailbox.sign_into_the') || 'Sign into the'} <b>{t('mailbox.school_managed_google_account') || 'school-managed Google account'}</b> {t('mailbox.that_should_own_the_mailbox_and') || 'that should own the mailbox and confirm this use is allowed by your school or district.'}</li>
                   <li>{t('mailbox.copy_and_review_the_mailbox_script') || 'Copy and review the mailbox script:'} <button type="button" data-help-key="class_mailbox_copy_script" onClick={copyMailboxScriptSource} disabled={mailboxScriptState.status !== 'ready'} aria-busy={mailboxScriptState.status === 'loading'} className="font-bold text-indigo-700 underline underline-offset-2 disabled:cursor-wait disabled:text-slate-500">{mailboxScriptState.status === 'loading' ? _alloS2T("share_surfaces.ui.preparing_script_code", "preparing script code…") : mailboxScriptState.status === 'error' ? _alloS2T("share_surfaces.ui.script_unavailable", "script unavailable") : _alloS2T("share_surfaces.ui.copy_script_code", "copy script code")}</button>{mailboxScriptState.status === 'error' && <> (<button type="button" onClick={retryMailboxScriptSource} className="font-bold text-indigo-700 underline underline-offset-2">{t('mailbox.retry_loading') || 'retry loading'}</button>)</>} {t('mailbox.or') || '(or'} <a href="https://alloflow-cdn.pages.dev/apps_script/session_mailbox/Code.gs" target="_blank" rel="noopener noreferrer" className="font-bold text-indigo-700 underline underline-offset-2">{t('mailbox.view_the_same_source_online') || 'view the same source online'}</a>). {tx('mailbox.auto_token_note', 'A private admin token is automatically baked into the copied script and pre-filled below.')}</li>
                   <li>{scriptEditorStep()} {tx('mailbox.replace_starter', 'In Code.gs, select all the starter code with Ctrl+A (Cmd+A on a Mac). Paste the copied script and save it. Rename the project “AlloFlow Class Mailbox”.')}</li>
-                  <li>{t('mailbox.choose_deploy_new_deployment_web_app') || 'Choose Deploy → New deployment → Web app → Execute as'} <b>{tx('mailbox.execute_me', 'Me')}</b> {t('mailbox.access') || '→ access'} <b>{t('mailbox.anyone') || 'Anyone'}</b> {t('mailbox.deploy_review_the_authorization_prompt_if') || '→ Deploy. Review the authorization prompt; if Google shows the unpublished-app warning, use the explanation above before deciding whether to continue.'}</li>
+                  <li>{tx('mailbox.required_manifest', 'In Project Settings, show appsscript.json. Replace it with this manifest and save. It limits Drive access to files made or authorized for this app.')} <button type="button" onClick={() => copyToClipboard(ownerManifest)} className="font-bold text-indigo-700 underline underline-offset-2">{tx('mailbox.copy_owner_manifest', 'copy manifest')}</button></li>
+                  <li>{tx('mailbox.full_deploy', 'Deploy → New deployment → Web app. Execute as Me. Choose Anyone only if school IT approves the no-sign-in workflow. Review the permissions before deploying. If sign-in is required, use the school portal or offline files.')}</li>
                   <li>{t('mailbox.copy_the_web_app_url_ending') || 'Copy the web app URL ending in'} <b dir="ltr">/exec</b>{t('mailbox.paste_it_below_then_run_the') || ', paste it below, then run the self-test.'}</li>
                 </ol>
                 <details className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700">
-                  <summary className="cursor-pointer font-bold text-slate-800">{tx('mailbox.optional_it_setup', 'Optional for school IT: narrow Drive permissions (appsscript.json) or manual editor setup')}</summary>
+                  <summary className="cursor-pointer font-bold text-slate-800">{tx('mailbox.owner_existing_help', 'Existing project, folder migration or missing token')}</summary>
                   <ul className="mt-2 list-disc ms-4 space-y-1.5 leading-relaxed">
-                    <li>{tx('mailbox.owner_manifest_setup', 'In Project Settings, enable Show appsscript.json manifest file. Replace that file with this manifest and save:')} <button type="button" onClick={() => copyToClipboard(ownerManifest)} className="font-bold text-indigo-700 underline underline-offset-2">{tx('mailbox.copy_owner_manifest', 'copy manifest')}</button></li>
-                    <li>{tx('mailbox.owner_editor_setup', 'In the Apps Script editor, select setupMailboxOwner and click Run as the account deploying the script. Review the permission request, including email identity. Setup preserves an existing admin token.')}</li>
-                    <li>{tx('mailbox.admin_from_properties', 'In Project Settings → Script properties, copy admin into the Admin token field below. Keep it private. Public web requests cannot create a token.')}</li>
+                    <li>{tx('mailbox.first_owner', 'New script copies include your private token. If the project has no token, run setupMailboxOwner as the deploying account. It preserves the prefilled or existing token.')}</li>
+                    <li>{tx('mailbox.current_admin', 'The current admin value in Project Settings → Script properties takes priority over the original script. Copy that value to reconnect after a rotation.')}</li>
+                    <li>{tx('mailbox.migrate_folder', 'For an existing mailbox, set mailbox_folder_id in Script properties to its private Drive folder ID. Run testMailboxDrive before sharing. Only use startNewMailboxFolder if you want an empty mailbox.')}</li>
                   </ul>
                 </details></>}
                 <input dir="ltr" data-help-key="class_mailbox_webapp_url" value={mbUrlInput} onChange={e => setMbUrlInput(e.target.value)} placeholder="https://script.google.com/macros/s/…/exec" className="min-h-11 w-full text-xs border border-slate-300 rounded-lg p-2 mb-2 font-mono placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-600" aria-label={t('mailbox.webapp_url_aria') || 'Class Mailbox web app URL'} />
                 <input dir="ltr" data-help-key="class_mailbox_admin_token_input" type="password" autoComplete="off" spellCheck={false} value={mbAdminInput} onChange={e => setMbAdminInput(e.target.value)} placeholder={tx('mailbox.admin_autofill', 'Admin token (filled when you copy the script, or paste an existing token)')} className="min-h-11 w-full text-xs border border-slate-300 rounded-lg p-2 mb-2 font-mono placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-600" aria-label={tx('mailbox.owner_admin_token_aria', 'Class Mailbox admin token')} />
+                {rememberControl}
+                {!lite && <p className="mb-2 text-xs text-slate-700">{tx('mailbox.drive_probe_notice', 'The Drive test writes, reads and removes one temporary file. No student information is used.')}</p>}
                 <button type="button" data-help-key="class_mailbox_connect_test" ref={connectionButtonRef} onClick={connectMailbox} disabled={mbBusy} className={`w-full min-h-11 flex items-center justify-center gap-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg p-2.5 disabled:opacity-60 ${mbFocusBtn}`}>
                   {connectLabel}
                 </button>
@@ -646,7 +656,8 @@ function ClassMailboxSetupView(props) {
                     : tx('mailbox.update_setup_notice', 'Update to v{version} for simpler admin setup and security and privacy fixes. Existing tokens, Drive files and classroom data are preserved. Keep the same deployment URL.', { version: currentMailboxVersion })}</p>
                 <ol className="list-decimal list-inside text-xs text-amber-900 space-y-1">
                   <li><button type="button" onClick={copyMailboxScriptSource} disabled={mailboxScriptState.status !== 'ready'} aria-busy={mailboxScriptState.status === 'loading'} className="font-bold underline underline-offset-2 disabled:cursor-wait disabled:text-amber-700">{mailboxScriptState.status === 'loading' ? _alloS2T("share_surfaces.ui.preparing_the_updated_script", "Preparing the updated script…") : mailboxScriptState.status === 'error' ? _alloS2T("share_surfaces.ui.updated_script_unavailable", "Updated script unavailable") : _alloS2T("share_surfaces.ui.copy_the_updated_script", "Copy the updated script")}</button>{mailboxScriptState.status === 'error' && <> (<button type="button" onClick={retryMailboxScriptSource} className="font-bold underline underline-offset-2">{t('mailbox.retry_loading') || 'retry loading'}</button>)</>} {t('mailbox.and_paste_it_over_the_old') || 'and paste it over the old code in your Apps Script project (script.google.com → your AlloFlow Class Mailbox).'}</li>
-                  {Number(mbConfig.v) < 28 && <li>{tx('mailbox.owner_update_setup','Update appsscript.json using the manifest below, then run setupMailboxOwner in the editor as the deploying owner. Reuse the existing admin token from Script properties.')} <button type="button" onClick={() => copyToClipboard(ownerManifest)} className="font-bold underline underline-offset-2">{tx('mailbox.copy_owner_manifest', 'copy manifest')}</button></li>}
+                  <li>{tx('mailbox.full_update_manifest', 'Use the Full appsscript.json manifest. Keep any approved optional Forms permission. Keep the same admin value in Script properties.')} <button type="button" onClick={() => copyToClipboard(ownerManifest)} className="font-bold underline underline-offset-2">{tx('mailbox.copy_owner_manifest', 'copy manifest')}</button></li>
+                  <li>{tx('mailbox.full_update_folder', 'Set mailbox_folder_id to the existing private Drive folder ID in Script properties. Run testMailboxDrive as the deploying owner. If there are no old files, run startNewMailboxFolder to start empty.')}</li>
                   <li>{t('mailbox.deploy_manage_deployments_pencil_icon_version') || 'Deploy → Manage deployments → pencil icon → Version:'} <b>{t('mailbox.new_version') || 'New version'}</b> {t('mailbox.deploy') || '→ Deploy.'}</li>
                   <li>{tx('mailbox.reconnect_after_update', 'After updating, press “{action}” here again.', { action: connectAction })}</li>
                 </ol>
@@ -669,7 +680,7 @@ function ClassMailboxSetupView(props) {
               <div className="mb-3 bg-emerald-50 border-2 border-emerald-200 rounded-xl p-3">
                 <p className="text-xs font-bold text-emerald-800 mb-2">{mbResumable.length === 1 ? _alloS2T("share_surfaces.ui.a_live_session_is_still_running", "A live session is still running:") : mbResumable.length + (" " + _alloS2T("share_surfaces.ui.live_sessions_are_still_running", "live sessions are still running:"))}</p>
                 {mbResumable.map(s => (
-                  lite && !String(s.k).startsWith('L1.') ? <p key={s.c} className="text-sm">{tx('mailbox.lite_missing_key', 'Class {code} needs its original teacher browser and class key.', { code: s.c })}</p> :
+                  lite && !/^L1\.[a-f0-9]{64}$/.test(String(s.k)) ? <p key={s.c} className="text-sm">{tx('mailbox.lite_missing_key', 'Class {code} needs its original teacher browser and class key.', { code: s.c })}</p> :
                   <button type="button" key={s.c} data-help-key="class_mailbox_resume_session" onClick={() => resumeMailboxLiveSession(s)} className="w-full flex items-center justify-between gap-2 text-sm font-black text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg p-2.5 transition-all mb-1">
                     <span>{t('mailbox.resume_class') || 'Resume class'} <bdi dir="ltr">{String(s.c).toUpperCase()}</bdi></span>
                     <span aria-hidden="true">↻</span>
@@ -681,9 +692,18 @@ function ClassMailboxSetupView(props) {
             {mbConfig && !mbLive && (
               <div>
                 <div className="mb-2 text-xs text-slate-600">
-                  <p className="break-all">{t('mailbox.connected_mailbox') || 'Connected mailbox:'} <bdi dir="ltr" className="font-mono">{mbConfig.url}</bdi></p>
+                  <p className="break-all">{mbConfig.latencyMs != null ? (t('mailbox.connected_mailbox') || 'Connected mailbox:') : tx('mailbox.saved_address', 'Saved mailbox address')} <bdi dir="ltr" className="font-mono">{mbConfig.url}</bdi></p>
                   {lite && <p className="mt-1 inline-block rounded bg-indigo-100 px-2 py-0.5 font-bold text-indigo-900" data-mailbox-lite-badge="true">{tx('mailbox.lite_connected_badge', 'Mailbox Lite · End-to-end encrypted live sessions · Zero Drive scopes')}</p>}
-                  <p className="mt-1 font-semibold text-emerald-700">{t('mailbox.script_v') || 'Script v'}{mbConfig.v || '?'} · {mbConfig.latencyMs || '?'}{t('mailbox.ms_round_trip_security_check_ready') || 'ms round trip · security check ready'}</p>
+                  <p className="mt-1 font-semibold">{t('mailbox.script_v') || 'Script v'}{mbConfig.v || '?'} · {mbConfig.latencyMs != null
+                    ? tx('mailbox.verified_token', 'Teacher token verified') : tx('mailbox.saved_untested', 'Saved setup. Test again before class.')}</p>
+                  {!lite && <p className="mt-1">{mbConfig.driveVerified
+                    ? tx('mailbox.drive_verified', 'Drive storage verified.') + ' ' + (mbConfig.forms ? tx('mailbox.forms_on', 'Forms available.') : tx('mailbox.forms_off', 'Optional Forms access is off.'))
+                    : tx('mailbox.drive_unchecked', 'Drive storage has not been verified. A connection test uses a temporary file.')}</p>}
+                  <p className="mt-1">{mbConfig.remembered === false ? tx('mailbox.this_tab', 'This tab only. Save a private connection file to reconnect.') :
+                    mbConfig.saved === false ? tx('mailbox.storage_warning', 'Could not confirm device storage. Save a private connection file.') : tx('mailbox.device_connected', 'Remembered on this device.')}</p>
+                  {mbConfig.remembered === false && <>{rememberControl}{props.mbRemember && <p className="text-xs">{tx('mailbox.save_after_retest', 'Test this connection again to save it on this device.')}</p>}</>}
+                  {!(Number(mbConfig.v) > 0 && Number(mbConfig.v) < currentMailboxVersion) &&
+                    <button type="button" onClick={() => connectMailbox()} disabled={mbBusy} className={mbFocusBtn + ' min-h-11 font-bold text-indigo-700 underline'}>{connectLabel}</button>}
                 </div>
                 {mbConfig.admin && (
                   <div data-help-key="class_mailbox_admin_token_panel" className="mb-3 bg-slate-50 border border-slate-200 rounded-lg p-2">
@@ -700,7 +720,7 @@ function ClassMailboxSetupView(props) {
                       </button>
                     </div>
                     <p className="text-xs text-slate-600 mt-1">{lite
-                      ? tx('mailbox.lite_admin_token_note', 'Students never receive this token. The Lite QR fragment carries the end-to-end encryption class key (never sent to Google). Because Lite has no Drive backup, keep your admin token saved privately or reset admin in Project Settings → Script properties.')
+                      ? tx('mailbox.lite_private_recovery', 'Keep your token private. The QR contains the class key. To recover the teacher token, copy admin from Project Settings → Script properties in your private project.')
                       : (t('mailbox.students_never_receive_this_token_the') || 'Students never receive this token. The QR contains only a one-session join secret.')}</p>
                     <div className="flex flex-wrap gap-2 mt-2">
                       {confirmRotateToken ? (
@@ -739,7 +759,7 @@ function ClassMailboxSetupView(props) {
                     </div>
                   </div>
                 )}
-{!lite && <><p className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 p-2 text-xs font-semibold text-emerald-900">{t('mailbox.completed_student_submissions_save_automatically') || 'Completed student submissions save automatically as JSON files in your private Drive mailbox folder. Students receive a local backup download if delivery fails. To review them, download the JSON files from Drive and import them through AlloFlow’s Submission Inbox.'} {tx('mailbox.inbox_pickup_v29', 'With mailbox script v29 or newer, skip the Drive download: in the Submission Inbox, choose Get submissions from Class Mailbox.')}</p></>}
+{!lite && mbConfig.driveVerified && <p className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 p-2 text-xs font-semibold text-emerald-900">{tx('mailbox.verified_pickup', 'Collect saved work from the Submission Inbox. Closing a link does not delete returns already in Drive.')}</p>}
                 <button type="button" data-help-key="class_mailbox_start_live" onClick={startMailboxLiveSession} disabled={mbBusy} className={`w-full min-h-11 flex items-center justify-center gap-2 text-sm font-black text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl p-3 disabled:opacity-60 ${mbFocusBtn}`}>
                   {mbBusy ? _alloS2T("share_surfaces.ui.starting", "Starting…") : _alloS2T("share_surfaces.ui.teach_live", "Teach live")}
                 </button>
@@ -759,19 +779,38 @@ function ClassMailboxSetupView(props) {
                   {t('mailbox.the_saved_file_holds_an_access') || 'The saved file holds an access key for your mailbox. Keep it somewhere you would keep a password, and it will restore this setup on another device or after storage is cleared.'}
                 </p>
                 <div className="flex flex-wrap gap-2 mt-2">
-                  <button type="button" data-help-key="class_mailbox_forget_change" onClick={() => { setMbUrlInput(mbConfig.url); setMbConfig(null); setMbStatus(''); }} className={`flex-1 min-h-11 rounded-lg px-2 text-xs font-bold text-slate-600 hover:text-slate-800 underline underline-offset-2 ${mbFocusBtn}`}>{t('mailbox.change_mailbox') || 'Change mailbox'}</button>
+                  <button type="button" data-help-key="class_mailbox_forget_change" disabled={mbBusy} onClick={() => {
+                    setLiteSetup(lite);
+                    setConfirmForgetMailbox(false);
+                    setConfirmRotateToken(false);
+                    props.setMbRemember?.(false);
+                    setMbShowAdmin(false);
+                    setMbAdminInput('');
+                    setMbUrlInput('');
+                    setMbResumable([]);
+                    setMbConfig(null);
+                    setMbStatus(mbConfig.remembered ? tx('mailbox.switch_kept', 'Your previous connection is still saved on this device. Choose Remember to replace it.') : '');
+                  }} className={`flex-1 min-h-11 rounded-lg px-2 text-xs font-bold text-slate-600 hover:text-slate-800 underline underline-offset-2 ${mbFocusBtn}`}>{t('mailbox.change_mailbox') || 'Change mailbox'}</button>
                   {confirmForgetMailbox ? (
                     <>
                       <button
                         type="button"
-                        onClick={() => {
+                        disabled={mbBusy}
+                        onClick={async () => {
                           setConfirmForgetMailbox(false);
                           cancelPendingMailboxShare?.();
                           /* Clears the BRIDGE as well as the cache. Without this the hydrate on next load would resurrect a mailbox the teacher just forgot. */
-                          alloPersistMailboxConfig(null);
+                          const tabOnly = mbConfig.remembered === false;
+                          const cleared = tabOnly || await alloPersistMailboxConfig(null, mbConfig);
+                          props.setMbRemember?.(false);
+                          setMbShowAdmin(false);
+                          setMbAdminInput('');
+                          setMbResumable([]);
                           setMbConfig(null);
                           setMbUrlInput('');
-                          setMbStatus(tx('mailbox.forgotten_device', 'Mailbox forgotten on this device. To reconnect later you may need to reset the admin token (see the setup guide).'));
+                          setMbStatus(tabOnly ? tx('mailbox.cleared_tab', 'Disconnected this tab. Previously saved connections are unchanged.')
+                            : cleared ? tx('mailbox.cleared_device', 'Mailbox forgotten on this device. Keep your private teacher token to reconnect.')
+                            : tx('mailbox.clear_unverified', 'Could not confirm that all saved copies were removed. Check device storage before sharing this computer.'));
                         }}
                         className={`flex-1 min-h-11 rounded-lg border border-rose-700 bg-rose-700 px-2 text-xs font-bold text-white hover:bg-rose-800 ${mbFocusBtn}`}
                       >

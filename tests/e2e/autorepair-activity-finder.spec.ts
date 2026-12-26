@@ -27,6 +27,8 @@ test('topic finder opens matching activities, preserves search and restores cate
   expect(await page.evaluate(() => (window as any).__toolData.autoRepair.shop)).toMatchObject({ job: 'electrical', step: 2, hood: true });
   await page.locator('[data-ar-search-clear]').click(); await expect(input).toBeFocused();
   await expect(page.locator('[data-ar-category-toggle="owning"]')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('[data-ar-search-topic="3D"]')).toBeHidden();
+  await page.getByText('More shortcuts', { exact: true }).press('Enter');
   await page.locator('[data-ar-search-topic="3D"]').click();
   await expect(page.locator('[data-ar-module-card]')).toHaveCount(4);
   await page.locator('[data-ar-activity-finder]').screenshot({ path: 'reports/automobile-workshop/activity-finder-desktop.png' });
@@ -44,6 +46,8 @@ test('phone topic finder handles aliases, empty results and Escape without overf
   await expect(page.locator('[data-ar-module-card]')).toHaveCount(0);
   await input.press('Enter'); await expect(input).toBeFocused();
   await input.press('Escape'); await expect(input).toHaveValue('');
+  await page.getByText('More shortcuts', { exact: true }).click();
+  await expect(page.locator('[data-ar-search-topic="Battery"]')).toBeVisible();
   await page.locator('[data-ar-search-topic="Battery"]').click(); await expect(input).toBeFocused();
   await expect(page.locator('[data-ar-module-card="workshop"]')).toBeVisible();
   await page.locator('[data-ar-activity-finder]').screenshot({ path: 'reports/automobile-workshop/activity-finder-mobile.png' });

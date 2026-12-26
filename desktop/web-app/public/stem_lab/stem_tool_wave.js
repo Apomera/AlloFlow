@@ -341,6 +341,12 @@ window.StemLab = window.StemLab || {
     return n;
   }
 
+  // The worksheet model includes amplitudes of 1–4. Keep the old recovery value
+  // for nonpositive inputs, while accepting these small, valid measurements.
+  function waveAmplitude(v) {
+    return waveClampNum(v, Number(v) > 0 ? 1 : 5, 100, 50);
+  }
+
   function waveNormalizeSlitWidth(v) {
     if (v === null || v === undefined || v === '' || typeof v === 'boolean') return 0.08;
     var n = Number(v);
@@ -1190,8 +1196,8 @@ window.StemLab = window.StemLab || {
     var experimentLog = Array.isArray(src.experimentLog)
       ? src.experimentLog.slice(-25).filter(function(r) { return r && typeof r === 'object'; }).map(function(r, idx) {
           var fVal = waveClampNum(r.frequency, 0.5, 10, 2);
-          var vsVal = waveClampNum(r.waveSpeed, 50, 1500, 343);
-          var aVal = waveClampNum(r.amplitude, 5, 100, 50);
+          var vsVal = waveClampNum(r.waveSpeed, 1, 1500, 343);
+          var aVal = waveAmplitude(r.amplitude);
           var srcSpd = waveClampNum(r.sourceSpeed, 0, 1.5, 0.3);
           var obsSpd = waveClampNum(r.observerSpeed, -0.8, 0.8, 0);
           var m2R = waveClampNum(r.medium2Ratio, 0.25, 2.0, 0.6);
@@ -1262,8 +1268,8 @@ window.StemLab = window.StemLab || {
               waveMode: waveHasOwn(WAVE_VALID_MODES, sp.waveMode) ? sp.waveMode : 'free',
               waveType: waveHasOwn(WAVE_VALID_TYPES, sp.waveType) ? sp.waveType : 'sine',
               frequency: waveClampNum(sp.frequency, 0.5, 10, 2),
-              amplitude: waveClampNum(sp.amplitude, 5, 100, 50),
-              waveSpeed: waveClampNum(sp.waveSpeed, 50, 1500, 343),
+              amplitude: waveAmplitude(sp.amplitude),
+              waveSpeed: waveClampNum(sp.waveSpeed, 1, 1500, 343),
               harmonic: Math.round(waveClampNum(sp.harmonic, 1, 6, 1)),
               standingBoundary: waveHasOwn(WAVE_VALID_BOUNDARIES, sp.standingBoundary) ? sp.standingBoundary : 'bothFixed',
               stringMechanics: !!sp.stringMechanics,
@@ -1330,10 +1336,10 @@ window.StemLab = window.StemLab || {
 
     var normalized = {
       frequency: waveClampNum(src.frequency, 0.5, 10, 2),
-      amplitude: waveClampNum(src.amplitude, 5, 100, 50),
+      amplitude: waveAmplitude(src.amplitude),
       waveType: wType,
       waveMode: mode,
-      waveSpeed: waveClampNum(src.waveSpeed, 50, 1500, 343),
+      waveSpeed: waveClampNum(src.waveSpeed, 1, 1500, 343),
       speed: waveClampNum(src.speed, 0.1, 5, 1),
       showSecond: !!src.showSecond,
       amplitude2: waveClampNum(src.amplitude2, 10, 80, 30),
@@ -2380,7 +2386,7 @@ window.StemLab = window.StemLab || {
     }
     var f1Hz = Math.max(50, Math.min(4000, Math.round((rawF1 * 100) * 10) / 10));
     var hasOsc2 = !!(s.showSecond && (s.waveMode === 'free' || s.waveMode === 'spectrum'));
-    var ampNorm = waveClampNum(s.amplitude, 5, 100, 50) / 100;
+    var ampNorm = waveAmplitude(s.amplitude) / 100;
     var maxGain = hasOsc2 ? 0.14 : 0.24;
     var probeScale = 1;
     if (s.probeEnabled) {
@@ -6767,7 +6773,7 @@ window.StemLab = window.StemLab || {
 
                      className: "bg-slate-900 border border-cyan-500 text-cyan-300 rounded px-1.5 py-0.5 mx-0.5 text-center focus:outline-none focus:ring-1 focus:ring-cyan-400 w-16 font-mono shadow-sm",
 
-                     min: 10, max: 100, step: 1
+                     min: 1, max: 100, step: 1
 
                  }) : React.createElement("span", {className: baseHc}, a);
 
@@ -7497,9 +7503,9 @@ window.StemLab = window.StemLab || {
             })(),
 
             (function() {
-              var wAmp = Math.max(5, Math.min(100, Number(d.amplitude) || 50));
+              var wAmp = waveAmplitude(d.amplitude);
               var wFreq = Math.max(0.5, Math.min(10, Number(d.frequency) || 2));
-              var wSpeed = Math.max(10, Number(d.waveSpeed) || 343);
+              var wSpeed = waveClampNum(d.waveSpeed, 1, 1500, 343);
               var wType = d.waveType || 'sine';
               var wLambda = (wSpeed / Math.max(0.1, wFreq)).toFixed(0);
               var scopePts = [];
@@ -7874,7 +7880,7 @@ window.StemLab = window.StemLab || {
 
                   else if (e.key === 'ArrowUp') { e.preventDefault(); nv = Math.min(100, (d.amplitude || 50) + 5); upd('amplitude', nv); checkWaveMatch(nv, d.frequency); say('key_amp', __alloT('stem.wave.narrate_amplitude', 'Amplitude') + ' ' + nv); }
 
-                  else if (e.key === 'ArrowDown') { e.preventDefault(); nv = Math.max(5, (d.amplitude || 50) - 5); upd('amplitude', nv); checkWaveMatch(nv, d.frequency); say('key_amp', __alloT('stem.wave.narrate_amplitude', 'Amplitude') + ' ' + nv); }
+                  else if (e.key === 'ArrowDown') { e.preventDefault(); nv = Math.max(1, (d.amplitude || 50) - 5); upd('amplitude', nv); checkWaveMatch(nv, d.frequency); say('key_amp', __alloT('stem.wave.narrate_amplitude', 'Amplitude') + ' ' + nv); }
 
                   else if (e.key === 'ArrowRight') { e.preventDefault(); nv = Math.min(10, Math.round(((d.frequency || 2) + 0.5) * 10) / 10); upd('frequency', nv); syncOsc({ freq: nv }); checkWaveMatch(d.amplitude, nv); say('key_freq', __alloT('stem.wave.narrate_frequency', 'Frequency') + ' ' + nv + __alloT('stem.wave.narrate_hertz', ' hertz')); }
 
@@ -9054,13 +9060,13 @@ window.StemLab = window.StemLab || {
 
               [
 
-                { k: 'amplitude', label: '\uD83D\uDCC8 ' + __alloT('stem.wave.ctrl_amplitude', 'Amplitude'), aria: __alloT('stem.wave.ctrl_amplitude', 'Amplitude'), min: 10, max: 100, step: 1 },
+                { k: 'amplitude', label: '\uD83D\uDCC8 ' + __alloT('stem.wave.ctrl_amplitude', 'Amplitude'), aria: __alloT('stem.wave.ctrl_amplitude', 'Amplitude'), min: 1, max: 100, step: 1 },
 
                 { k: 'frequency', label: '\uD83C\uDFB5 ' + __alloT('stem.wave.ctrl_frequency', 'Frequency'), aria: __alloT('stem.wave.ctrl_frequency_aria', 'Frequency in hertz'), min: 0.5, max: 10, step: 0.5 },
 
                 { k: 'speed', label: '\u23E9 ' + __alloT('stem.wave.animation_speed', 'Animation speed'), aria: __alloT('stem.wave.ctrl_speed_aria', 'Animation speed multiplier'), min: 0.1, max: 5, step: 0.1, help: __alloT('stem.wave.animation_speed_help', 'Changes playback pace; frequency and wavelength stay the same.') },
 
-                { k: 'waveSpeed', label: '\uD83C\uDF0D ' + __alloT('stem.wave.wave_speed', 'Wave speed in medium'), aria: __alloT('stem.wave.wave_speed_aria', 'Wave speed in medium, in meters per second'), min: 50, max: 1500, step: 10, help: __alloT('stem.wave.wave_speed_help', 'Changes how fast the wave travels. At the same frequency, a faster wave has a longer wavelength.') },
+                { k: 'waveSpeed', label: '\uD83C\uDF0D ' + __alloT('stem.wave.wave_speed', 'Wave speed in medium'), aria: __alloT('stem.wave.wave_speed_aria', 'Wave speed in medium, in meters per second'), min: 1, max: 1500, step: 1, help: __alloT('stem.wave.wave_speed_help', 'Changes how fast the wave travels. At the same frequency, a faster wave has a longer wavelength.') },
 
               ].map(s =>
 

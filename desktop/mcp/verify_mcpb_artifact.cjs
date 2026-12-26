@@ -396,6 +396,7 @@ async function verifyArtifact(bundlePath = DEFAULT_BUNDLE, options = {}) {
     if (options.assertSourceParity !== false) {
       assertSourceParity(manifest);
       assertSourceBytes(extraction, undefined, options);
+      if (options.onVerifiedFiles) options.onVerifiedFiles(extraction);
     }
     if (!manifest.server || typeof manifest.server.entry_point !== 'string' || !manifest.server.entry_point.trim()) {
       throw new Error('Artifact manifest is missing server.entry_point');
@@ -489,5 +490,5 @@ async function main() {
   process.stdout.write('MCPB ARTIFACT: PASS (v' + result.version + ', ' + result.tools + ' tools, ' + result.skills + ' skill, ' + result.prompts + ' prompt, ' + result.vendorFiles + ' hashed vendor files, ' + (result.httpTransport ? 'HTTP transport probed, ' : '') + result.bytes + ' bytes)\n');
 }
 
-module.exports = { extractArchive, verifyArtifact, verifyPackagedEpubRuntime, validatedToolNames, assertSourceParity, assertSourceBytes, assertRuntimeManifest, DEFAULT_BUNDLE, DEFAULT_RPC_TIMEOUT_MS };
+module.exports = { extractArchive, rpcClient, verifyArtifact, verifyPackagedEpubRuntime, validatedToolNames, assertSourceParity, assertSourceBytes, assertRuntimeManifest, DEFAULT_BUNDLE, DEFAULT_RPC_TIMEOUT_MS };
 if (require.main === module) main().catch((error) => { console.error('[verify-mcpb] ERROR: ' + error.stack); process.exitCode = 1; });

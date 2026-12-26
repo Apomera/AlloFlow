@@ -42,7 +42,14 @@ function open(props = {}) {
     const [history, setHistory] = React.useState([]);
     seen.grade = gradeLevel;
     const onLoadFinishedExample = props.withExample === false ? undefined : async () => {
-      setHistory([{ id: 'r1', type: 'simplified', title: 'Reading', data: 'x' }, { id: 'r2', type: 'glossary', title: 'Words', data: [] }]);
+      setHistory([
+        { id: 'r1', type: 'simplified', title: 'Reading', data: 'x' },
+        { id: 'r2', type: 'glossary', title: 'Words', data: [] },
+        ...(props.withQuiz ? [
+          { id: 'previous', type: 'quiz', title: 'Old check', data: { questions: [] } },
+          { id: 'quiz', type: 'quiz', title: 'Latest check', data: { questions: [{ type: 'short-answer', question: 'What enters the leaf?' }] } },
+        ] : []),
+      ]);
       setInputText('The finished example reading about how a leaf makes sugar from light, water and air.');
       return { ok: true, gradeLevel: '7th Grade' };
     };
@@ -50,6 +57,7 @@ function open(props = {}) {
       t: (k) => k, addToast: vi.fn(), isTeacherMode: true,
       inputText, setInputText, sourceTopic, setSourceTopic, gradeLevel, setGradeLevel,
       history, aiTextAvailable: props.ai === true, onLoadFinishedExample,
+      ...props.actions,
     });
   }
   host = document.createElement('div');
@@ -85,6 +93,29 @@ describe('Step 1 sample row', () => {
 });
 
 describe('a sample passage with no AI', () => {
+  it('announces the sample in place and leads with the available original reading', () => {
+    const addToast = vi.fn(), onReadOriginal = vi.fn();
+    open({ ai: false, actions: { addToast, onReadOriginal } });
+    chooseConnected();
+    act(() => $('[data-lesson-map-starter="photosynthesis"]').click());
+    expect(addToast).toHaveBeenCalledWith(expect.stringContaining('Photosynthesis'), 'success', { announceOnly: true });
+    const box = $('[data-lesson-map-next-cue]').closest('[data-lesson-map-box]');
+    const read = box.querySelector('[data-lesson-map-card-read-original]');
+    const adapt = box.querySelector('[data-lesson-map-generate]');
+    expect(adapt.disabled).toBe(true);
+    expect(read.disabled).toBe(false);
+    expect(read.compareDocumentPosition(adapt) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    act(() => read.click());
+    expect(onReadOriginal).toHaveBeenCalledOnce();
+  });
+
+  it('offers the offline dictionary when there is no original reader', () => {
+    open({ ai: false });
+    chooseConnected();
+    act(() => $('[data-lesson-map-starter="photosynthesis"]').click());
+    expect($('[data-lesson-map-next-cue]').closest('[data-lesson-map-box]').querySelector('[data-lesson-map-box-offline-dict]')).toBeTruthy();
+  });
+
   it('Step 3 offers the finished lesson, which loads as a named example at its own grade', async () => {
     const seen = open({ ai: false });
     chooseConnected();
@@ -101,6 +132,119 @@ describe('a sample passage with no AI', () => {
     expect($('[data-lesson-map-example-note]').textContent).toContain('No AI is needed');
     // Once something is built, the offer goes away.
     expect($('[data-lesson-map-finished-example-step3]')).toBeNull();
+  });
+});
+
+describe('a ready lesson with a reading and a check', () => {
+  const ready = async extra => {
+    const actions = { onReadOriginal: vi.fn(), handleRestoreView: vi.fn(), onOpenViewer: vi.fn(),
+      openExportPreview: vi.fn(), setShowSessionStartOptions: vi.fn(), ...extra };
+    open({ withQuiz: true, actions });
+    chooseConnected();
+    await act(async () => { $('[data-lesson-map-finished-example-step1]').click(); });
+    return actions;
+  };
+
+  it('starts with the original, three ready resources and delivery, and keeps the full history available', async () => {
+    const a = await ready();
+    expect($('[data-lesson-map-ready]')).not.toBeNull();
+    expect($('#lesson-map-planning').hidden).toBe(true);
+    expect($('#lesson-map-steps').hidden).toBe(true);
+    expect([...host.querySelectorAll('[data-lesson-map-shelf-open]')].map(el => el.dataset.lessonMapShelfOpen)).toEqual(['simplified', 'glossary', 'quiz']);
+    act(() => $('[data-lesson-map-read-original]').click());
+    expect(a.onReadOriginal).toHaveBeenCalledOnce();
+    act(() => $('[data-lesson-map-shelf-open="quiz"]').click());
+    expect(a.handleRestoreView).toHaveBeenCalledWith(expect.objectContaining({ id: 'quiz' }));
+    expect(a.onOpenViewer).toHaveBeenCalledOnce();
+    act(() => $('[data-lesson-map-shelf-deliver]').click());
+    expect(a.openExportPreview).toHaveBeenCalledWith('print');
+    act(() => $('[data-lesson-map-manage-built]').click());
+    expect($('[data-lesson-map-built-drawer]').textContent).toContain('Old check');
+    expect($('#lesson-map-planning').hidden).toBe(true);
+  });
+
+  it('shows planning on request, preserves navigation, and brings sharing out of the hidden area', async () => {
+    await ready();
+    const toggle = () => $('[data-lesson-map-planning-toggle]');
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    act(() => toggle().click());
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect($('#lesson-map-planning').hidden).toBe(false);
+    act(() => toggle().click());
+    expect($('#lesson-map-steps').hidden).toBe(true);
+    act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true })));
+    expect($('#lesson-map-planning').hidden).toBe(false);
+    act(() => toggle().click());
+    act(() => $('[data-lesson-map-shelf-share]').click());
+    expect($('#lesson-map-steps').hidden).toBe(false);
+    expect($('[data-lesson-map-step="4"]')).not.toBeNull();
+  });
+
+  it('links a packet version and aggregate receipts to this lesson only, never to an old results tab', async () => {
+    const channels = [], invitations = [];
+    vi.stubGlobal('BroadcastChannel', class {
+      constructor(name) { this.name = name; channels.push(this); }
+      close() { this.closed = true; }
+      postMessage(value) { this.sent = value; }
+    });
+    const focusResults = vi.fn();
+    const pop = vi.spyOn(window, 'open').mockImplementation(() => ({
+      location: { origin: window.location.origin, pathname: '/packets-results.html' },
+      performance: { timeOrigin: 42 }, focus: focusResults, closed: false,
+      sessionStorage: { setItem(key, data) { invitations.push([key, JSON.parse(data)]); } }
+    }));
+    try {
+      const actions = await ready({ lessonOwnerKey: 'only-in-app' });
+      const delivery = $('[data-lesson-delivery]');
+      expect(delivery.textContent).toContain('Download the student HTML file');
+      const select = delivery.querySelector('select');
+      act(() => { select.value = 'paper'; select.dispatchEvent(new Event('change', { bubbles: true })); });
+      act(() => delivery.querySelector('button').click());
+      expect(actions.openExportPreview).toHaveBeenCalledWith('print');
+      act(() => $('[data-lesson-packet-maker]').click());
+      expect(channels).toHaveLength(1);
+      expect(delivery.textContent).toContain('Finish the download');
+      expect(invitations[0][1].words).not.toBe('');
+      const prepared = { type: 'prepared', files: 5, packets: [{ id: 'pb-sample', version: 'r12' }] };
+      act(() => channels[0].onmessage({ data: prepared }));
+      expect(delivery.textContent).toContain('Version r12');
+      expect(delivery.textContent).toContain('No returns confirmed');
+      act(() => $('[data-lesson-packet-results]').click());
+      expect(invitations[1][1].packets).toEqual(prepared.packets);
+      expect(JSON.stringify(invitations)).not.toContain('only-in-app');
+      expect(JSON.stringify(pop.mock.calls)).not.toContain('pb-sample');
+      const totals = { type: 'totals', expected: 5, received: 4, scored: 3, repeats: 1, retried: 1, review: 1, unfinished: 0, unscored: 1 };
+      act(() => channels[1].onmessage({ data: { ...totals, received: 6 } }));
+      expect($('[data-lesson-return-totals]')).toBeNull();
+      act(() => channels[1].onmessage({ data: totals }));
+      expect($('[data-lesson-return-totals]').textContent).toContain('4 of 5 received');
+      expect(channels[1].sent).toBe('received');
+      expect(delivery.querySelector('progress').value).toBe(4);
+      expect(delivery.querySelector('progress').max).toBe(5);
+      expect(delivery.textContent).not.toContain('1 duplicates');
+      act(() => $('[data-lesson-packet-results]').click());
+      expect(focusResults).toHaveBeenCalledOnce();
+      expect(pop).toHaveBeenCalledTimes(2);
+      pop.mock.results[1].value.performance.timeOrigin = 84; // another document now occupies the window
+      act(() => $('[data-lesson-packet-results]').click());
+      expect(focusResults).toHaveBeenCalledOnce();
+      expect(pop).toHaveBeenCalledTimes(3);
+      expect(channels[1].closed).toBe(true);
+      act(() => channels[2].onmessage({ data: totals }));
+      act(() => channels[0].onmessage({ data: { ...prepared, packets: [{ id: 'pb-sample', version: 'r13' }] } }));
+      expect(channels[2].closed).toBe(true);
+      act(() => channels[2].onmessage({ data: totals }));
+      expect($('[data-lesson-return-totals]')).toBeNull();
+      expect(delivery.textContent).toContain('Version r13');
+    } finally {
+      pop.mockRestore();
+    }
+  });
+
+  it('leaves planning visible when the reading action is unavailable', async () => {
+    await ready({ onReadOriginal: undefined });
+    expect($('[data-lesson-map-ready]')).toBeNull();
+    expect($('#lesson-map-planning').hidden).toBe(false);
   });
 });
 
@@ -122,6 +266,20 @@ describe('workspace action: load the finished example', () => {
     const { a, setInputText } = actions(sample);
     expect(await a.onLoadFinishedExample()).toEqual({ ok: true, gradeLevel: '7th Grade' });
     expect(setInputText).toHaveBeenCalledWith('The example reading about leaves and light.');
+  });
+
+  it('keeps a missing packaged example local and leaves the workspace alone', async () => {
+    const before = window.location.href;
+    try {
+      window.history.replaceState(null, '', '/app/?example=photosynthesis');
+      const { a, setInputText } = actions('Class notes already in progress');
+      fetch.mockResolvedValue({ ok: false });
+      expect(await a.onLoadFinishedExample()).toEqual({ ok: false });
+      expect(fetch.mock.calls.map(([url]) => url)).toEqual(['./allopacks/current/photosynthesis_grade7.allopack.json']);
+      expect(setInputText).not.toHaveBeenCalled();
+    } finally {
+      window.history.replaceState(null, '', before);
+    }
   });
 
   it("keeps a teacher's own passage", async () => {

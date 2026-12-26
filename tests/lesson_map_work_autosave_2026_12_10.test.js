@@ -266,6 +266,15 @@ describe('the list typed for a Quick Single Tool', () => {
     expect($('[data-lesson-map-branch="grab"]').getAttribute('aria-pressed')).toBe('true');
     expect($('#lesson-map-grab-input').value).toBe('magnet, pole, attract, repel');
     expect($('[data-lesson-map-grab-tool="quiz"]').getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).not.toBe($('#lesson-map-grab-input'));
+    const card = $('[data-lesson-map-branch="grab"]');
+    expect(card.querySelector('[data-lesson-map-draft-resume="quiz"]')).toBeTruthy();
+    expect(card.textContent).not.toContain('magnet');
+    act(() => card.click());
+    expect(document.activeElement).toBe($('#lesson-map-grab-input'));
+    act(() => $('[data-lesson-map-change-tool]').click());
+    expect(document.activeElement).toBe($('[data-lesson-map-grab] h3'));
+    expect($('#lesson-map-grab-input').value).toBe('magnet, pole, attract, repel');
   });
 
   it('is not written when it may be a crisis disclosure, and an empty list does not pull the map onto the tool', () => {

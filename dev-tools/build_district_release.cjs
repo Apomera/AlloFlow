@@ -34,7 +34,8 @@ function formatMailboxLiteReadme(domain) {
     '',
     '## What Mailbox Lite Does (and Does Not Do)',
     '- **Does:** End-to-end encrypted (`AES-GCM`, per-session 256-bit key in `#allo_mb=L1...` URL fragment) live classroom sessions, polls, roster check-ins, and quiz receipts in AlloFlow.',
-    '- **Does NOT:** Store homework packs, save files to Google Drive, create Google Forms, send email, or accept student uploads. (For Packets Drive delivery, Google Forms, or private practice links, use Full Class Mailbox or `apps-script/packets_domain_portal/`.)',
+    '- Encrypted Packets practice and live returns use temporary storage. Keep the original teacher tab open. Check for missing returns and save results before leaving. Full Class Mailbox supports saved Drive work and optional Forms.',
+    '- Standard Packets requests omit Google credentials. A Workspace address cannot authenticate students. If the school requires sign-in, review `apps-script/packets_domain_portal/` with IT or use offline files.',
     '',
     '## Deployment Steps (School Account)',
     '1. Open `script.new` under a school Google Workspace account (`' + dom + '`) and create a private project named **AlloFlow Mailbox Lite**.',
@@ -44,9 +45,9 @@ function formatMailboxLiteReadme(domain) {
     '5. Click **Deploy -> New deployment -> Web app** (`Execute as: Me`). Both `/macros/s/.../exec` and Workspace `/a/macros/' + dom + '/s/.../exec` URLs are supported.',
     '',
     '## Retention & Security Notes',
-    '- Live messages expire from `CacheService` in 45 minutes; session markers expire in 6 hours (or immediately when the teacher ends the class).',
+    '- Ordinary live messages request 45 minutes in cache. Current Packets sessions request their selected window up to 6 hours for lesson pieces and returns. Entries can disappear early.',
     '- The room encryption key (`L1.<64 hex>`) stays in the browser URL `#fragment` and never reaches Google Apps Script; Apps Script receives only a domain-separated SHA-256 join proof (`lh1_...`).',
-    '- Keep the admin token (`lite1_...`) private like a password; if exposed, rotate it in AlloFlow or delete `admin` in **Project Settings -> Script properties**.',
+    '- Keep the admin token (`lite1_...`) private. If exposed, end active sessions, rotate it in AlloFlow and replace private backups. Keep the current `admin` property in place.',
     ''
   ].join('\n');
 }

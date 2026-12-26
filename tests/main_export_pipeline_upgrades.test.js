@@ -1280,7 +1280,7 @@ describe('8. Wave 3 Builder, Karaoke, Slides, Unicode filenames, Contract A, and
 
     let writtenHtml = '';
     const mockPrintWin = {
-      document: { write: (s) => { writtenHtml = s; }, close() {}, readyState: 'complete' },
+      document: { doctype: {}, replaceChild: root => { writtenHtml = root.outerHTML; }, readyState: 'complete' },
       focus() {},
       print() {},
     };

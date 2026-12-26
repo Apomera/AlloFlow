@@ -24,6 +24,7 @@ function makeSandbox({ searchThrows = false } = {}) {
         remove: k => { cacheStore.delete(k); },
     };
     const fileObj = name => ({
+        getId: () => 'testfile',
         getName: () => name,
         getDateCreated: () => new Date(driveFiles.get(name).created),
         setContent: c => { driveFiles.get(name).content = String(c); },
@@ -56,7 +57,14 @@ function makeSandbox({ searchThrows = false } = {}) {
             svc.createTextOutput = s => { const o = { _c: s, setMimeType: () => o, getContent: () => o._c }; return o; };
             return svc;
         })(),
-        DriveApp: { getFoldersByName: () => ({ hasNext: () => true, next: () => folder }), createFolder: () => folder },
+        mbRootFolder_: folder,
+        ScriptApp: { getOAuthToken: () => 'fixture-token' },
+        UrlFetchApp: { fetch(url, opts) {
+            expect(url).toBe('https://www.googleapis.com/drive/v3/files/testfile');
+            expect(opts.method).toBe('delete');
+            for (const key of driveFiles.keys()) if (key.startsWith('alloflow-check-')) driveFiles.delete(key);
+            return { getResponseCode: () => 204, getContentText: () => '' };
+        } },
         Utilities: {
             getUuid: () => 'aaaaaaaa-bbbb-cccc-dddd-' + String(uuidCounter++).padStart(12, '0'),
             computeHmacSha256Signature: (value, key) => Array.from(Buffer.from((String(key) + '|' + String(value)).repeat(8)).subarray(0, 32)),
@@ -100,7 +108,7 @@ function fetchWhole(call, admin, n) {
 describe('Class Mailbox v29 submission pickup', () => {
     it('lists, downloads and marks submissions, including files saved before v29', () => {
         const { call, admin, driveFiles, folder } = makeSandbox();
-        expect(call({ a: 'hello' }).v).toBe(35);
+        expect(call({ a: 'hello' }).v).toBe(36);
         // A file an older script saved, with no index yet.
         folder.createFile('submission-Old_Kid-20260101-000000-aaaaaaaa.json', JSON.stringify({ studentName: 'Old Kid', kind: 'alloflow-student-submission' }));
         expect(call({ a: 'putpack', admin, id: PACK, k: PACK_K, part: 1, of: 1, title: 'T', expiresAt: new Date(Date.now() + 864e5).toISOString(), activities: [], data: '{}' }).ok).toBe(true);
@@ -140,6 +148,25 @@ describe('Class Mailbox v29 submission pickup', () => {
         expect(all.items.find(i => i.n === ana.n).got).toBeGreaterThan(0);
         // Marking is not deletion.
         expect(driveFiles.has(ana.n)).toBe(true);
+    });
+
+    it('uses a stable submission boundary while new files arrive and discloses missing history', () => {
+        const { call, admin, folder } = makeSandbox();
+        const idx = { scannedAt: Date.now(), items: Array.from({ length: 302 }, (_, i) =>
+            ({ n: 'submission-T-' + i + '.json', src: PACK, kind: 'homework', at: i })) };
+        const file = folder.createFile('submissions-index.json', JSON.stringify(idx));
+        const request = { a: 'listsubmissions', admin, all: true, srcs: [PACK] };
+        const page = call(request);
+        expect(page.items).toHaveLength(300);
+        expect(page.more).toBe(2);
+        idx.items.push({ n: 'submission-new.json', src: PACK, at: 333 });
+        file.setContent(JSON.stringify(idx));
+        expect(call({ ...request, before: page.next }).items.map(row => row.n)).toEqual(['submission-T-1.json', 'submission-T-0.json']);
+        expect(call({ ...request, before: 'submission-unknown.json' }).e).toBe('stale-cursor');
+        expect(call({ ...request, srcs: ['bad'] }).e).toBe('bad-request');
+        idx.limited = true;
+        file.setContent(JSON.stringify(idx));
+        expect(call(request).complete).toBe(false);
     });
 
     it('requires the admin token and reads only submission files', () => {

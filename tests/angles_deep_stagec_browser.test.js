@@ -1,52 +1,17 @@
-// Angle Explorer stage C (2026-11-03) in a real browser (Chromium), inside the
-// host's real theme wrappers: light; dark (the hub's dark desk with the tool on
-// its white data-stem-tool-surface card); high contrast (the hub's black shell
-// plus its contrast remap stylesheet, read from stem_lab_module.js).
+// Angle Explorer stage C in Chromium, with the live STEAM host applying each theme.
 // 1. Every SVG text label on every diagram meets 4.5:1 (3:1 when large)
 //    against what is really painted under it, found with elementsFromPoint.
 // 2. Every drawn line, ray and outline on a diagram panel meets 3:1.
 // 3. axe WCAG 2.2 A/AA on the new surfaces (learning path, reveal row, AI
 //    nudge, classify second try) in all three themes, plus 320px reflow.
 // Same machinery as tests/angles_deep_stageb_browser.test.js.
-import fs from 'node:fs';
-import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
-import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium } from 'playwright';
-import { loadTool, prepareStemBrowserRender, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { axeSource, measureStemReflow, mountStemTool } from './helpers/stem_browser_shell.js';
 
-const SOURCE = process.env.ANGLES_DEEP_SRC || 'stem_lab/stem_tool_angles.js';
-const root = process.cwd();
-const axeSource = fs.readFileSync(path.join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
-const cssDirectory = path.join(root, 'app/static/css');
-const cssFile = fs.readdirSync(cssDirectory).find((file) => /^main\.[a-z0-9]+\.css$/i.test(file));
-const appCss = fs.readFileSync(path.join(cssDirectory, cssFile), 'utf8');
-
-// The hub's high-contrast remap and its always-on shell rule, taken from the host source.
-const mod = fs.readFileSync(path.join(root, 'stem_lab/stem_lab_module.js'), 'utf8');
-function hostContrastCss() {
-  const at = mod.indexOf('} else if (isContrast) {');
-  const a = indexOfOrThrow(mod, '[', { from: indexOfOrThrow(mod, 's.textContent = [', { from: at }) });
-  const end = indexOfOrThrow(mod, "].join('\\n');", { from: a });
-  // eslint-disable-next-line no-new-func
-  const rules = new Function('return ' + mod.slice(a, end + 1))();
-  const shell = new Function('var s = {};\n' + sliceBetween(mod, 'var DARK_TEXT_CLASSES', "s.textContent = inheritRule + '\\n' + lightBgRule;") + "s.textContent = inheritRule + '\\n' + lightBgRule; return s.textContent;")();
-  expect(rules.length, 'contrast remap rules read from the host').toBeGreaterThan(10);
-  expect(shell).toMatch(/color: inherit/);
-  return rules.join('\n') + '\n' + shell;
-}
-const CONTRAST_CSS = hostContrastCss();
-
-function wrap(theme, html) {
-  if (theme === 'dark') {
-    return '<div data-stem-lab class="theme-dark"><div data-stem-tool-shell="protractor" data-stem-theme="dark" style="background:#0f172a;color:#e2e8f0;padding:10px">' +
-      '<div data-stem-tool-surface="protractor" style="background:#ffffff;color:#0f172a;color-scheme:light;padding:10px">' + html + '</div></div></div>';
-  }
-  if (theme === 'contrast') {
-    return '<div data-stem-lab class="theme-contrast"><div data-stem-tool-shell="protractor" data-stem-theme="contrast" style="background:#000000;color:#ffffff">' + html + '</div></div>';
-  }
-  return '<div data-stem-lab><div data-stem-tool-shell="protractor" data-stem-theme="light" style="background:#ffffff;color:#0f172a">' + html + '</div></div>';
-}
+const FILE = 'stem_lab/stem_tool_angles.js';
+const SOURCE = process.env.ANGLES_DEEP_SRC || FILE;
 const OVERRIDES = { light: {}, dark: { isDark: true }, contrast: { isContrast: true } };
 
 let browser;
@@ -54,22 +19,10 @@ beforeAll(async () => { browser = await chromium.launch({ headless: true }); });
 afterAll(async () => { if (browser) await browser.close(); }, 30000);
 
 async function openPage(state, theme, extra, width) {
-  resetStemLab();
-  document.head.querySelectorAll('style').forEach((style) => style.remove());
-  loadTool(SOURCE, 'protractor');
-  const rendered = prepareStemBrowserRender(renderTool('protractor', state, Object.assign({}, OVERRIDES[theme], extra || {})));
   const page = await browser.newPage({ viewport: { width: width || 700, height: 900 } });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setContent('<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + appCss + '</style>' +
-    (theme === 'contrast' ? '<style>' + CONTRAST_CSS + '</style>' : '') + '</head><body style="margin:0"><main id="tool-root">' + wrap(theme, rendered.html) + '</main></body></html>', { waitUntil: 'domcontentloaded' });
-  for (const css of rendered.cssSheets) await page.addStyleTag({ content: css });
-  // 2026-12-14: the tool's reduced-motion sheet gives every property a 0.01ms transition, so a colour set by a
-  // sheet added after it (the shell's contrast remap) lands one frame later. Audit the settled page: CI read the
-  // pre-remap #1e293b on black for the protractor steps ("tab protractor", contrast) while the same list passed elsewhere.
-  await page.evaluate(() => Promise.all(document.getAnimations()
-    .filter((a) => a.effect && Number.isFinite(a.effect.getComputedTiming().endTime))
-    .map((a) => a.finished.catch(() => null)))
-    .then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))));
+  await mountStemTool(page, {
+    id: 'protractor', file: FILE, candidate: SOURCE, state, overrides: { ...OVERRIDES[theme], ...extra },
+  });
   return page;
 }
 
@@ -209,15 +162,15 @@ describe('every diagram label and line meets contrast in light, dark and high co
 });
 
 const NEW_SURFACES = {
-  'learning path, grade 4, two done': P({ credited: { 'read:1': 1 }, estimateCount: 1 }, { gradeBand: 'g35' }),
-  'learning path, grade 8+': P({ conSolved: { bisect: 1 } }, { gradeBand: 'g912' }),
-  'reveal row and AI nudge on a task card': P({ activeTab: 'polygons', pgMode: 'practice', level: 'g57', pgpT: { kind: 'sum', n: 7, answer: 900, id: 'pg:sum:7' }, pgpTries: 2, pgpA: '1000', pgpRes: { code: 'n180' }, pgpHint: 1, pgpAi: { id: 'pg:sum:7', text: '💡 Count the triangles first. — AI hint, may be imperfect.' } }, { getHint: () => {} }),
+  'learning path, grade 4, two done': P({ credited: { 'read:1': 1 }, estimateCount: 1 }, { gradeLevel: '4th Grade' }),
+  'learning path, grade 8+': P({ conSolved: { bisect: 1 } }, { gradeLevel: '9th Grade' }),
+  'reveal row and AI nudge on a task card': P({ activeTab: 'polygons', pgMode: 'practice', level: 'g57', pgpT: { kind: 'sum', n: 7, answer: 900, id: 'pg:sum:7' }, pgpTries: 2, pgpA: '1000', pgpRes: { code: 'n180' }, pgpHint: 1, pgpAi: { id: 'pg:sum:7', text: '💡 Count the triangles first. — AI hint, may be imperfect.' } }),
   'estimate miss with reveal offered': P({ activeTab: 'challenges', estimateActive: true, estimateTarget: 100, estimateBase: 30, estimateTries: 2, estimateMiss: { guess: 160, high: true, benchOk: false } }),
   'classify second try': P({ activeTab: 'challenges' }, { angleChallenge: { type: 'classify', target: 120, picks: ['Acute', 'Reflex'], tries: 2 }, angleFeedback: { correct: false, msg: '❌ Not Reflex. Compare 120° with a right angle (90°) and a straight line (180°). Try again, or show the answer below.' } }),
   'puzzle reason with reveal offered': P({ activeTab: 'puzzles', level: 'g57', pz: { kind: 'vert', a: 70, ask: 'vertical', askPos: 2, answer: 70, rot: 0, id: 'vert:70:2' }, pzResult: { code: 'ok', ok: true }, pzTries: 1, pzReason: { ok: false, pick: 'linear', tries: 2 } }),
 };
 
-// Every tab, inside the real dark card and the real high-contrast shell.
+// Check every tab with the shell theme active.
 for (const tab of ['protractor', 'explore', 'challenges', 'puzzles', 'polygons', 'circles', 'contexts', 'construct', 'tools']) {
   NEW_SURFACES['tab ' + tab] = P({ activeTab: tab, level: 'g8' }, { isTeacherMode: tab === 'polygons' });
 }
@@ -230,7 +183,7 @@ describe('the new surfaces pass WCAG in every theme and reflow at 320px', () => 
         await page.addScriptTag({ content: axeSource });
         const audit = await page.evaluate(async () => axe.run('#tool-root', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }));
         const violations = audit.violations.map((v) => ({ id: v.id, nodes: v.nodes.slice(0, 4).map((n) => ({ target: n.target, html: n.html.slice(0, 140), data: n.any && n.any[0] && n.any[0].data && n.any[0].data.contrastRatio ? [n.any[0].data.fgColor, n.any[0].data.bgColor, n.any[0].data.contrastRatio] : undefined })) }));
-        const reflow = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
+        const reflow = await measureStemReflow(page);
         expect.soft(violations, theme).toEqual([]);
         expect.soft(reflow.scrollWidth, theme + ' reflow').toBeLessThanOrEqual(reflow.clientWidth);
         await page.close();
@@ -242,25 +195,22 @@ describe('the new surfaces pass WCAG in every theme and reflow at 320px', () => 
 // Follow-up (2026-11-04): on a phone the tab row folds to the core tabs plus "More".
 describe('the folded phone tab row passes WCAG in every theme', () => {
   for (const [name, { state, extra }] of Object.entries({
-    'grade 4, protractor': P({}, { gradeBand: 'g35' }),
+    'grade 4, protractor': P({}, { gradeLevel: '4th Grade' }),
     'grade 6-8, a non-core tab open': P({ level: 'g57', activeTab: 'explore' }),
   })) {
     it(name, async () => {
-      window.matchMedia = (q) => ({ matches: /max-width:\s*639px/.test(q), media: q, addEventListener() {}, removeEventListener() {} });
-      try {
-        for (const theme of ['light', 'dark', 'contrast']) {
-          const page = await openPage(state, theme, extra, 320);
-          expect(await page.locator('#tool-root [data-angles-tabs-more]').count(), 'More shown').toBe(1);
-          expect(await page.locator('#tool-root [role="tab"]').count()).toBeLessThan(5);
-          await page.addScriptTag({ content: axeSource });
-          const audit = await page.evaluate(async () => axe.run('#tool-root', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }));
-          const violations = audit.violations.map((v) => ({ id: v.id, nodes: v.nodes.slice(0, 4).map((n) => ({ target: n.target, html: n.html.slice(0, 140) })) }));
-          const reflow = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
-          expect.soft(violations, theme).toEqual([]);
-          expect.soft(reflow.scrollWidth, theme + ' reflow').toBeLessThanOrEqual(reflow.clientWidth);
-          await page.close();
-        }
-      } finally { delete window.matchMedia; }
+      for (const theme of ['light', 'dark', 'contrast']) {
+        const page = await openPage(state, theme, extra, 320);
+        expect(await page.locator('#tool-root [data-angles-tabs-more]').count(), 'More shown').toBe(1);
+        expect(await page.locator('#tool-root [role="tab"]').count()).toBeLessThan(5);
+        await page.addScriptTag({ content: axeSource });
+        const audit = await page.evaluate(async () => axe.run('#tool-root', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }));
+        const violations = audit.violations.map((v) => ({ id: v.id, nodes: v.nodes.slice(0, 4).map((n) => ({ target: n.target, html: n.html.slice(0, 140) })) }));
+        const reflow = await measureStemReflow(page);
+        expect.soft(violations, theme).toEqual([]);
+        expect.soft(reflow.scrollWidth, theme + ' reflow').toBeLessThanOrEqual(reflow.clientWidth);
+        await page.close();
+      }
     }, 60000);
   }
 });

@@ -11,7 +11,7 @@
   var __alloT = function (k, fb) {
     var v;
     try { v = (__alloWheelCtx && typeof __alloWheelCtx.t === "function") ? __alloWheelCtx.t(k, fb) : null; } catch (e) { v = null; }
-    return (v == null) ? (fb != null ? fb : k) : v;
+    return (v == null || v === k || v === "") ? (fb != null ? fb : k) : v;
   };
   function _wfHasOwn(obj, key) {
     return !!obj && typeof obj === 'object' && typeof key === 'string' && key !== '__proto__' && key !== 'constructor' && key !== 'prototype' && Object.prototype.hasOwnProperty.call(obj, key);
@@ -143,7 +143,38 @@
       '.wheel-fire-shell[data-wf-theme="contrast"] *:focus-visible,.theme-contrast .wheel-fire-shell *:focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
       '.wheel-fire-shell[data-wf-theme="contrast"] .wf-spark-rise,.theme-contrast .wheel-fire-shell .wf-spark-rise,.wheel-fire-shell[data-wf-theme="contrast"] .wf-ember-breathe,.theme-contrast .wheel-fire-shell .wf-ember-breathe,.wheel-fire-shell[data-wf-theme="contrast"] .wf-force-flow,.theme-contrast .wheel-fire-shell .wf-force-flow,.wheel-fire-shell[data-wf-theme="contrast"] .wf-beacon-pulse,.theme-contrast .wheel-fire-shell .wf-beacon-pulse,.wheel-fire-shell[data-wf-theme="contrast"] .wf-sheen-drift,.theme-contrast .wheel-fire-shell .wf-sheen-drift,.wheel-fire-shell[data-wf-theme="contrast"] .wheel-fire-heat-pulse,.theme-contrast .wheel-fire-shell .wheel-fire-heat-pulse,.wheel-fire-shell[data-wf-theme="contrast"] .wheel-fire-flame-motion,.theme-contrast .wheel-fire-shell .wheel-fire-flame-motion{animation:none!important}',
       '@media(prefers-reduced-motion:reduce){.wheel-fire-shell *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}',
-      '@media(forced-colors:active){.wheel-fire-shell button,.wheel-fire-shell input,.wheel-fire-shell select,.wheel-fire-shell textarea,.wheel-fire-shell svg,.wheel-fire-shell section{border:1px solid ButtonText!important;background:Canvas!important;color:CanvasText!important;box-shadow:none!important}.wheel-fire-shell *:focus-visible{outline:3px solid Highlight!important}}'
+      '@media(forced-colors:active){.wheel-fire-shell button,.wheel-fire-shell input,.wheel-fire-shell select,.wheel-fire-shell textarea,.wheel-fire-shell svg,.wheel-fire-shell section{border:1px solid ButtonText!important;background:Canvas!important;color:CanvasText!important;box-shadow:none!important}.wheel-fire-shell *:focus-visible{outline:3px solid Highlight!important}}',
+      '.wf-clay-studio{--wf-ink:#38251e;--wf-mute:#64483a;--wf-paper:#fffdf8;--wf-sand:#f9f2e8;--wf-line:#d7c5b3;--wf-line-strong:#9c8472;--wf-earth:#893819;--wf-accent:#125855;--wf-on:#fff;--wf-ring:#005ab3;--wf-danger:#842d1c;--wf-alert:#fff0d4;background:var(--wf-sand);color:var(--wf-ink);border:1px solid var(--wf-line);border-radius:20px;padding:clamp(9px,1.3vw,17px);font-size:15px;line-height:1.45;overflow-wrap:anywhere;min-width:0}',
+      '.wf-clay-studio[data-wf-theme="dark"]{--wf-ink:#fff6e5;--wf-mute:#e3cebd;--wf-paper:#272322;--wf-sand:#1d1918;--wf-line:#584c43;--wf-line-strong:#a99482;--wf-earth:#ffb593;--wf-accent:#8de2cf;--wf-on:#14211d;--wf-ring:#93cbff;--wf-danger:#ffceb1;--wf-alert:#472c22}',
+      '.wf-clay-studio[data-wf-theme="contrast"]{--wf-ink:#fff;--wf-mute:#fff;--wf-paper:#000;--wf-sand:#000;--wf-line:#fff;--wf-line-strong:#ff0;--wf-earth:#ff0;--wf-accent:#ff0;--wf-on:#000;--wf-ring:#0ff;--wf-danger:#fff;--wf-alert:#000}',
+      '.wf-clay-studio [hidden]{display:none!important}.wf-clay-studio :is(button,summary,select){min-height:44px;cursor:pointer;max-width:100%;white-space:normal}.wf-clay-studio :is(button,select,input,summary,textarea,svg):focus-visible{outline:3px solid var(--wf-ring)!important;outline-offset:2px!important;box-shadow:0 0 0 2px var(--wf-paper)!important}',
+      '.wf-clay-studio :is(input,select,textarea){min-width:0;max-width:100%}.wf-clay-studio select{appearance:auto!important;background-image:none!important;padding:7px;font-size:16px}.wf-clay-studio input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--wf-accent)}.wf-clay-studio input[type=checkbox]{width:21px;height:21px;flex-shrink:0;accent-color:var(--wf-accent)}',
+      '.wf-clay-studio .wf-section-switch{display:flex;gap:10px;align-items:stretch}.wf-clay-studio .wf-jump{display:none}.wf-clay-studio .wf-nav-bar{display:flex;flex:1;gap:4px;box-shadow:none}.wf-clay-studio .wf-nav-bar button{flex:1 1 auto}',
+      '.wf-clay-studio :is(.wf-section-switch,.wf-actions,.wf-method,.wf-tools,.wf-blanks,.wf-reading,.wf-warning) :is(select,button){padding:7px 10px;background:var(--wf-paper)!important;color:var(--wf-ink)!important;border:1px solid var(--wf-line-strong)!important;border-radius:10px;font-size:14px;font-weight:750;line-height:1.25}',
+      '.wf-clay-studio :is(.wf-section-switch,.wf-actions,.wf-method,.wf-tools,.wf-blanks,.wf-reading,.wf-warning) button:enabled:hover{border-color:var(--wf-earth)!important;box-shadow:inset 0 0 0 1px var(--wf-earth)}',
+      '.wf-clay-studio :is(.wf-nav-bar,.wf-method) button:is([aria-selected=true],[aria-pressed=true]),.wf-clay-studio #wf-options-toggle[aria-expanded=true]{background:var(--wf-earth)!important;color:var(--wf-on)!important;border-color:var(--wf-earth)!important;text-decoration:underline;text-underline-offset:4px}',
+      '.wf-clay-studio #wf-options-toggle{background:transparent!important;color:var(--wf-earth)!important}',
+      '.wf-clay-studio #wf-studio-options{margin:12px 0}.wf-clay-studio .wf-strip{display:flex;align-items:center;gap:4px 17px;flex-wrap:wrap;padding:10px 3px;font-variant-numeric:tabular-nums;color:var(--wf-mute);font-weight:650;font-size:14px}.wf-strip span:first-child{margin-right:auto;color:var(--wf-ink);font-weight:800}',
+      '.wf-clay-studio .wf-studio{align-items:start;grid-template-columns:minmax(0,1.35fr) minmax(345px,1fr);gap:14px}.wf-clay-studio :is(.wf-stage-card,.wf-controls){min-width:0;background:var(--wf-paper)!important;border:1px solid var(--wf-line)!important;border-radius:16px;padding:12px;box-shadow:0 6px 16px #542f1210}',
+      '.wf-clay-studio .wf-stage-card [data-study-stage]>[role=group]{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;background:var(--wf-sand)!important;padding:4px!important}',
+      '.wf-clay-studio .wf-stage-card button[data-study-view]{color:var(--wf-mute)!important;background:transparent!important;border:1px solid transparent!important;font-size:14px!important}',
+      '.wf-clay-studio .wf-stage-card button[data-study-view][aria-pressed=true]{background:var(--wf-accent)!important;color:var(--wf-on)!important;border-color:var(--wf-accent)!important;font-weight:800!important}',
+      '.wf-clay-studio .wf-pot{display:block;width:100%;height:auto;max-height:410px;min-height:0;touch-action:pan-y pinch-zoom;user-select:none;overflow:hidden;border-radius:12px;background:#362321}',
+      '.wf-reading{padding:11px 1px 10px}.wf-values{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:650;font-size:14px;color:var(--wf-mute)}.wf-values strong{display:inline-block;color:var(--wf-ink);font-size:18px;line-height:1.25;font-variant-numeric:tabular-nums}.wf-values>span:last-child{text-align:end}',
+      '.wf-reading progress{display:block;appearance:none;width:100%;background:var(--wf-line);border:0;border-radius:99px;overflow:hidden;height:7px;margin:8px 0;accent-color:var(--wf-accent)}.wf-reading progress::-webkit-progress-bar{background:var(--wf-line)}.wf-reading progress::-webkit-progress-value{background:var(--wf-accent);border-radius:99px}.wf-reading progress::-moz-progress-bar{background:var(--wf-accent)}',
+      '.wf-reading p{font-size:15px;line-height:1.45;color:var(--wf-ink);margin-top:6px}.wf-reading button{margin-top:6px}.wf-actions{display:flex;gap:6px}.wf-actions button:first-child{flex:1 1 auto}.wf-clay-studio .wf-actions .wf-apply{background:var(--wf-accent)!important;border-color:var(--wf-accent)!important;color:var(--wf-on)!important;font-size:16px;min-height:48px}',
+      '.wf-clay-studio button:disabled{opacity:.57!important;cursor:default}.wf-warning{background:var(--wf-alert);color:var(--wf-danger);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:10px;margin:4px 0 10px;border:1px solid currentColor}',
+      '.wf-studio .wf-subhead{font:600 24px/1.2 Georgia,serif;letter-spacing:-.02em;color:var(--wf-ink);margin-bottom:12px}.wf-method{display:grid;gap:6px;grid-template-columns:1fr 1fr}.wf-tool-heading{font-weight:800;margin:15px 0 8px}.wf-tools{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-bottom:15px}',
+      '.wf-clay-studio .wf-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;grid-column:span 3;min-height:71px;padding:6px 3px}.wf-tools button:nth-child(n+5){grid-column:span 4}.wf-tools svg{color:var(--wf-earth)}.wf-clay-studio .wf-tools button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--wf-accent);border-color:var(--wf-accent)!important;color:var(--wf-accent)!important;background:var(--wf-sand)!important}.wf-tools [aria-pressed=true] svg{color:currentColor}',
+      '.wf-clay-studio .wf-controls label{font-size:15px;color:var(--wf-ink)!important}.wf-clay-studio .wf-controls output{font-weight:800;color:var(--wf-accent)!important}.wf-fields>*+*{margin-top:9px}.wf-fields label:has(input[type=checkbox]){min-height:44px}.wf-controls .wf-more{border-top:1px solid var(--wf-line);margin-top:6px}.wf-more>summary{font-size:15px;font-weight:750;line-height:1.4;color:var(--wf-ink);padding:11px 2px}',
+      '.wf-more>summary::marker{color:var(--wf-earth)}.wf-more[open]>*+*{margin-top:9px}.wf-more[open]{padding-bottom:10px}.wf-blanks{display:flex;gap:7px;flex-wrap:wrap}.wf-shelves{margin-top:14px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}.wf-shelves>.wf-more{border:1px solid var(--wf-line);background:var(--wf-paper);border-radius:11px;padding-inline:13px;min-width:0}',
+      '.wf-profiles{display:flex;gap:10px;color:var(--wf-earth);justify-content:space-evenly;align-items:flex-start;font-size:14px}.wf-profiles figure{width:100%;max-width:200px;min-width:0;text-align:center}.wf-profiles figcaption>*{display:block;color:var(--wf-ink)}.wf-profiles figure:last-child{color:var(--wf-accent)}.wf-profiles svg{display:block;margin:auto;width:100%;max-width:156px}.wf-notes ul{padding-inline-start:22px;list-style:disc;margin:10px 0}.wf-clay-studio .wf-more :is(.text-xs,.text-sm),.wf-clay-studio #wheel-fire-live-status{font-size:14px;line-height:1.5}.wf-clay-studio #wheel-fire-live-status{margin-top:12px}',
+      '@container (max-width:790px){.wf-clay-studio .wf-studio{grid-template-columns:minmax(0,1fr)}.wf-clay-studio .wf-nav-bar{display:none}.wf-clay-studio .wf-jump{display:block;flex:1 1 120px;min-width:0;font-size:16px!important}.wf-studio .wf-stage-card{padding:9px}.wf-clay-studio .wf-strip{font-size:13px;gap:5px 9px}.wf-clay-studio .wf-pot{max-height:365px}}',
+      '@container (max-width:470px){.wf-clay-studio .wf-section-switch{gap:6px}.wf-clay-studio .wf-stage-card [data-study-stage]>[role=group] button{padding:4px 2px!important;gap:3px!important}.wf-clay-studio .wf-stage-card [data-study-stage]>[role=group] svg{display:none}.wf-clay-studio .wf-strip{font-size:13px}.wf-clay-studio .wf-strip span:nth-child(2){display:none}.wf-values strong{display:block}.wf-reading p{font-size:14px}.wf-clay-studio .wf-actions button{padding:7px}.wf-clay-studio .wf-actions .wf-apply{font-size:15px}.wf-clay-studio .wf-studio .wf-controls{padding:10px}.wf-tools{gap:5px}.wf-clay-studio .wf-studio .wf-tools button{font-size:14px}.wf-clay-studio .wf-profiles{gap:5px}}',
+      '@container (max-width:280px){.wf-clay-studio .wf-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.wf-actions button:first-child{grid-column:1/-1}.wf-clay-studio .wf-studio .wf-tools button{grid-column:span 4}.wf-clay-studio .wf-studio .wf-tools button:last-child{grid-column:span 12;flex-direction:row}.wf-clay-studio .wf-strip span:first-child{max-width:60%}.wf-clay-studio #wf-options-toggle{max-width:44%;padding:5px;font-size:13px}.wf-clay-studio #wf-options-toggle span{display:none}.wf-clay-studio .wf-values{font-size:14px}.wf-clay-studio .wf-values strong{font-size:16px}}',
+      '@media (forced-colors:active){.wf-clay-studio :is(#wf-options-toggle[aria-expanded=true],button[aria-pressed=true],button[aria-selected=true]){background:Highlight!important;color:HighlightText!important;-webkit-text-fill-color:HighlightText!important;border-color:Highlight!important;forced-color-adjust:none!important;outline:2px solid HighlightText;outline-offset:-4px}.wf-clay-studio :is(#wf-options-toggle[aria-expanded=true],button[aria-pressed=true],button[aria-selected=true]) :is(span,svg){background:transparent!important;color:HighlightText!important;-webkit-text-fill-color:HighlightText!important;border:0!important}.wf-clay-studio .wf-studio svg.wf-pot,.wf-clay-studio .wf-studio svg.wf-pot *{forced-color-adjust:none!important}.wf-clay-studio .wf-profiles svg,.wf-clay-studio .wf-profiles svg *{forced-color-adjust:none!important}.wf-clay-studio .wf-profiles svg{background:Canvas!important;color:CanvasText!important;--wf-paper:Canvas}.wf-clay-studio .wf-pot:focus-visible{outline-color:Highlight!important}}',
+      '.wf-clay-studio[data-wf-theme="contrast"] [data-study-stage="pottery"] button[data-study-view][aria-pressed=true] :is(span,svg),.wf-clay-studio[data-wf-theme="contrast"] .wf-method button[aria-pressed=true] span{color:#000!important}.wf-clay-studio [data-study-stage="pottery"] button[data-study-view][aria-pressed=true] span{text-decoration:underline;text-underline-offset:3px}',
+      '.wf-clay-studio select.wf-jump{white-space:nowrap!important;text-overflow:ellipsis}'
     ].join('');
     document.head.appendChild(style);
   })();
@@ -4010,9 +4041,11 @@
       var _wfPal = (_wfThemeApi && typeof _wfThemeApi.palette === 'function') ? _wfThemeApi.palette(wfTheme) : null;
       var experienceMode = ['guided', 'studio', 'research'].indexOf(data.experienceMode) >= 0 ? data.experienceMode : 'studio';
       var vessel = normalizeVessel(data.vessel, data.clayBody || 'stoneware');
-      var view = data.view || 'shape';
+      var VIEW_IDS = ['shape', 'science', 'traditions', 'kiln', 'performance', 'journal'];
+      var view = VIEW_IDS.indexOf(data.view) >= 0 ? data.view : 'shape';
       var method = data.method === 'coil' ? 'coil' : 'wheel';
-      var activeTool = data.activeTool || (method === 'coil' ? 'add-coil' : 'center');
+      var methodTools = method === 'coil' ? ['add-coil', 'open', 'belly', 'collar', 'paddle', 'smooth', 'trim'] : ['center', 'open', 'pull', 'belly', 'collar', 'smooth', 'trim'];
+      var activeTool = methodTools.indexOf(data.activeTool) >= 0 ? data.activeTool : methodTools[0];
       var activeGestureMode = formingToolGestureMode(activeTool);
       var requestedWorkRing = Math.round(clamp(finite(data.workRing, 22), 0, RING_COUNT - 1));
       var activeTarget = potteryFormingTarget(activeTool, requestedWorkRing);
@@ -4084,7 +4117,6 @@
       };
       var announce = ctx.announceToSR || function () {};
       var setToolData = ctx.setToolData || function () {};
-      var VIEW_IDS = ['shape', 'science', 'traditions', 'kiln', 'performance', 'journal'];
       var VIEW_LABELS = { shape: 'Shape', science: 'Clay science', traditions: 'Ways of making', kiln: 'Dry & fire', performance: 'Use tests', journal: 'Journal' };
       function viewLabel(id) { return VIEW_LABELS[id] || id; }
       function stageLabel(stage) {
@@ -4119,7 +4151,7 @@
       }
       function setView(next) {
         var safeView = VIEW_IDS.indexOf(next) >= 0 ? next : 'shape';
-        patchData({ view: safeView });
+        patchData({ view: safeView, studioOptions: false });
         announce('Opened ' + viewLabel(safeView) + ' section.');
       }
       function handleTabKey(event, id) {
@@ -4149,7 +4181,7 @@
           patchData({ vessel: next, workRing: targetIndex, future: [], dragStartVessel: options.start ? copyVessel(vessel) : (data.dragStartVessel || copyVessel(vessel)), dragging: true });
           return;
         }
-        commitVessel(next, next.lastOutcome);
+        commitVessel(next, next.lastOutcome, activeGestureMode === 'ring-drag' ? { workRing: targetIndex } : null);
       }
       function finishGesture() {
         if (!data.dragStartVessel) return;
@@ -4204,11 +4236,11 @@
       function rangeControl(id, label, value, min, max, unit, onChange, disabled) {
         return h('label', { htmlFor: id, className: 'block text-xs font-bold text-slate-700' },
           label + ': ', h('output', { htmlFor: id, className: 'text-amber-800' }, Math.round(value) + unit),
-          h('input', { id: id, type: 'range', min: min, max: max, value: value, disabled: !!disabled, onChange: function (event) { onChange(Number(event.target.value)); }, className: 'block w-full mt-1 accent-amber-700 disabled:opacity-50' }));
+          h('input', { id: id, type: 'range', 'aria-label': label, 'aria-valuetext': Math.round(value) + unit, min: min, max: max, value: value, disabled: !!disabled, onChange: function (event) { onChange(Number(event.target.value)); }, className: 'block w-full mt-1 accent-amber-700 disabled:opacity-50' }));
       }
-      function tabButton(id, label, icon) {
+      function tabButton(id, label) {
         var selected = view === id;
-        return h('button', { type: 'button', role: 'tab', id: 'wheel-fire-tab-' + id, 'aria-controls': selected ? 'wheel-fire-panel-' + id : undefined, 'aria-selected': selected, tabIndex: selected ? 0 : -1, onClick: function () { setView(id); }, onKeyDown: function (event) { handleTabKey(event, id); }, className: 'min-h-[42px] px-3 py-2 rounded-xl text-xs font-extrabold border transition-colors motion-reduce:transition-none ' + (selected ? 'bg-amber-700 text-white border-amber-800' : 'bg-white text-slate-700 border-slate-300 hover:bg-amber-50') }, icon + ' ' + label);
+        return h('button', { type: 'button', key: id, role: 'tab', id: 'wheel-fire-tab-' + id, 'aria-controls': selected ? 'wheel-fire-panel-' + id : undefined, 'aria-selected': selected, tabIndex: selected ? 0 : -1, onClick: function () { setView(id); }, onKeyDown: function (event) { handleTabKey(event, id); }, className: 'min-h-[42px] px-3 py-2 rounded-xl text-xs font-extrabold border transition-colors motion-reduce:transition-none ' + (selected ? 'bg-amber-700 text-white border-amber-800' : 'bg-white text-slate-700 border-slate-300 hover:bg-amber-50') }, label);
       }
       function experienceModeControl() {
         var modes = [
@@ -4324,10 +4356,15 @@
           collapseNote,
           vessel.collapsed && copyArray(data.history).length ? h('button', { type: 'button', onClick: undo, className: 'rounded-lg border border-red-400 bg-white px-3 py-2 text-xs font-black text-red-900' }, 'Undo the collapse') : null,
           nextView !== view ? h('button', { type: 'button', onClick: function () { setView(nextView); }, className: 'rounded-lg border border-teal-400 bg-white px-3 py-2 text-xs font-black text-teal-900' }, nextLabel) : null,
-          changeFeedback()
+          view === 'shape' ? null : changeFeedback()
         );
       }
-      function vesselSvg() {
+      function vesselSvg(readings) {
+        // Keep each equipment reading legible at browser zoom and on a phone.
+        function measurement(attributes, label) {
+          readings.push(h('li', Object.assign({ key: readings.length }, attributes), label));
+          return null;
+        }
         var selectedY = geometry.bottom - workRing / (RING_COUNT - 1) * geometry.heightPx;
         var selectedOuterRadius = vessel.radii[workRing] * geometry.scale;
         var selectedInnerRadius = Math.max(8, (vessel.radii[workRing] - vessel.thickness[workRing]) * geometry.scale);
@@ -4420,13 +4457,70 @@
               ? ', with ' + Math.round(handSupport) + ' percent stabilizing support, ' + Math.round(lubrication) + ' percent lubrication, and a ' + contactSpan + ' ring contact span. Upper pointer positions are clamped to the modeled lower trim zone. The selected wall is ' + selectedWallCm.toFixed(2) + ' centimeters, ' + selectedWallState + '. '
               : ', with ' + Math.round(handSupport) + ' percent inside support, ' + Math.round(lubrication) + ' percent lubrication, and a ' + contactSpan + ' ring contact span. Outside touch is ' + Math.round(pressure) + ' percent and inside support is ' + Math.round(handSupport) + ' percent: ' + touchRelationship + '. The selected wall is ' + selectedWallCm.toFixed(2) + ' centimeters, ' + selectedWallState + '. '));
         var svgLabel = 'Interactive pottery profile: ' + stats.shape + ', ' + vessel.heightCm.toFixed(1) + ' centimeters tall, minimum wall ' + stats.minWallCm.toFixed(2) + ' centimeters, ' + Math.round(stats.stability) + ' percent stability, ' + Math.round(vessel.centered) + ' percent centered with ' + wobbleLabel + ', ' + Math.round(stats.compression) + ' percent compression, stage ' + stageLabel(vessel.stage) + '. Active tool ' + activeTool + ' ' + activeTargetDescription + targetControlSummary + wetFilm.summary + ' ' + wetFilm.note + (formingPreviewAvailable ? ' ' + contactGeometry.summary + ' ' + contactGeometry.note : ' Contact geometry is inactive because the clay is no longer in a modeled forming stage.') + (formingPreviewAvailable && formingPreviewChanged ? ' The dashed profile predicts the next result, with stability changing by ' + formingPreviewStabilityDelta.toFixed(1) + ' points. Clay-flow preview: ' + formingFlow.summary : '') + (openingToolTarget ? ' Opening-floor proxy: ' + openingFloor.summary + ' ' + openingFloor.note : '') + (data.showCrossSection ? ' Wall-risk scan: ' + ringRiskProfile.summary + ' ' + ringRiskProfile.note + (showPredictedRiskPeak ? ' The gold dashed halo marks the predicted peak at ring ' + (previewCriticalRisk.index + 1) + ', ' + Math.round(previewCriticalRisk.risk * 100) + ' percent.' : '') : '') + (method === 'coil' ? ' Coil-joint map: ' + coilJointProfile.summary + ' ' + coilJointProfile.note + (showPredictedCoilJoints ? ' Gold dashed seam ellipses show joints changed by the next modeled pass. ' + coilJointPreviewSummary : '') : '') + (coilSeparationRing !== null ? ' A broken rose seam marks the modeled coil separation at ring ' + (coilSeparationRing + 1) + '.' : '') + (method === 'wheel' ? ' ' + displayedSurface.summary + ' ' + displayedSurface.note + ' ' + wheelDrive.summary + ' ' + wheelDrive.note + ' ' + wheelWobble.summary + ' ' + wheelWobble.note : ' The wheel hardware is stationary for handbuilding; no powered pedal response is shown.');
-        function ringFromEvent(event) {
-          var rect = event.currentTarget.getBoundingClientRect();
-          var ratio = clamp((event.clientY - rect.top) / Math.max(1, rect.height), 0, 1);
-          return potteryFormingTarget(activeTool, Math.round((1 - ratio) * (RING_COUNT - 1))).ring;
+        // Read a real SVG point, including responsive letterboxing. The clay occupies
+        // only part of the scene and grows as the learner pulls the wall.
+        function ringFromEvent(event, starting) {
+          var node = event.currentTarget, matrix = node.getScreenCTM && node.getScreenCTM();
+          if (!matrix || !matrix.a || !matrix.d) return null;
+          var x = (event.clientX - matrix.e) / matrix.a;
+          var y = (event.clientY - matrix.f) / matrix.d;
+          var ratio = clamp((geometry.bottom - y) / Math.max(1, geometry.heightPx), 0, 1);
+          var ring = Math.round(ratio * (RING_COUNT - 1));
+          var reach = Math.max(14, 18 / Math.abs(matrix.a));
+          if (starting && (y < geometry.top - reach || y > geometry.bottom + reach ||
+            Math.abs(x - geometry.center) > vessel.radii[ring] * geometry.scale + reach)) return null;
+          return potteryFormingTarget(activeTool, ring).ring;
         }
+        function liftFinger(event) {
+          var node = event.currentTarget, point = node.__wheelFireTap;
+          node.__wheelFireTap = null;
+          if (!point || point.id !== event.pointerId || Math.hypot(event.clientX - point.x, event.clientY - point.y) > 10) return;
+          var index = ringFromEvent(event, true);
+          if (index !== null) applyActive(localRingTarget ? index : (rimTarget ? RING_COUNT - 1 : workRing));
+        }
+        // The workshop stays behind the measured profile. Its contents are decorative.
+        function workshop() {
+          if (isContrast) return null;
+          return h('g', { 'aria-hidden': 'true', pointerEvents: 'none' },
+            h('defs', null,
+              h('linearGradient', { id: 'wf-window-sky', x2: '0', y2: '1' },
+                h('stop', { stopColor: '#7bbbbd' }), h('stop', { offset: '100%', stopColor: '#ffe4ae' })),
+              h('linearGradient', { id: 'wf-garden', x2: '1', y2: '.3' },
+                h('stop', { stopColor: '#284a4c' }), h('stop', { offset: '100%', stopColor: '#5c8674' })),
+              h('linearGradient', { id: 'wf-light', x1: '1', y1: '.1', x2: '.2', y2: '1' },
+                h('stop', { stopColor: '#fff1ae', stopOpacity: .27 }), h('stop', { offset: '100%', stopColor: '#ffdcb1', stopOpacity: 0 }))),
+            h('path', { d: 'M0 0H520V317H0Z', fill: '#39272b' }),
+            h('rect', { x: 8, y: 12, width: 498, height: 291, rx: 5, fill: '#654436' }),
+            h('rect', { x: 180, y: 12, width: 140, height: 291, fill: '#83513c' }),
+            [0, 1, 2].map(function (row) {
+              return h('g', { key: row, transform: 'translate(0 ' + (row * 91) + ')' },
+                h('rect', { x: 0, y: 28, width: 171, height: 81, fill: '#493034' }),
+                h('path', { d: 'M0 97H166L183 107H0Z', fill: '#a96647' }),
+                h('path', { d: 'M0 107H183V113H0Z', fill: '#794832' }),
+                h('path', { d: 'M44 62Q42 79 59 83L57 100H27L25 83Q42 78 36 62Z', fill: '#c17a50' }),
+                h('ellipse', { cx: 40, cy: 62, rx: 7, ry: 2, fill: '#e9b07a' }),
+                h('path', { d: 'M71 80H118Q115 98 101 100H89Q74 98 71 80Z', fill: row === 1 ? '#ad684b' : '#649490' }),
+                h('path', { d: 'M70 80Q95 83 119 80M75 89Q97 92 114 89', stroke: '#e8bb89', strokeWidth: 2.3, fill: 'none' }),
+                h('path', { d: 'M129 55H153L150 66Q164 79 152 99H130Q118 79 132 66Z', fill: '#dba16b' }),
+                h('path', { d: 'M129 57H154M126 78H156M126 84H156', stroke: '#994f38', strokeWidth: 3, fill: 'none' }));
+            }),
+            h('path', { d: 'M331 286V110A81 81 0 0 1 493 110V286Z', strokeWidth: 10, stroke: '#392933', fill: 'url(#wf-window-sky)' }),
+            h('circle', { cx: 444, cy: 167, r: 22, fill: '#fdedbb' }),
+            h('path', { d: 'M331 227Q360 193 388 214Q417 225 449 191L493 223V286H331Z', fill: '#668d82' }),
+            h('path', { d: 'M331 241Q361 227 420 244T493 222V286H331Z', fill: 'url(#wf-garden)' }),
+            h('path', { d: 'M412 31V286M331 177H493M331 236H493M319 285H504', stroke: '#483136', strokeWidth: 8 }),
+            h('path', { d: 'M320 290H504M331 239H491', stroke: '#e5a262', strokeWidth: 2 }),
+            h('path', { d: 'M336 185H405L189 393H-10ZM419 185H490L337 393H226Z', fill: 'url(#wf-light)' }),
+            h('path', { d: 'M0 299H520V460H0Z', fill: 'url(#wheel-fire-floor-grad)' }),
+            [311,332,362,402,449].map(function (y) { return h('path', { key: y, d: 'M0 ' + y + 'h520', stroke: '#3a2524', opacity: .44, strokeWidth: 2 }); }),
+            h('ellipse', { cx: 260, cy: 429, rx: 223, ry: 34, fill: '#241517', opacity: .68 }));
+        }
+        var span = clamp(geometry.heightPx + 130, 268, 460);
+        // Keep a usable work area for short pieces, with a consistent scale for
+        // width and height. Center, coil and cutaway use the same coordinates.
+        var frame = '0 ' + (460 - span) + ' 520 ' + span;
         return h('svg', {
-          viewBox: '0 0 520 460', role: 'img', tabIndex: 0, 'aria-label': svgLabel, 'aria-describedby': 'wheel-fire-vessel-help', 'aria-keyshortcuts': localRingTarget ? 'ArrowUp ArrowDown Enter Space' : 'Enter Space', 'data-wheel-fire-target-mode': formingPreviewAvailable ? contactGeometry.targetMode : activeTarget.mode, 'data-wheel-fire-target-constrained': lowerZoneTarget ? 'true' : undefined, 'data-wheel-fire-target-zone-min': lowerZoneTarget ? activeTarget.minRing + 1 : undefined, 'data-wheel-fire-target-zone-max': lowerZoneTarget ? activeTarget.maxRing + 1 : undefined, 'data-wheel-fire-opening-floor-state': openingToolTarget ? openingFloor.state : undefined, 'data-wheel-fire-opening-floor-cm': openingToolTarget ? openingFloor.floorThicknessCm.toFixed(2) : undefined, 'data-wheel-fire-opening-floor-ring': openingToolTarget && openingFloor.hasCavity ? openingFloor.floorRing + 1 : undefined, 'data-wheel-fire-wet-film': wetFilm.state, 'data-wheel-fire-body-moisture': wetFilm.bodyMoisturePct, 'data-wheel-fire-surface-lubrication': Math.round(wetFilm.lubricationPct), 'data-wheel-fire-splash-tendency': wetFilm.splashTendency.toFixed(3), 'data-wheel-fire-contact-mode': formingPreviewAvailable ? contactGeometry.id : undefined, 'data-wheel-fire-contact-target': formingPreviewAvailable ? contactGeometry.targetMode : undefined,
+          viewBox: frame, role: 'button', 'aria-disabled': !formingPreviewAvailable, tabIndex: 0, 'aria-label': svgLabel, 'aria-describedby': 'wf-shape-keys', 'aria-keyshortcuts': localRingTarget ? 'ArrowUp ArrowDown Enter Space' : 'Enter Space', 'data-wheel-fire-target-mode': formingPreviewAvailable ? contactGeometry.targetMode : activeTarget.mode, 'data-wheel-fire-target-constrained': lowerZoneTarget ? 'true' : undefined, 'data-wheel-fire-target-zone-min': lowerZoneTarget ? activeTarget.minRing + 1 : undefined, 'data-wheel-fire-target-zone-max': lowerZoneTarget ? activeTarget.maxRing + 1 : undefined, 'data-wheel-fire-opening-floor-state': openingToolTarget ? openingFloor.state : undefined, 'data-wheel-fire-opening-floor-cm': openingToolTarget ? openingFloor.floorThicknessCm.toFixed(2) : undefined, 'data-wheel-fire-opening-floor-ring': openingToolTarget && openingFloor.hasCavity ? openingFloor.floorRing + 1 : undefined, 'data-wheel-fire-wet-film': wetFilm.state, 'data-wheel-fire-body-moisture': wetFilm.bodyMoisturePct, 'data-wheel-fire-surface-lubrication': Math.round(wetFilm.lubricationPct), 'data-wheel-fire-splash-tendency': wetFilm.splashTendency.toFixed(3), 'data-wheel-fire-contact-mode': formingPreviewAvailable ? contactGeometry.id : undefined, 'data-wheel-fire-contact-target': formingPreviewAvailable ? contactGeometry.targetMode : undefined,
           'data-wheel-fire-ring-risk-map-visible': data.showCrossSection ? 'true' : undefined,
           'data-wheel-fire-risk-peak-ring': data.showCrossSection ? criticalRisk.index + 1 : undefined,
           'data-wheel-fire-risk-peak-pct': data.showCrossSection ? (criticalRisk.risk * 100).toFixed(1) : undefined,
@@ -4440,10 +4534,17 @@
           'data-wheel-fire-coil-joint-load-ring': visibleCoilJointChange ? visibleCoilJointChange.ring + 1 : undefined,
           'data-wheel-fire-coil-joint-load-delta': visibleCoilJointChange && visibleCoilJointChange.deltaPct !== null ? visibleCoilJointChange.deltaPct.toFixed(2) : undefined,
           'data-wheel-fire-coil-separation-ring': coilSeparationRing !== null ? coilSeparationRing + 1 : undefined,
-          className: 'w-full min-h-[320px] rounded-2xl border-2 border-amber-300 bg-[#2b211c] ' + (localRingTarget ? 'cursor-crosshair' : 'cursor-pointer'),
+          className: 'wf-pot ' + (localRingTarget ? 'cursor-crosshair' : 'cursor-pointer'),
           onPointerDown: function (event) {
-            if (event.button !== 0) return;
-            var index = ringFromEvent(event);
+            if (event.button !== 0 || event.isPrimary === false) return;
+            var index = ringFromEvent(event, true);
+            if (index === null) return;
+            // Let the browser own scrolling and pinch zoom. A finger changes the
+            // clay on tap release only, so swiping over a vessel cannot mark it.
+            if (event.pointerType === 'touch') {
+              event.currentTarget.__wheelFireTap = { id: event.pointerId, x: event.clientX, y: event.clientY };
+              return;
+            }
             var canShape = vessel.stage === 'wet' || (vessel.stage === 'leather-hard' && activeTool === 'trim');
             if (!canShape) { if (localRingTarget) patchData({ workRing: index }); return; }
             if (!localRingTarget) { applyActive(rimTarget ? RING_COUNT - 1 : workRing); return; }
@@ -4452,28 +4553,28 @@
             try { event.currentTarget.setPointerCapture(event.pointerId); } catch (error) {}
           },
           onPointerMove: function (event) {
-            if (event.buttons !== 1 || activeGestureMode !== 'ring-drag') return;
+            if (event.pointerType === 'touch' || event.currentTarget.__wheelFireLastAppliedRing == null || event.buttons !== 1 || activeGestureMode !== 'ring-drag') return;
             var index = ringFromEvent(event);
-            if (event.currentTarget.__wheelFireLastAppliedRing === index || index === workRing) return;
+            if (index === null || event.currentTarget.__wheelFireLastAppliedRing === index || index === workRing) return;
             event.currentTarget.__wheelFireLastAppliedRing = index;
             applyActive(index, { drag: true });
           },
-          onPointerUp: function (event) { if (activeGestureMode === 'ring-drag') finishGesture(); event.currentTarget.__wheelFireLastAppliedRing = null; try { event.currentTarget.releasePointerCapture(event.pointerId); } catch (error) {} },
-          onPointerCancel: function (event) { if (activeGestureMode === 'ring-drag') finishGesture(); if (event.currentTarget) event.currentTarget.__wheelFireLastAppliedRing = null; },
+          onPointerUp: function (event) { if (activeGestureMode === 'ring-drag') finishGesture(); if (event.pointerType === 'touch') liftFinger(event); event.currentTarget.__wheelFireLastAppliedRing = null; try { event.currentTarget.releasePointerCapture(event.pointerId); } catch (error) {} },
+          onPointerCancel: function (event) { if (activeGestureMode === 'ring-drag') finishGesture(); event.currentTarget.__wheelFireTap = null; if (event.currentTarget) event.currentTarget.__wheelFireLastAppliedRing = null; },
           onKeyDown: function (event) {
             if (event.isComposing || event.keyCode === 229) return;
             var k = typeof event.key === 'string' ? event.key : '';
             if ((k === 'ArrowUp' || k === 'ArrowDown') && localRingTarget) { if (event.ctrlKey || event.metaKey || event.altKey) return; event.preventDefault(); patchData({ workRing: potteryFormingTarget(activeTool, workRing + (k === 'ArrowUp' ? 1 : -1)).ring }); }
-            else if ((k === 'Enter' || k === ' ') && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); applyActive(rimTarget ? RING_COUNT - 1 : workRing); }
-            else if ((event.ctrlKey || event.metaKey) && k.toLowerCase() === 'z') { event.preventDefault(); undo(); }
+            else if ((k === 'Enter' || k === ' ') && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); if (!event.repeat) applyActive(rimTarget ? RING_COUNT - 1 : workRing); }
+            else if ((event.ctrlKey || event.metaKey) && k.toLowerCase() === 'z') { event.preventDefault(); if (event.shiftKey) redo(); else undo(); }
           }
         },
           h('defs', null,
             h('linearGradient', { id: 'wheel-fire-clay-gradient', x1: '0', x2: '1' },
               h('stop', { offset: '0%', stopColor: '#4a2c22' }),
-              h('stop', { offset: '26%', stopColor: fillColor }),
-              h('stop', { offset: '52%', stopColor: '#f0c2a0' }),
-              h('stop', { offset: '76%', stopColor: fillColor }),
+              h('stop', { offset: '16%', stopColor: fillColor }),
+              h('stop', { offset: '34%', stopColor: '#f0c2a0' }),
+              h('stop', { offset: '58%', stopColor: fillColor }),
               h('stop', { offset: '100%', stopColor: '#3b241d' })),
             h('linearGradient', { id: 'wheel-fire-wet-sheen', x1: '0', y1: '0', x2: '1', y2: '.18' },
               h('stop', { offset: '0%', stopColor: '#e0f2fe', stopOpacity: 0 }),
@@ -4494,20 +4595,19 @@
               h('stop', { offset: '58%', stopColor: '#2d211b' }),
               h('stop', { offset: '100%', stopColor: '#140f0d' })),
             h('linearGradient', { id: 'wheel-fire-floor-grad', x1: '0', y1: '0', x2: '0', y2: '1' },
-              h('stop', { offset: '0%', stopColor: '#30231c' }),
-              h('stop', { offset: '100%', stopColor: '#16100d' })),
+              h('stop', { offset: '0%', stopColor: '#ab6747' }),
+              h('stop', { offset: '100%', stopColor: '#4d2d29' })),
             h('filter', { id: 'wheel-fire-shadow', x: '-30%', y: '-20%', width: '160%', height: '160%' }, h('feDropShadow', { dx: '0', dy: '8', stdDeviation: '7', floodColor: '#000', floodOpacity: '.48' })),
             h('marker', { id: 'wheel-fire-force-outside', viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 7, markerHeight: 7, orient: 'auto' }, h('path', { d: 'M0 0 L8 4 L0 8 Z', fill: '#fb923c' })),
             h('marker', { id: 'wheel-fire-force-support', viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 7, markerHeight: 7, orient: 'auto' }, h('path', { d: 'M0 0 L8 4 L0 8 Z', fill: '#2dd4bf' })),
             h('marker', { id: 'wheel-fire-clay-flow-arrow', viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 7, markerHeight: 7, orient: 'auto' }, h('path', { d: 'M0 0 L8 4 L0 8 Z', fill: '#facc15' }))
           ),
           h('rect', { x: 0, y: 0, width: 520, height: 460, rx: 18, fill: isContrast ? '#000000' : 'url(#wheel-fire-workshop-glow)', 'aria-hidden': 'true' }),
-          h('path', { d: 'M0 315 L520 275 L520 460 L0 460 Z', fill: isContrast ? '#000000' : 'url(#wheel-fire-floor-grad)', opacity: .88, 'aria-hidden': 'true' }),
-          [55, 150, 260, 370, 465].map(function (x) { return h('line', { key: 'floor-' + x, x1: 260, y1: 300, x2: x, y2: 460, stroke: '#8a6f5c', strokeWidth: 1, opacity: .16, 'aria-hidden': 'true' }); }),
+          workshop(),
           lowerZoneTarget ? h('g', { 'data-wheel-fire-trim-zone': 'true', 'data-wheel-fire-trim-zone-min': activeTarget.minRing + 1, 'data-wheel-fire-trim-zone-max': activeTarget.maxRing + 1, 'aria-hidden': 'true' },
             h('rect', { x: 14, y: lowerZoneTopY, width: 492, height: Math.max(8, lowerZoneBottomY - lowerZoneTopY), rx: 8, fill: '#cbd5e1', opacity: .08 }),
             h('path', { d: 'M30 ' + lowerZoneTopY.toFixed(1) + ' H54 M38 ' + lowerZoneTopY.toFixed(1) + ' V' + lowerZoneBottomY.toFixed(1) + ' M30 ' + lowerZoneBottomY.toFixed(1) + ' H54', fill: 'none', stroke: '#e2e8f0', strokeWidth: 2, strokeDasharray: '5 4', opacity: .9 }),
-            h('text', { x: 58, y: lowerZoneTopY + 14, fill: '#f8fafc', fontSize: 11, fontWeight: 700 }, 'lower trim zone · rings ' + (activeTarget.minRing + 1) + '–' + (activeTarget.maxRing + 1))
+            measurement(null, 'lower trim zone · rings ' + (activeTarget.minRing + 1) + '–' + (activeTarget.maxRing + 1))
           ) : null,
           h('g', { 'data-wheel-fire-wheel-hardware': 'true', 'aria-hidden': 'true' },
             !isContrast ? h('ellipse', { cx: wheelDrive.splashPan.cx, cy: wheelDrive.splashPan.cy + 26, rx: wheelDrive.splashPan.rx * 1.06, ry: wheelDrive.splashPan.ry * 0.85, fill: '#000000', opacity: .45 }) : null,
@@ -4531,14 +4631,11 @@
               h('path', { d: wheelDrive.pedal.highlightPath, fill: 'none', stroke: '#cbb69f', strokeWidth: 2, strokeLinecap: 'round' })
             ) : null,
             method === 'wheel' ? h('g', { 'data-wheel-fire-hardware-labels': 'true' },
-              h('text', { 'data-wheel-fire-hardware-label': 'splash-pan', x: 20, y: 397, fill: '#fef3c7', fontSize: 11, fontWeight: 700 }, 'splash pan'),
-              h('line', { x1: 80, y1: 394, x2: 96, y2: 408, stroke: '#d0b99e', strokeWidth: 1.5 }),
-              h('text', { 'data-wheel-fire-wet-film-label': wetFilm.state, x: 20, y: 414, fill: wetFilm.state === 'excess-film' ? '#fecdd3' : '#bae6fd', fontSize: 11, fontWeight: 700 }, wetFilm.label + ' · body ' + wetFilm.bodyMoisturePct + '% moisture'),
-              h('text', { 'data-wheel-fire-hardware-label': 'wheel-head', x: 500, y: 370, fill: '#fef3c7', fontSize: 11, fontWeight: 700, textAnchor: 'end' }, 'wheel head'),
-              h('text', { 'data-wheel-fire-rotation-label': 'true', x: 500, y: 384, fill: '#fef3c7', fontSize: 11, fontWeight: 700, textAnchor: 'end' }, wheelDrive.rotation.label),
-              h('line', { x1: 454, y1: 389, x2: 416, y2: 404, stroke: '#d0b99e', strokeWidth: 1.5 }),
-              h('text', { 'data-wheel-fire-hardware-label': 'speed-pedal', x: 500, y: 438, fill: '#fef3c7', fontSize: 11, fontWeight: 700, textAnchor: 'end' }, 'speed pedal · ' + wheelDrive.pedal.travelPct + '%'),
-              h('line', { x1: 458, y1: 435, x2: wheelDrive.pedal.toeX + 3, y2: wheelDrive.pedal.toeY, stroke: '#d0b99e', strokeWidth: 1.5 })
+              measurement({ 'data-wheel-fire-hardware-label': 'splash-pan' }, 'splash pan'),
+              measurement({ 'data-wheel-fire-wet-film-label': wetFilm.state }, wetFilm.label + ' · body ' + wetFilm.bodyMoisturePct + '% moisture'),
+              measurement({ 'data-wheel-fire-hardware-label': 'wheel-head' }, 'wheel head'),
+              measurement({ 'data-wheel-fire-rotation-label': 'true' }, wheelDrive.rotation.label),
+              measurement({ 'data-wheel-fire-hardware-label': 'speed-pedal' }, 'speed pedal · ' + wheelDrive.pedal.travelPct + '%')
             ) : null
           ),
           formingPreviewAvailable ? h('rect', { 'data-wheel-fire-contact-zone': contactGeometry.targetMode, x: 78, y: contactGeometry.outsidePad.cy - contactGeometry.contactHeightPx / 2, width: 364, height: contactGeometry.contactHeightPx, rx: 8, fill: '#22d3ee', opacity: .12, 'aria-hidden': 'true' }) : null,
@@ -4552,10 +4649,16 @@
           h('g', { 'data-wheel-fire-clay-orbit': method === 'wheel' ? wheelWobble.motionState : undefined, 'data-wheel-fire-speed-load': method === 'wheel' ? wheelWobble.loadState : undefined, 'data-wheel-fire-wobble-cycle-seconds': method === 'wheel' ? (wheelWobble.cycleSeconds === null ? 'stopped' : wheelWobble.cycleSeconds.toFixed(3)) : undefined, className: method === 'wheel' && wheelWobble.motionState === 'orbiting' ? 'wheel-fire-wobble-motion' : undefined, style: method === 'wheel' ? { '--wheel-fire-wobble': wobblePx.toFixed(1) + 'px', '--wheel-fire-wobble-neg': (-wobblePx).toFixed(1) + 'px', '--wheel-fire-wobble-diag': wheelWobble.diagonalAmplitudePx.toFixed(1) + 'px', '--wheel-fire-wobble-diag-neg': (-wheelWobble.diagonalAmplitudePx).toFixed(1) + 'px', '--wheel-fire-wobble-depth': wheelWobble.depthAmplitudePx.toFixed(1) + 'px', '--wheel-fire-wobble-depth-neg': (-wheelWobble.depthAmplitudePx).toFixed(1) + 'px', '--wheel-fire-wobble-depth-diag': wheelWobble.diagonalDepthPx.toFixed(1) + 'px', '--wheel-fire-wobble-depth-diag-neg': (-wheelWobble.diagonalDepthPx).toFixed(1) + 'px', animationDuration: wheelWobble.cycleSeconds === null ? undefined : wheelWobble.cycleSeconds.toFixed(3) + 's', transform: wheelWobble.motionState === 'stationary-offset' ? 'translate(' + wobblePx.toFixed(1) + 'px, 0px)' : undefined } : undefined },
             h('path', { d: geometry.outer, fill: data.showCrossSection ? fillColor : 'url(#wheel-fire-clay-gradient)', stroke: '#e2aa82', strokeWidth: 2, filter: 'url(#wheel-fire-shadow)' }),
             h('path', { 'data-wheel-fire-clay-sheen': wetFilm.state, 'data-wheel-fire-body-moisture': wetFilm.bodyMoisturePct, d: geometry.outer, fill: 'url(#wheel-fire-wet-sheen)', opacity: wetFilm.sheenOpacity, pointerEvents: 'none', 'aria-hidden': 'true' }),
-            h('path', { d: geometry.cavity, fill: cavityColor, stroke: data.showCrossSection ? '#8e5b3d' : '#130d0a', strokeWidth: 2 }),
+            !data.showCrossSection ? vessel.radii.map(function (radius, i) {
+              if (i % 2 || !i || i >= RING_COUNT - 1) return null;
+              var cy = geometry.bottom - i / (RING_COUNT - 1) * geometry.heightPx;
+              var rx = radius * geometry.scale - 1;
+              return h('path', { key: 'throw-' + i, d: 'M' + (geometry.center - rx) + ' ' + cy + 'q' + rx + ' ' + (rimEllipseRy * 1.4) + ' ' + 2 * rx + ' 0', fill: 'none', stroke: i % 4 ? '#fff7da' : '#602e1a', strokeWidth: i % 4 ? 1.2 : 1, opacity: .19 });
+            }) : null,
+            data.showCrossSection ? h('path', { d: geometry.cavity, fill: cavityColor, stroke: '#8e5b3d', strokeWidth: 2 }) : null,
             h('ellipse', { cx: geometry.center, cy: geometry.top, rx: rimOuterRx, ry: rimEllipseRy, fill: fillColor, stroke: '#f1c39f', strokeWidth: 2, opacity: .98, 'aria-hidden': 'true' }),
             h('path', { 'data-wheel-fire-rim-sheen': wetFilm.state, d: 'M' + (geometry.center - rimOuterRx).toFixed(1) + ' ' + geometry.top.toFixed(1) + ' A' + rimOuterRx.toFixed(1) + ' ' + rimEllipseRy.toFixed(1) + ' 0 0 1 ' + (geometry.center + rimOuterRx).toFixed(1) + ' ' + geometry.top.toFixed(1), fill: 'none', stroke: '#f0f9ff', strokeWidth: 2.2, strokeLinecap: 'round', opacity: wetFilm.sheenOpacity * .9, 'aria-hidden': 'true' }),
-            h('ellipse', { cx: geometry.center, cy: geometry.top, rx: rimInnerRx, ry: Math.max(2, rimEllipseRy * .72), fill: cavityColor, stroke: '#704832', strokeWidth: 2, 'aria-hidden': 'true' }),
+            h('ellipse', { cx: geometry.center, cy: geometry.top, rx: rimInnerRx, ry: Math.max(2, rimEllipseRy * .72), fill: data.showCrossSection ? cavityColor : '#3b1f17', stroke: '#704832', strokeWidth: 2, 'aria-hidden': 'true' }),
             data.showCrossSection ? h('g', { 'data-wheel-fire-ring-risk-map': 'true', 'data-wheel-fire-risk-peak-ring': criticalRisk.index + 1, 'data-wheel-fire-risk-peak-pct': (criticalRisk.risk * 100).toFixed(1), 'data-wheel-fire-risk-high-count': ringRiskProfile.highCount, 'data-wheel-fire-risk-watch-count': ringRiskProfile.watchCount, pointerEvents: 'none', 'aria-hidden': 'true' },
               ringRiskProfile.rings.slice(1).map(function (ringRisk) {
                 var lowerIndex = ringRisk.index - 1;
@@ -4588,15 +4691,15 @@
             visibleCoilJointChange ? h('g', { 'data-wheel-fire-coil-joint-load-cue': visibleCoilJointChange.state, 'data-wheel-fire-coil-joint-load-kind': visibleCoilJointChange.loadId, 'data-wheel-fire-coil-joint-load-ring': visibleCoilJointChange.ring + 1, 'data-wheel-fire-coil-joint-load-moisture-gap': typeof visibleCoilJointChange.moistureMismatchPct === 'number' ? visibleCoilJointChange.moistureMismatchPct.toFixed(1) : undefined, pointerEvents: 'none', 'aria-hidden': 'true' },
               h('line', { x1: formingPreviewGeometry.center + formingPreviewVessel.radii[visibleCoilJointChange.ring] * formingPreviewGeometry.scale + 8, y1: formingPreviewGeometry.bottom - visibleCoilJointChange.ring / (RING_COUNT - 1) * formingPreviewGeometry.heightPx, x2: 430, y2: clamp(formingPreviewGeometry.bottom - visibleCoilJointChange.ring / (RING_COUNT - 1) * formingPreviewGeometry.heightPx + 18, 82, 408), stroke: coilJointCueColor, strokeWidth: 2, strokeDasharray: '4 3', opacity: .95 }),
               h('circle', { cx: formingPreviewGeometry.center + formingPreviewVessel.radii[visibleCoilJointChange.ring] * formingPreviewGeometry.scale + 8, cy: formingPreviewGeometry.bottom - visibleCoilJointChange.ring / (RING_COUNT - 1) * formingPreviewGeometry.heightPx, r: 4, fill: coilJointCueColor }),
-              h('text', { x: 500, y: clamp(formingPreviewGeometry.bottom - visibleCoilJointChange.ring / (RING_COUNT - 1) * formingPreviewGeometry.heightPx + 22, 86, 412), fill: coilJointCueColor, fontSize: 11, fontWeight: 700, textAnchor: 'end' }, coilJointCueText)
+              measurement(null, coilJointCueText)
             ) : null,
             coilSeparationRing !== null ? h('g', { 'data-wheel-fire-coil-separation': coilSeparationRing + 1, pointerEvents: 'none', 'aria-hidden': 'true' },
               h('ellipse', { cx: geometry.center, cy: geometry.bottom - coilSeparationRing / (RING_COUNT - 1) * geometry.heightPx, rx: vessel.radii[coilSeparationRing] * geometry.scale + 3, ry: Math.max(4, (vessel.radii[coilSeparationRing] * geometry.scale + 3) * (0.04 + perspectiveDepth * 0.04)), fill: 'none', stroke: '#211711', strokeWidth: 9, strokeDasharray: '12 8', strokeLinecap: 'round', opacity: .94 }),
               h('ellipse', { cx: geometry.center, cy: geometry.bottom - coilSeparationRing / (RING_COUNT - 1) * geometry.heightPx, rx: vessel.radii[coilSeparationRing] * geometry.scale + 3, ry: Math.max(4, (vessel.radii[coilSeparationRing] * geometry.scale + 3) * (0.04 + perspectiveDepth * 0.04)), fill: 'none', stroke: '#fb7185', strokeWidth: 3, strokeDasharray: '12 8', strokeLinecap: 'round', opacity: .98 }),
-              h('text', { x: 500, y: clamp(geometry.bottom - coilSeparationRing / (RING_COUNT - 1) * geometry.heightPx - 12, 72, 400), fill: '#fecdd3', fontSize: 11, fontWeight: 700, textAnchor: 'end' }, 'coil separation · ring ' + (coilSeparationRing + 1))
+              measurement(null, 'coil separation · ring ' + (coilSeparationRing + 1))
             ) : null,
             data.showFormingPreview !== false && formingPreviewAvailable && formingPreviewChanged ? h('path', { d: formingPreviewGeometry.outer, fill: 'none', stroke: formingPreviewVessel.collapsed ? '#fb7185' : '#fbbf24', strokeWidth: 3, strokeDasharray: '9 6', opacity: .95, pointerEvents: 'none', 'aria-hidden': 'true' }) : null,
-            [4, 9, 14, 19, 24, 29, 34].map(function (ring) {
+            (data.showCrossSection || method === 'coil' ? [4, 9, 14, 19, 24, 29, 34] : []).map(function (ring) {
               var y = geometry.bottom - ring / (RING_COUNT - 1) * geometry.heightPx;
               var radius = vessel.radii[ring] * geometry.scale;
               return h('ellipse', { key: ring, cx: geometry.center, cy: y, rx: radius, ry: Math.max(2.4, radius * (0.035 + perspectiveDepth * 0.035)), fill: 'none', stroke: '#fff1df', strokeWidth: 1, opacity: method === 'coil' ? .13 : .16 });
@@ -4606,7 +4709,7 @@
               h('line', { x1: geometry.center + selectedInnerRadius, x2: geometry.center + selectedInnerRadius, y1: selectedY - 6, y2: selectedY + 6, stroke: selectedWallColor, strokeWidth: 2 }),
               h('line', { x1: geometry.center + selectedOuterRadius, x2: geometry.center + selectedOuterRadius, y1: selectedY - 6, y2: selectedY + 6, stroke: selectedWallColor, strokeWidth: 2 }),
               h('line', { x1: geometry.center + selectedOuterRadius + 5, x2: 498, y1: selectedY, y2: selectedY, stroke: selectedWallColor, strokeWidth: 1, strokeDasharray: '4 4', opacity: .8 }),
-              h('text', { x: 500, y: clamp(selectedY - 9, 62, 406), fill: '#fff7ed', fontSize: 11, fontWeight: 700, textAnchor: 'end' }, selectedWallLabel)
+              measurement(null, selectedWallLabel)
             ) : null,
             vessel.defects.indexOf('drying crack') >= 0 || vessel.defects.indexOf('thermal crack') >= 0 || vessel.defects.indexOf('dunting crack') >= 0 ? h('path', { d: 'M' + (geometry.center + vessel.radii[19] * geometry.scale * .62) + ',' + (geometry.bottom - 19 / 35 * geometry.heightPx) + ' l-12,18 9,15 -15,17', fill: 'none', stroke: '#2a1711', strokeWidth: 4, strokeLinecap: 'round' }) : null
           ),
@@ -4616,10 +4719,10 @@
             h('line', { x1: 62, x2: 78, y1: openingFloorY, y2: openingFloorY, stroke: openingFloorColor, strokeWidth: 2 }),
             h('line', { 'data-wheel-fire-opening-floor-level': 'current', x1: 78, x2: geometry.center, y1: openingFloorY, y2: openingFloorY, stroke: openingFloorColor, strokeWidth: 2, strokeDasharray: '6 5', opacity: .9 }),
             h('circle', { cx: geometry.center, cy: openingFloorY, r: 4.5, fill: openingFloorColor, stroke: '#ecfeff', strokeWidth: 1.5 }),
-            h('text', { x: 84, y: clamp(openingFloorY - 8, 96, 394), fill: openingFloorColor, fontSize: 11, fontWeight: 700 }, 'floor proxy ' + openingFloor.floorThicknessCm.toFixed(2) + ' cm'),
+            measurement(null, 'floor proxy ' + openingFloor.floorThicknessCm.toFixed(2) + ' cm'),
             formingPreviewAvailable && Math.abs(formingPreviewFloorDelta) >= .01 ? h('g', { 'data-wheel-fire-opening-floor-preview': formingPreviewFloor.state },
               h('line', { x1: 78, x2: geometry.center, y1: previewOpeningFloorY, y2: previewOpeningFloorY, stroke: '#facc15', strokeWidth: 2.5, strokeDasharray: '4 4', opacity: .95 }),
-              h('text', { x: 84, y: clamp(previewOpeningFloorY + 15, 110, 404), fill: '#fef08a', fontSize: 11, fontWeight: 700 }, 'next ' + formingPreviewFloor.floorThicknessCm.toFixed(2) + ' cm')
+              measurement(null, 'next ' + formingPreviewFloor.floorThicknessCm.toFixed(2) + ' cm')
             ) : null
           ) : null,
           h('path', { 'data-wheel-fire-splash-pan-front': 'true', d: 'M64 420 A196 ' + (wheelEllipseRy + 9).toFixed(1) + ' 0 0 0 456 420', fill: 'none', stroke: '#c1a98f', strokeWidth: 5, opacity: .75, 'aria-hidden': 'true' }),
@@ -4638,40 +4741,40 @@
               h('path', { d: contactGeometry.implement.handlePath, fill: 'none', stroke: '#d6b27a', strokeWidth: 5, strokeLinecap: 'round' }),
               h('ellipse', { cx: contactGeometry.implement.loop.cx, cy: contactGeometry.implement.loop.cy, rx: contactGeometry.implement.loop.rx, ry: contactGeometry.implement.loop.ry, fill: 'none', stroke: '#cbd5e1', strokeWidth: 2.4 })
             ) : (contactGeometry.implement.kind !== 'none' ? h('path', { 'data-wheel-fire-contact-implement': contactGeometry.implement.kind, d: contactGeometry.implement.path, fill: contactGeometry.implement.kind === 'coil' ? 'none' : (contactGeometry.implement.kind === 'scraper' ? '#cbd5e1' : '#d6b27a'), stroke: contactGeometry.implement.kind === 'coil' ? '#e2aa82' : '#f8fafc', strokeWidth: contactGeometry.implement.kind === 'coil' ? 5 : 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', opacity: .96 }) : null),
-            h('text', { 'data-wheel-fire-contact-label': contactGeometry.id, x: 20, y: 84, fill: '#fef3c7', fontSize: 11, fontWeight: 700 }, 'Contact · ' + contactGeometry.shortLabel)
+            measurement({ 'data-wheel-fire-contact-label': contactGeometry.id }, 'Contact · ' + contactGeometry.shortLabel)
           ) : null,
           showTouchForces && formingPreviewAvailable ? h('g', { 'data-wheel-fire-touch-forces': 'true', 'data-wheel-fire-force-target': contactGeometry.targetMode, 'data-wheel-fire-inside-touch': contactGeometry.insideTouchPct, 'aria-hidden': 'true' },
             h('line', { x1: contactGeometry.outsidePad.cx + 8 + outsideForceLength, x2: contactGeometry.outsidePad.cx + 8, y1: contactGeometry.outsidePad.cy - 11, y2: contactGeometry.outsidePad.cy - 11, stroke: '#fb923c', strokeWidth: 2.4 + pressure * .025, strokeLinecap: 'round', markerEnd: 'url(#wheel-fire-force-outside)' }),
             !isContrast ? h('line', { className: 'wf-force-flow', x1: contactGeometry.outsidePad.cx + 8 + outsideForceLength, x2: contactGeometry.outsidePad.cx + 8, y1: contactGeometry.outsidePad.cy - 11, y2: contactGeometry.outsidePad.cy - 11, stroke: '#fff7ed', strokeWidth: 1.5, strokeDasharray: '5 7', strokeLinecap: 'round', opacity: .72 }) : null,
             h('line', { x1: contactGeometry.insidePad.cx - 8 - insideForceLength, x2: contactGeometry.insidePad.cx - 8, y1: contactGeometry.insidePad.cy + 11, y2: contactGeometry.insidePad.cy + 11, stroke: '#2dd4bf', strokeWidth: 2.4 + modeledInsideTouch * .025, strokeLinecap: 'round', markerEnd: 'url(#wheel-fire-force-support)' }),
             !isContrast ? h('line', { className: 'wf-force-flow', x1: contactGeometry.insidePad.cx - 8 - insideForceLength, x2: contactGeometry.insidePad.cx - 8, y1: contactGeometry.insidePad.cy + 11, y2: contactGeometry.insidePad.cy + 11, stroke: '#ecfeff', strokeWidth: 1.5, strokeDasharray: '5 7', strokeLinecap: 'round', opacity: .72 }) : null,
-            h('text', { x: 20, y: 65, fill: '#fff7ed', fontSize: 11, fontWeight: 700 }, wholeFormTarget ? 'Matched centering brace · ' + Math.round(pressure) + '% each side · whole-form target' : (rimTarget ? 'Rim placement · pressure ' + Math.round(pressure) + '% · rim support ' + Math.round(handSupport) + '%' : (lowerZoneTarget ? 'Trim touch · tool pressure ' + Math.round(pressure) + '% · stabilizing support ' + Math.round(handSupport) + '%' : 'Relative touch: outside ' + Math.round(pressure) + '% · inside support ' + Math.round(handSupport) + '% · ' + touchRelationship)))
+            measurement(null, wholeFormTarget ? 'Matched centering brace · ' + Math.round(pressure) + '% each side · whole-form target' : (rimTarget ? 'Rim placement · pressure ' + Math.round(pressure) + '% · rim support ' + Math.round(handSupport) + '%' : (lowerZoneTarget ? 'Trim touch · tool pressure ' + Math.round(pressure) + '% · stabilizing support ' + Math.round(handSupport) + '%' : 'Relative touch: outside ' + Math.round(pressure) + '% · inside support ' + Math.round(handSupport) + '% · ' + touchRelationship)))
           ) : null,
           showFormingFlow ? h('g', { 'data-wheel-fire-forming-flow': 'true', 'aria-hidden': 'true' },
             Math.abs(formingFlow.outerDeltaCm) >= .005 ? h('g', null,
               h('line', { className: !isContrast ? 'wf-force-flow' : undefined, x1: formingFlow.outerDeltaCm > 0 ? geometry.center + flowOuterRadius + 10 : geometry.center + flowOuterRadius + 10 + outerFlowLength, x2: formingFlow.outerDeltaCm > 0 ? geometry.center + flowOuterRadius + 10 + outerFlowLength : geometry.center + flowOuterRadius + 10, y1: clamp(flowY - 34, 88, 398), y2: clamp(flowY - 34, 88, 398), stroke: '#facc15', strokeWidth: 3, strokeDasharray: '6 4', markerEnd: 'url(#wheel-fire-clay-flow-arrow)' }),
-              h('text', { x: Math.min(496, geometry.center + flowOuterRadius + 14), y: clamp(flowY - 41, 80, 390), fill: '#fef08a', fontSize: 11, fontWeight: 700 }, 'outer ' + (formingFlow.outerDeltaCm > 0 ? '+' : '−') + Math.abs(formingFlow.outerDeltaCm).toFixed(2) + ' cm')
+              measurement(null, 'outer ' + (formingFlow.outerDeltaCm > 0 ? '+' : '−') + Math.abs(formingFlow.outerDeltaCm).toFixed(2) + ' cm')
             ) : null,
             Math.abs(formingFlow.innerDeltaCm) >= .005 ? h('g', null,
               h('line', { className: !isContrast ? 'wf-force-flow' : undefined, x1: formingFlow.innerDeltaCm > 0 ? geometry.center + flowInnerRadius - 10 - innerFlowLength : geometry.center + flowInnerRadius - 10, x2: formingFlow.innerDeltaCm > 0 ? geometry.center + flowInnerRadius - 10 : geometry.center + flowInnerRadius - 10 - innerFlowLength, y1: clamp(flowY + 34, 92, 402), y2: clamp(flowY + 34, 92, 402), stroke: '#facc15', strokeWidth: 3, strokeDasharray: '6 4', markerEnd: 'url(#wheel-fire-clay-flow-arrow)' }),
-              h('text', { x: geometry.center + flowInnerRadius - 14, y: clamp(flowY + 49, 106, 418), fill: '#fef08a', fontSize: 11, fontWeight: 700, textAnchor: 'end' }, 'cavity ' + (formingFlow.innerDeltaCm > 0 ? '+' : '−') + Math.abs(formingFlow.innerDeltaCm).toFixed(2) + ' cm')
+              measurement(null, 'cavity ' + (formingFlow.innerDeltaCm > 0 ? '+' : '−') + Math.abs(formingFlow.innerDeltaCm).toFixed(2) + ' cm')
             ) : null,
             Math.abs(formingFlow.heightDeltaCm) >= .005 ? h('g', null,
               h('line', { className: !isContrast ? 'wf-force-flow' : undefined, x1: 98, x2: 98, y1: formingFlow.heightDeltaCm > 0 ? geometry.top + 58 : geometry.top + 58 - heightFlowLength, y2: formingFlow.heightDeltaCm > 0 ? geometry.top + 58 - heightFlowLength : geometry.top + 58, stroke: '#facc15', strokeWidth: 3, strokeDasharray: '6 4', markerEnd: 'url(#wheel-fire-clay-flow-arrow)' }),
-              h('text', { x: 108, y: geometry.top + 52 - heightFlowLength / 2, fill: '#fef08a', fontSize: 11, fontWeight: 700 }, 'height ' + (formingFlow.heightDeltaCm > 0 ? '+' : '−') + Math.abs(formingFlow.heightDeltaCm).toFixed(2) + ' cm')
+              measurement(null, 'height ' + (formingFlow.heightDeltaCm > 0 ? '+' : '−') + Math.abs(formingFlow.heightDeltaCm).toFixed(2) + ' cm')
             ) : null,
             activeTool === 'trim' && formingFlow.clayVolumeDeltaCm3 < -.5 ? h('g', null, [0, 1, 2].map(function (chip) { return h('circle', { key: 'chip-' + chip, cx: geometry.center + flowOuterRadius + 22 + chip * 10, cy: flowY - 5 + chip * 7, r: 2.5 + chip * .5, fill: '#facc15' }); })) : null
           ) : null,
           localRingTarget && !isContrast ? h('circle', { className: 'wf-beacon-pulse', cx: 62, cy: selectedY, r: 14, fill: '#06b6d4', opacity: .24, 'aria-hidden': 'true' }) : null,
           localRingTarget ? h('circle', { 'data-wheel-fire-work-ring-marker': 'true', cx: 62, cy: selectedY, r: 9, fill: '#06b6d4', stroke: '#cffafe', strokeWidth: 3 }) : null,
-          h('text', { 'data-wheel-fire-surface-speed-label': method === 'wheel' ? 'true' : undefined, 'data-wheel-fire-surface-scope': method === 'wheel' ? (wholeFormTarget ? 'whole-form' : 'selected-ring') : undefined, 'data-wheel-fire-whole-form-kinematics': method === 'wheel' && wholeFormTarget ? 'true' : undefined, 'data-wheel-fire-min-surface-speed': method === 'wheel' && wholeFormTarget ? wholeFormSurface.minSurfaceSpeedCmPerSecond.toFixed(2) : undefined, 'data-wheel-fire-max-surface-speed': method === 'wheel' && wholeFormTarget ? wholeFormSurface.maxSurfaceSpeedCmPerSecond.toFixed(2) : undefined, x: 20, y: 25, fill: '#fef3c7', fontSize: 13, fontWeight: 800 }, method === 'wheel' ? displayedSurface.displayLabel : 'Handbuilding'),
-          h('text', { x: 500, y: 25, fill: '#fef3c7', fontSize: 13, textAnchor: 'end' }, data.showCrossSection ? 'Material cutaway' : '3D wheel · ' + Math.round(cameraTilt) + '° tilt'),
-          h('text', { x: 20, y: 45, fill: wetFilm.state === 'excess-film' ? '#fecdd3' : '#cffafe', fontSize: 11, fontWeight: 700 }, wholeFormTarget ? 'Brace pressure ' + Math.round(pressure) + '% · ' + wetFilm.label + ' ' + Math.round(lubrication) + '% · all ' + RING_COUNT + ' rings' : (rimTarget ? 'Rim support ' + Math.round(handSupport) + '% · coil/body gap ' + Math.round(selectedCoilMoistureMatch.mismatchPct) + ' pts · top 5 rings' : (lowerZoneTarget ? 'Trim ring ' + (workRing + 1) + ' · lower zone ' + (activeTarget.minRing + 1) + '–' + (activeTarget.maxRing + 1) + ' · ' + contactSpan + '-ring contact' : (openingToolTarget ? 'Floor proxy ' + openingFloor.floorThicknessCm.toFixed(2) + ' cm · cavity depth ' + openingFloor.cavityDepthCm.toFixed(2) + ' cm · ring ' + (workRing + 1) : 'Support ' + Math.round(handSupport) + '% · ' + wetFilm.label + ' ' + Math.round(lubrication) + '% · ' + contactSpan + '-ring contact')))),
-          method === 'wheel' ? h('text', { x: 500, y: 45, fill: vessel.centered >= 70 ? '#d9f99d' : '#fecdd3', fontSize: 11, fontWeight: 700, textAnchor: 'end' }, 'Centering ' + Math.round(vessel.centered) + '% · ' + wobbleLabel) : null
+          measurement({ 'data-wheel-fire-surface-speed-label': method === 'wheel' ? 'true' : undefined, 'data-wheel-fire-surface-scope': method === 'wheel' ? (wholeFormTarget ? 'whole-form' : 'selected-ring') : undefined, 'data-wheel-fire-whole-form-kinematics': method === 'wheel' && wholeFormTarget ? 'true' : undefined, 'data-wheel-fire-min-surface-speed': method === 'wheel' && wholeFormTarget ? wholeFormSurface.minSurfaceSpeedCmPerSecond.toFixed(2) : undefined, 'data-wheel-fire-max-surface-speed': method === 'wheel' && wholeFormTarget ? wholeFormSurface.maxSurfaceSpeedCmPerSecond.toFixed(2) : undefined }, method === 'wheel' ? displayedSurface.displayLabel : 'Handbuilding'),
+          measurement(null, data.showCrossSection ? 'Material cutaway' : '3D wheel · ' + Math.round(cameraTilt) + '° tilt'),
+          measurement(null, wholeFormTarget ? 'Brace pressure ' + Math.round(pressure) + '% · ' + wetFilm.label + ' ' + Math.round(lubrication) + '% · all ' + RING_COUNT + ' rings' : (rimTarget ? 'Rim support ' + Math.round(handSupport) + '% · coil/body gap ' + Math.round(selectedCoilMoistureMatch.mismatchPct) + ' pts · top 5 rings' : (lowerZoneTarget ? 'Trim ring ' + (workRing + 1) + ' · lower zone ' + (activeTarget.minRing + 1) + '–' + (activeTarget.maxRing + 1) + ' · ' + contactSpan + '-ring contact' : (openingToolTarget ? 'Floor proxy ' + openingFloor.floorThicknessCm.toFixed(2) + ' cm · cavity depth ' + openingFloor.cavityDepthCm.toFixed(2) + ' cm · ring ' + (workRing + 1) : 'Support ' + Math.round(handSupport) + '% · ' + wetFilm.label + ' ' + Math.round(lubrication) + '% · ' + contactSpan + '-ring contact')))),
+          method === 'wheel' ? measurement(null, 'Centering ' + Math.round(vessel.centered) + '% · ' + wobbleLabel) : null
         );
       }
-      function vesselSurface() {
-        var editor = vesselSvg(), engine = window.StemLab;
+      function vesselSurface(readings) {
+        var editor = vesselSvg(readings), engine = window.StemLab;
         if (!engine.StudyStage) return editor;
         var ring = Math.round(clamp(finite(data.inspectRing, workRing), 0, RING_COUNT - 1));
         var wall = vessel.thickness[ring], radius = vessel.radii[ring];
@@ -4702,24 +4805,41 @@
         }, editor);
       }
 
+      // Keep the same profile language on the tool palette and the work surface.
+      function toolGlyph(id) {
+        var drawing = {
+          center:    ['M14 23Q11 17 14 11H26Q29 17 26 23Z', 'M2 17H10M6 13L10 17L6 21M38 17H30M34 13L30 17L34 21'],
+          open:      ['M8 9L12 23H28L32 9H28Q20 26 12 9Z', 'M20 2V13M16 9L20 13L24 9'],
+          pull:      ['M12 7L14 23H24L26 7H23L22 20H16L15 7Z', 'M32 21V5M28 9L32 5L36 9'],
+          belly:     ['M14 7C14 13 3 14 14 23H26C37 14 26 13 26 7Z', 'M20 15H6M10 11L6 15L10 19M20 15H34M30 11L34 15L30 19'],
+          collar:    ['M12 6Q19 12 11 18L14 23H26L29 18Q21 12 28 6Z', 'M2 10H12M8 6L12 10L8 14M38 10H28M32 6L28 10L32 14'],
+          smooth:    ['M10 6Q7 16 12 23H22Q27 15 24 6Z', 'M28 6Q31 14 26 22M34 6Q37 14 32 22'],
+          trim:      ['M7 6Q7 16 13 19V23H23V19Q29 16 29 6Z', 'M24 20L38 13M25 20H36M12 19H23'],
+          'add-coil':['M9 13Q5 15 9 18Q5 21 10 23H27Q32 21 28 18Q32 15 28 13Z', 'M10 18H27M8 9Q5 6 9 5H26Q30 6 27 9ZM34 5V13M30 9H38'],
+          paddle:    ['M8 8Q6 16 10 23H21Q25 16 23 8Z', 'M27 9L32 7L35 18L30 20ZM32 19L34 24M9 13H22M10 18H21']
+        }[id];
+        return h('svg', { viewBox: '0 0 40 27', width: 38, height: 27, fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round', strokeWidth: 1.7, 'aria-hidden': 'true', focusable: 'false' },
+          h('path', { d: drawing[0], fill: 'currentColor', fillOpacity: .18 }),
+          h('path', { d: drawing[1], strokeWidth: 2 }));
+      }
       function shapePanel() {
         var wheelTools = [
-          { id: 'center', label: 'Center', icon: '◎', help: 'Reduce wobble and average the rotational profile.' },
-          { id: 'open', label: 'Open', icon: '◯', help: 'Widen the cavity and study the remaining modeled floor.' },
-          { id: 'pull', label: 'Pull wall', icon: '↟', help: 'Trade wall thickness for height.' },
-          { id: 'belly', label: 'Expand', icon: '↔', help: 'Push the profile outward.' },
-          { id: 'collar', label: 'Collar', icon: '→←', help: 'Narrow the profile.' },
-          { id: 'smooth', label: 'Rib', icon: '≈', help: 'Average nearby rings and smooth the surface.' },
-          { id: 'trim', label: 'Trim', icon: '⌁', help: 'Remove clay from the lower exterior.' }
+          { id: 'center', label: 'Center', help: 'Reduce wobble and average the rotational profile.' },
+          { id: 'open', label: 'Open', help: 'Widen the cavity and study the remaining modeled floor.' },
+          { id: 'pull', label: 'Pull wall', help: 'Trade wall thickness for height.' },
+          { id: 'belly', label: 'Expand', help: 'Push the profile outward.' },
+          { id: 'collar', label: 'Collar', help: 'Narrow the profile.' },
+          { id: 'smooth', label: 'Rib', help: 'Average nearby rings and smooth the surface.' },
+          { id: 'trim', label: 'Trim', help: 'Remove clay from the lower exterior.' }
         ];
         var coilTools = [
-          { id: 'add-coil', label: 'Add coil', icon: '⊕', help: 'Add clay mass and height at the rim.' },
-          { id: 'open', label: 'Pinch open', icon: '◯', help: 'Pinch the cavity locally and monitor the modeled floor.' },
-          { id: 'belly', label: 'Push out', icon: '↔', help: 'Expand a local section.' },
-          { id: 'collar', label: 'Draw in', icon: '→←', help: 'Narrow a local section.' },
-          { id: 'paddle', label: 'Paddle', icon: '▥', help: 'Compress and regularize coils.' },
-          { id: 'smooth', label: 'Smooth', icon: '≈', help: 'Blend coil transitions.' },
-          { id: 'trim', label: 'Scrape', icon: '⌁', help: 'Remove clay at leather-hard or wet stages.' }
+          { id: 'add-coil', label: 'Add coil', help: 'Add clay mass and height at the rim.' },
+          { id: 'open', label: 'Pinch open', help: 'Pinch the cavity locally and monitor the modeled floor.' },
+          { id: 'belly', label: 'Push out', help: 'Expand a local section.' },
+          { id: 'collar', label: 'Draw in', help: 'Narrow a local section.' },
+          { id: 'paddle', label: 'Paddle', help: 'Compress and regularize coils.' },
+          { id: 'smooth', label: 'Smooth', help: 'Blend coil transitions.' },
+          { id: 'trim', label: 'Scrape', help: 'Remove clay at leather-hard or wet stages.' }
         ];
         var tools = method === 'wheel' ? wheelTools : coilTools;
         var selectedTool = tools.filter(function (tool) { return tool.id === activeTool; })[0] || tools[0];
@@ -4802,13 +4922,94 @@
             formingPreviewChanged ? h('p', { className: 'text-xs' }, h('strong', null, 'Clay-flow preview: '), formingFlow.summary, selectedGestureMode === 'single-global' ? ' The arrow samples ring ' + (formingFlow.sampleRing + 1) + '; Center still acts across all ' + RING_COUNT + ' modeled rings.' : (selectedGestureMode === 'single-rim' ? ' The cue stays at the top five modeled rim rings; pressing or dragging elsewhere does not move the coil target.' : (selectedLowerZone ? ' The cue and work ring stay within lower-exterior rings ' + (selectedTarget.minRing + 1) + '–' + (selectedTarget.maxRing + 1) + '; higher pointer positions clamp to the top of that zone.' : (formingFlow.sampleRing !== formingFlow.requestedRing ? ' The cue is shown at ring ' + (formingFlow.sampleRing + 1) + ', where this tool acts.' : '')))) : null,
             h('p', { className: 'text-xs' }, reasonText),
             h('div', { className: 'flex flex-wrap items-center gap-3' },
-              h('label', { className: 'flex items-center gap-2 text-xs font-bold' }, h('input', { type: 'checkbox', checked: data.showFormingPreview !== false, onChange: function (event) { patchData({ showFormingPreview: event.target.checked, vesselView: 0 }); } }), 'Show predicted profile and clay flow'),
+              h('label', { className: 'flex items-center gap-2 text-xs font-bold' }, h('input', { type: 'checkbox', 'aria-label': 'Show predicted profile and clay flow', checked: data.showFormingPreview !== false, onChange: function (event) { patchData({ showFormingPreview: event.target.checked, vesselView: 0 }); } }), 'Show predicted profile and clay flow'),
               formingPreviewRisky ? h('button', { type: 'button', onClick: useSaferTouchSetup, className: 'rounded-lg border border-rose-500 bg-white px-3 py-2 text-xs font-black text-rose-900' }, 'Use safer touch setup') : null
             )
           );
         }
+        var readings = [];
+        var surface = vesselSurface(readings);
+        var centering = activeTool === 'center';
+        var local = selectedGestureMode === 'ring-drag';
+        var offerOpen = centering && vessel.centered >= 80 && formingPreviewAvailable && !vessel.collapsed;
+        var help = {
+          center: offerOpen ? __alloT('stem.wheelandfire.ux_ready', 'The clay is centered. Open it to form a hollow.')
+            : __alloT('stem.wheelandfire.ux_center', 'Center the clay until it reaches 80% to reduce wobble.'),
+          open: __alloT('stem.wheelandfire.ux_open', 'Make a hollow. Watch how much clay remains under it.'),
+          pull: __alloT('stem.wheelandfire.ux_pull', 'Lift the wall. Watch how it gets taller and thinner.'),
+          belly: __alloT('stem.wheelandfire.ux_belly', 'Widen the pot at the dashed line.'),
+          collar: __alloT('stem.wheelandfire.ux_collar', 'Narrow the pot at the dashed line.'),
+          smooth: __alloT('stem.wheelandfire.ux_smooth', 'Even out the bumps around the dashed line.'),
+          trim: __alloT('stem.wheelandfire.ux_trim', 'Shave clay from the lower part of the pot.'),
+          'add-coil': __alloT('stem.wheelandfire.ux_coil', 'Add a roll of clay to the rim. Match its moisture to the pot.'),
+          paddle: __alloT('stem.wheelandfire.ux_paddle', 'Press two coils together at a seam.')
+        }[activeTool];
+        function primaryReading(piece) {
+          if (centering) return [__alloT('stem.wheelandfire.ux_centering', 'Centered'), percent(piece.centered)];
+          if (activeTool === 'pull' || activeTool === 'add-coil') return [__alloT('stem.wheelandfire.ux_height', 'Height'), piece.heightCm.toFixed(2) + ' cm'];
+          if (selectedOpeningTool) return [__alloT('stem.wheelandfire.ux_floor', 'Floor estimate'), (piece === vessel ? openingFloor : piece === formingPreviewVessel ? formingPreviewFloor : analyzeOpeningFloor(piece)).floorThicknessCm.toFixed(2) + ' cm'];
+          if (activeTool === 'paddle' && typeof piece.coilJoints[selectedTargetRing] === 'number') return [__alloT('stem.wheelandfire.ux_joint', 'Seam strength'), percent(piece.coilJoints[selectedTargetRing] * 100)];
+          if (activeTool === 'trim' || activeTool === 'smooth') return [__alloT('stem.wheelandfire.ux_wall', 'Wall here'), piece.thickness[selectedTargetRing].toFixed(2) + ' cm'];
+          return [__alloT('stem.wheelandfire.ux_width', 'Width here'), (piece.radii[selectedTargetRing] * 2).toFixed(2) + ' cm'];
+        }
+        function readout() {
+          var now = primaryReading(vessel), predicted = primaryReading(formingPreviewVessel);
+          return h('div', { className: 'wf-reading', 'data-wf-now': now[1] },
+            h('div', { className: 'wf-values' },
+              h('span', null, now[0], ' ', h('strong', null, now[1])),
+              formingPreviewAvailable ? h('span', null, __alloT('stem.wheelandfire.ux_next', 'After one move'), ' ', h('strong', null, predicted[1])) : null),
+            centering ? h('progress', { 'aria-label': now[0], max: 100, value: vessel.centered }) : null,
+            h('p', { id: 'wf-action-tip' }, formingPreviewAvailable ? help : toolStageNote),
+            offerOpen ? h('button', { type: 'button', onClick: function () { patchData({ activeTool: 'open', vesselView: 0 }); focusAction(); } },
+              __alloT('stem.wheelandfire.ux_open_next', 'Choose Open')) : null);
+        }
+        function focusAction() {
+          if (typeof window === 'undefined' || !window.requestAnimationFrame) return;
+          window.requestAnimationFrame(function () {
+            var action = document.getElementById('wf-shape-action');
+            if (action && action.focus) action.focus();
+          });
+        }
+        function studioNotes() {
+          return h('div', { className: 'wf-notes' },
+            h('p', { id: 'wf-shape-keys' }, local
+              ? __alloT('stem.wheelandfire.ux_local', 'Tap the clay or drag with a mouse. With the clay focused, use Up and Down to pick a ring, then Enter to shape it.')
+              : __alloT('stem.wheelandfire.ux_global', 'Tap the clay or focus it and press Enter for one move.')),
+            h('ul', null, readings));
+        }
+        function compareShapes() {
+          var past = copyArray(data.history), older = past.length ? normalizeVessel(past[past.length - 1], vessel.clayBody) : null;
+          // One frame for the whole comparison keeps changes in height and width visible.
+          var models = [geometry, older && profileGeometry(older), formingPreviewAvailable && profileGeometry(formingPreviewVessel)];
+          var half = 72, high = 96;
+          models.forEach(function (model) {
+            if (!model) return;
+            high = Math.max(high, model.heightPx + 24);
+            model.right.forEach(function (p) { half = Math.max(half, p[0] - model.center + 12); });
+          });
+          var width = Math.max(half * 2, high * 1.12), height = Math.max(high, width * .78);
+          var left = geometry.center - width / 2, frame = [left, geometry.bottom + 12 - height, width, height].join(' ');
+          function profile(piece, caption, model) {
+            var metric = primaryReading(piece);
+            var second = centering || activeTool === 'pull' || activeTool === 'add-coil'
+              ? percent(piece.centered) + ' ' + __alloT('stem.wheelandfire.ux_centered', 'centered')
+              : metric[0] + ' ' + metric[1];
+            return h('figure', null,
+              h('svg', { viewBox: frame, 'aria-hidden': 'true', focusable: 'false' },
+                h('line', { x1: left, x2: left + width, y1: geometry.top, y2: geometry.top, stroke: 'currentColor', strokeDasharray: '4 4', opacity: .6 }),
+                h('line', { x1: left, x2: left + width, y1: geometry.bottom + 2, y2: geometry.bottom + 2, stroke: 'currentColor', strokeWidth: 4 }),
+                h('path', { d: model.outer, fill: 'currentColor', fillOpacity: .75 }),
+                h('path', { d: model.cavity, fill: 'var(--wf-paper)' })),
+              h('figcaption', null, h('strong', null, caption), h('span', null, piece.heightCm.toFixed(2) + ' cm'), h('span', null, second)));
+          }
+          return h('div', { className: 'wf-profiles' },
+            older ? profile(older, __alloT('stem.wheelandfire.ux_previous', 'Previous'), models[1]) : null,
+            profile(vessel, __alloT('stem.wheelandfire.ux_now', 'Now'), models[0]),
+            formingPreviewAvailable ? profile(formingPreviewVessel, __alloT('stem.wheelandfire.ux_prediction', 'Predicted'), models[2]) : null);
+        }
+
         return h('section', { id: 'wheel-fire-panel-shape', role: 'tabpanel', 'aria-labelledby': 'wheel-fire-tab-shape', className: 'space-y-3' },
-          h('div', { className: 'wheel-fire-main' },
+          h('div', { className: 'wheel-fire-main wf-studio' },
             h('div', { className: 'space-y-2 min-w-0', 'data-wf-stage-container': 'true' },
               h('div', { className: 'flex items-center justify-end gap-2' },
                 h('button', {
@@ -4826,7 +5027,18 @@
                   }
                 }, '⛶ Fullscreen stage')
               ),
-              h('div', { className: 'wf-stage-card wf-model' }, vesselSurface()),
+              h('div', { className: 'wf-stage-card wf-model' },
+                surface,
+                readout(),
+                formingPreviewAvailable && formingPreviewRisky ? h('div', { className: 'wf-warning', role: 'status' },
+                  h('strong', null, formingPreviewVessel.collapsed ? __alloT('stem.wheelandfire.ux_collapse', 'This move could collapse the pot.') : __alloT('stem.wheelandfire.ux_risk', 'This move could weaken the pot.')),
+                  h('button', { type: 'button', onClick: function () { useSaferTouchSetup(); focusAction(); } }, __alloT('stem.wheelandfire.ux_adjust', 'Adjust inputs'))) : null,
+                h('div', { className: 'wf-actions' },
+                  h('button', { id: 'wf-shape-action', 'aria-describedby': 'wf-action-tip', type: 'button', disabled: !toolAllowed(selectedTool), onClick: function () { applyActive(selectedTargetRing); }, className: 'wf-apply' }, applyButtonLabel),
+                  h('button', { type: 'button', onClick: undo, disabled: !copyArray(data.history).length, className: 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold disabled:opacity-40' }, __alloT('stem.wheelandfire.ux_undo', 'Undo')),
+                  h('button', { type: 'button', onClick: redo, disabled: !copyArray(data.future).length, className: 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold disabled:opacity-40' }, __alloT('stem.wheelandfire.ux_redo', 'Redo'))
+                )
+              ),
               h(WheelWallCrossSectionCanvas, {
                 React: React,
                 wallThicknessCm: stats.minWallCm,
@@ -4839,7 +5051,102 @@
                 thickness: vessel.thickness,
                 clayColor: vessel.surfaceColor || materialProfile(vessel).color,
                 theme: wfTheme
-              }),
+              })
+            ),
+            h('div', { className: 'wf-controls' },
+              h('h2', { className: 'wf-subhead' }, __alloT('stem.wheelandfire.ux_shape', 'Shape the clay')),
+                h('div', { className: 'wf-method', role: 'group', 'aria-label': __alloT('stem.wheelandfire.a11y_forming_method', 'Forming method') },
+                  [{ id: 'wheel', label: __alloT('stem.wheelandfire.ux_wheel', 'Potter’s wheel') }, { id: 'coil', label: __alloT('stem.wheelandfire.ux_handbuild', 'Handbuild coils') }].map(function (item) {
+                    return h('button', { type: 'button', key: item.id, 'aria-pressed': method === item.id, onClick: function () { if (item.id !== method) patchData({ method: item.id, activeTool: vessel.stage === 'leather-hard' ? 'trim' : (item.id === 'coil' ? 'add-coil' : 'center') }); }, className: 'rounded-lg border px-2 py-2 text-xs font-bold ' + (method === item.id ? 'bg-amber-700 text-white border-amber-800' : 'bg-white border-amber-600 text-amber-950') }, item.label);
+                  })
+                ),
+              h('h3', { className: 'wf-tool-heading' }, __alloT('stem.wheelandfire.ux_tools', 'Clay tools')),
+                h('div', { className: 'wf-tools', role: 'group', 'aria-label': __alloT('stem.wheelandfire.a11y_clay_shaping_tools', 'Clay shaping tools') }, tools.map(function (tool) {
+                  return h('button', { type: 'button', key: tool.id, 'data-wf-tool': tool.id, 'data-tooltip': tool.help, disabled: !toolAllowed(tool), 'aria-label': tool.label + '. ' + tool.help, 'aria-pressed': activeTool === tool.id, onClick: function () { patchData({ activeTool: tool.id }); }, className: 'min-h-[42px] rounded-lg border px-2 py-2 text-xs font-bold disabled:opacity-40 ' + (activeTool === tool.id ? 'bg-teal-700 text-white border-teal-800' : 'bg-white text-teal-900 border-teal-600') }, toolGlyph(tool.id), h('span', null, tool.label));
+                })),
+                rangeControl('wheel-fire-pressure', 'Hand pressure', pressure, 5, 100, '%', function (value) { patchData({ pressure: value }); }),
+              h('div', { hidden: !local },
+                rangeControl('wheel-fire-height', selectedLowerZone ? 'Trim height (lower ring)' : 'Work height (ring)', workRing + 1, selectedLowerZone ? selectedTarget.minRing + 1 : 1, selectedLowerZone ? selectedTarget.maxRing + 1 : RING_COUNT, ' / ' + (selectedLowerZone ? selectedTarget.maxRing + 1 : RING_COUNT), function (value) { patchData({ workRing: potteryFormingTarget(selectedTool.id, value - 1).ring }); }, selectedGestureMode !== 'ring-drag')
+              ),
+                selectedGestureMode === 'single-rim' ? h('div', { 'data-wheel-fire-coil-moisture-control': 'true', 'data-wheel-fire-coil-moisture-state': selectedCoilMoistureMatch.status, 'data-wheel-fire-coil-moisture-gap': selectedCoilMoistureMatch.mismatchPct.toFixed(1) },
+                  rangeControl('wheel-fire-coil-moisture', 'New coil moisture', coilMoisture, 5, 100, '%', function (value) { patchData({ coilMoisture: value }); }),
+                  h('p', { role: 'status', 'aria-live': 'polite', className: 'mt-1 text-xs text-slate-600' }, 'Body ' + Math.round(vessel.moisture * 100) + '% · new coil ' + Math.round(coilMoisture) + '% · ' + Math.round(selectedCoilMoistureMatch.mismatchPct) + '-point gap · ' + selectedCoilMoistureDirectionText + '. This comparative gap is stored on the new seam at placement; it does not retroactively change on older seams.')
+                ) : null,
+              h('details', { className: 'wf-more wf-adjustments' },
+                h('summary', null, method === 'wheel' ? __alloT('stem.wheelandfire.ux_precision', 'Speed, moisture and touch') : __alloT('stem.wheelandfire.ux_touch', 'Moisture and touch')),
+                h('div', { className: 'wf-fields' },
+                rangeControl('wheel-fire-rpm', 'Wheel speed', rpm, 0, 120, ' RPM', function (value) { patchData({ rpm: value }); }, method !== 'wheel'),
+                rangeControl('wheel-fire-moisture', 'Clay moisture', vessel.moisture * 100, 5, 100, '%', function (value) { var next = copyVessel(vessel); next.moisture = value / 100; next.lastOutcome = 'Clay moisture adjusted for the simulation.'; commitVessel(next, next.lastOutcome); }),
+                rangeControl('wheel-fire-hand-support', selectedLowerZone ? 'Stabilizing support' : 'Inside-hand support', handSupport, 0, 100, '%', function (value) { patchData({ handSupport: value }); }, selectedGestureMode === 'single-global'),
+                rangeControl('wheel-fire-lubrication', 'Surface lubrication', lubrication, 0, 100, '%', function (value) { patchData({ lubrication: value }); }),
+                h('div', { className: 'wheel-fire-advanced' }, rangeControl('wheel-fire-contact-span', 'Contact span', contactSpan, 3, 11, ' rings', function (value) { patchData({ contactSpan: Math.round(value) }); }, selectedGestureMode !== 'ring-drag')),
+                h('div', { className: 'wheel-fire-advanced' }, rangeControl('wheel-fire-camera-tilt', '3D camera tilt', data.vesselView ? modelTilt : cameraTilt, 20, 70, '°', function (value) { patchData({ cameraTilt: value }); })),
+                h('p', { className: 'text-xs text-slate-600' }, 'Clay moisture describes modeled water in the body; surface lubrication describes added water or slip at contact. A moderate film reduces modeled drag; above 72% it becomes excess and reduces control. A wider contact span distributes the same move across more rings.'),
+                h('div', { className: 'flex flex-wrap gap-3' },
+                  h('label', { className: 'flex items-center gap-2 text-xs font-bold text-slate-700' }, h('input', { type: 'checkbox', 'aria-label': 'Show material cross-section + wall-risk scan', checked: !!data.showCrossSection, onChange: function (event) { patchData({ showCrossSection: event.target.checked, vesselView: 0 }); } }), 'Show material cross-section + wall-risk scan'),
+                  h('label', { className: 'flex items-center gap-2 text-xs font-bold text-slate-700' }, h('input', { type: 'checkbox', 'aria-label': 'Show touch-force arrows', checked: data.showTouchForces !== false, onChange: function (event) { patchData({ showTouchForces: event.target.checked, vesselView: 0 }); } }), 'Show touch-force arrows')
+                )
+                )),
+              h('details', { className: 'wf-more' },
+                h('summary', null, __alloT('stem.wheelandfire.ux_new', 'Start a new piece')),
+                h('p', null, __alloT('stem.wheelandfire.ux_reset', 'Changing clay or shape replaces the current pot. Undo brings it back.')),
+                h('label', { htmlFor: 'wheel-fire-clay', className: 'block text-xs font-bold text-slate-700' }, 'Clay body',
+                  h('select', { id: 'wheel-fire-clay', 'aria-label': __alloT('stem.wheelandfire.ux_body', 'Clay body'), value: vessel.clayBody, onChange: function (event) { resetClay(vessel.preset || 'lump', event.target.value); }, className: 'block w-full mt-1 rounded-lg border border-slate-500 px-2 py-2 bg-white' }, Object.keys(CLAY_BODIES).map(function (id) { return h('option', { key: id, value: id }, CLAY_BODIES[id].name); }))),
+                h('div', { className: 'wf-blanks' },
+                ['lump', 'bowl', 'cylinder', 'jar'].map(function (preset) { return h('button', { type: 'button', key: preset, onClick: function () { resetClay(preset); }, className: 'rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900' }, preset === 'lump' ? 'Fresh clay' : preset + ' blank'); })
+                )))
+          ),
+          h('div', { className: 'wf-shelves' },
+            h('details', { className: 'wf-more', 'data-wf-compare': 'true' },
+              h('summary', null, __alloT('stem.wheelandfire.ux_compare', 'Compare shapes and measurements')),
+              compareShapes(),
+              changeFeedback(),
+              h('div', { className: 'wheel-fire-stats', role: 'group', 'aria-label': __alloT('stem.wheelandfire.a11y_live_vessel_measurements', 'Live vessel measurements') },
+                metricCard('Stability', percent(stats.stability), stats.status, stats.stability >= 55 ? 'border-emerald-300' : 'border-red-300'),
+                metricCard('Minimum wall', stats.minWallCm.toFixed(2) + ' cm', 'Average ' + stats.averageWallCm.toFixed(2) + ' cm'),
+                metricCard('Clay mass', Math.round(stats.massG) + ' g', 'Approx. volume ' + Math.round(stats.volumeCm3) + ' cm³'),
+                metricCard('Capacity', Math.round(stats.capacityMl) + ' mL', stats.shape),
+                selectedOpeningTool ? metricCard('Opening floor', openingFloor.floorThicknessCm.toFixed(2) + ' cm proxy', openingFloor.cavityDepthCm.toFixed(2) + ' cm cavity · ' + openingFloor.label, openingFloor.state === 'puncture-risk' ? 'border-rose-400' : 'border-cyan-300') : null
+              ),
+              h('details', { className: 'rounded-xl border border-amber-200 bg-amber-50 p-3' },
+                h('summary', { className: 'cursor-pointer text-xs font-black text-amber-950' }, 'What do these numbers mean?'),
+                h('dl', { className: 'grid sm:grid-cols-2 gap-2 mt-2 text-xs text-amber-950' },
+                  h('div', null, h('dt', { className: 'font-black' }, 'Stability'), h('dd', null, 'How well the current shape tolerates pressure, speed, moisture, height, and overhang.')),
+                  h('div', null, h('dt', { className: 'font-black' }, 'Minimum wall'), h('dd', null, 'The thinnest modeled zone. Thinner can save clay but may reduce strength or make drying harder to control.')),
+                  h('div', null, h('dt', { className: 'font-black' }, 'Clay mass'), h('dd', null, 'An approximate amount of clay. Adding a coil increases mass; trimming removes it.')),
+                  h('div', null, h('dt', { className: 'font-black' }, 'Capacity'), h('dd', null, 'Modeled interior volume. Opening, pulling, and expanding change it even when the outside silhouette looks similar.')),
+                  selectedOpeningTool ? h('div', { 'data-wheel-fire-opening-floor-definition': 'true' }, h('dt', { className: 'font-black' }, 'Opening floor'), h('dd', null, 'A vertical ring-resolution proxy from the wheel head to the first open cavity ring. It helps compare opening depth, but it is not a measured base thickness or safety instruction.')) : null
+                )
+              )
+            ),
+            h('details', { className: 'wf-more' },
+              h('summary', null, __alloT('stem.wheelandfire.ux_inspect', 'Check the walls and predict the next move')),
+              formingForecast(),
+                selectedOpeningTool ? h('div', { 'data-wheel-fire-opening-floor-controls': 'true', 'data-wheel-fire-opening-floor-control-state': openingFloor.state, className: 'rounded-lg border p-2 space-y-2 ' + (openingFloor.state === 'puncture-risk' ? 'border-rose-300 bg-rose-50 text-rose-950' : 'border-cyan-300 bg-cyan-50 text-cyan-950') },
+                  h('p', { className: 'text-xs' }, h('strong', null, 'Opening floor · ' + openingFloor.floorThicknessCm.toFixed(2) + ' cm proxy · ' + openingFloor.cavityDepthCm.toFixed(2) + ' cm cavity. '), openingFloor.label + '. ' + openingFloor.summary),
+                  h('button', { type: 'button', 'data-wheel-fire-opening-floor-focus': 'true', onClick: focusOpeningFloor, className: 'rounded-lg border border-cyan-700 bg-white px-3 py-2 text-xs font-black text-cyan-950' }, 'Focus cavity floor · ring ' + (openingFloor.targetRing + 1))
+                ) : null,
+                method === 'coil' ? h('div', { 'data-wheel-fire-coil-joint-controls': 'true', 'data-wheel-fire-coil-joint-control-state': coilJointProfile.overallStatus, 'data-wheel-fire-coil-joint-moisture-state': coilJointProfile.overallMoistureStatus, 'data-wheel-fire-coil-joint-moisture-gap': coilJointProfile.worstMoistureMismatchPct === null ? undefined : coilJointProfile.worstMoistureMismatchPct.toFixed(1), 'data-wheel-fire-coil-joint-count': coilJointProfile.jointCount, 'data-wheel-fire-coil-joint-weakest': coilJointProfile.weakestStrengthPct.toFixed(1), className: 'rounded-lg border p-2 space-y-2 ' + (coilJointProfile.overallStatus === 'weak' ? 'border-rose-300 bg-rose-50 text-rose-950' : (coilJointProfile.overallStatus === 'watch' || coilJointProfile.overallMoistureStatus === 'high' ? 'border-amber-300 bg-amber-50 text-amber-950' : 'border-teal-300 bg-teal-50 text-teal-950')) },
+                  h('p', { className: 'text-xs' }, h('strong', null, 'Coil-joint map · '), coilJointProfile.summary),
+                  h('p', { 'data-wheel-fire-coil-joint-guidance': 'true', className: 'text-xs' }, coilJointForecastText),
+                  h('p', { 'data-wheel-fire-coil-joint-legend': 'true', className: 'text-xs' }, 'Seam ellipses: teal solid = strong · amber long-dash = watch · rose broken = weak · gold dashed = predicted changed seam. A dotted outer halo marks a recorded moisture gap: cyan = coil wetter, violet = coil drier. A labeled cue identifies strengthening, loading, or the new seam. Comparative signals only—not measured joint strength or a universal moisture recipe.'),
+                  coilJointProfile.weakestRing !== null && vessel.stage === 'wet' ? h('button', { type: 'button', 'data-wheel-fire-coil-joint-focus': 'true', onClick: focusWeakestCoilJoint, className: 'rounded-lg border border-teal-700 bg-white px-3 py-2 text-xs font-black text-teal-950' }, 'Set Paddle at weakest joint · ring ' + (coilJointProfile.weakestRing + 1)) : null
+                ) : null,
+                h('div', { 'data-wheel-fire-ring-risk-controls': 'true', 'data-wheel-fire-ring-risk-current-peak': ringRiskProfile.criticalRiskPct.toFixed(1), 'data-wheel-fire-ring-risk-preview-peak': formingPreviewRiskProfile.criticalRiskPct.toFixed(1), className: 'rounded-lg border p-2 space-y-2 ' + (ringRiskProfile.criticalRiskPct >= 67 ? 'border-rose-300 bg-rose-50 text-rose-950' : (ringRiskProfile.criticalRiskPct >= 40 ? 'border-amber-300 bg-amber-50 text-amber-950' : 'border-lime-300 bg-lime-50 text-lime-950')) },
+                  h('p', { className: 'text-xs' }, h('strong', null, 'Wall-risk scan · peak ring ' + (ringRiskProfile.criticalRing + 1) + ' at ' + Math.round(ringRiskProfile.criticalRiskPct) + '%. '), ringRiskProfile.criticalStatus + '; strongest signal: ' + ringRiskProfile.criticalSignalLabel + '. Profile count: ' + ringRiskProfile.highCount + ' high · ' + ringRiskProfile.watchCount + ' watch · ' + ringRiskProfile.lowerCount + ' lower.'),
+                  h('p', { 'data-wheel-fire-selected-ring-risk': selectedTargetRing + 1, 'data-wheel-fire-selected-ring-risk-current': (selectedRingRisk.risk * 100).toFixed(1), 'data-wheel-fire-selected-ring-risk-next': (previewSelectedRingRisk.risk * 100).toFixed(1), className: 'text-xs' }, formingPreviewAvailable ? (canFocusRiskRing ? 'Selected ring ' + (selectedTargetRing + 1) + ': ' + Math.round(selectedRingRisk.risk * 100) + '% now → ' + Math.round(previewSelectedRingRisk.risk * 100) + '% predicted; current signal led by ' + selectedRingRisk.dominantSignalLabel + '. Predicted profile peak: ring ' + (formingPreviewRiskProfile.criticalRing + 1) + ' at ' + Math.round(formingPreviewRiskProfile.criticalRiskPct) + '%.' : 'Next ' + selectedTool.label + ' preview: peak ' + Math.round(ringRiskProfile.criticalRiskPct) + '% at ring ' + (ringRiskProfile.criticalRing + 1) + ' → ' + Math.round(formingPreviewRiskProfile.criticalRiskPct) + '% at ring ' + (formingPreviewRiskProfile.criticalRing + 1) + '.') : 'Next-pass risk preview is paused because this clay is no longer in an active forming stage.'),
+                  h('p', { 'data-wheel-fire-ring-risk-legend': 'true', className: 'text-xs' }, 'Cutaway edge: lime dashed = lower · amber dashed = watch · rose solid = high. White circle = current peak; gold dashed halo = predicted peak. Comparative model only—not a safe-thickness rule.'),
+                  h('button', { type: 'button', 'data-wheel-fire-ring-risk-inspect': 'true', onClick: inspectHighestRiskRing, className: 'rounded-lg border border-slate-500 bg-white px-3 py-2 text-xs font-black text-slate-900' }, canFocusRiskRing ? 'Inspect highest-risk ring · ' + (ringRiskProfile.criticalRing + 1) : 'Reveal wall-risk scan · peak ring ' + (ringRiskProfile.criticalRing + 1))
+                )
+            ),
+            h('details', { className: 'wf-more' },
+              h('summary', null, __alloT('stem.wheelandfire.ux_instruments', 'Read the diagram and controls')),
+              studioNotes(),
+                h('p', { className: 'text-xs text-teal-950 mb-2' }, toolStageNote),
+                h('p', { className: 'wf-active-description' }, 'Active tool: ', h('strong', null, selectedTool.label), ' — ', selectedTool.help),
+                selectedGestureMode === 'single-global' ? h('p', { 'data-wheel-fire-whole-form-controls': 'true', className: 'rounded-lg border border-teal-200 bg-teal-50 p-2 text-xs font-bold text-teal-950' }, 'Center target · all ' + RING_COUNT + ' rings. Hand pressure, wheel speed, surface lubrication, and clay moisture affect this pass. Inside-hand support, contact span, and work height are disabled because Center does not use them.') : null,
+                selectedGestureMode === 'single-rim' ? h('p', { 'data-wheel-fire-rim-controls': 'true', className: 'rounded-lg border border-teal-200 bg-teal-50 p-2 text-xs font-bold text-teal-950' }, 'Add coil target · top 5 rim rings. Hand pressure, inside support, surface lubrication, body moisture, and new-coil moisture affect placement. Current gap: ' + Math.round(selectedCoilMoistureMatch.mismatchPct) + ' points (' + selectedCoilMoistureDirectionText + '). Contact span and work height are disabled because the target stays at the rim. Moisture-match needs differ by clay, joining method, and community practice, so compare trials rather than treating a band as a universal recipe.') : null,
+                selectedLowerZone ? h('p', { 'data-wheel-fire-lower-zone-controls': 'true', className: 'rounded-lg border border-slate-300 bg-slate-50 p-2 text-xs font-bold text-slate-800' }, selectedTool.label + ' target · lower exterior rings ' + (selectedTarget.minRing + 1) + '–' + (selectedTarget.maxRing + 1) + '. Pointer, keyboard, slider, preview, and physics all use this same constrained zone; clay removed here is subtracted from modeled mass.') : null,
               h('details', { className: 'wf-panel-help', open: experienceMode === 'guided' || undefined },
                 h('summary', null, __alloT('stem.wheelandfire.study_tools', 'How to shape and read the clay')),
               h('p', { id: 'wheel-fire-vessel-help', className: 'text-xs text-slate-600 text-center' },
@@ -4863,89 +5170,7 @@
                 method === 'coil'
                   ? h('span', { className: 'block mt-1', 'data-wheel-fire-coil-joint-help': 'true' }, ' Tracked coil seams use solid teal for strong consolidation, long amber dashes for watch, and broken rose marks for weak; a gold dashed ellipse predicts a seam created or changed by the next pass. The nearby labeled cue reports new seam, strengthening, or local load. Adding height remaps earlier seams lower in the fixed 36-ring profile. Paddle and Smooth improve only contacted seams; opening, outward expansion, vertical stretch, and inward collaring can load a contacted seam, with inside support and plasticity moderating the modeled change. This is a comparative learning model—not measured joint strength, technique certification, or studio safety guidance.')
                   : h('span', { className: 'block mt-1' }, ' Off-center clay follows one perspective-compressed elliptical wobble path per revolution; reduced-motion settings hold one visible phase. The gold registration mark makes one circuit per modeled revolution (60 divided by RPM). The labeled speed pedal follows selected RPM as a schematic travel cue. The orbit and pedal travel are schematic; they do not model measured displacement, rotation direction, a specific wheel\'s pedal curve, torque, braking, or safe operating technique.')
-              )),
-              formingForecast(),
-              h('div', { className: 'wheel-fire-stats', role: 'group', 'aria-label': __alloT('stem.wheelandfire.a11y_live_vessel_measurements', 'Live vessel measurements') },
-                metricCard('Stability', percent(stats.stability), stats.status, stats.stability >= 55 ? 'border-emerald-300' : 'border-red-300'),
-                metricCard('Minimum wall', stats.minWallCm.toFixed(2) + ' cm', 'Average ' + stats.averageWallCm.toFixed(2) + ' cm'),
-                metricCard('Clay mass', Math.round(stats.massG) + ' g', 'Approx. volume ' + Math.round(stats.volumeCm3) + ' cm³'),
-                metricCard('Capacity', Math.round(stats.capacityMl) + ' mL', stats.shape),
-                selectedOpeningTool ? metricCard('Opening floor', openingFloor.floorThicknessCm.toFixed(2) + ' cm proxy', openingFloor.cavityDepthCm.toFixed(2) + ' cm cavity · ' + openingFloor.label, openingFloor.state === 'puncture-risk' ? 'border-rose-400' : 'border-cyan-300') : null
-              ),
-              h('details', { className: 'rounded-xl border border-amber-200 bg-amber-50 p-3' },
-                h('summary', { className: 'cursor-pointer text-xs font-black text-amber-950' }, 'What do these numbers mean?'),
-                h('dl', { className: 'grid sm:grid-cols-2 gap-2 mt-2 text-xs text-amber-950' },
-                  h('div', null, h('dt', { className: 'font-black' }, 'Stability'), h('dd', null, 'How well the current shape tolerates pressure, speed, moisture, height, and overhang.')),
-                  h('div', null, h('dt', { className: 'font-black' }, 'Minimum wall'), h('dd', null, 'The thinnest modeled zone. Thinner can save clay but may reduce strength or make drying harder to control.')),
-                  h('div', null, h('dt', { className: 'font-black' }, 'Clay mass'), h('dd', null, 'An approximate amount of clay. Adding a coil increases mass; trimming removes it.')),
-                  h('div', null, h('dt', { className: 'font-black' }, 'Capacity'), h('dd', null, 'Modeled interior volume. Opening, pulling, and expanding change it even when the outside silhouette looks similar.')),
-                  selectedOpeningTool ? h('div', { 'data-wheel-fire-opening-floor-definition': 'true' }, h('dt', { className: 'font-black' }, 'Opening floor'), h('dd', null, 'A vertical ring-resolution proxy from the wheel head to the first open cavity ring. It helps compare opening depth, but it is not a measured base thickness or safety instruction.')) : null
-                )
-              )
-            ),
-            h('div', { className: 'space-y-3' },
-              h('div', { className: 'rounded-xl border border-amber-300 bg-amber-50 p-3' },
-                h('h3', { className: 'font-black text-amber-950 mb-2' }, 'Forming method'),
-                h('div', { className: 'grid grid-cols-2 gap-2', role: 'group', 'aria-label': __alloT('stem.wheelandfire.a11y_forming_method', 'Forming method') },
-                  [{ id: 'wheel', label: '🌀 Potter’s wheel' }, { id: 'coil', label: '〰 Handbuild coils' }].map(function (item) {
-                    return h('button', { type: 'button', key: item.id, 'aria-pressed': method === item.id, onClick: function () { patchData({ method: item.id, activeTool: item.id === 'coil' ? 'add-coil' : 'center', rpm: item.id === 'coil' ? 0 : finite(data.rpm, 58) }); }, className: 'rounded-lg border px-2 py-2 text-xs font-bold ' + (method === item.id ? 'bg-amber-700 text-white border-amber-800' : 'bg-white border-amber-600 text-amber-950') }, item.label);
-                  })
-                )
-              ),
-              h('div', { className: 'rounded-xl border border-slate-300 bg-white p-3 space-y-3' },
-                h('label', { htmlFor: 'wheel-fire-clay', className: 'block text-xs font-bold text-slate-700' }, 'Clay body',
-                  h('select', { id: 'wheel-fire-clay', value: vessel.clayBody, onChange: function (event) { resetClay(vessel.preset || 'lump', event.target.value); }, className: 'block w-full mt-1 rounded-lg border border-slate-500 px-2 py-2 bg-white' }, Object.keys(CLAY_BODIES).map(function (id) { return h('option', { key: id, value: id }, CLAY_BODIES[id].name); }))),
-                rangeControl('wheel-fire-pressure', 'Hand pressure', pressure, 5, 100, '%', function (value) { patchData({ pressure: value }); }),
-                rangeControl('wheel-fire-hand-support', selectedLowerZone ? 'Stabilizing support' : 'Inside-hand support', handSupport, 0, 100, '%', function (value) { patchData({ handSupport: value }); }, selectedGestureMode === 'single-global'),
-                rangeControl('wheel-fire-lubrication', 'Surface lubrication', lubrication, 0, 100, '%', function (value) { patchData({ lubrication: value }); }),
-                h('div', { className: 'wheel-fire-advanced' }, rangeControl('wheel-fire-contact-span', 'Contact span', contactSpan, 3, 11, ' rings', function (value) { patchData({ contactSpan: Math.round(value) }); }, selectedGestureMode !== 'ring-drag')),
-                h('div', { className: 'wheel-fire-advanced' }, rangeControl('wheel-fire-camera-tilt', '3D camera tilt', data.vesselView ? modelTilt : cameraTilt, 20, 70, '°', function (value) { patchData({ cameraTilt: value }); })),
-                h('p', { className: 'text-xs text-slate-600' }, 'Clay moisture describes modeled water in the body; surface lubrication describes added water or slip at contact. A moderate film reduces modeled drag; above 72% it becomes excess and reduces control. A wider contact span distributes the same move across more rings.'),
-                rangeControl('wheel-fire-rpm', 'Wheel speed', rpm, 0, 120, ' RPM', function (value) { patchData({ rpm: value }); }, method !== 'wheel'),
-                rangeControl('wheel-fire-moisture', 'Clay moisture', vessel.moisture * 100, 5, 100, '%', function (value) { var next = copyVessel(vessel); next.moisture = value / 100; next.lastOutcome = 'Clay moisture adjusted for the simulation.'; commitVessel(next, next.lastOutcome); }),
-                selectedGestureMode === 'single-rim' ? h('div', { 'data-wheel-fire-coil-moisture-control': 'true', 'data-wheel-fire-coil-moisture-state': selectedCoilMoistureMatch.status, 'data-wheel-fire-coil-moisture-gap': selectedCoilMoistureMatch.mismatchPct.toFixed(1) },
-                  rangeControl('wheel-fire-coil-moisture', 'New coil moisture', coilMoisture, 5, 100, '%', function (value) { patchData({ coilMoisture: value }); }),
-                  h('p', { role: 'status', 'aria-live': 'polite', className: 'mt-1 text-xs text-slate-600' }, 'Body ' + Math.round(vessel.moisture * 100) + '% · new coil ' + Math.round(coilMoisture) + '% · ' + Math.round(selectedCoilMoistureMatch.mismatchPct) + '-point gap · ' + selectedCoilMoistureDirectionText + '. This comparative gap is stored on the new seam at placement; it does not retroactively change on older seams.')
-                ) : null,
-                rangeControl('wheel-fire-height', selectedLowerZone ? 'Trim height (lower ring)' : 'Work height (ring)', workRing + 1, selectedLowerZone ? selectedTarget.minRing + 1 : 1, selectedLowerZone ? selectedTarget.maxRing + 1 : RING_COUNT, ' / ' + (selectedLowerZone ? selectedTarget.maxRing + 1 : RING_COUNT), function (value) { patchData({ workRing: potteryFormingTarget(selectedTool.id, value - 1).ring }); }, selectedGestureMode !== 'ring-drag'),
-                selectedGestureMode === 'single-global' ? h('p', { 'data-wheel-fire-whole-form-controls': 'true', className: 'rounded-lg border border-teal-200 bg-teal-50 p-2 text-xs font-bold text-teal-950' }, 'Center target · all ' + RING_COUNT + ' rings. Hand pressure, wheel speed, surface lubrication, and clay moisture affect this pass. Inside-hand support, contact span, and work height are disabled because Center does not use them.') : null,
-                selectedGestureMode === 'single-rim' ? h('p', { 'data-wheel-fire-rim-controls': 'true', className: 'rounded-lg border border-teal-200 bg-teal-50 p-2 text-xs font-bold text-teal-950' }, 'Add coil target · top 5 rim rings. Hand pressure, inside support, surface lubrication, body moisture, and new-coil moisture affect placement. Current gap: ' + Math.round(selectedCoilMoistureMatch.mismatchPct) + ' points (' + selectedCoilMoistureDirectionText + '). Contact span and work height are disabled because the target stays at the rim. Moisture-match needs differ by clay, joining method, and community practice, so compare trials rather than treating a band as a universal recipe.') : null,
-                selectedLowerZone ? h('p', { 'data-wheel-fire-lower-zone-controls': 'true', className: 'rounded-lg border border-slate-300 bg-slate-50 p-2 text-xs font-bold text-slate-800' }, selectedTool.label + ' target · lower exterior rings ' + (selectedTarget.minRing + 1) + '–' + (selectedTarget.maxRing + 1) + '. Pointer, keyboard, slider, preview, and physics all use this same constrained zone; clay removed here is subtracted from modeled mass.') : null,
-                selectedOpeningTool ? h('div', { 'data-wheel-fire-opening-floor-controls': 'true', 'data-wheel-fire-opening-floor-control-state': openingFloor.state, className: 'rounded-lg border p-2 space-y-2 ' + (openingFloor.state === 'puncture-risk' ? 'border-rose-300 bg-rose-50 text-rose-950' : 'border-cyan-300 bg-cyan-50 text-cyan-950') },
-                  h('p', { className: 'text-xs' }, h('strong', null, 'Opening floor · ' + openingFloor.floorThicknessCm.toFixed(2) + ' cm proxy · ' + openingFloor.cavityDepthCm.toFixed(2) + ' cm cavity. '), openingFloor.label + '. ' + openingFloor.summary),
-                  h('button', { type: 'button', 'data-wheel-fire-opening-floor-focus': 'true', onClick: focusOpeningFloor, className: 'rounded-lg border border-cyan-700 bg-white px-3 py-2 text-xs font-black text-cyan-950' }, 'Focus cavity floor · ring ' + (openingFloor.targetRing + 1))
-                ) : null,
-                method === 'coil' ? h('div', { 'data-wheel-fire-coil-joint-controls': 'true', 'data-wheel-fire-coil-joint-control-state': coilJointProfile.overallStatus, 'data-wheel-fire-coil-joint-moisture-state': coilJointProfile.overallMoistureStatus, 'data-wheel-fire-coil-joint-moisture-gap': coilJointProfile.worstMoistureMismatchPct === null ? undefined : coilJointProfile.worstMoistureMismatchPct.toFixed(1), 'data-wheel-fire-coil-joint-count': coilJointProfile.jointCount, 'data-wheel-fire-coil-joint-weakest': coilJointProfile.weakestStrengthPct.toFixed(1), className: 'rounded-lg border p-2 space-y-2 ' + (coilJointProfile.overallStatus === 'weak' ? 'border-rose-300 bg-rose-50 text-rose-950' : (coilJointProfile.overallStatus === 'watch' || coilJointProfile.overallMoistureStatus === 'high' ? 'border-amber-300 bg-amber-50 text-amber-950' : 'border-teal-300 bg-teal-50 text-teal-950')) },
-                  h('p', { className: 'text-xs' }, h('strong', null, 'Coil-joint map · '), coilJointProfile.summary),
-                  h('p', { 'data-wheel-fire-coil-joint-guidance': 'true', className: 'text-xs' }, coilJointForecastText),
-                  h('p', { 'data-wheel-fire-coil-joint-legend': 'true', className: 'text-xs' }, 'Seam ellipses: teal solid = strong · amber long-dash = watch · rose broken = weak · gold dashed = predicted changed seam. A dotted outer halo marks a recorded moisture gap: cyan = coil wetter, violet = coil drier. A labeled cue identifies strengthening, loading, or the new seam. Comparative signals only—not measured joint strength or a universal moisture recipe.'),
-                  coilJointProfile.weakestRing !== null && vessel.stage === 'wet' ? h('button', { type: 'button', 'data-wheel-fire-coil-joint-focus': 'true', onClick: focusWeakestCoilJoint, className: 'rounded-lg border border-teal-700 bg-white px-3 py-2 text-xs font-black text-teal-950' }, 'Set Paddle at weakest joint · ring ' + (coilJointProfile.weakestRing + 1)) : null
-                ) : null,
-                h('div', { 'data-wheel-fire-ring-risk-controls': 'true', 'data-wheel-fire-ring-risk-current-peak': ringRiskProfile.criticalRiskPct.toFixed(1), 'data-wheel-fire-ring-risk-preview-peak': formingPreviewRiskProfile.criticalRiskPct.toFixed(1), className: 'rounded-lg border p-2 space-y-2 ' + (ringRiskProfile.criticalRiskPct >= 67 ? 'border-rose-300 bg-rose-50 text-rose-950' : (ringRiskProfile.criticalRiskPct >= 40 ? 'border-amber-300 bg-amber-50 text-amber-950' : 'border-lime-300 bg-lime-50 text-lime-950')) },
-                  h('p', { className: 'text-xs' }, h('strong', null, 'Wall-risk scan · peak ring ' + (ringRiskProfile.criticalRing + 1) + ' at ' + Math.round(ringRiskProfile.criticalRiskPct) + '%. '), ringRiskProfile.criticalStatus + '; strongest signal: ' + ringRiskProfile.criticalSignalLabel + '. Profile count: ' + ringRiskProfile.highCount + ' high · ' + ringRiskProfile.watchCount + ' watch · ' + ringRiskProfile.lowerCount + ' lower.'),
-                  h('p', { 'data-wheel-fire-selected-ring-risk': selectedTargetRing + 1, 'data-wheel-fire-selected-ring-risk-current': (selectedRingRisk.risk * 100).toFixed(1), 'data-wheel-fire-selected-ring-risk-next': (previewSelectedRingRisk.risk * 100).toFixed(1), className: 'text-xs' }, formingPreviewAvailable ? (canFocusRiskRing ? 'Selected ring ' + (selectedTargetRing + 1) + ': ' + Math.round(selectedRingRisk.risk * 100) + '% now → ' + Math.round(previewSelectedRingRisk.risk * 100) + '% predicted; current signal led by ' + selectedRingRisk.dominantSignalLabel + '. Predicted profile peak: ring ' + (formingPreviewRiskProfile.criticalRing + 1) + ' at ' + Math.round(formingPreviewRiskProfile.criticalRiskPct) + '%.' : 'Next ' + selectedTool.label + ' preview: peak ' + Math.round(ringRiskProfile.criticalRiskPct) + '% at ring ' + (ringRiskProfile.criticalRing + 1) + ' → ' + Math.round(formingPreviewRiskProfile.criticalRiskPct) + '% at ring ' + (formingPreviewRiskProfile.criticalRing + 1) + '.') : 'Next-pass risk preview is paused because this clay is no longer in an active forming stage.'),
-                  h('p', { 'data-wheel-fire-ring-risk-legend': 'true', className: 'text-xs' }, 'Cutaway edge: lime dashed = lower · amber dashed = watch · rose solid = high. White circle = current peak; gold dashed halo = predicted peak. Comparative model only—not a safe-thickness rule.'),
-                  h('button', { type: 'button', 'data-wheel-fire-ring-risk-inspect': 'true', onClick: inspectHighestRiskRing, className: 'rounded-lg border border-slate-500 bg-white px-3 py-2 text-xs font-black text-slate-900' }, canFocusRiskRing ? 'Inspect highest-risk ring · ' + (ringRiskProfile.criticalRing + 1) : 'Reveal wall-risk scan · peak ring ' + (ringRiskProfile.criticalRing + 1))
-                ),
-                h('div', { className: 'flex flex-wrap gap-3' },
-                  h('label', { className: 'flex items-center gap-2 text-xs font-bold text-slate-700' }, h('input', { type: 'checkbox', checked: !!data.showCrossSection, onChange: function (event) { patchData({ showCrossSection: event.target.checked, vesselView: 0 }); } }), 'Show material cross-section + wall-risk scan'),
-                  h('label', { className: 'flex items-center gap-2 text-xs font-bold text-slate-700' }, h('input', { type: 'checkbox', checked: data.showTouchForces !== false, onChange: function (event) { patchData({ showTouchForces: event.target.checked, vesselView: 0 }); } }), 'Show touch-force arrows')
-                )
-              ),
-              h('div', { className: 'rounded-xl border border-teal-300 bg-teal-50 p-3' },
-                h('h3', { className: 'font-black text-teal-950 mb-2' }, 'Clay tools'),
-                h('p', { className: 'text-xs text-teal-950 mb-2' }, toolStageNote),
-                h('p', { className: 'text-xs text-teal-950 mb-2' }, 'Active tool: ', h('strong', null, selectedTool.label), ' — ', selectedTool.help),
-                h('div', { className: 'grid grid-cols-2 gap-2', role: 'group', 'aria-label': __alloT('stem.wheelandfire.a11y_clay_shaping_tools', 'Clay shaping tools') }, tools.map(function (tool) {
-                  return h('button', { type: 'button', key: tool.id, 'data-tooltip': tool.help, disabled: !toolAllowed(tool), 'aria-label': tool.label + '. ' + tool.help, 'aria-pressed': activeTool === tool.id, onClick: function () { patchData({ activeTool: tool.id }); }, className: 'min-h-[42px] rounded-lg border px-2 py-2 text-xs font-bold disabled:opacity-40 ' + (activeTool === tool.id ? 'bg-teal-700 text-white border-teal-800' : 'bg-white text-teal-900 border-teal-600') }, tool.icon + ' ' + tool.label);
-                })),
-                h('button', { type: 'button', disabled: !toolAllowed(selectedTool), onClick: function () { applyActive(selectedTargetRing); }, className: 'mt-2 w-full rounded-lg bg-teal-800 text-white px-3 py-2 font-black text-sm disabled:opacity-40' }, applyButtonLabel)
-              ),
-              h('div', { className: 'flex flex-wrap gap-2' },
-                h('button', { type: 'button', onClick: undo, disabled: !copyArray(data.history).length, className: 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold disabled:opacity-40' }, '↶ Undo'),
-                h('button', { type: 'button', onClick: redo, disabled: !copyArray(data.future).length, className: 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold disabled:opacity-40' }, '↷ Redo'),
-                ['lump', 'bowl', 'cylinder', 'jar'].map(function (preset) { return h('button', { type: 'button', key: preset, onClick: function () { resetClay(preset); }, className: 'rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900' }, preset === 'lump' ? 'Fresh clay' : preset + ' blank'); })
-              )
+              ))
             )
           )
         );
@@ -7084,7 +7309,7 @@
       ];
 
       return h('div', {
-        className: 'wheel-fire-shell space-y-3 rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50 to-stone-100 p-3 sm:p-4',
+        className: 'wheel-fire-shell wf-clay-studio',
         'data-wheel-fire-lab': 'true',
         'data-experience-mode': experienceMode,
         'data-wf-theme': wfTheme,
@@ -7092,12 +7317,21 @@
           ? { background: 'var(--allo-stem-surface, ' + ((_wfPal && _wfPal.surface) || '#0f172a') + ')', color: 'var(--allo-stem-ink, ' + ((_wfPal && _wfPal.ink) || '#f5f5f4') + ')' }
           : (isContrast ? { background: '#000000', color: '#ffffff' } : undefined)
       },
+        h('div', { className: 'wf-section-switch' },
+        h('nav', { role: 'tablist', 'aria-label': __alloT('stem.wheelandfire.a11y_wheel_and_fire_sections', 'Wheel and Fire sections'), 'aria-orientation': 'horizontal', className: 'wf-nav-bar' },
+          VIEW_IDS.map(function (id) { return tabButton(id, viewLabel(id)); })
+        ),
+          h('select', { className: 'wf-jump', value: view, 'aria-label': __alloT('stem.wheelandfire.a11y_wheel_and_fire_sections', 'Wheel and Fire sections'), onChange: function (event) { setView(event.target.value); } },
+            VIEW_IDS.map(function (id) { return h('option', { key: id, value: id }, viewLabel(id)); })),
+          h('button', { type: 'button', id: 'wf-options-toggle', 'aria-controls': 'wf-studio-options', 'aria-expanded': !!data.studioOptions, onClick: function () { patchData({ studioOptions: !data.studioOptions }); } },
+            __alloT('stem.wheelandfire.ux_guide', 'Studio guide'), h('span', { 'aria-hidden': 'true' }, data.studioOptions ? ' −' : ' +'))),
+        h('div', { id: 'wf-studio-options', hidden: !data.studioOptions, className: 'space-y-2' },
         h('header', { className: 'wf-hero-deck wf-compact' },
           h('div', { className: 'wf-title' },
             h('div', { className: 'flex items-center gap-2 min-w-0' },
               heroEmblemSvg,
               h('div', { className: 'min-w-0' },
-                h('h1', { className: 'text-2xl font-black tracking-tight' }, 'Wheel & Fire')
+                h('h2', { className: 'text-2xl font-black tracking-tight' }, 'Wheel & Fire')
               )
             ),
             h('div', { className: 'wf-mini-profile' },
@@ -7127,23 +7361,22 @@
               h('div', { className: 'text-xs font-extrabold uppercase tracking-wider text-amber-200' }, __alloT('stem.wheelandfire.presets_label', 'Starter studies:') + ' (' + STUDIO_PRESETS.length + ')'),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 8 } },
                 STUDIO_PRESETS.map(function (preset) {
-                  return h('button', { key: preset.id, type: 'button', onClick: preset.apply, className: 'wf-preset-chip' }, preset.icon + ' ' + preset.label);
+                  return h('button', { key: preset.id, type: 'button', onClick: function () { preset.apply(); patchData({ studioOptions: false }); var toggle = document.getElementById('wf-options-toggle'); if (toggle) toggle.focus(); }, className: 'wf-preset-chip' }, preset.icon + ' ' + preset.label);
                 })
               )
             )
           ),
           h('div', { className: 'mt-3' }, stageStrip()))
         ),
-        h('nav', { role: 'tablist', 'aria-label': __alloT('stem.wheelandfire.a11y_wheel_and_fire_sections', 'Wheel and Fire sections'), 'aria-orientation': 'horizontal', className: 'wf-nav-bar flex flex-wrap gap-2 rounded-xl border border-amber-600 bg-white p-2' },
-          tabButton('shape', 'Shape', '🏺'),
-          tabButton('science', 'Clay science', '⚖️'),
-          tabButton('traditions', 'Ways of making', '🌍'),
-          tabButton('kiln', 'Dry & fire', '🔥'),
-          tabButton('performance', 'Use tests', '🧪'),
-          tabButton('journal', 'Journal', '📓')
-        ),
-        experienceModeControl(),
-        guidancePanel(),
+          experienceModeControl(),
+          guidancePanel()),
+        h('div', { className: 'wf-strip' },
+          h('span', null, activeBodyProfile.name, ' · ', stageLabel(vessel.stage)),
+          h('span', null, vessel.heightCm.toFixed(1), ' cm'),
+          h('span', null, __alloT('stem.wheelandfire.pill_stability', 'Stability'), ' ', percent(stats.stability))),
+        !data.studioOptions && vessel.collapsed ? h('div', { className: 'wf-warning', role: 'alert' },
+          __alloT('stem.wheelandfire.ux_collapsed', 'The form collapsed. Undo the last move and try less pressure.'),
+          copyArray(data.history).length ? h('button', { type: 'button', onClick: undo }, __alloT('stem.wheelandfire.ux_restore', 'Undo the collapse')) : null) : null,
         failureAutopsy(),
         view === 'shape' ? shapePanel() : null,
         view === 'science' ? sciencePanel() : null,

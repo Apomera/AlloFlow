@@ -577,7 +577,6 @@
 
   function gramZonesForPack(pack) {
     if (!pack) return ['bridge', 'builder', 'advanced'];
-    if (pack.hsTrack || pack.msTrack) return ['bridge', 'builder', 'advanced'];
     var stages = pack.buildConfig && Array.isArray(pack.buildConfig.stages) ? pack.buildConfig.stages : [];
     var gramStages = stages.filter(function (st) {
       return st && /^gram_/.test(String(st.activity || ''));
@@ -594,7 +593,7 @@
     var out = [];
     var unknown = false;
     gramStages.forEach(function (st) {
-      var uid = st.unitId || st.gramUnitId || (st.params && st.params.unitId) || '';
+      var uid = st.unitId || st.gramUnitId || st.starterId || (st.params && st.params.unitId) || '';
       var z = uid && byId[uid] ? byId[uid] : '';
       if (!/^(bridge|builder|advanced)$/.test(z)) { unknown = true; return; }
       if (!seen[z]) { seen[z] = true; out.push(z); }
@@ -606,7 +605,16 @@
     var ua = (typeof navigator !== 'undefined' && navigator && navigator.userAgent) ? String(navigator.userAgent) : '';
     if (/jsdom/i.test(ua)) return null;
     var readyAll = !!(window.AlloPacketMorphology && window.AlloPacketComprehension && window.AlloPacketGrammar && window.AlloPacketHsPlacement);
-    if (readyAll) return null;
+    var recordings = {
+      bridge: 'packets_gram_audio_shards/bridge.js',
+      builder: 'packets_gram_audio_shards/builder.js',
+      advanced: 'packets_gram_audio_shards/advanced.js',
+    };
+    var zoneReady = function (zone) {
+      var audio = window.AlloGramModelAudio;
+      return !!(audio && audio.loadedZones && audio.loadedZones[zone]);
+    };
+    if (readyAll && gramZonesForPack(pack).every(zoneReady) && window.AlloMorphContextAudio) return null;
     var loadSeq = function (bankSrc, bankAttr, bankCheck, builderSrc, builderAttr, builderCheck) {
       return loadLocalScript(bankSrc, bankAttr, bankCheck).then(function () {
         return loadLocalScript(builderSrc, builderAttr, builderCheck);
@@ -621,8 +629,8 @@
         'packet_grammar_builder.js', 'data-allo-gram-builder', function () { return !!window.AlloPacketGrammar; }).then(function () {
           var zones = gramZonesForPack(pack);
           return Promise.all(zones.map(function (z) {
-            return loadLocalScript('packets_gram_audio_shards/' + z + '.js', 'data-allo-gram-shard-' + z, function () {
-              return !!(window.AlloGramModelAudio && window.AlloGramModelAudio.loadedZones && window.AlloGramModelAudio.loadedZones[z]);
+            return loadLocalScript(recordings[z], 'data-allo-gram-shard-' + z, function () {
+              return zoneReady(z);
             }).catch(function () {});
           }));
         }),
@@ -2892,6 +2900,7 @@
     var nextPath = '';
     var autoTarget = '';
     var autoWeek = 0;
+    var autoTrack = '';
     raw.split('&').forEach(function (pair) {
       var eq = pair.indexOf('=');
       if (eq <= 0) return;
@@ -2903,8 +2912,10 @@
         autoTarget = val.toLowerCase();
         applied = true;
       } else if (key === 'week') {
-        var wkNum = parseInt(val, 10);
+        var wkNum = /^(?:[1-9]|1[0-2])$/.test(val) ? Number(val) : 0;
         if (isFinite(wkNum) && wkNum >= 1 && wkNum <= 12) { autoWeek = wkNum; applied = true; }
+      } else if (key === 'track' && /^(bridge|builder|advanced)$/i.test(val)) {
+        autoTrack = val.toLowerCase();
       } else if (key === 'path' || key === 'pathway') {
         var matchedPw = (catalog.SCOPE_PATHWAYS || []).filter(function (pw) { return pw.id === val; })[0];
         if (matchedPw) { nextPath = matchedPw.id; applied = true; }
@@ -2968,16 +2979,22 @@
               showStatus('3-Strand Reading Placement Check ready: press Try Placement Check to start in this browser, or Download Placement Check (.html) to run offline.');
             } else if (autoTarget === 'week' && autoWeek >= 1 && autoWeek <= 12) {
               var semNum = autoWeek <= 6 ? '1' : '2';
-              Array.prototype.forEach.call(document.querySelectorAll('#hs-reading-pathway details[data-semester-fold="' + semNum + '"]'), function (det) {
+              var trackAttr = isMsPath ? 'data-ms-track' : 'data-hs-track';
+              var trackId = (isMsPath ? 'ms_' : '') + autoTrack;
+              var scope = '#hs-reading-pathway' + (autoTrack ? ' [' + trackAttr + '="' + trackId + '"]' : '');
+              Array.prototype.forEach.call(document.querySelectorAll(scope + ' details[data-semester-fold="' + semNum + '"]'), function (det) {
                 det.open = true;
               });
               var weekTryAttr = isMsPath ? 'data-ms-unit-try' : 'data-hs-unit-try';
-              var matchBtn = document.querySelector('#hs-reading-pathway [' + weekTryAttr + '$="_w' + autoWeek + '"]');
+              var matchBtn = document.querySelector(scope + ' [' + weekTryAttr + '$="_w' + autoWeek + '"]');
               if (matchBtn) {
                 try { if (typeof matchBtn.scrollIntoView === 'function') matchBtn.scrollIntoView({ block: 'center' }); } catch (_) {}
                 try { if (typeof matchBtn.focus === 'function') matchBtn.focus(); } catch (_) {}
+                var trackLabel = autoTrack ? autoTrack.charAt(0).toUpperCase() + autoTrack.slice(1) + ' · ' : '';
+                showStatus(trackLabel + 'Semester ' + semNum + ' · Week ' + autoWeek + '. Press Try to start or Download to practice offline.');
+              } else {
+                showStatus('Choose a track to open the weekly files for Semester ' + semNum + '.');
               }
-              showStatus('Opened Semester ' + semNum + ' weekly files and focused Week ' + autoWeek + '. Press Try to launch in this browser or Download for offline practice.');
             }
           }, 0);
         }

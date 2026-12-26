@@ -10,13 +10,16 @@
       { "kind": "indirect-eval", "signature": "(0,eval)('('+scanReadingFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party helper .toString()" },
       { "kind": "indirect-eval", "signature": "(0,eval)('('+rtlFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party helper .toString()" },
       { "kind": "indirect-eval", "signature": "(0,eval)('('+checksSource+')')", "count": 2, "rationale": "Playwright page.evaluate bridge deserializing first-party helper .toString()" },
-      { "kind": "indirect-eval", "signature": "(0,eval)('('+src+')')", "count": 2, "rationale": "Playwright page.evaluate bridge deserializing first-party accessibleHtmlTool.toString() and stitchRemediatedHtmlSections.toString()" },
+      { "kind": "indirect-eval", "signature": "(0,eval)('('+src+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party accessibleHtmlTool.toString()" },
       { "kind": "indirect-eval", "signature": "(0,eval)('('+selectorFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party selectStratifiedVisualQaPages.toString()" },
       { "kind": "indirect-eval", "signature": "(0,eval)('('+activeContentFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party helper .toString()" },
       { "kind": "indirect-eval", "signature": "(0,eval)('('+carryFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party helper .toString()" },
       { "kind": "indirect-eval", "signature": "(0,eval)('('+extractThemeFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party _extractSourceVisualThemeFn.toString()" },
       { "kind": "indirect-eval", "signature": "(0,eval)('('+lookalikeFindFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party findLookalikeCorrections.toString()" },
       { "kind": "indirect-eval", "signature": "(0,eval)('('+lookalikeApplyFn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party applyLookalikeCorrections.toString()" }
+    ],
+    "desktop/mcp/driver_html_transforms.cjs": [
+      { "kind": "indirect-eval", "signature": "(0,eval)('('+src+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party stitchRemediatedHtmlSections.toString() (extracted from remediation_headless_driver.cjs in Phase 4)" }
     ],
     "desktop/mcp/remediation_narration.cjs": [
       { "kind": "indirect-eval", "signature": "(0,eval)('('+fn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party normalizeClip.toString()" }

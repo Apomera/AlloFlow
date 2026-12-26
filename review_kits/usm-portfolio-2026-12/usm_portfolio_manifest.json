@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1.0",
-  "generatedAt": "2026-12-19T16:49:12.734Z",
+  "generatedAt": "2026-12-26T02:55:10.578Z",
   "generator": "AlloFlow USM Portfolio Verification Ledger (AGPL-3.0)",
   "disclaimer": "All PDF/UA-2 rebuilds are unsigned working drafts held for human assistive-technology review. Machine checks verify machine-checkable structure only and do not constitute formal legal conformance certification.",
   "integrityNotes": {
@@ -16,7 +16,7 @@
     "pages": 6669,
     "baselineFailedChecks": 556524,
     "rebuildFailedChecks": 0,
-    "rebuildPassedChecks": 23071499,
+    "rebuildPassedChecks": 23330860,
     "mathMlAfCount": 1242,
     "htmlMathCount": 1242,
     "nemethBlocks": 1259,
@@ -51,7 +51,7 @@
         "pages": 2408,
         "baselineFailedChecks": 301469,
         "rebuildFailedChecks": 0,
-        "rebuildPassedChecks": 12293844,
+        "rebuildPassedChecks": 12553205,
         "mathMlAfCount": 37,
         "htmlMathCount": 37,
         "nemethBlocks": 37,
@@ -550,7 +550,7 @@
       "disclosures": [
         "unsigned_held_for_human_review"
       ],
-      "pdfSha256": "bc41a89a22a29d32928b2b16d0d836b5ce02e4b44cc3e5c161a185cc080a2c72",
+      "pdfSha256": "20c6aa94df8f8b5ef556e8a1cabe884c5fe75b6de22607a6007c9a062beefe0b",
       "htmlSha256": "b062314f08f36d1e59322cfdaa08ca89f97a14853e50debcb6699dc6e78460ca",
       "relativeHtmlPath": "../usm-aiir-2026-12/remediated_documents/mansouri_mir_monograph/03_ACCESSIBLE_WEB_VERSION.html",
       "relativePdfPath": "../usm-aiir-2026-12/remediated_documents/mansouri_mir_monograph/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
@@ -2822,7 +2822,7 @@
       "baselinePassedChecks": 186516,
       "rebuildCompliant": true,
       "rebuildFailedChecks": 0,
-      "rebuildPassedChecks": 76748,
+      "rebuildPassedChecks": 336096,
       "mathMlAfCount": 0,
       "htmlMathCount": 0,
       "nemethBlocks": 0,
@@ -2841,17 +2841,18 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "ltss_table_associations_checked",
+        "two_source_clarifications_pending",
         "unsigned_held_for_human_review"
       ],
-      "pdfSha256": "6e0c16a287cb681a8051e06c8459ab5e350f68d4e8c2c6f76b28e620b533d81b",
-      "htmlSha256": "1e5dba60273b1867731f5f4bbac6eccc7a32ca295ef70dda707090430a2a01ef",
+      "pdfSha256": "6a2d2f2f9945349a9c70dce5625269aa44c09a5ffa307dbee5cbda10cd86a5e5",
+      "htmlSha256": "ea4491703fb01aa16f91e8c9a049f90ac75173684eac627be85ca110cedb6cf0",
       "relativeHtmlPath": "../usm-cutler-2026-12/remediated_documents/cutler_disability_doc1/01_ACCESSIBLE_HTML_PREFERRED.html",
       "relativePdfPath": "../usm-cutler-2026-12/remediated_documents/cutler_disability_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
       "relativeSummaryJsonPath": "../usm-cutler-2026-12/remediated_documents/cutler_disability_doc1/03_VALIDATION_SUMMARY.json",
       "triageTier": "ACTIVE_REVIEW_CANDIDATE",
-      "kerningAuditStatus": "CLEAN",
-      "kerningAuditNote": "Recovered semantic <table> markup for Tables 4, 7, 8, 9, 10, and 11 (un-interleaving vertical funding labels OAA, State Funds, State Plan Medicaid, 1915(c) HCBS Medicaid + restoring missing Policy Section numbers 62, 67, 68, 69, 75, 12, 96 from source PDF). 0 spaced-letter hits. PDF/EPUB/BRF companion rebuild queued.",
-      "wave26CompanionRebuilt": true
+      "kerningAuditStatus": "LTSS_REBUILT_REVIEW_PENDING",
+      "kerningAuditNote": "Rebuilt the reading edition and all five companion formats. The 12 tables and four figures have 21 labeled reading tables. The source prints four unlabeled bars. Confirm the SHIP budget date and respite program name on page 21 before release."
     },
     {
       "showcase": "usm-cutler-2026-12",
@@ -2887,6 +2888,7 @@
       "audioDurationSec": 2757,
       "audioDuration": "45:57",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "6527486246760aa927160a93520fd5d135f3e55203629384bf16eab048865273",
@@ -2931,6 +2933,7 @@
       "audioDurationSec": 635,
       "audioDuration": "10:35",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "f8b4d9aed752e05a394b78d1f6d9e469d16a1c974223c34dfdd6999e29ebd5f8",
@@ -2975,6 +2978,7 @@
       "audioDurationSec": 791,
       "audioDuration": "13:11",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "00c8d377f5945617531b55eeaaeaf23bb4a4d06e11ff9de2edbd63f148837280",
@@ -3019,6 +3023,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "3f844956b7be1617953cb7cc347a8d5650dc77b24cd27fd89555e9acc9af9bfa",
@@ -3063,6 +3068,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "8ca2ff32b6efae6a41c6b116dab79487253622f59ec745b12d356b4246363a73",
@@ -3107,6 +3113,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "visual_or_scanned_transcription",
         "unsigned_held_for_human_review"
@@ -3153,6 +3160,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "592fad45d75b0082af227e1f048958107791c976650713963cbbda153477fed5",
@@ -3197,6 +3205,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -3242,6 +3251,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -3287,6 +3297,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -3332,6 +3343,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "adb0f77e382896215fbf7863d1907bbc56b5832075dfb859ce0253f234d7aa7a",
@@ -3376,6 +3388,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -3421,6 +3434,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -3466,6 +3480,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -3511,6 +3526,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -3556,6 +3572,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -3601,6 +3618,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -3646,6 +3664,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "ce5b96376f165f16892306d48debafd98edf34066f193a78c6bd7465a3949721",
@@ -3690,6 +3709,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -3735,6 +3755,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "a894dfa003f214a35bf4f833058f0b22b8b60e1614ee7eb4a5885ca61694d22f",
@@ -3779,6 +3800,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -3805,7 +3827,7 @@
       "baselinePassedChecks": 4313,
       "rebuildCompliant": true,
       "rebuildFailedChecks": 0,
-      "rebuildPassedChecks": 27505,
+      "rebuildPassedChecks": 26806,
       "mathMlAfCount": 0,
       "htmlMathCount": 0,
       "nemethBlocks": 0,
@@ -3824,10 +3846,11 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "condensed_chart_associations_checked",
         "unsigned_held_for_human_review"
       ],
-      "pdfSha256": "8c43c2c89af0e300164a64d31a67867af80f1b59e37c93a8c7ad9d2ebfbe8f5e",
-      "htmlSha256": "4f3153cd3c87e9cb96312cd2ca142120530c8ed771f7d74ead501021ac8f4056",
+      "pdfSha256": "36284b7eb3bc6e10f8269e9601d18f00f273b10e13b31f7116cc9a1b1c5722df",
+      "htmlSha256": "7cf279f8b303d6d0522d3cc8e0ef10a88258a895cf4ce10b46a3bc8d51bd89e2",
       "relativeHtmlPath": "../usm-cutler-2026-12/remediated_documents/cutler_mrhrc_19/01_ACCESSIBLE_HTML_PREFERRED.html",
       "relativePdfPath": "../usm-cutler-2026-12/remediated_documents/cutler_mrhrc_19/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
       "relativeSummaryJsonPath": "../usm-cutler-2026-12/remediated_documents/cutler_mrhrc_19/03_VALIDATION_SUMMARY.json",
@@ -3868,6 +3891,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -3913,6 +3937,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "224e68021f87859ff5e6485debecbe805557b112c9b55f2eef6b08c38c75ecae",
@@ -3957,6 +3982,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -4002,6 +4028,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "f49cea3172aca35f9b7481c519527f6ba7805c562fe01247d6ed39012de30b6a",
@@ -4046,6 +4073,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "d3e8cb19cc46742a9c69385ea90bcf327d1a66ac037c4f4096fb360d35911e7b",
@@ -4090,6 +4118,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "62570c8164f96e8be236a7a87e8df1dd373dd459f8b51bea0046f97a3b7decec",
@@ -4134,6 +4163,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "f50bbb2c2e690723526145d5f5e06ab19abaa4bae232f6afcd0bfa4594705551",
@@ -4178,6 +4208,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "105ddaa8957c45fbf4c1fac1df2843994985ba99349b711e9a635e6afb9c9208",
@@ -4222,6 +4253,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "cdd0fc419427500f82306fdcfe3ac3c424bee2a9b9538b0876e02cee3126a6dd",
@@ -4247,7 +4279,7 @@
       "baselinePassedChecks": 3794,
       "rebuildCompliant": true,
       "rebuildFailedChecks": 0,
-      "rebuildPassedChecks": 21408,
+      "rebuildPassedChecks": 21747,
       "mathMlAfCount": 0,
       "htmlMathCount": 0,
       "nemethBlocks": 0,
@@ -4266,10 +4298,11 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "condensed_chart_associations_checked",
         "unsigned_held_for_human_review"
       ],
-      "pdfSha256": "3c4ebe00dc71f77d27603f6e73bbc727881102b6ac5cb17b118f2271a0ebcbe3",
-      "htmlSha256": "f978dd2b1fc23364adbe9aa540c618fd399daf1ea0836648bc401000373d50f9",
+      "pdfSha256": "eaec4d0183818242f578d3643ea18e0d870bd4b966e0257871d86f2e27ca25cd",
+      "htmlSha256": "6b2f27c967711638cba7a2a633ce9abe364c1a37807645312868f6dee02a9726",
       "relativeHtmlPath": "../usm-cutler-2026-12/remediated_documents/cutler_mrhrc_29/01_ACCESSIBLE_HTML_PREFERRED.html",
       "relativePdfPath": "../usm-cutler-2026-12/remediated_documents/cutler_mrhrc_29/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
       "relativeSummaryJsonPath": "../usm-cutler-2026-12/remediated_documents/cutler_mrhrc_29/03_VALIDATION_SUMMARY.json",
@@ -4291,7 +4324,7 @@
       "baselinePassedChecks": 3662,
       "rebuildCompliant": true,
       "rebuildFailedChecks": 0,
-      "rebuildPassedChecks": 18408,
+      "rebuildPassedChecks": 18781,
       "mathMlAfCount": 0,
       "htmlMathCount": 0,
       "nemethBlocks": 0,
@@ -4310,10 +4343,11 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "condensed_chart_associations_checked",
         "unsigned_held_for_human_review"
       ],
-      "pdfSha256": "e654bbfe4df8de304f14b0d0f173d58927cd8cbf3da34b125f1df7ca89d68f28",
-      "htmlSha256": "837574129cf858bb89eb2f493c391136a6893de87e67ef3b16c1ba191e6eb508",
+      "pdfSha256": "1408afae4bd2acec03674eb4ce2b7da34518455668557afea9d8868c01d11e50",
+      "htmlSha256": "5f838378d3d249090ef1d47c4d39272689129d81bde2acfcbeed7377b953c697",
       "relativeHtmlPath": "../usm-cutler-2026-12/remediated_documents/cutler_mrhrc_30/01_ACCESSIBLE_HTML_PREFERRED.html",
       "relativePdfPath": "../usm-cutler-2026-12/remediated_documents/cutler_mrhrc_30/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
       "relativeSummaryJsonPath": "../usm-cutler-2026-12/remediated_documents/cutler_mrhrc_30/03_VALIDATION_SUMMARY.json",
@@ -4354,6 +4388,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "388ecd06e40fba1f04c2d0481d523d9f1313773e49f987f918cb06bb193ec005",
@@ -4398,6 +4433,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "1196de6cb46b76d5d31c8491f2083e2d68302108a14e7c4cb54b8fb3ca3ab516",
@@ -4442,6 +4478,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "f1cf58d37c4d6b5a99085cdcb4ca816e914ac0d3824abd8da32ae60698b28848",
@@ -4486,6 +4523,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "8df94717b1440b03d0fca636d5d13cbfd3faf0f5b607f4dfe276cdbbbc76e70a",
@@ -4530,6 +4568,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "d83d7ad600fc49c647f8efd3bc87d76c5cb6b7738b17d568e98287434483c000",
@@ -4574,6 +4613,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "feda81f921b199e01abf0bccec8769d14d74c7ff20d433796ca216f115526c65",
@@ -4618,6 +4658,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "f3c4f5d93ac56490c313e15b4e407a6ec40a4321215182df1347fc0c392e986f",
@@ -4662,6 +4703,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "e794470ae64196d1633f148e935f7df86aa9d60e42e2022c765b3886838368d1",
@@ -4706,6 +4748,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "f272cad97d0a59efdccab8e8b605c16caaf0703e307ff0ec5377ed9c450d40c2",
@@ -4750,6 +4793,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "a3d131c30960445f6d5e6e838f9ed223e91ef38ca42897e9612ec42fa20410bc",
@@ -4794,6 +4838,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "f58eb1aa197b8bcf86bb8c904bb8e6dca8cec6aa3b364ea88689608adf2f26e4",
@@ -4838,6 +4883,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "60c6952bc7f394bb70651c915bd7b4cfc9cdae0ce5156f6cdfd1294d6455b026",
@@ -4882,6 +4928,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "947d621504f8907ff03575333d36154a59dd69f92f5f2a530139da2d60194a26",
@@ -4926,6 +4973,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "9c67c947f4ecf2f4ea4c2a56371d144e911dbf527b990bc04bd8f175d4c9669d",
@@ -4970,6 +5018,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "b72d818a5f312a7714437ccb739f88dd5cd3e395cb0e8bc474b1f619059040d3",
@@ -5014,6 +5063,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "2cbc679b50db50af81c2d6975ce4e1560f53a401c525b3b02f05f6ed64066135",
@@ -5058,6 +5108,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "0f16f7510d55ae7a06b0b2a5d6a9c9b2349a936baa68273c0e6ed2cd46419b08",
@@ -5102,6 +5153,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "5008ce247846a282c430c05d174e047f8617553821349cd9ef02b4b470f50455",
@@ -5146,6 +5198,7 @@
       "audioDurationSec": 1916,
       "audioDuration": "31:56",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "6926f7dd9110f6daa17206c1111159aea2a485f32aca0a05d60eaa90b00b8377",
@@ -5190,6 +5243,7 @@
       "audioDurationSec": 1953,
       "audioDuration": "32:33",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "99f8823757eb2ebb0352c535dcd932cfdc19b2a1405a5208b5f71be07a71b3d4",
@@ -5234,6 +5288,7 @@
       "audioDurationSec": 1955,
       "audioDuration": "32:35",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "0bf513e41f3a6626c56ecc7184838a9b664bc01cdb6c9e71e5da77566a64bae8",
@@ -5278,6 +5333,7 @@
       "audioDurationSec": 1273,
       "audioDuration": "21:13",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "98aa23009bfcd83ce3772b2997ea42f988fa6b20762559f415bbf4f00369e17b",
@@ -5322,6 +5378,7 @@
       "audioDurationSec": 1735,
       "audioDuration": "28:55",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "a4fc4964be784467cdaecce540bb42d0d4cdb0caec2f1e63cf8280a51919967b",
@@ -5366,6 +5423,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -5411,6 +5469,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -5456,6 +5515,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -5501,9 +5561,10 @@
       "audioDurationSec": 3535,
       "audioDuration": "58:55",
       "disclosures": [
+        "known_content_concern_held",
         "unsigned_held_for_human_review"
       ],
-      "pdfSha256": "0224dc508b1b48d87da2723ab475e4df50dee3371c219c1cd64123d95935cbf7",
+      "pdfSha256": "1b855cd44b6e8030d15a0d93e5f95173356a7fc0fd1c3e34ff504b4e26c3bb41",
       "htmlSha256": "93603110af8244145289eb9d8593f71b6a4cf82c46df689944c63dc9489aa6e4",
       "relativeHtmlPath": "../usm-cutler-2026-12/remediated_documents/cutler_web_01/01_ACCESSIBLE_HTML_PREFERRED.html",
       "relativePdfPath": "../usm-cutler-2026-12/remediated_documents/cutler_web_01/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
@@ -5547,6 +5608,8 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "reference_or_summary",
+        "pages_1_24_then_index_25_263",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "e75e35e065e946db77adffda9bc955eafba1a1bfeed86e6b48b6480cb81464a3",
@@ -5592,6 +5655,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "5095c76bddd1d35cbfaac04235168079e65584ef823a741020c12a63a0b42073",
@@ -5637,9 +5701,10 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "known_content_concern_held",
         "unsigned_held_for_human_review"
       ],
-      "pdfSha256": "b5cffb1e5fb3c70599ffce89049f12203d6beec11d1cce5abad16244d3db5b63",
+      "pdfSha256": "502b82ca440774d46289e14af1416754d13cde044d9f697c5563edc0289e68a1",
       "htmlSha256": "cd78be4b5b5f80ceb6d04160c1d3ede8f063344016aacd391583fbd1fea9d729",
       "relativeHtmlPath": "../usm-cutler-2026-12/remediated_documents/cutler_web_04/01_ACCESSIBLE_HTML_PREFERRED.html",
       "relativePdfPath": "../usm-cutler-2026-12/remediated_documents/cutler_web_04/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
@@ -5683,6 +5748,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "b1542dff45b79d80b9ec28d8bed7d41b718ab5e2b241b622030d54269847be3d",
@@ -5727,6 +5793,8 @@
       "audioDurationSec": 197,
       "audioDuration": "3:17",
       "disclosures": [
+        "known_content_concern_held",
+        "static_three_of_five_facility_rows",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "33d71ee5805ddd67a5620bb1b66c3ff3ee90387a21eecec3446dd14ed0ea737b",
@@ -5771,6 +5839,7 @@
       "audioDurationSec": 180,
       "audioDuration": "3:00",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "f5dcbd588a96cc0f079f8ef48b224f022bd5ccf0495b4df89f8282ac041bc052",
@@ -5815,6 +5884,7 @@
       "audioDurationSec": 2989,
       "audioDuration": "49:49",
       "disclosures": [
+        "reference_or_summary",
         "structured_reference_edition",
         "unsigned_held_for_human_review"
       ],
@@ -5860,6 +5930,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "cfebe566acc27babcd82ef17fcbbe5597fc81aef415e802328a4ef961edd3b8a",
@@ -5904,6 +5975,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "ab155a47e291128b8d7d66bb8009d44b053577e905acac72ece8bf73899f2ba0",
@@ -5948,6 +6020,7 @@
       "audioDurationSec": 647,
       "audioDuration": "10:47",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "aafd737e56dd95541d83eaa9c98922237fa5249c997359abd72404557a4caf78",
@@ -5992,6 +6065,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "444fe98866719975dda75058d463755f1207f63af3dff0cbfeff353d7c7e4f1d",
@@ -6036,6 +6110,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "a7d4d820c86338a992bedfb94ee8b05ef3da63adc587a46e7a99a499775276b5",
@@ -6080,6 +6155,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "b51469411805560d49fccf4157e21ab46ce823eca83c1a4c50846ba43d9a3ece",
@@ -6124,6 +6200,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "905421e9f89d9164be853a305198dd1c229039925600575dbed35e1d2d141b15",
@@ -6168,6 +6245,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "f114e780e93128d7d6f196624be086987142c8570421d3c858ebf6d619d87f49",
@@ -6212,6 +6290,7 @@
       "audioDurationSec": 496,
       "audioDuration": "8:16",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "d8ee3be4c9fba9c3f8440af66b14ca97e7436d5deefc48df15fd58059c4713ff",
@@ -6256,9 +6335,10 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "known_content_concern_held",
         "unsigned_held_for_human_review"
       ],
-      "pdfSha256": "8cafa5860c4907cb3bde6896837a7adb6bf721627cf2788406649f8892af0567",
+      "pdfSha256": "16bc7d5775488ac61e228aafd9c342cfa8696b52cb1e1330c7f50f8c27516687",
       "htmlSha256": "369e72dc4856cf2be0fdbe781f934ef9834073e972da8c9644aa4b2d1837f76c",
       "relativeHtmlPath": "../usm-cutler-2026-12/remediated_documents/cutler_web_18/01_ACCESSIBLE_HTML_PREFERRED.html",
       "relativePdfPath": "../usm-cutler-2026-12/remediated_documents/cutler_web_18/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
@@ -6302,6 +6382,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "c60d03b62acd802e38a2e6cfe3edeae49a75eb54f7a3582d2d10cddbc79a5af3",
@@ -6346,6 +6427,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "1b2d1ae823fb757123b3bdc0f6c22e7fdd493baac56da9be5321659d3aa67647",
@@ -6390,6 +6472,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "78b8b22733b67d5cd9ed104db05bd5937119eb26a0cc0359b4fbf2fc2a8514e0",
@@ -6434,6 +6517,7 @@
       "audioDurationSec": 0,
       "audioDuration": "",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "2e688ee871328afc482ad0bcb5ff8817ce3cffed0e7467f79a9a103e8c3a7ab7",
@@ -6478,6 +6562,7 @@
       "audioDurationSec": 1871,
       "audioDuration": "31:11",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "2724149998eb34a1728d51a79378563e1c6a8c32bc83cd773862d1d22fb270d3",
@@ -6522,6 +6607,7 @@
       "audioDurationSec": 870,
       "audioDuration": "14:30",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "752a12c2afb196a284f33dfdd1705c32ce1926333859d500375b92663049de69",
@@ -6566,6 +6652,7 @@
       "audioDurationSec": 423,
       "audioDuration": "7:03",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "11e2ed40090a8f38b4aebb0b2c724b998a57825eaddba1982acf524975d8a854",
@@ -6610,6 +6697,7 @@
       "audioDurationSec": 791,
       "audioDuration": "13:11",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "5ee123b0fb406ab696d21eebb9e689c3d405c0acabc8254bbe4bbcdc4c715946",
@@ -6654,6 +6742,7 @@
       "audioDurationSec": 598,
       "audioDuration": "9:58",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "53f106822cff15d3a433f0c379e7a6de4550a5c2228a89a4610a9b0e11387145",
@@ -6698,6 +6787,7 @@
       "audioDurationSec": 2115,
       "audioDuration": "35:15",
       "disclosures": [
+        "coverage_to_confirm",
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "7a54a3487aa72091c8695b974051d0b84f53aeab99f237d6f5ffe160267f4b59",
@@ -7672,7 +7762,7 @@
       "disclosures": [
         "unsigned_held_for_human_review"
       ],
-      "pdfSha256": "a57be2275bf7446afd8a6d5b5c19272d6505c18041d1260bd9428271b74100a7",
+      "pdfSha256": "8cf0e84130c9cd8980af8bf1ebb4bbfa2ed87f34b36602ab2a8cbd1c9091add2",
       "htmlSha256": "b49baae925bb145342cb23017b505bc8c90bdc3973bca9132b30de108a94af49",
       "relativeHtmlPath": "../usm-operations-2026-12/remediated_documents/usm_ops_22/01_ACCESSIBLE_HTML_PREFERRED.html",
       "relativePdfPath": "../usm-operations-2026-12/remediated_documents/usm_ops_22/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
@@ -16046,19 +16136,37 @@
         "usm_spanish_early_college"
       ]
     },
-    "note": "Additive Phase 2 reconciliation & deterministic triage/kerning scan (Dec 20, 2026). All existing keys/hashes preserved; automated regex pre-screen does not replace human review."
+    "note": "Additive Phase 2 reconciliation & deterministic triage/kerning scan (Dec 20, 2026). All existing keys/hashes preserved; automated regex pre-screen does not replace human review.",
+    "cutlerReview": {
+      "date": "2026-12-26",
+      "guide": "../usm-cutler-2026-12/caregiver.html",
+      "pilot": "../usm-cutler-2026-12/caregiver-pilot.html",
+      "sourceReview": "../usm-cutler-2026-12/chart-review.html",
+      "scope": "Supplemental examples outside the 358 document count. The library separates source checks from software validation and human acceptance. The structured_reference_edition flag is historical and does not capture all partial drafts.",
+      "reviewCategories": {
+        "coverage_to_confirm": 54,
+        "known_content_concern_held": 4,
+        "reference_or_summary": 26,
+        "condensed_chart_associations_checked": 3,
+        "ltss_table_associations_checked": 1
+      },
+      "independentReview": "Pending. Check original scope and all offered formats before reuse.",
+      "ltssReport": "../usm-cutler-2026-12/remediated_documents/cutler_disability_doc1/01_ACCESSIBLE_HTML_PREFERRED.html",
+      "ltssChecks": "../usm-cutler-2026-12/remediated_documents/cutler_disability_doc1/03_VALIDATION_SUMMARY.html"
+    }
   },
   "triageSummary": {
     "ARCHIVE_EXEMPT_35_201": 189,
     "ACTIVE_REVIEW_CANDIDATE": 169
   },
   "kerningAuditSummary": {
-    "updatedAt": "2026-12-21",
+    "updatedAt": "2026-12-26",
     "totalDocuments": 358,
     "counts": {
-      "CLEAN": 353,
+      "CLEAN": 352,
       "BENIGN_PEDAGOGICAL_DIAGRAM": 1,
       "BENIGN_MATH_CODE_VARIABLES": 1,
+      "LTSS_REBUILT_REVIEW_PENDING": 1,
       "BENIGN_FORM_PLACEHOLDER": 2,
       "NEEDS_COLUMN_MANUAL_VERIFY": 1
     }

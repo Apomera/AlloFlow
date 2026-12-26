@@ -138,8 +138,9 @@
       <a href="packets-packs.html#path=path_68_math">Math Pathways</a>
     </nav>
     <h1>My Reading Progress</h1>
-    <p class="progress-lead">Drop your saved weekly results files here to track Reading (Word Study, Grammar, Comprehension, Maze) and Math (Facts, Visual Math, Rational Numbers, Algebra, Geometry &amp; Data) at your own pace, and see what to practice next.</p>
-    <p class="progress-disclaimer" id="progress-disclaimer">For self-paced reading practice — not a standardized test or school grade. Everything stays in this browser tab.</p>
+    <p class="progress-lead">Drop your saved weekly results files here to track Reading (Story Trail, Guided Reading, Word Study, Grammar, Comprehension, Maze) and Math (Facts, Visual Math, Rational Numbers, Algebra, Geometry &amp; Data) at your own pace, and see what to practice next.</p>
+    <p class="progress-disclaimer" id="progress-disclaimer">For self-paced reading and math practice — not a standardized test or school grade. Everything stays in this browser tab.</p>
+    <div id="previous-readers" class="note" hidden></div>
 
     <noscript><p class="note note-problem">This page needs JavaScript to read your results files. Nothing is sent anywhere.</p></noscript>
     <p id="said" class="sr-only" role="status" aria-live="polite"></p>
@@ -148,11 +149,12 @@
       <div id="drop" class="drop">
         <svg class="drop-mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M24 30V8"/><path d="m15 17 9-9 9 9"/><path d="M8 30v8a2 2 0 0 0 2 2h28a2 2 0 0 0 2-2v-8"/></svg>
         <h2 id="drop-title">Drop your saved results files here</h2>
-        <p class="drop-sub" id="drop-sub">Choose CSV or JSON results files from Reading (Morphology, Comprehension, Grammar, Maze, Reading Placement, Guided Reading Pathway), Math (Guided Math Pathway Backpacks &amp; Results, Math Placement Check, Math Fact Practice, Visual Math Lessons, Manipulatives), or Unit Playlists.</p>
+        <p class="drop-sub" id="drop-sub">Choose CSV or JSON results files from Reading (Story Trail, Guided Reading Pathway, Morphology, Comprehension, Grammar, Maze, Reading Placement), Math (Guided Math Pathway Backpacks &amp; Results, Math Placement Check, Math Fact Practice, Visual Math Lessons, Manipulatives), or Unit Playlists.</p>
         <p class="drop-go"><button type="button" class="btn btn-primary" id="choose" aria-describedby="drop-sub">Choose results files</button></p>
         <input type="file" id="files" multiple accept=".csv,.json,text/csv,application/json" aria-label="Saved reading and math results files (CSV or JSON)" hidden>
         <details class="drop-tip">
           <summary>Which files work here?</summary>
+          <p>Use results from Story Trail reading activities, Guided Reading, Guided Math, Word Study, Grammar, Comprehension, Maze Reading, Math Practice, a placement check, or a playlist. For a whole class group, open <a href="packets-results.html">Add up results</a>.</p>
           <p><strong>Weekly results files</strong> — Choose one or many <code>.csv</code> or <code>.json</code> files saved when you pressed <strong>Save my work</strong> at the end of a reading packet, math packet, or Unit Playlist.</p>
           <p><strong>Placement Checks</strong> — Drop your saved 3-Strand Reading Placement Check or 3-Strand Math Practice-Track Check file to see your recommended starting track for each strand.</p>
           <p><strong>Need packets first?</strong> — Download free offline bundles from the <a href="packets-packs.html#path=path_912_reading">High School Reading Pathway</a>, the <a href="packets-packs.html#path=path_68_reading">Middle Reading Pathway</a>, or the <a href="packets-packs.html#path=path_68_math">Math Pathways</a>.</p>
@@ -160,11 +162,13 @@
       </div>
 
       <div id="import-notice" class="note import-notice" role="status" hidden></div>
+      <p class="progress-disclaimer" id="progress-disclaimer">These results guide practice. They do not set a grade. Saving progress on this device is optional.</p>
 
       <div id="empty-guide" class="empty-guide no-print">
         <div class="empty-launchpad-head">
           <div>
             <p class="empty-guide-title">New here? Start in 2 clicks</p>
+            <a class="btn btn-primary" href="packets-pathway.html#zen=1">Start Guided Reading</a>
             <p class="empty-guide-text">Choose a reading or math pathway, take a short 3-Strand Check (or jump right into a strand), save your work at the end, and drop the file back here each week.</p>
           </div>
           <div class="band-switch" role="group" aria-label="Choose reading pathway track">
@@ -190,6 +194,17 @@
       </div>
     </section>
 
+    <details class="progress-workspace no-print">
+      <summary>More reading tools</summary>
+      <nav class="sec-ribbon no-print" aria-label="Reading workspace">
+        <span class="sec-ribbon-label">Reading workspace</span>
+        <a href="packets-my-progress.html" aria-current="page">My Progress</a>
+        <a href="packets-packs.html#path=path_912_reading">Reading Pathways (72)</a>
+        <a href="packets-morphology.html">Word Study</a>
+        <a href="packets-grammar.html">Grammar &amp; Syntax</a>
+        <a href="packets-comprehension.html">Comprehension</a>
+      </nav>
+    </details>
     <section id="dashboard" class="dashboard" aria-labelledby="dashboard-title" hidden>
       <div class="dashboard-head">
         <div>
@@ -210,6 +225,7 @@
       <div id="copy-box" class="copy-summary-wrap no-print" hidden></div>
 
       <div id="snapshot-bar" class="snapshot-bar" role="region" aria-label="Reading snapshot"></div>
+      <section id="story-progress" class="placement-banner" aria-label="Latest Story Trail" hidden></section>
 
       <section id="launchpad-section" class="launchpad-section no-print" aria-labelledby="launchpad-title">
         <div class="launchpad-head">

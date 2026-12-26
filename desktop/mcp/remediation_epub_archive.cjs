@@ -138,6 +138,31 @@ async function inspect(filePath, options = {}) {
   await visit(bytes, parsed.entries, options);
   return { status: 'passed', entries: parsed.entries.length, archiveBytes: bytes.length, inflatedBytes: parsed.total, policy: 'alloflow-generated-epub-v1' };
 }
+// Positive checks for known draft labels in existing e-books in a synchronous
+// folder scan. Read only bounded markup in memory. This is not the archive
+// preflight, extraction, EPUBCheck or Ace, and never provides release evidence.
+function visitReviewMarkup(bytes, visitText) {
+  const { entries } = parse(bytes);
+  const deadline = Date.now() + LIMITS.timeoutMs;
+  let remaining = 32 * 1024 * 1024, count = 0;
+  for (const item of entries) {
+    if (item.directory || !/\.(?:x?html?|svg)$/i.test(item.name)) continue;
+    abort(null, deadline);
+    if (++count > 1000 || item.expanded > remaining) reject('markup exceeds local review limits');
+    remaining -= item.expanded;
+    const chunk = bytes.subarray(item.dataStart, item.dataEnd);
+    let data = chunk;
+    if (item.method === 8) {
+      const inflated = zlib.inflateRawSync(chunk, { maxOutputLength: Math.max(1, item.expanded), info: true });
+      if (inflated.engine.bytesWritten !== item.compressed) reject('compressed markup length mismatch');
+      data = inflated.buffer;
+    }
+    if (data.length !== item.expanded || zlib.crc32(data) !== item.crc) reject('markup checksum or length mismatch');
+    visitText(new TextDecoder('utf-8', { fatal: true }).decode(data), count);
+  }
+  if (!count) reject('no reviewable markup');
+}
+
 function snapshot(filePath, destination) {
   // Read exactly the bounded file size; a racing producer cannot grow an unbounded
   // copy before preflight has a chance to inspect it.
@@ -181,4 +206,4 @@ async function extract(filePath, parent, options = {}) {
     fs.rmSync(root, { recursive: true, force: true }); throw error;
   } finally { closeHandle(); }
 }
-module.exports = { inspect, extract, snapshot, LIMITS };
+module.exports = { inspect, extract, snapshot, visitReviewMarkup, LIMITS };

@@ -287,9 +287,9 @@ function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPre
               </div>
             )}
           </div>
-        ) : (
+        ) : ((!hideNavButtons || sync || !teacher || list.length > 1) && (
           <span className="text-xs font-semibold text-slate-700 whitespace-nowrap">{text('resource_nav.counter', 'Resource {current} of {total}', { current: index >= 0 ? index + 1 : '—', total: list.length })}</span>
-        )}
+        ))}
         {teacher && <details data-resource-sharing-check className="text-xs text-slate-900">
           <summary className={'min-h-11 inline-flex items-center cursor-pointer rounded px-2 font-semibold focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (attention ? 'text-amber-900' : 'text-slate-700')}>{text('resource_check.title', 'Before sharing')}{attention ? ' · ' + attention : ''}</summary>
           <div className="absolute inset-x-2 bottom-full z-20 mb-1 max-h-[50vh] overflow-auto rounded-lg border border-slate-300 bg-white p-3 text-start text-sm shadow-lg">

@@ -1352,7 +1352,11 @@
             try { _stemFsReleaseBody(el); } catch (e2) {}
             return;
           }
-          if (ev && !ev.isComposing && ev.keyCode !== 229 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key === 'Escape') _stemFsExit(el);
+          if (ev && !ev.defaultPrevented && !ev.isComposing && ev.keyCode !== 229 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key === 'Escape') {
+            // A tool can also call its own cleanup with a plain Escape descriptor.
+            if (typeof ev.preventDefault === 'function') ev.preventDefault();
+            _stemFsExit(el);
+          }
         };
         try { document.addEventListener('keydown', el.__alloFsEsc); } catch (e) {}
         try { window.dispatchEvent(new Event('resize')); } catch (e) {}
@@ -3575,7 +3579,7 @@
             if (pending) {
               var next = pending; pending = null;
               hadPending = true;
-              if (next.sig !== sig) {
+              if (!S.data || next.sig !== sig) {
                 sig = next.sig;
                 disposeGroup(S.model);
                 S.fitPts = null;
@@ -3592,7 +3596,10 @@
               S.data = next;
               S.dirty = true;
             }
-            var isStatic = !!(S.data && S.data.static);
+            // A newly attached canvas can get a frame before its first model.
+            // push() schedules the next frame once the camera has geometry to fit.
+            if (!S.data) return;
+            var isStatic = !!S.data.static;
             if (S.visible === false || (typeof document !== 'undefined' && document.hidden)) return;
             if (S.tick && (!isStatic || hadPending)) {
               try { S.tick(now || 0); }
@@ -3847,7 +3854,16 @@
                 }
               }
             }
-            S = null; node = null; pending = null; sig = ''; restoreAttempts = 0;
+            S = null; node = null; sig = ''; restoreAttempts = 0;
+            // React pushes the next model during render, then detaches the old
+            // ref before attaching the replacement in the same commit.
+            if (!preserveNotify) pending = null;
+            else if (pending) {
+              var queued = pending;
+              Promise.resolve().then(function() {
+                if (!node && pending === queued) pending = null;
+              });
+            }
             status = 'idle';
           }
           // Every viewer registers itself so diagnostics and tests can reach
@@ -6012,7 +6028,7 @@
         stemLabTab,
         stemLabTool,
         submitExploreScore,
-        toolSnapshots,
+        toolSnapshots: incomingSnapshots,
         nlAnswer,
         nlChallenge,
         nlFeedback,
@@ -6055,6 +6071,7 @@
         studentNickname,
         isTeacherMode
       } = props;
+      var toolSnapshots = Array.isArray(incomingSnapshots) ? incomingSnapshots : [];
       // Mutable binding so the AI-off gate below (`if (!_stemAiText) callGemini = null;`)
       // does not throw `TypeError: Assignment to constant variable.` when AI is off.
       var callGemini = _propCallGemini;
@@ -6284,10 +6301,21 @@
           // the shell overflows while its own overflow:hidden clips the excess with
           // no scrollbar, so no STEM tool can be scrolled. 16px = the m-2 margins.
           '.stem-lab-modal-shell { max-height: calc(100% - 16px); }',
+          // The lab owns its scroller. Generic dialog and menu styles can arrive later
+          // with the font library and must not create a second scroller around it.
+          '[data-stem-lab].stem-lab-modal[role=dialog] { overflow: hidden !important; overflow: clip !important; box-sizing: border-box; }',
+          '[data-stem-lab].stem-lab-modal > .stem-lab-modal-shell { overflow: hidden !important; }',
+          '@media (max-width: 768px) { [data-stem-lab].stem-lab-modal[role=dialog] { padding: env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px); } }',
+          '@media (max-width: 640px) { [data-stem-lab].stem-lab-modal > .stem-lab-modal-shell { max-width: 100% !important; } [data-stem-lab] .stem-lab-scroll-region { padding: 12px; } }',
           '.stem-lab-scroll-region { overscroll-behavior: contain; scrollbar-gutter: stable; }',
           '.stem-lab-topbar { gap: 16px; }',
           '.stem-lab-brand-block, .stem-lab-actionbar { min-width: 0; }',
           '.stem-lab-title-lockup { min-width: 0; }',
+          '.stem-lab-brand-block [data-stem-voice-slot] { flex: 0 0 64px; display: grid; place-items: center; width: 64px; height: 48px; }',
+          '.stem-lab-topbar .stem-lab-actionbar > button { min-height: 44px; min-width: 44px; }',
+          'body:has([data-allobot-stem-rest]) [data-stem-voice-slot] > svg { visibility: hidden; }',
+          '@media (max-width: 640px) { .stem-lab-brand-block [data-stem-voice-slot] { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); } .stem-lab-topbar .stem-lab-actionbar > button { flex-basis: 44px !important; width: 44px; max-width: 44px; height: 44px; } }',
+          '@media (max-width: 380px) { .stem-lab-modal .stem-lab-topbar { padding-left: 76px !important; padding-right: 6px !important; gap: 4px; } .stem-lab-brand-block [data-stem-voice-slot] { left: 6px; } .stem-lab-topbar .stem-lab-title-lockup h2 { font-size: 16px !important; white-space: normal; overflow-wrap: anywhere; } .stem-lab-title-lockup p { display: none; } }',
           '.stem-lab-title-lockup p { max-width: 520px; }',
           '.stem-lab-actionbar button { min-height: 34px; }',
           '.stem-tool-catalog { width: min(100%, 1120px); }',
@@ -6316,6 +6344,12 @@
           '.stem-tool-card { min-height: 148px; border-radius: 14px !important; background-color: var(--stem-card-surface) !important; border-color: var(--stem-card-border) !important; border-top: 4px solid var(--stem-card-accent) !important; box-shadow: 0 8px 20px rgba(15,23,42,0.06); display: flex; flex-direction: column; }',
           '.stem-tool-card:hover { background-color: var(--stem-card-hover) !important; border-color: var(--stem-card-accent) !important; transform: translateY(-2px) !important; box-shadow: 0 16px 28px rgba(15,23,42,0.12) !important; }',
           '.stem-tool-card:focus-visible { outline: 3px solid var(--stem-card-focus) !important; outline-offset: 3px !important; }',
+          '.stem-tool-grid .stem-tool-card[data-stem-exact] { display: grid; grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 1rem; align-content: center; text-align: start; min-height: 7rem; padding: .875rem; overflow-wrap: anywhere; border-color: var(--stem-card-accent) !important; }',
+          '.stem-tool-card[data-stem-exact] .stem-tool-card-icon { grid-row: 1 / 3; align-self: center; margin: 0; }',
+          '.stem-tool-card[data-stem-exact][data-stem-tool-id=waterCycle] .stem-tool-card-icon { width: clamp(4rem, 21vw, 7rem); height: auto; aspect-ratio: 112/92; border-radius: .75rem; overflow: hidden; }',
+          '.stem-tool-card[data-stem-exact] .stem-tool-card-title { font-size: 1.1875rem; }',
+          '.stem-tool-card[data-stem-exact] .stem-tool-card-desc { font-size: .9375rem; line-height: 1.45; max-width: 65ch; }',
+          '@media (max-width: 24rem) { .stem-tool-grid .stem-tool-card[data-stem-exact] { column-gap: .625rem; } .stem-tool-card[data-stem-exact] .stem-tool-card-icon { grid-row: 1; } .stem-tool-card[data-stem-exact] .stem-tool-card-title { align-self: center; margin-bottom: 0; } .stem-tool-card[data-stem-exact] .stem-tool-card-desc { grid-column: 1 / -1; margin-top: .5rem; } }',
           '.stem-tool-card-icon { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background-color: var(--stem-card-icon-bg); }', '.theme-contrast .stem-tool-card-icon { color: #000000 !important; }',
           '.stem-tool-card h4, .stem-tool-card .stem-tool-card-title { color: var(--stem-card-title) !important; line-height: 1.25; }',
           '.stem-tool-card p, .stem-tool-card .stem-tool-card-desc { color: var(--stem-card-desc) !important; line-height: 1.55; }',
@@ -6946,11 +6980,264 @@
               })
             });
           });
-        } else if (snap.data !== undefined && snap.data !== null && window.StemLab && typeof window.StemLab.restoreSnapshotData === 'function') {
-          setLabToolData(function (prev) { return window.StemLab.restoreSnapshotData(snap, prev); });
+        } else if (snap.data !== undefined && snap.data !== null) {
+          setLabToolData(function (prev) {
+            var mapped = _restoreStemSnapshotData(prev, snap);
+            if (mapped !== prev) return mapped;
+            if (window.StemLab && typeof window.StemLab.restoreSnapshotData === 'function') return window.StemLab.restoreSnapshotData(snap, prev);
+            return prev;
+          });
         }
         _setShowSnapshotsDrawer(false);
       }
+
+      function _stemTraySnapshot(entry) {
+        if (!entry || typeof entry !== 'object') return null;
+        var tool = entry.tool || entry.toolId;
+        if (tool === 'synth') tool = 'musicSynth';
+        if (typeof tool !== 'string' || !/^[a-zA-Z][a-zA-Z0-9_]*$/.test(tool)) return null;
+        var label = entry.label || entry.title;
+        return Object.assign({}, entry, {
+          tool: tool,
+          label: typeof label === 'string' && label.trim() ? label : _formatStemToolId(tool),
+          timestamp: entry.timestamp != null ? entry.timestamp : entry.ts,
+          data: entry.data || (entry.id === 'birdlab-summary' ? { view: 'lifeList' } : null)
+        });
+      }
+
+      // Map portable activities to the state actually read by each tool on first mount.
+      function _restoreStemSnapshotData(prev, snap) {
+        var source = snap.tool === 'trajectoryComputing' ? snap.workspace : snap.data;
+        if (!source) return prev;
+        var data;
+        try { data = _stemSafeJsonParse(JSON.stringify(source), null); } catch (_) { return prev; }
+        if (!data || typeof data !== 'object' || Array.isArray(data)) return prev;
+        var tool = snap.tool, key = tool, patch = data, fullModel = false;
+        switch (tool) {
+          case 'coordinate':
+            if (!Array.isArray(data.points)) return prev;
+            key = '_coordGrid';
+            patch = { cgTab: 'explore', q1View: data.q1View === true, gridPoints: data.points,
+              gridLines: Array.isArray(data.lines) ? data.lines : [],
+              gridChallenge: null, gridFeedback: null, connectMode: false, connectFirst: null, lastCleared: null };
+            break;
+          case 'base10':
+            key = '_manipulatives';
+            patch = { mode: 'blocks', b10: data, b10AddMode: false, b10Trade: null, b10Feedback: null };
+            break;
+          case 'volume':
+            key = '_volume';
+            if (data.dims) patch = { mode: 'slider', dims: data.dims, showLayers: null };
+            else if (Array.isArray(data.positions)) patch = { mode: 'freeform', positions: data.positions };
+            else return prev;
+            if (snap.rotation) patch.rotation = { x: snap.rotation.x, y: snap.rotation.y };
+            break;
+          case 'numberline':
+            key = '_numberline';
+            patch = { tab: 'explore', markers: Array.isArray(data.markers) ? data.markers : [], range: data.range };
+            break;
+          case 'fractions':
+            key = '_fractions';
+            patch = { tab: 'practice', numerator: data.numerator, denominator: data.denominator };
+            break;
+          case 'protractor':
+            patch = { activeTab: 'explore' };
+            break;
+          case 'heatLab':
+            if (!Array.isArray(data.rows)) return prev;
+            key = '_heatLab';
+            var kind = data.kind || 'all';
+            var log = prev && prev[key] && prev[key].log;
+            // A snapshot made with the notebook filtered covers only that experiment.
+            var keep = kind !== 'all' && Array.isArray(log)
+              ? log.filter(function(row) { return row && row.kind !== kind; }) : [];
+            patch = { log: keep.concat(data.rows).slice(-200), nbKind: kind, htTopic: 'notebook' };
+            break;
+          case 'plateTectonics':
+            var cer = data.cer, fields = ['claim', 'evidence', 'reasoning'];
+            if (!cer || !Number.isFinite(cer.savedAt) || !fields.every(function(k) {
+              return typeof cer[k] === 'string' && cer[k].trim();
+            })) return prev;
+            // The explanation owns the observations captured when it was saved.
+            // Keep live trials and any unfinished revision in the editor. A draft
+            // identical to the last submission would hide the selected version.
+            var plate = prev && prev[key] || {}, draft = plate.ptCERDraft;
+            var editing = draft && fields.some(function(k) { return typeof draft[k] === 'string' && draft[k].trim(); }) &&
+              fields.some(function(k) { return draft[k] !== (plate.ptCER || {})[k]; });
+            patch = { simTab: 'explain', _ptCategory: 'sim_quiz', _ptPicked: true, _ptSearch: '',
+              ptCER: cer, ptCERDraft: editing ? draft : null };
+            break;
+          case 'musicSynth':
+            fullModel = true;
+            patch.seqPlaying = false;
+            patch.songPlaying = false;
+            if (!patch.synthTab) patch.synthTab = /^bp-/.test(snap.id) ? 'beatpad' : 'play';
+            if (!patch.waveType) patch.waveType = 'sine';
+            break;
+          case 'birdLab':
+            patch = { view: 'lifeList' };
+            break;
+          case 'geometryProver':
+            if (!Array.isArray(data.points) || !Array.isArray(data.segments)) return prev;
+            patch = { points: data.points, segments: data.segments, tab: 'build', mode: 'freeform',
+              dragging: null, connecting: null, challenge: null, feedback: null };
+            break;
+          case 'titrationLab':
+            patch = { labTab: 'titrate', presetId: data.presetId, indicator: data.indicatorId, volumeAdded: data.volumeAdded };
+            break;
+          case 'semiconductor':
+            // Use the same per-lesson restore as the tool's notebook. This also
+            // keeps drafts and measurements from the other lessons intact.
+            var core = typeof window !== 'undefined' && window.__SemiconductorCore;
+            if (core && core.notebookEntries && core.restoreNotebook) {
+              var entry = core.notebookEntries([Object.assign({}, snap, { data: data })])[0];
+              var restored = core.restoreNotebook(prev && prev[key], entry);
+              if (restored) { patch = restored; fullModel = true; }
+            }
+            break;
+          case 'companionPlanting':
+            if (data.controlledExperiment) {
+              var trial = data.controlledExperiment;
+              var garden = prev && prev[key] && prev[key].communityGarden;
+              patch = { gardenMode: 'community', communityGarden: Object.assign({}, garden, {
+                showExperimentBench: true, experimentBench: {
+                  version: 1, baseline: trial.baseline, variant: trial.variant, focusCrop: trial.cropId,
+                  duration: trial.requestedDuration || trial.duration, water: trial.water, source: trial.source,
+                  prediction: trial.prediction, conclusion: trial.conclusion, selected: null, result: trial
+                }
+              }) };
+            } else if (data.tool === 'companionPlanting' && data.communityGarden) {
+              patch = { gardenMode: 'community', communityGarden: data.communityGarden };
+            } else fullModel = true;
+            break;
+          case 'trajectoryComputing':
+            key = '_trajectoryComputing';
+            fullModel = true;
+            break;
+          case 'aquarium':
+            key = '_aquarium';
+            fullModel = true;
+            break;
+          case 'probability':
+            patch.running = false;
+            fullModel = true;
+            break;
+          case 'weatherSystems':
+            patch.playing = false;
+            fullModel = true;
+            break;
+          case 'galaxy':
+          case 'universe':
+            patch.isPlaying = false;
+            fullModel = true;
+            break;
+          case 'decomposer':
+          case 'dnaLab':
+          case 'graphCalc':
+          case 'rocks':
+          case 'solarSystem':
+          case 'waterCycle':
+            fullModel = true;
+            break;
+          case 'unitConvert':
+            if (/^ucwp-/.test(snap.id)) {
+              patch = { tab: 'wordproblem', wordProblem: data.wordProblem, loadingWP: false,
+                wordProblemSolved: !!data.solved, wordProblemRevealed: !!data.revealed,
+                wordProblemHintLevel: data.hintLevel || 0, wordProblemTries: 0,
+                wordProblemAttempt: '', wordProblemFeedback: '', wordProblemInputError: '' };
+            } else patch.tab = 'convert';
+            break;
+          case 'wave':
+            if (snap.mode === 'auto') {
+              patch.workspaceTab = 'explore';
+              patch.waveMode = 'free';
+              patch.showSecond = false;
+              if (Number.isFinite(data.frequency) && data.frequency > 0 &&
+                  Number.isFinite(data.wavelength) && data.wavelength > 0) {
+                patch.waveSpeed = data.frequency * data.wavelength;
+              }
+            }
+            break;
+          case 'funcGrapher':
+            if (snap.mode === 'auto') patch.fgStage = 'explore';
+            break;
+          case 'punnett':
+            if (snap.mode === 'auto') {
+              patch.subtool = 'cross';
+              patch.inheritMode = 'complete';
+              patch._activePreset = null;
+            }
+            break;
+          case 'molecule':
+            if (snap.mode === 'auto') {
+              patch.moleculeMode = 'viewer';
+              if (!Array.isArray(data.bonds)) patch.bonds = [];
+            }
+            break;
+          case 'chemBalance':
+            if (snap.mode === 'auto') {
+              patch.subtool = 'balance';
+              patch._activeCategory = 'core';
+              patch._everPicked = true;
+              patch._chemSearch = '';
+              patch.tierFilter = 'all';
+            }
+            break;
+          case 'cell':
+            if (snap.mode === 'auto') {
+              // Cell Lab validates the organelle against the requested type after hydrating study progress.
+              patch.mode = 'interior';
+              patch._interiorPreset = { type: data.type, selected: data.selectedOrganelle };
+            }
+            break;
+          case 'physics':
+            if (snap.mode === 'auto') {
+              // Active missions can override the worksheet's angle, speed and gravity on render.
+              patch = Object.assign({ airResist: false, launchHeight: 0, windSpeed: 0 }, data, {
+                tab: 'missions', workspaceTab: 'missions', running: false, trajectory: [],
+                targetMode: false, targetConstraint: null, targetList: null, targetPrev: null,
+                obstacleMode: false, obstacleId: null, obstaclePrev: null,
+                challengeActive: false, challengePrev: null, battleMode: false, battlePrev: null
+              });
+            }
+            break;
+          case 'dataPlot':
+            if (snap.mode === 'auto') {
+              patch.activeTab = 'chart';
+              if (!data.chartType) patch.chartType = 'scatter';
+              patch.tableMode = false;
+            }
+            break;
+          case 'inequality':
+            if (snap.mode === 'auto') {
+              patch.graphMode = data.graphMode === '2d' ? '2d' : '1d';
+              patch.oneDMode = 'explore';
+            }
+            break;
+          case 'calculus':
+            if (snap.mode === 'auto') {
+              patch.tab = data.showDerivative ? 'derivative' : 'integral';
+              patch.fnMode = 'quad';
+              if (![data.a, data.b, data.c].some(Number.isFinite) && typeof data.func === 'string') {
+                patch.fnMode = 'typed';
+                patch.fnText = data.func;
+              }
+            }
+            break;
+          case 'anatomy':
+          case 'ecosystem':
+            break;
+          default:
+            return prev;
+        }
+        var next = Object.assign({}, prev);
+        // Complete saves must also restore absent fields to their defaults.
+        // A worksheet or partial notebook entry only changes its own fields.
+        next[key] = fullModel ? patch : Object.assign({}, prev && prev[key], patch);
+        return next;
+      }
+
+
       function _openStemTool(id, label) {
         if (!id) return;
         try {
@@ -6966,6 +7253,17 @@
           if (contentArea) contentArea.scrollTo({ top: 0, behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
         }, 50);
         if (typeof announceToSR === 'function') announceToSR('Opening ' + (label || _formatStemToolId(id)));
+      }
+      // Use the same words for filtering and offline suggestions. Preserve the
+      // vowel marks used by scripts such as Devanagari, and ignore optional
+      // Arabic vocalization and Latin accents in catalog searches.
+      function _normalizeToolSearchText(value) {
+        return String(value || '')
+          .replace(/([a-z])([A-Z])/g, '$1 $2')
+          .toLowerCase().normalize('NFKD')
+          .replace(/(\p{Script=Latin})[\u0300-\u036f]+/gu, '$1')
+          .replace(/[\u0640\u064b-\u0652\u0670\ufe0e\ufe0f]/g, '')
+          .normalize('NFC').replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim();
       }
       function _stemToolCatalogText(tool) {
         if (!tool) return '';
@@ -7022,21 +7320,25 @@
         return out;
       }
       function _localStemToolMatches(interest, tools) {
-        var raw = String(interest || '').toLowerCase();
-        var words = raw.split(/[^a-z0-9]+/).filter(function (w) {
-          return w.length > 2 && ['the', 'and', 'for', 'with', 'about', 'learn', 'want', 'how', 'why'].indexOf(w) === -1;
+        var raw = _normalizeToolSearchText(interest);
+        var words = raw.split(' ').filter(function (w) {
+          // A short word can be a complete title, for example 概率 or 확률.
+          return (w.length > 2 || /[^a-z0-9]/.test(w)) && ['the', 'and', 'for', 'with', 'about', 'learn', 'want', 'how', 'why'].indexOf(w) === -1;
         });
         if (!words.length) return [];
         return tools.map(function (tool) {
-          var hay = _stemToolCatalogText(tool);
+          var hay = _normalizeToolSearchText(_stemToolCatalogText(tool));
+          var label = _normalizeToolSearchText(tool.label);
           var score = 0;
           words.forEach(function (w) {
             if (hay.indexOf(w) !== -1) score += 1;
-            if (String(tool.label || '').toLowerCase().indexOf(w) !== -1) score += 2;
+            if (label.indexOf(w) !== -1) score += 2;
           });
           if (raw && hay.indexOf(raw) !== -1) score += 4;
-          return { tool: tool, score: score };
-        }).filter(function (row) { return row.score > 0; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 4).map(function (row) {
+          return { tool: tool, score: score, exact: label === raw };
+        }).filter(function (row) { return row.score > 0; }).sort(function (a, b) {
+          return Number(b.exact) - Number(a.exact) || b.score - a.score;
+        }).slice(0, 4).map(function (row) {
           return {
             id: row.tool.id,
             label: row.tool.label,
@@ -7070,6 +7372,8 @@
       // ── Listen (read text aloud on request; STEM_LISTEN_RUNTIME). Separate from narration. ──
       var [_listenOn, _setListenOn] = React.useState(function () { return !!(window.StemListen && window.StemListen.isOn()); });
       var _listenDepsRef = React.useRef(null);
+      var _listenToggleRef = React.useRef(null);
+      var [_listenNotice, _setListenNotice] = React.useState('');
       function _stemTxt(v, k, fb) { return (v && v !== k) ? v : fb; }
       var _listenLabel = _stemTxt(t('stem.listen.button'), 'stem.listen.button', 'Listen');
       var _listenHint = _stemTxt(t('stem.listen.hint'), 'stem.listen.hint', 'Listen: click or tap text in a tool to hear it. Alt+R reads the selection or the focused item. Press Alt+R again or Esc to stop.')
@@ -7078,7 +7382,7 @@
         callTTS: typeof callTTS === 'function' ? callTTS : null,
         noVoice: function () {
           var m = _stemTxt(t('stem.listen.no_voice'), 'stem.listen.no_voice', 'No voice for this language on this device');
-          if (typeof addToast === 'function') addToast(m, 'info');
+          _setListenNotice(m);
           announceToSR(m);
         }
       };
@@ -7710,7 +8014,8 @@
       // ── Keyboard Accessibility ──
       React.useEffect(function () {
         function handleKeyDown(e) {
-          if (!e || e.isComposing || e.keyCode === 229) return;
+          // A tool dialog may already have consumed Escape or wrapped focus on Tab.
+          if (!e || e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
           // Escape closes the INNERMOST thing that is open.
           //
           // This used to test only `stemLabTool`, so with no tool open Escape
@@ -7783,8 +8088,17 @@
               _closeStationBuilder();
               return;
             }
-            // If a tool is open, close the tool first
+            // The lab's listener can run before the fill-frame listener. Exit just
+            // the active scene, leaving the tool and its current work in place.
             if (stemLabTool) {
+              var labDialog = _stemDialogRef.current;
+              var nativeStage = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
+              var stage = nativeStage || (labDialog && labDialog.querySelector('[data-allo-fullscreen-active="true"]'));
+              if (stage && labDialog && stage !== labDialog && labDialog.contains(stage) && (nativeStage || stage.__alloFsOn)) {
+                e.preventDefault();
+                window.__alloStemFS(stage);
+                return;
+              }
               e.preventDefault();
               setStemLabTool(null);
               announceToSR('Tool closed');
@@ -9210,7 +9524,11 @@
         style: { position: 'relative', background: isContrast ? '#000' : 'linear-gradient(to right, #2563eb, #4f46e5, #7c3aed)', borderBottom: isContrast ? '3px solid #fbbf24' : 'none' }
       }, /*#__PURE__*/React.createElement("div", {
         className: "stem-lab-brand-block flex items-center gap-3"
-      }, React.createElement("button", {
+      }, React.createElement('span', { 'data-stem-voice-slot': '', 'aria-hidden': 'true' },
+        React.createElement('svg', { viewBox: '0 0 32 32', width: 30, height: 30, strokeWidth: 2, fill: 'none', stroke: 'currentColor', strokeLinejoin: 'round', strokeLinecap: 'round' },
+          React.createElement('path', { d: 'M12 3h8M14 3v9L5 25q-2 4 3 4h16q5 0 3-4L18 12V3M10 19h12' }),
+          React.createElement('circle', { cx: 14, cy: 23, r: 1 }), React.createElement('circle', { cx: 20, cy: 25, r: 1 }))),
+      React.createElement("button", {
         type: 'button',
         className: "stem-lab-xp-badge flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black relative cursor-pointer border-none outline-none focus:ring-2 focus:ring-white/50",
         style: {
@@ -9248,14 +9566,10 @@
           title: "Keyboard shortcuts: Esc = close, Alt+1/2 = switch tabs, Alt+B = back to tools, Alt+R = read aloud (Listen on), Tab = navigate, Arrow keys = orbit 3D views"
         }, React.createElement("span", null, "\u2328\uFE0F"), React.createElement("span", null, "Keyboard accessible")),
       /*#__PURE__*/React.createElement("div", {
-          className: "stem-lab-brand-icon bg-white/20 p-2 rounded-lg"
-        }, /*#__PURE__*/React.createElement(Calculator, {
-          size: 20
-        })), /*#__PURE__*/React.createElement("div", {
           className: "stem-lab-title-lockup"
         }, /*#__PURE__*/React.createElement("h2", {
           className: "text-lg font-bold tracking-tight"
-        }, "\uD83E\uDDEA STEAM Lab"), /*#__PURE__*/React.createElement("p", {
+        }, "STEAM Lab"), /*#__PURE__*/React.createElement("p", {
           className: "text-xs text-white"
         }, t('stem.solver.manipulatives') || "Interactive tools & labs"))), /*#__PURE__*/React.createElement("div", {
           className: "stem-lab-actionbar flex items-center gap-3"
@@ -9267,17 +9581,21 @@
             var next = !_listenOn;
             if (window.StemListen) window.StemListen.setOn(next);
             _setListenOn(next);
-            if (next) { if (typeof addToast === 'function') addToast(_listenHint, 'info'); announceToSR(_listenHint); }
+            _setListenNotice(next ? _listenHint : '');
+            if (next) announceToSR(_listenHint);
           },
           className: "stem-listen-toggle p-1.5 rounded-lg transition-colors flex items-center justify-center gap-1" + (_listenOn ? "" : " hover:bg-white/20"),
           "aria-pressed": _listenOn,
           "aria-label": _listenLabel,
           title: _listenHint,
-          "data-stem-listen-toggle": "true",
+          "data-stem-listen-toggle": "true", ref: _listenToggleRef,
           style: Object.assign({ minWidth: 44, minHeight: 44, boxSizing: 'border-box', border: '2px solid ' + (isContrast ? '#fbbf24' : 'rgba(255,255,255,0.85)') },
             _listenOn ? { background: isContrast ? '#fbbf24' : '#ffffff', color: isContrast ? '#000000' : '#3730a3', boxShadow: 'inset 0 0 0 2px currentColor' } : { color: '#ffffff' })
           // The check mark carries "on" where a theme forces button colours (and on phones, where labels hide).
-        }, _listenOn ? '\uD83D\uDDE3\uFE0F\u2713' : '\uD83D\uDDE3\uFE0F', React.createElement("span", { className: "text-xs font-bold" }, _listenLabel)),
+        }, _listenOn ? '\u2713' : null,
+        React.createElement('svg', { viewBox: '0 0 24 24', width: _listenOn ? 17 : 21, height: 21, 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' },
+          React.createElement('path', { d: 'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14' })),
+        React.createElement('span', { className: 'text-xs font-bold' }, _listenLabel)),
         // One "More" menu button; on phones the 640px rule hides its word and keeps the icon.
         React.createElement("button", {
           type: "button",
@@ -9444,6 +9762,27 @@
           title: t('math_create.pointer') || 'Create moved: Math Studio'
         }, React.createElement("i", { className: "stem-lab-more-icon", "aria-hidden": "true" }, "\uD83E\uDDEE"), /*#__PURE__*/React.createElement("span", { className: "stem-lab-more-label" }, t('math_create.title') || 'Math Studio'))
         )),
+        // Keep Listen guidance inside its dialog. A global toast appears behind
+        // the lab and can linger on the next screen after the learner leaves.
+        _listenOn && _listenNotice && !_showKeyHelp && React.createElement('div', {
+          'data-stem-listen-notice': 'true',
+          style: { display: 'flex', flex: '0 0 auto', alignItems: 'center', gap: 8, padding: '6px 12px',
+            borderBottom: '1px solid ' + _pal.border, background: _pal.bgAlt, color: _pal.text }
+        },
+          React.createElement('div', { role: 'note', 'aria-label': _listenLabel, dir: 'auto', tabIndex: 0,
+            style: { flex: 1, minWidth: 0, fontSize: '0.9375rem', lineHeight: 1.45, overflowWrap: 'anywhere',
+              maxHeight: 'min(24vh, 12rem)', overflowY: 'auto', overscrollBehavior: 'contain' }
+          }, _listenNotice),
+          React.createElement('button', {
+            type: 'button', 'aria-label': _stemTxt(t('common.dismiss'), 'common.dismiss', 'Dismiss') + ' · ' + _listenLabel,
+            onClick: function () {
+              _setListenNotice('');
+              if (_listenToggleRef.current) _listenToggleRef.current.focus({ preventScroll: true });
+            },
+            style: { display: 'grid', placeItems: 'center', flex: '0 0 44px', minHeight: 44, borderRadius: 10,
+              color: _pal.text, background: _pal.bg, border: '1px solid ' + _pal.border, cursor: 'pointer' }
+          }, React.createElement(X, { size: 18, 'aria-hidden': 'true' }))
+        ),
         // The tab row is gone. With Create moved home to the math tool
         // (docs/math_create_migration_plan.md), the tablist carried exactly one
         // tab plus the pointer \u2014 72px of pure overhead on a phone, and a
@@ -9892,16 +10231,6 @@
             }, _directLinkStatus)
           );
         })(),
-        stemLabTab === 'explore' && stemLabTool === 'waterCycle' && React.createElement('div', {
-          role: 'region', 'aria-label': 'Optional Watershed journey',
-          style: { padding: '10px 20px', background: _pal.bgAlt, color: _pal.text, borderBottom: '1px solid ' + _pal.border, flexShrink: 0 }
-        }, React.createElement('button', {
-          type: 'button', 'data-watershed-journey-launch': 'true',
-          onClick: function () { _setJourneyEntry('watershed'); _openStemTool('fieldJourneys'); },
-          style: { minHeight: 44, padding: '8px 14px', border: '1px solid ' + _pal.border, borderRadius: 8, color: _pal.text, background: _pal.bg }
-        }, 'Play Watershed as a Field Journey'), React.createElement('span', {
-          style: { display: 'inline-block', fontSize: 12, marginLeft: 12 }
-        }, 'Optional pilot · separate journey saves')),
         _showControls && React.createElement(window.StemInput.Panel, {React:React,toolId:stemLabTool,onClose:function(){_setShowControls(false);}}),
         // ── Keyboard Help Panel ──
         _showKeyHelp && React.createElement("div", {
@@ -9979,7 +10308,7 @@
                 dataStudio: ['Charts & Graphs', '\uD83D\uDCCA'], funcGrapher: ['Graphing', '\uD83D\uDCC9'],
                 geometryProver: ['Geometry', '\uD83D\uDCD0'], logicLab: ['Logic Lab', '\uD83E\uDDE0'],
                 probability: ['Probability', '\uD83C\uDFB2'], unitConvert: ['Unit Convert', '\uD83D\uDD04'],
-                ecosystem: ['Ecosystem', '\uD83C\uDF3F'], waterCycle: ['Water Cycle', '\uD83D\uDCA7'],
+                ecosystem: ['Ecosystem', '\uD83C\uDF3F'], waterCycle: [t('stem.tools_menu.water_cycle', 'Water Cycle') || 'Water Cycle', '\uD83D\uDCA7'],
                 plateTectonics: ['Plate Tectonics', '\uD83C\uDF0B'], dnaLab: ['DNA Lab', '\uD83E\uDDEC'],
                 cell: ['Cell Explorer', '\uD83D\uDD2C'], epidemicSim: ['Epidemic Sim', '\uD83E\uDDA0'],
                 titrationLab: ['Titration', '\uD83E\uDDEA'], climateExplorer: ['Climate', '\uD83C\uDF21\uFE0F'],
@@ -10129,7 +10458,7 @@
             className: "text-xs text-slate-500 hover:text-red-500 transition-colors"
           }, "\u21BA Clear all")), /*#__PURE__*/React.createElement("div", {
             className: "grid grid-cols-2 gap-2"
-          }, _activeSnapshots.map((snap, si) => /*#__PURE__*/React.createElement("div", {
+          }, _activeSnapshots.map(_stemTraySnapshot).map((snap, si) => snap && /*#__PURE__*/React.createElement("div", {
             key: snap.id || ('snap-' + si),
             className: "bg-white rounded-lg p-2.5 border border-slate-400 hover:border-indigo-300 transition-all group"
           }, /*#__PURE__*/React.createElement("div", {
@@ -10143,10 +10472,10 @@
               setStemLabTab('explore');
               _openStemTool(snap.tool, snap.label);
               if (snap.tool === 'volume' && snap.data) {
-                if (snap.mode === 'slider' && snap.data.dims) {
+                if (snap.data.dims) {
                   setCubeBuilderMode('slider');
                   setCubeDims(snap.data.dims);
-                } else if (snap.data.positions) {
+                } else if (Array.isArray(snap.data.positions)) {
                   setCubeBuilderMode('freeform');
                   setCubePositions(new Set(snap.data.positions));
                 }
@@ -10154,9 +10483,9 @@
               }
               if (snap.tool === 'base10' && snap.data) setBase10Value(snap.data);
               if (snap.tool === 'coordinate' && snap.data) setGridPoints(snap.data.points || []);
-              if (snap.tool === 'protractor' && snap.data) setAngleValue(snap.data.angle || 45);
+              if (snap.tool === 'protractor' && snap.data) setAngleValue(Number.isFinite(snap.data.angle) ? snap.data.angle : 45);
               if (snap.tool === 'codingPlayground' && snap.data) setLabToolData(function (prev) { return Object.assign({}, prev, { _codingPlayground: snap.data }); });
-              if (snap.tool === 'circuit' && snap.data && typeof snap.data === 'object' && !Array.isArray(snap.data)) setLabToolData(function (prev) {
+              else if (snap.tool === 'circuit' && snap.data && typeof snap.data === 'object' && !Array.isArray(snap.data)) setLabToolData(function (prev) {
                 // A circuit snapshot belongs to the Simple bench. Restore an
                 // independent copy so later edits cannot change the saved study.
                 var restored = JSON.parse(JSON.stringify(snap.data));
@@ -10177,12 +10506,12 @@
               // conditions, not transient shot or wall state). It fills any key
               // it is missing from its own defaults on render, so a partial
               // payload restores cleanly rather than blanking the tool.
-              if (snap.tool === 'machineLab' && snap.data) setLabToolData(function (prev) { return Object.assign({}, prev, { machineLab: Object.assign({}, prev.machineLab, snap.data) }); });
+              else if (snap.tool === 'machineLab' && snap.data) setLabToolData(function (prev) { return Object.assign({}, prev, { machineLab: Object.assign({}, prev.machineLab, snap.data) }); });
               // Art Studio snapshots preserve editable inputs and settings, but
               // rendered animation frames live only in the mounted component.
               // Merge the payload and defensively reset transient playback flags
               // so Load never presents controls for frames that do not exist.
-              if (snap.tool === 'artStudio' && snap.data) setLabToolData(function (prev) {
+              else if (snap.tool === 'artStudio' && snap.data) setLabToolData(function (prev) {
                 return Object.assign({}, prev, {
                   artStudio: Object.assign({}, prev.artStudio, snap.data, {
                     stereoAnimPlaying: false,
@@ -10195,29 +10524,7 @@
                   })
                 });
               });
-              var _legacySnapIds = { volume: true, base10: true, coordinate: true, protractor: true, codingPlayground: true, circuit: true, machineLab: true, artStudio: true };
-              if (!_legacySnapIds[snap.tool] && snap.data !== undefined && snap.data !== null) {
-                if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.restoreSnapshotData === 'function') {
-                  setLabToolData(function (prev) { return window.StemLab.restoreSnapshotData(snap, prev); });
-                } else if (typeof snap.tool === 'string' && snap.tool && snap.tool !== '__proto__' && snap.tool !== 'constructor' && snap.tool !== 'prototype' && typeof snap.data === 'object' && !Array.isArray(snap.data)) {
-                  var _cloneSafe = function _cs(v, d) {
-                    if (d > 16 || v === null || typeof v !== 'object') return v;
-                    if (Array.isArray(v)) return v.map(function (it) { return _cs(it, d + 1); });
-                    var o = {};
-                    Object.keys(v).forEach(function (k) { if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') o[k] = _cs(v[k], d + 1); });
-                    return o;
-                  };
-                  var _cleanData = _cloneSafe(snap.data, 0);
-                  setLabToolData(function (prev) {
-                    var p = (prev && typeof prev === 'object') ? prev : {};
-                    var nx = Object.assign({}, p);
-                    var uk = '_' + snap.tool;
-                    if (Object.prototype.hasOwnProperty.call(p, uk)) nx[uk] = Object.assign({}, p[uk], _cleanData);
-                    nx[snap.tool] = Object.assign({}, p[snap.tool], _cleanData);
-                    return nx;
-                  });
-                }
-              }
+              else if (snap.data || (snap.tool === 'trajectoryComputing' && snap.workspace)) setLabToolData(function (prev) { return _restoreStemSnapshotData(prev, snap); });
             },
             className: "text-xs font-bold text-indigo-500 hover:text-indigo-700 transition-colors"
           }, "\u21A9 Load"), /*#__PURE__*/React.createElement("button", { type: 'button', "aria-label": "Set Tool Snapshots",
@@ -10564,7 +10871,7 @@
               { id: 'rocks', icon: '🪨', label: t('stem.tools_menu.rocks_minerals') || 'Rocks & Minerals', desc: t('stem.tools_menu.interactive_rock_cycle_mineral_properties') || 'Interactive rock cycle, mineral properties & geology', color: 'amber', ready: true },
               // rockCycle: no tile; it redirects to rocks (Rock's journey).
               {
-                id: 'waterCycle', icon: '💧', label: t('stem.tools_menu.water_cycle') || 'Water Cycle',
+                id: 'waterCycle', icon: '💧', label: t('stem.tools_menu.water_cycle', 'Water Cycle') || 'Water Cycle',
                 desc: t('stem.tools_menu.follow_water_through_evaporation_condensation_precipitation') || 'Follow water through evaporation, condensation, precipitation, and collection.',
                 color: 'cyan', ready: true
               },
@@ -11053,13 +11360,6 @@
               scaleExplorer: 'scale explorer powers of ten orders of magnitude size sizes big small biggest smallest zoom logarithmic log axis ratio ratios compare comparison universe galaxy solar system earth moon human cell bacterium virus dna atom nucleus proton nanometre micrometre light year eames cosmic',
               zoomGallery: 'zoom gallery deep zoom openseadragon iiif image images photo photos picture pictures magnify magnifier close up detail details observe observation notice wonder smithsonian open access nasa museum artifact artifacts space astronomy hubble webb pillars creation saturn moon apollo bootprint coral fossil low vision cc0 public domain'
             };
-            function _normalizeToolSearchText(value) {
-              return String(value || '')
-                .replace(/([a-z])([A-Z])/g, '$1 $2')
-                .toLowerCase()
-                .replace(/[^a-z0-9]+/g, ' ')
-                .trim();
-            }
             // The tile blurb is a marketing line, not an inventory. Searching
             // it alone meant features INSIDE a tool were unfindable — "periodic
             // table" returned nothing while a 118-element table shipped inside
@@ -11270,6 +11570,17 @@
                 }
                 return false;
               });
+            }
+            // An exact title gets one full row. Work from the final list so a station,
+            // teacher-only tool or category filter cannot be bypassed by a search.
+            var _exactCatalogTool = _searchLower && _filteredTools.find(function (tool) {
+              return !tool.category && tool.ready !== false && _normalizeToolSearchText(tool.label) === _searchLower;
+            });
+            if (_exactCatalogTool) {
+              var _groupedMatches = _filteredTools.filter(function (tool) { return tool !== _exactCatalogTool; });
+              _filteredTools = [_exactCatalogTool].concat(_groupedMatches.filter(function (tool, i, group) {
+                return !tool.category || (group[i + 1] && !group[i + 1].category);
+              }));
             }
             var _cardIndex = 0;
             // Tool count summary
@@ -11725,17 +12036,25 @@
                   type: "text",
                   value: _stemToolSearch,
                   onChange: function (e) {
+                    // The search bar stays at the top while the results scroll.
+                    // Show the first result even when returning from a long lab.
+                    var list = e.currentTarget.closest("[data-stem-scroll-region]");
+                    if (list && list.scrollTop) list.scrollTop = 0;
                     _setStemToolSearch(e.target.value);
                   },
                   placeholder: "Search " + _totalToolCount + " tools...",
                   className: "w-full px-4 py-2.5 pl-10 text-sm border border-slate-500 rounded-xl bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all",
+                  style: { paddingInline: "2.75rem", minHeight: 48 },
                   'aria-label': 'Search STEAM Lab tools'
                 }),
-                /*#__PURE__*/React.createElement("span", { className: "absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none" }, "\uD83D\uDD0D"),
+                /*#__PURE__*/React.createElement("span", { className: "absolute top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none", style: { insetInlineStart: 14 }, "aria-hidden": "true" },
+                  React.createElement("svg", { viewBox: "0 0 24 24", width: 18, height: 18, fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" },
+                    React.createElement("circle", { cx: 10.5, cy: 10.5, r: 7 }), React.createElement("path", { d: "M16 16l5 5" }))),
                 _stemToolSearch && /*#__PURE__*/React.createElement("button", {
                   type: 'button',
-                  onClick: function () { _setStemToolSearch(''); },
-                  className: "absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 text-xs font-bold transition-colors",
+                  onClick: function () { _setStemToolSearch(''); upd('_categoryFilter', ''); },
+                  className: "absolute top-1/2 -translate-y-1/2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors",
+                  style: { insetInlineEnd: 1, width: 44, height: 44, display: "grid", placeItems: "center" },
                   'aria-label': 'Clear search'
                 }, "\u2715")
               ),
@@ -11751,8 +12070,8 @@
                   cursor: _stemToolSuggesting ? 'wait' : 'pointer',
                   opacity: _stemToolSuggesting ? 0.78 : 1
                 },
-                "aria-label": _stemToolSuggesting ? "Thinking..." : "Suggest tools \u2014 with AI"
-              }, React.createElement("span", { "aria-hidden": "true" }, "AI"), React.createElement("span", null, _stemToolSuggesting ? "Thinking..." : "Suggest tools"))
+                "aria-label": _stemToolSuggesting ? "Thinking..." : _stemAiText ? "Suggest tools — with AI" : "Suggest tools"
+              }, _stemAiText && React.createElement("span", { "aria-hidden": "true" }, "AI"), React.createElement("span", null, _stemToolSuggesting ? "Thinking..." : "Suggest tools"))
             )
           ),
 
@@ -11762,7 +12081,7 @@
             id: "stem-tool-suggest-panel",
             className: "stem-tool-matchmaker",
             role: "region",
-            "aria-label": "AI STEM tool picker",
+            "aria-label": _stemAiText ? "AI STEM tool picker" : "Catalog suggestions",
             style: {
               backgroundColor: isContrast ? '#000' : (isDark ? 'rgba(15,23,42,0.76)' : '#ffffff'),
               color: _pal.text,
@@ -12640,6 +12959,7 @@
                 }, tool.label));
               }
               var _ci = _cardIndex++;
+              var _exact = tool === _exactCatalogTool;
               var _cardColor = _catalogColorById[tool.id] || tool.color;
               var _cm = _toolColorMap[_cardColor] || _toolColorMap.blue;
               var _cardTone = isContrast ? {
@@ -12679,6 +12999,7 @@
                 type: "button",
                 'data-stem-tool-id': tool.id,
                 'data-stem-card-color': _cardColor,
+                'data-stem-exact': _exact || undefined,
                 onClick: function () {
                   if (tool.ready === false) { if (addToast) addToast(tool.label + ' is coming soon!', 'info'); return; }
                   _openStemTool(tool.id, tool.label);
@@ -12691,7 +13012,19 @@
               }, /*#__PURE__*/React.createElement("span", {
                 className: "stem-tool-card-icon text-3xl mb-2",
                 'aria-hidden': "true"
-              }, tool.icon), /*#__PURE__*/React.createElement("span", {
+              }, _exact && tool.id === 'waterCycle' ? React.createElement('svg', {
+                viewBox: '0 0 112 92', width: '100%', height: '100%', 'aria-hidden': 'true', focusable: 'false'
+              },
+                React.createElement('rect', { width: 112, height: 92, fill: '#cfedfa' }),
+                React.createElement('circle', { cx: 22, cy: 21, r: 12, fill: '#ffbd39' }),
+                React.createElement('path', { d: 'M25 69 62 26 91 56 106 42 112 53V92H25Z', fill: '#5088a0' }),
+                React.createElement('path', { d: 'M49 41 62 26 77 42 66 38 62 43 57 38Z', fill: '#fff' }),
+                React.createElement('path', { d: 'M32 74Q58 46 80 60L112 54V92H32Z', fill: '#277a62' }),
+                React.createElement('path', { d: 'M0 64Q26 58 54 70Q78 79 112 65V92H0Z', fill: '#1383bc' }),
+                React.createElement('path', { d: 'M0 74Q20 67 48 79T112 76', fill: 'none', stroke: '#8ddbfa', strokeWidth: 3 }),
+                React.createElement('path', { d: 'M55 23q0-10 11-10a13 13 0 0 1 25 0q11-1 11 10Z', fill: '#fff' }),
+                React.createElement('path', { d: 'M16 56V39m-5 6 5-6 5 6M32 56V39m-5 6 5-6 5 6M87 30v16m-5-6 5 6 5-6', fill: 'none', stroke: '#144c75', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' })
+              ) : tool.icon), /*#__PURE__*/React.createElement("span", {
                 className: 'stem-tool-card-title block font-bold text-sm mb-1 pr-7'
               }, tool.label), /*#__PURE__*/React.createElement("span", {
                 className: 'stem-tool-card-desc block text-xs',
@@ -12740,7 +13073,7 @@
                   color: isContrast ? '#fbbf24' : (isDark ? '#c7d2fe' : '#3730a3'),
                   borderColor: isContrast ? '#fbbf24' : 'rgba(99,102,241,0.35)'
                 },
-                "aria-label": _stemToolSuggesting ? "Thinking..." : "Suggest tools — with AI"
+                "aria-label": _stemToolSuggesting ? "Thinking..." : _stemAiText ? "Suggest tools — with AI" : "Suggest tools"
               }, _stemToolSuggesting ? "Thinking..." : "Suggest tools")
               ));
           })(),
@@ -13255,6 +13588,11 @@
             stemLabTab: stemLabTab,
             stemLabTool: stemLabTool,
             hostOwnsBack: true,
+            // Water Cycle presents this optional route alongside its other modes.
+            openWaterCycleJourney: stemLabTab === 'explore' && stemLabTool === 'waterCycle' ? function () {
+              _setJourneyEntry('watershed');
+              _openStemTool('fieldJourneys');
+            } : undefined,
             toolSnapshots: _activeSnapshots,
             setToolSnapshots: _safeSetToolSnapshots,
             activeProfileId: typeof activeProfileId === 'string' ? activeProfileId : '',

@@ -1,6 +1,6 @@
 {
   "source": "stem_lab/stem_tool_watercycle.js",
-  "sourceSha256": "b18bb068496626ec4540cf078911964ea8eaeaaf60cd2b965c6c9b47e6284d90",
+  "sourceSha256": "47e6ff1e123d3e3736241b8e9752ccb192271949aeec229fddf6164ad6c294e7",
   "declarations": [
     {
       "name": "MAINE_WATERSHED_COMPONENTS",
@@ -99,27 +99,27 @@
     },
     {
       "name": "stewardClamp",
-      "line": 3355,
+      "line": 3378,
       "sha256": "b7d88e92780096999af8bd2b8213586ae296998326c03cc706e7b644e9694933"
     },
     {
       "name": "startStewardCampaign",
-      "line": 8991,
+      "line": 9020,
       "sha256": "9daa9fab30d4f1fc246fc476a1a569be87dab87042baee4c06677fd7372a8632"
     },
     {
       "name": "applyStewardTech",
-      "line": 9009,
+      "line": 9038,
       "sha256": "1e101c569c90ff748fa1024d855ebef080a7949b7b3cb1d768b163a33bba75c1"
     },
     {
       "name": "endStewardYear",
-      "line": 9039,
+      "line": 9068,
       "sha256": "e5d481f999f4e269dee447489e984e8fd0dcaca1d936f946f77782d4b2a36cba"
     },
     {
       "name": "advanceFromStewardReview",
-      "line": 9105,
+      "line": 9134,
       "sha256": "af3d29b439204da8cfc221da4152aed2c52b75cb5360de4b4c191c77b5309033"
     }
   ]

@@ -349,6 +349,46 @@ describe('running the file', () => {
     expect(Object.keys(p.kept()).filter((k) => k.startsWith(KEY))).toHaveLength(12);
   });
 
+  it('queues a second save, retains a retry ID after closing, and starts the next activity with a clean banner', async () => {
+    const p = await openPage();
+    const lite = p.w.AlloPacketMailboxLiteTurnIn;
+    p.w.location.hash = new URL(lite.buildStudentTurnInUrl('https://site.test/packets-open.html', {
+      endpoint: 'https://script.google.com/macros/s/TestClassroom/exec', roomKey: lite.generateRoomKey(), code: 'AB1234'
+    })).hash;
+    await wait(10);
+    const sends = [];
+    let release;
+    lite.sendStudentResult = async (opts) => {
+      sends.push(opts);
+      if (sends.length === 1) return new Promise(resolve => { release = resolve; });
+      if (sends.length === 2) throw new Error('Try again');
+      return { ok: true, seq: 2 };
+    };
+    await p.choose(WORDS_FILE);
+    p.$('start').click();
+    let now = p.w.Date.now();
+    p.w.Date.now = () => now;
+    const save = name => p.post({ kind: 'alloflow-packet-save', name, type: 'application/json', text: JSON.stringify({ name }) });
+    save('first.json');
+    now += 1000;
+    save('second.json');
+    expect(sends).toHaveLength(1);
+    release({ ok: true, seq: 1 });
+    await wait(5);
+    expect(sends.map(s => s.file.name)).toEqual(['first.json', 'second.json']);
+    expect(p.$('run-retry-turnin').hidden).toBe(false);
+    p.$('run-close').click();
+    p.$('lite-turnin-retry').click();
+    await wait(10);
+    expect(sends).toHaveLength(3);
+    expect(sends[2].submissionId).toBe(sends[1].submissionId);
+    expect(sends[1].submissionId).not.toBe(sends[0].submissionId);
+    expect(p.$('lite-turnin-text').textContent).toContain('Sent to Room AB1234');
+    expect(p.$('lite-turnin-retry').hidden).toBe(true);
+    p.$('start').click();
+    expect(p.$('lite-turnin-text').textContent).not.toContain('Sent to Room');
+  });
+
   it('saves the results file the file sends: a plain name, its own type, after a press in the file', async () => {
     const p = await openPage();
     await p.choose(WORDS_FILE);

@@ -3,7 +3,12 @@ import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync('host_handlers_source.jsx', 'utf8');
-const create = new Function('__d', sliceBetween(source, 'const _writeHistoryCopy =', 'const _revisionLive =', { file: 'host_handlers_source.jsx' }) + '\n' + sliceBetween(source, 'const handleQuizChange =', 'const handleFactCheck =', { file: 'host_handlers_source.jsx' }) + '\nreturn { handleQuizChange, handleQuizQuestionAction };');
+const create = new Function('__d',
+  sliceBetween(source, 'const _writeHistoryCopy =', 'const _revisionLive =', { file: 'host_handlers_source.jsx' }) + '\n' +
+  sliceBetween(source, 'const handleQuizChange =', 'const handleFactCheck =', { file: 'host_handlers_source.jsx' }) + '\n' +
+  sliceBetween(source, 'const handleQuizBulkOptionChange =', 'const handleQuizImageRefine =', { file: 'host_handlers_source.jsx' }) +
+  '\nreturn { handleQuizChange, handleQuizQuestionAction, handleQuizBulkOptionChange };'
+);
 
 function harness() {
   const original = { type: 'mcq', question: 'Which is living?', options: ['Tree', 'Rock'], correctAnswer: 'Tree', optionFeedback: ['A tree grows.', 'A rock is nonliving.'] };
@@ -13,6 +18,82 @@ function harness() {
   deps.setHistory = value => { history = typeof value === 'function' ? value(history) : value; };
   return { ...create(deps), original, question: () => deps.generatedContent.data.questions[0], saved: () => history[0].data.questions[0] };
 }
+
+describe('Blank multiple choice answer keys', () => {
+  it('clears a stored answer index if the keyed option becomes blank', async () => {
+    const h = harness();
+    await h.handleQuizQuestionAction(0, 'patch', { correctIndex: 0 });
+    h.handleQuizChange(0, 'option', '   ', 0);
+    h.handleQuizChange(0, 'option', 'Moss', 0);
+    expect(h.question()).toMatchObject({ correctAnswer: '', correctIndex: null });
+    expect(h.saved()).toEqual(h.question());
+  });
+
+  it('keeps a bulk choice edit from filling in an unselected key', async () => {
+    const h = harness();
+    await h.handleQuizQuestionAction(0, 'patch', { options: ['', 'Rock'], correctAnswer: '' });
+    h.handleQuizBulkOptionChange([{ qIdx: 0, optIdx: 0, newText: 'Tree' }]);
+    expect(h.question().correctAnswer).toBe('');
+    expect(h.saved()).toMatchObject({ options: ['Tree', 'Rock'], correctAnswer: '' });
+  });
+
+  it('keeps the chosen key but clears old feedback when bulk editing its text', () => {
+    const h = harness();
+    h.handleQuizBulkOptionChange([{ qIdx: 0, optIdx: 0, newText: 'Oak' }]);
+    expect(h.question()).toMatchObject({ correctAnswer: 'Oak', optionFeedback: [] });
+    expect(h.saved()).toEqual(h.question());
+    expect(h.original.correctAnswer).toBe('Tree');
+  });
+
+  it.each([0, 2])('leaves the key unset when the first typed choice is at index %i', async first => {
+    const h = harness();
+    await h.handleQuizQuestionAction(0, 'patch', { options: ['', '', '', ''], correctAnswer: '' });
+    const choices = ['Soil', 'Chlorophyll', 'Water', 'Oxygen'];
+    for (const index of [first, ...[0, 1, 2, 3].filter(i => i !== first)]) {
+      h.handleQuizChange(0, 'option', choices[index], index);
+      expect(h.question().correctAnswer).toBe('');
+      expect(h.saved().correctAnswer).toBe('');
+    }
+    expect(h.saved().options).toEqual(choices);
+    await h.handleQuizQuestionAction(0, 'patch', { correctAnswer: choices[1] });
+    h.handleQuizChange(0, 'option', 'Chlorophyll a', 1);
+    h.handleQuizChange(0, 'option', 'Water vapor', 2);
+    expect(h.question().correctAnswer).toBe('Chlorophyll a');
+    expect(h.saved().correctAnswer).toBe('Chlorophyll a');
+    h.handleQuizChange(0, 'option', '', 1);
+    h.handleQuizChange(0, 'option', 'Carbon dioxide', 1);
+    expect(h.question().correctAnswer).toBe('');
+    expect(h.saved().correctAnswer).toBe('');
+  });
+});
+
+describe('Practice changes alongside a reviewed answer key', () => {
+  it.each([
+    { transferPrompt: 'Describe another living thing.' },
+    { transferCriteria: ['Identify a sign of life.'] },
+    { transferCriteria: [], transferPrompt: '' },
+  ])('retains a disputed key and its review for practice-only patch %j', async patch => {
+    const h = harness();
+    const review = { status: 'disputed', checkedKey: 'Tree', reason: 'Check the example.' };
+    Object.assign(h.original, { keyCheck: review, factCheck: 'A teacher should review this key.' });
+    await h.handleQuizQuestionAction(0, 'patch', patch);
+    expect(h.question()).toMatchObject({ ...patch, keyCheck: review, factCheck: h.original.factCheck,
+      correctAnswer: 'Tree', optionFeedback: h.original.optionFeedback });
+    expect(h.saved()).toEqual(h.question());
+    expect(h.original).not.toHaveProperty('transferCriteria');
+    expect(h.original).not.toHaveProperty('transferPrompt');
+  });
+
+  it('still invalidates answer review and feedback when a practice edit also changes the question', async () => {
+    const h = harness();
+    Object.assign(h.original, { keyCheck: { status: 'confirmed', checkedKey: 'Tree' }, factCheck: 'Verified' });
+    await h.handleQuizQuestionAction(0, 'patch', { transferCriteria: ['Name a change.'], question: 'Which grows?' });
+    expect(h.saved()).toMatchObject({ keyCheck: null, factCheck: null, optionFeedback: [],
+      question: 'Which grows?', transferCriteria: ['Name a change.'] });
+    expect(h.question()).toEqual(h.saved());
+    expect(h.original.keyCheck.status).toBe('confirmed');
+  });
+});
 
 describe('Assess edited option feedback', () => {
   it.each([['question', 'Which is nonliving?', null], ['option', 'Flower', 0], ['correctAnswer', 'Rock', null]])('clears stale feedback for a nontranslation %s edit in selected and saved copies', (field, value, option) => {

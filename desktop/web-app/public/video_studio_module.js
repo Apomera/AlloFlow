@@ -3209,6 +3209,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
   var STUDIO_VERSION = (function () {
     try {
       var scriptSrc = document.currentScript && document.currentScript.src;
+      if (scriptSrc) scriptSrc = document.currentScript.alloAssetUrl || scriptSrc;
       return new URL(scriptSrc || '', window.location.href).searchParams.get('v') || 'dev';
     } catch (_) { return 'dev'; }
   })();

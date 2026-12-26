@@ -95,6 +95,7 @@ const AccessibleHtmlEdit = require('./accessible_html_edit.cjs');
 const FactReview = require('./fact_review_core.cjs');
 const EpubValidation = require('./remediation_epub_validation.cjs');
 const BatchIndex = require('./remediation_batch_index.cjs');
+const ImageReview = require('./remediation_image_review.cjs');
 const ShowcaseBuilder = require('./remediation_showcase_builder.cjs');
 const ActiveContentSanitizer = require('./remediation_active_content_sanitizer.cjs');
 const GoogleIntake = require('./remediation_google_intake.cjs');
@@ -908,7 +909,7 @@ function atomicWriteJson(finalPath, value, mode = 0o600, documentPath = false) {
 }
 
 function checkpointEngineFiles() {
-  const files = [__filename, path.join(__dirname, 'agent_core_stdio_security.cjs'), path.join(__dirname, 'zip_writer.cjs'), path.join(__dirname, 'connector_version.cjs'), path.join(__dirname, 'remediation_headless_driver.cjs'), path.join(__dirname, 'driver_checkpoint_schema.cjs'), path.join(__dirname, 'driver_runtime_assets.cjs'), path.join(__dirname, 'driver_provider_transport.cjs'), path.join(__dirname, 'driver_html_transforms.cjs'), path.join(__dirname, 'mcp_artifact_resources.cjs'), path.join(__dirname, 'mcp_evidence_sanitizers.cjs'), path.join(__dirname, 'mcp_day2_tool_handlers.cjs'), path.join(__dirname, 'mcp_document_tool_handlers.cjs'), path.join(__dirname, 'remediation_chromium_pdf.cjs'), path.join(__dirname, 'remediation_acroform_overlay.cjs'), path.join(__dirname, 'remediation_batch_index.cjs'), path.join(__dirname, 'remediation_pdf_core.cjs'), path.join(__dirname, 'offline_export_shims.cjs'), path.join(__dirname, 'remediation_narration.cjs'), path.join(__dirname,'remediation_narration_plan.cjs'), path.join(__dirname,'remediation_gemini_tts.cjs'), path.join(__dirname,'remediation_comprehensive_qa.cjs'), path.join(__dirname,'multilingual_translation_kit.cjs'), path.join(__dirname,'messy_pdf_heuristics.cjs'), path.join(__dirname,'messy_pdf_auto_rescue.cjs'), path.join(__dirname,'ocr_routing_policy.cjs'), path.join(__dirname,'day2_intake_queue.cjs'), path.join(__dirname,'review_workbench_builder.cjs'), path.join(__dirname,'review_hotspot_analyzer.cjs'), path.join(__dirname,'decision_model_adapter.cjs'), path.join(__dirname,'cms_adapters.cjs'),path.join(__dirname,'remediation_fillable_form.cjs'),path.join(__dirname,'xlsx_ooxml_extractor.cjs'),path.join(__dirname,'site_pdf_monitor.cjs'),path.join(__dirname,'remediation_visual_fidelity.cjs'),path.join(__dirname,'mcp_tool_catalog.cjs'),path.join(__dirname,'cms_discovery_scanners.cjs'), path.join(__dirname,'accessibility_tree_speech_dryrun.cjs'), path.join(__dirname,'remediation_before_after.cjs'), path.join(__dirname,'remediation_bundle_export.cjs'), path.join(__dirname,'remediation_showcase_builder.cjs'), path.join(__dirname,'remediation_google_intake.cjs'), path.join(__dirname,'remediation_active_content_sanitizer.cjs'), path.join(__dirname,'accessible_html_edit.cjs'), path.join(__dirname,'fact_review_core.cjs'), path.join(__dirname,'scan_reading_corrections.cjs'), path.join(__dirname,'pdf_annotations.cjs'), path.join(__dirname,'remediation_verification.cjs'), path.join(__dirname,'remediation_epub_validation.cjs'), path.join(__dirname,'remediation_ace_worker.cjs'), path.join(__dirname,'remediation_epub_archive.cjs'), path.join(__dirname,'remediation_ace_browser.cjs'), path.join(__dirname,'remediation_ace_playwright_runner.cjs'), path.join(__dirname,'source_masthead_extractor.cjs')];
+  const files = [__filename, path.join(__dirname, 'agent_core_stdio_security.cjs'), path.join(__dirname, 'zip_writer.cjs'), path.join(__dirname, 'connector_version.cjs'), path.join(__dirname, 'remediation_headless_driver.cjs'), path.join(__dirname, 'driver_checkpoint_schema.cjs'), path.join(__dirname, 'driver_runtime_assets.cjs'), path.join(__dirname, 'driver_provider_transport.cjs'), path.join(__dirname, 'driver_html_transforms.cjs'), path.join(__dirname, 'mcp_artifact_resources.cjs'), path.join(__dirname, 'mcp_evidence_sanitizers.cjs'), path.join(__dirname, 'mcp_day2_tool_handlers.cjs'), path.join(__dirname, 'mcp_document_tool_handlers.cjs'), path.join(__dirname, 'remediation_chromium_pdf.cjs'), path.join(__dirname, 'remediation_acroform_overlay.cjs'), path.join(__dirname, 'remediation_batch_index.cjs'), path.join(__dirname, 'remediation_freshness.cjs'), path.join(__dirname, 'remediation_freshness.html'), path.join(__dirname, 'remediation_image_review.cjs'), path.join(__dirname, 'remediation_website_kit.cjs'), path.join(__dirname, 'remediation_website_kit.html'), path.join(__dirname, 'remediation_pdf_core.cjs'), path.join(__dirname, 'offline_export_shims.cjs'), path.join(__dirname, 'remediation_narration.cjs'), path.join(__dirname,'remediation_narration_plan.cjs'), path.join(__dirname,'remediation_gemini_tts.cjs'), path.join(__dirname,'remediation_comprehensive_qa.cjs'), path.join(__dirname,'multilingual_translation_kit.cjs'), path.join(__dirname,'messy_pdf_heuristics.cjs'), path.join(__dirname,'messy_pdf_auto_rescue.cjs'), path.join(__dirname,'ocr_routing_policy.cjs'), path.join(__dirname,'day2_intake_queue.cjs'), path.join(__dirname,'review_workbench_builder.cjs'), path.join(__dirname,'review_hotspot_analyzer.cjs'), path.join(__dirname,'decision_model_adapter.cjs'), path.join(__dirname,'cms_adapters.cjs'),path.join(__dirname,'remediation_fillable_form.cjs'),path.join(__dirname,'xlsx_ooxml_extractor.cjs'),path.join(__dirname,'site_pdf_monitor.cjs'),path.join(__dirname,'remediation_visual_fidelity.cjs'),path.join(__dirname,'mcp_tool_catalog.cjs'),path.join(__dirname,'cms_discovery_scanners.cjs'), path.join(__dirname,'accessibility_tree_speech_dryrun.cjs'), path.join(__dirname,'remediation_before_after.cjs'), path.join(__dirname,'remediation_bundle_export.cjs'), path.join(__dirname,'remediation_showcase_builder.cjs'), path.join(__dirname,'remediation_google_intake.cjs'), path.join(__dirname,'remediation_active_content_sanitizer.cjs'), path.join(__dirname,'accessible_html_edit.cjs'), path.join(__dirname,'fact_review_core.cjs'), path.join(__dirname,'scan_reading_corrections.cjs'), path.join(__dirname,'pdf_annotations.cjs'), path.join(__dirname,'remediation_verification.cjs'), path.join(__dirname,'remediation_epub_validation.cjs'), path.join(__dirname,'remediation_ace_worker.cjs'), path.join(__dirname,'remediation_epub_archive.cjs'), path.join(__dirname,'remediation_ace_browser.cjs'), path.join(__dirname,'remediation_ace_playwright_runner.cjs'), path.join(__dirname,'source_masthead_extractor.cjs')];
   const nodeExportersFile = path.join(__dirname, 'remediation_node_exporters.cjs');
   if (fs.existsSync(nodeExportersFile)) files.push(nodeExportersFile);
   for (const name of Driver.MODULE_FILES) files.push(path.join(Driver.ASSETS_ROOT, name));
@@ -2124,6 +2125,22 @@ function validateNarrationOptions(args) {
   return { narration, narrationVoice: args.narration_voice || 'auto', narrationProvider:args.narration_provider||'auto', narrationLanguage:language, readalongEpub: args.readalong_epub !== false, repeatTableHeaders: args.repeat_table_headers === true };
 }
 
+// Both sampling and the polling client receive image blocks. Reject unexpected
+// media before it can enter either channel, the request cache, or a journal.
+function assertAgentImages(parts) {
+  for (const part of parts || []) {
+    const inline = part && (part.inline_data || part.inlineData);
+    if (!inline) continue;
+    const mime = inline.mime_type || inline.mimeType;
+    const data = typeof inline.data === 'string' ? inline.data : '';
+    const header = Buffer.from(data.slice(0, 24), 'base64');
+    const matches = (mime === 'image/jpeg' && header.subarray(0, 3).toString('hex') === 'ffd8ff')
+      || (mime === 'image/png' && header.subarray(0, 8).toString('hex') === '89504e470d0a1a0a')
+      || (mime === 'image/webp' && header.toString('ascii', 0, 4) === 'RIFF' && header.toString('ascii', 8, 12) === 'WEBP');
+    if (!matches) throw Object.assign(new Error('Unsupported or mislabeled image attachment. No attachment was sent.'), { isNonRetryable: true });
+  }
+}
+
 function startAgentRun(filePath, outDir, opts, workflow = {}) {
   const run = {
     runId: workflow.resumeId || ('arun-' + crypto.randomUUID()),
@@ -2203,6 +2220,7 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
       rejectReply(Object.assign(new Error('Run cancelled'), { isAbort: true }));
       return;
     }
+    assertAgentImages(req.parts);
     run.modelCalls += 1;
     const key = requestKey(req);
     const replay = run.answeredCache.get(key);
@@ -2379,7 +2397,15 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
               geminiApiKey: opts.narrationProvider === 'gemini' ? (Driver.resolveGeminiApiKey().key || '') : undefined,
               epub: opts.readalongEpub, repeatTableHeaders: opts.repeatTableHeaders === true, maxRunMinutes: opts.maxRunMinutes, signal: fileAbortController.signal, onLog: rlog,
               onProgress: value => { run.progress.narration = value; },
-              readSource: p => authorizedReadFileSync(p),
+              readSource: p => {
+                const bytes = authorizedReadFileSync(p);
+                if (opts.narrationExpectedSha256 && sha256Bytes(bytes) !== opts.narrationExpectedSha256) {
+                  throw Error('Source changed. Refresh the review list before narration.');
+                }
+                const hold = ImageReview.sourceReview(bytes.toString('utf8'));
+                if (hold) throw Error(hold.message);
+                return bytes;
+              },
               claimPath: name => claimOutputPath(outDir, name),
             });
             summary.resources = [...(summary.resources || []), ...(publishRunArtifacts(run.runId + '-audio-' + rows.length,
@@ -3226,6 +3252,7 @@ const TAGGED_PDF_DELIVERY_CODES = new Set([
   'validator-not-requested',
   'ocr-text-layer-incomplete',
   'delivery-verdict-unavailable',
+  'image_descriptions_require_review',
 ]);
 const TAGGED_PDF_EXPORT_MODES = new Set(['original_layout', 'clean_rebuild']);
 
@@ -3666,6 +3693,9 @@ async function writeRunArtifacts({ filePath, outDir, opts, out, compatibility, j
     auditCoverage: safeAuditCoverage(out.auditCoverage),
     autoContinue: out.autoContinue,
     taggedPdfError: out.taggedPdfError || undefined,
+    ...(out.imageReview ? { imageReview: out.imageReview } : {}),
+    ...(out.layoutReview ? { layoutReview: out.layoutReview } : {}),
+    ...(out.accessibleHtml ? { sourceHtmlSha256: sha256Bytes(Buffer.from(out.accessibleHtml, 'utf8')) } : {}),
     runId: out.runId,
     stats: out.stats,
     note: 'Scores and the verdict come from AlloFlow\'s honesty-gated verification. Review the fidelity notes and spot-check the output before distributing; a tagged PDF declaration is not independent verification or a legal conformance certificate. Check deliveryStatus, pdfUa and human-review findings.',
@@ -3693,10 +3723,17 @@ async function writeRunArtifacts({ filePath, outDir, opts, out, compatibility, j
     summary.note = _semAction.message + ' ' + summary.note;
   }
   Verification.applyPdfDeliveryEvidence(summary, pdfEvidence);
+  for (const review of [out.imageReview, out.layoutReview].filter(Boolean)) {
+    summary.deliveryReviewReasons.push(review.code);
+    summary.note = review.message + ' ' + summary.note;
+  }
   if (Verification.isPersonReleasableHold(out.taggedPdfError)) {
     if (heldTaggedPdf) summary.heldTaggedPdf = heldTaggedPdf;
     else if (out.taggedPdfHeldUnavailable) summary.heldTaggedPdfUnavailable = String(out.taggedPdfHeldUnavailable).slice(0, 600);
     summary.coverageRelease = Verification.coverageReleaseStatus(summary);
+  }
+  if (personEdit) {
+    summary.note = (summary.note || '') + ' Rerun pdf_remediate_build_batch_index with check_freshness in the same private output folder before reusing translations, narration or other formats.';
   }
   summary.deliveryExplanation = Verification.explainDelivery(summary);
   if (files.taggedPdf && pdfEvidence.status !== 'passed') {
@@ -3917,6 +3954,7 @@ const documentToolHandlers = createDocumentToolHandlers({
   resolveOutputDir,
   claimOutputPath,
   claimExplicitOutputPath: _claimExplicitOutputPath,
+  pathOccupied,
   htmlOutputPath: _htmlOutputPath,
   authorizedReadFileSync,
   authorizedReadBoundedFileSync,
@@ -3951,6 +3989,43 @@ const day2ToolHandlers = createDay2ToolHandlers({
   readBoundedJsonFileSync: _readBoundedJsonFileSync,
   serverDir: __dirname,
 });
+
+// Rebuild only one selected, current dependency. Version data never supplies
+// code or absolute paths. Discovery computes all paths afresh from the batch.
+async function rebuildShowcaseVersion(selected, outputDir, ctx) {
+  const { tool, source, format, lang, variant, sha256 } = selected;
+  if (!isToolEnabled(tool)) throw invalidParams('Rebuild tool disabled by ALLOFLOW_MCP_TOOLSETS: ' + tool);
+  const file = _requireFileOfType({ file_path: source }, /\.html?$/i, 'accessible HTML');
+  if (sha256Bytes(authorizedReadFileSync(file)) !== sha256) throw invalidParams('The source changed. Check versions again.');
+  const drafts = enforceAllowedRoot(path.join(outputDir, '.alloflow-rebuild-' + selected.token.slice(0, 24)), 'private draft folder');
+  const base = { tool, source: file, sourceSha256: sha256, outputDir: drafts, humanReviewRequired: true };
+  const existing = fs.lstatSync(drafts, { throwIfNoEntry: false });
+  if (existing) {
+    if (!existing.isDirectory() || existing.isSymbolicLink()) throw invalidParams('Invalid private draft folder.');
+    return { ...base, status: 'check-existing-draft', note: 'The draft folder for this exact version already exists. Check its contents before retrying. No new output was written.' };
+  }
+  // Never silently invoke model or voice providers via the offline hub.
+  // Hand back the exact next tool call, with its normal client permissions.
+  if (tool === 'translate_accessible_html') {
+    const output = claimOutputPath(drafts, 'accessible_' + lang.toLowerCase() + '.html');
+    return { ...base, status: 'awaiting-translation-approval',
+      nextToolCall: { name: tool, arguments: { file_path: file, expect_sha256: sha256, target_language: lang, output_path: output } },
+      note: 'Ask before sending document text for translation. Then call translate_accessible_html with the supplied arguments. Have a fluent reviewer check the draft before refreshing narration.' };
+  }
+  if (tool === 'document_narrate_start') {
+    return { ...base, status: 'ready-to-narrate',
+      nextToolCall: { name: tool, arguments: { file_path: file, expect_sha256: sha256, output_dir: drafts,
+        narration: variant === 'natural' ? 'natural' : 'accessible', narration_language: lang, readalong_epub: format === 'readalong' } },
+      note: 'Use the supplied document_narrate_start call for local narration. Poll remediation_agent_requests, listen to the draft and recheck timed captions separately.' };
+  }
+  const kind = { pdf: 'pdfua2', epub: 'epub', large: 'large_print', braille: 'brf' }[format];
+  if (tool !== 'export_alt_format' || !kind) throw invalidParams('This format needs manual review.');
+  const result = await TOOL_HANDLERS.export_alt_format({
+    file_path: file, format: 'bundle', formats: [kind], output_dir: drafts,
+  }, ctx);
+  return { ...base, status: result.skippedFormats?.length ? 'review-skipped-format' : 'draft-created', result,
+    note: 'Check the new draft and its verification results. The old version and review list are unchanged.' };
+}
 
 const TOOL_HANDLERS = {
   ...documentToolHandlers,
@@ -4654,10 +4729,15 @@ const TOOL_HANDLERS = {
     }
     const changes = out.results.map(({ index, op, id, summary, changed }) => ({ index, op, id, summary, changed }));
     const editWarnings = Array.isArray(out.warnings) ? out.warnings.slice() : [];
+    const imageReview = ImageReview.imageReview(out.html);
+    if (imageReview) editWarnings.push(imageReview.message);
+    const layoutReview = ImageReview.layoutReview(out.html);
+    if (layoutReview) editWarnings.push(layoutReview.message);
+    if (out.applied > 0) editWarnings.push('After finalizing, rerun pdf_remediate_build_batch_index with check_freshness to review translations, narration and other dependent formats.');
     if (out.applied > 0 && /data-allo-reviewed(?:=|\s|>)/i.test(html)) {
       editWarnings.push('This document carried an earlier human review sign-off; re-verify and re-sign after these structural edits before publishing.');
     }
-    const common = { input: htmlPath, inputSha256: sha256, applied: out.applied, changes, words: out.words, headingSkips: out.headingSkips, warnings: editWarnings };
+    const common = { input: htmlPath, ...(layoutReview ? { layoutReview } : {}), ...(imageReview ? { imageReview } : {}), inputSha256: sha256, applied: out.applied, changes, words: out.words, headingSkips: out.headingSkips, warnings: editWarnings };
     if (args.dry_run === true) return { ...common, dryRun: true, note: 'Dry run: nothing was written. These operations apply cleanly.' };
     if (out.applied === 0) return { ...common, note: 'Nothing needed changing, so nothing was written.' };
     let dest;
@@ -4741,6 +4821,8 @@ const TOOL_HANDLERS = {
     if (!compatibility || !await validateCompletionManifest(path.resolve(report.files.completionManifest), sourcePath, outDir, compatibility)) return refuse('files-changed', 'The original or the report changed after this run, so the confirmation no longer applies. Run the document again.');
     if (!fs.existsSync(htmlPath) || await sha256File(htmlPath) !== report.contentCoverage.htmlSha256) return refuse('files-changed', 'The accessible version changed after the words were listed, so the confirmation no longer applies. Run the document again.');
     if (!fs.existsSync(heldPath) || await sha256File(heldPath) !== report.heldTaggedPdf.sha256) return refuse('files-changed', 'The held PDF is missing or changed, so it cannot be released. Run the document again.');
+    const imageHold = ImageReview.sourceReview(authorizedReadFileSync(htmlPath, 'utf8'));
+    if (imageHold) return refuse(imageHold.code, imageHold.message);
     // Elicit human confirmation ONLY after root, file, eligibility, fingerprint, and manifest checks succeed.
     let didElicit = false;
     if ((!confirmedBy || confirmedBy.length < 2) && canUseClientElicitation(ctx)) {
@@ -4875,6 +4957,8 @@ const TOOL_HANDLERS = {
       html = authorizedReadFileSync(htmlPath, 'utf8');
       if (!/<(?:html|body|main)[\s>]/i.test(html)) throw invalidParams('That file does not look like an HTML document (no <html>, <body> or <main>).');
     }
+    const draftImages = ImageReview.sourceReview(html);
+    if (draftImages) throw invalidParams(draftImages.message);
     const sourceSha256 = await sha256File(filePath);
     // An earlier run's report for THIS PDF lets the result credit what that run took out on purpose.
     let furnitureTexts = null, derivedFrom = null, scanReading = null;
@@ -5505,9 +5589,15 @@ const TOOL_HANDLERS = {
     return {runs,note:'Resume user-requested work with remediation_agent_resume. An interrupted document runs again, replaying saved replies to unchanged requests; verified completed files and audio sections are reused.'};
   },
   document_narrate_start(args) {
-    assertAllowedKeys(args, ['file_path','dir_path','output_dir','narration','narration_voice','narration_provider','narration_language','readalong_epub','repeat_table_headers','max_run_minutes'], 'arguments');
+    assertAllowedKeys(args, ['expect_sha256','file_path','dir_path','output_dir','narration','narration_voice','narration_provider','narration_language','readalong_epub','repeat_table_headers','max_run_minutes'], 'arguments');
     const files=narrationInputs(args),file=files[0];
     const opts = validateNarrationOptions(Object.assign({ narration: 'accessible' }, args));
+    if (args.expect_sha256 !== undefined) {
+      if (!args.file_path || files.length !== 1 || sha256Bytes(authorizedReadFileSync(file)) !== args.expect_sha256) {
+        throw invalidParams('One unchanged HTML input is required. Refresh the review list before narration.');
+      }
+      opts.narrationExpectedSha256 = args.expect_sha256;
+    }
     opts.maxRunMinutes=optionalBoundedNumber(args,'max_run_minutes',1,180)||180;
     if(opts.narration === 'none')throw invalidParams('Choose accessible or natural narration');
     if(busyWith)throw invalidParams('Another run is in progress; wait or cancel it first');
@@ -5633,7 +5723,7 @@ const TOOL_HANDLERS = {
         const inline = part && (part.inline_data || part.inlineData);
         if (!inline || !inline.data) continue;
         const thisImageIndex = currentImageIndex++;
-        const mimeType = inline.mime_type || inline.mimeType || 'image/png';
+        const mimeType = inline.mime_type || inline.mimeType;
         const approx = Math.round(String(inline.data).length * 0.75);
         images.push({ imageIndex: thisImageIndex, mimeType, bytes: approx });
         if (!includeImages) continue;
@@ -5747,8 +5837,8 @@ const TOOL_HANDLERS = {
 
   ...day2ToolHandlers,
 
-  async pdf_remediate_build_batch_index(args) {
-    assertAllowedKeys(args, ['dir_path', 'output_dir', 'title', 'subtitle', 'noindex', 'write_index_html', 'write_readme', 'include_showcase_extras'], 'arguments');
+  async pdf_remediate_build_batch_index(args, ctx) {
+    assertAllowedKeys(args, ['dir_path', 'output_dir', 'title', 'subtitle', 'noindex', 'write_index_html', 'write_readme', 'include_showcase_extras', 'include_website_kit', 'website_base_url', 'check_freshness', 'reviewed_versions', 'rebuild_version'], 'arguments');
     if (typeof args.dir_path !== 'string' || !args.dir_path.trim()) {
       throw invalidParams('arguments.dir_path is required');
     }
@@ -5769,13 +5859,16 @@ const TOOL_HANDLERS = {
     if (args.subtitle !== undefined && (typeof args.subtitle !== 'string' || args.subtitle.length > 600)) {
       throw invalidParams('arguments.subtitle must be a string up to 600 characters');
     }
-    for (const flag of ['noindex', 'write_index_html', 'write_readme', 'include_showcase_extras']) {
+    for (const flag of ['check_freshness', 'noindex', 'write_index_html', 'write_readme', 'include_showcase_extras', 'include_website_kit']) {
       if (args[flag] !== undefined && typeof args[flag] !== 'boolean') {
         throw invalidParams('arguments.' + flag + ' must be a boolean');
       }
     }
     let built;
     try {
+      if (args.website_base_url !== undefined && (typeof args.website_base_url !== 'string' || args.include_website_kit === false)) {
+        throw new Error('website_base_url requires a URL string and the website editor.');
+      }
       built = BatchIndex.buildBatchReviewIndex({
         dirPath,
         outputDir,
@@ -5784,9 +5877,19 @@ const TOOL_HANDLERS = {
         noindex: args.noindex,
         writeIndexHtml: args.write_index_html,
         writeReadme: args.write_readme,
+        includeWebsiteKit: args.include_website_kit ?? (args.include_showcase_extras === true || args.website_base_url !== undefined),
+        websiteBaseUrl: args.website_base_url,
+        checkFreshness: args.check_freshness,
+        reviewedVersions: args.reviewed_versions,
+        rebuildVersion: args.rebuild_version,
       });
     } catch (e) {
       throw invalidParams((e && e.message) || String(e));
+    }
+    if (built.selected) {
+      const { selected, ...rest } = built;
+      const rebuild = await rebuildShowcaseVersion(selected, outputDir, ctx);
+      return { ...rest, rebuild, note: rebuild.note };
     }
     let showcasePortal = undefined;
     if (args.include_showcase_extras === true) {
@@ -5794,6 +5897,7 @@ const TOOL_HANDLERS = {
       const portalDocs = (built.documents || []).map((doc) => ({
         id: doc.id,
         title: doc.title,
+        needsReview: doc.needsReview,
         category: doc.isFillable ? 'Fillable Form' : (doc.isSlide16x9 ? '16:9 Slide Deck' : (doc.needsReview ? 'Needs Review' : 'Document')),
         origFailedChecks: doc.beforeFailed,
         newFailedChecks: doc.afterFailed != null ? doc.afterFailed : null,
@@ -5822,12 +5926,15 @@ const TOOL_HANDLERS = {
     }
     const s = built.summary;
     const cautions = [];
+    if (built.websiteKit && !built.websiteKit.availableDocuments) cautions.push('no eligible website versions yet');
     if (s.needsReviewCount > 0) cautions.push(s.needsReviewCount + ' document(s) flagged Needs Review');
     if (built.jsonFilesFound > 0) cautions.push(built.jsonFilesFound + ' internal .json file(s) still present');
     if (s.prematureSignoffCount > 0) cautions.push(s.prematureSignoffCount + ' file(s) carry a person-reviewed stamp');
     if (s.truncated) cautions.push('only the first ' + s.totalDocs + ' of ' + s.totalDiscovered + ' documents are listed');
     if (built.skippedExisting.length) cautions.push('left existing ' + built.skippedExisting.join(' and ') + ' untouched (not written by this tool)');
     const note = `Built WCAG 2.2 AA Batch Review Hub for ${s.totalDocs} document(s) at ${built.startHerePath} (${built.linksChecked} local links verified, ${built.brokenLinksCount} broken).`
+      + (built.websiteKit ? ' Open ADD_TO_WEBSITE.html privately to choose approved versions and copy HTML or download a website ZIP. Nothing was published.' : '')
+      + (built.freshness ? ' Review changes in REVIEW_CHANGES.html. ' + built.freshness.reviewCount + ' open version check(s). Keep REVIEW_CHANGES.json for future comparisons.' : '')
       + (showcasePortal ? ' Also generated BEFORE_AFTER_DEMO.html, REQUEST_ACCESSIBLE_COPY.html, and showcase_summary.json.' : '')
       + (cautions.length ? ' Cautions: ' + cautions.join('; ') + '.' : ' Zero hygiene cautions; ready for human review.');
     // A large batch's per-document list would flood the client; return only what needs follow-up.
@@ -6105,7 +6212,7 @@ async function handleRequest(msg, session) {
           "A false fullAiPipelineReady does not disable keyless tools. offlineToolNames make no external network request; publicDependencyDownloadToolNames fetch software dependencies but do not intentionally send document content.",
           "KEYLESS AI WORKFLOW (no Gemini key): YOU (the host model) ARE the AI remediator AND the AI semantic reviewer! Default to pdf_remediate_agent_start: pass file_path or dir_path for full remediation, OR pass file_path + edited_html_path to run YOUR AI semantic accessibility review + axe-core + Equal Access + tagged PDF export on already-edited HTML so the Accessibility Check Report gets a complete AI semantic review and a verified Content Audit Score (never leaving AI semantic review unavailable). Loop remediation_agent_requests / remediation_agent_respond_batch autonomously until completed. Reserve pdf_finalize_edited_html for fast no-AI deterministic re-exports where skipping the AI semantic score is explicitly intended.",
           "Use effort: thorough when the user requests the strongest result; find saved runs with remediation_agent_runs and resume interrupted runs with remediation_agent_resume. Use document_narration_preflight before large audio jobs to check content coverage, languages, settings and reusable clips locally. Review contentCoverage issues; never treat a completed run as proof of source fidelity. Optional narration: accessible (structure announced) or natural uses local Kokoro/Piper. Use Gemini jobs only when that provider is selected and authorized.",
-          "BATCH REVIEW HUB (2+ documents): Whenever a batch remediates 2 or more documents into a shared output directory, call pdf_remediate_build_batch_index on that folder as the final step so human reviewers get a searchable, filterable WCAG 2.2 AA review page (00_START_HERE.html + index.html + README.txt) computed deterministically from the real on-disk reports with zero JSON clutter.",
+          "BATCH REVIEW HUB (2+ documents): Whenever a batch remediates 2 or more documents into a shared output directory, call pdf_remediate_build_batch_index on that folder as the final step so human reviewers get a searchable, filterable WCAG 2.2 AA review page (00_START_HERE.html + index.html + README.txt) computed deterministically from real reports. For a website handoff use include_website_kit:true. Keep ADD_TO_WEBSITE.html private and have the organization confirm each version. Check REVIEW_CHANGES.html after edits. Rebuild the same hub and output_dir to refresh it. Only use reviewed_versions for comparisons a person explicitly confirms. Use rebuild_version for a requested draft and follow any nextToolCall with its usual permissions. Never auto-publish.",
           "For synchronous long runs, send _meta.progressToken for progress and notifications/cancelled to stop the request.",
           "A bundled alloflow-pdf-remediation skill supplies the safe tool sequence and honesty-reporting rules to clients that support MCP skill import.",
         ].join(' ')      });

@@ -17093,6 +17093,9 @@ function getFlightCityLayout(city) {
         if (legacy) { updMulti(patch); return write; }
         ctx.setToolData(function(previous) {
           var state = previous && previous.flightSim;
+          // On first visit the menu renders from an empty object before the host
+          // has a flightSim entry. Use that same default only for the input we saw.
+          if (state === _rawFs) state = d;
           if (!previous || routeWritesRef.current.owner !== write.owner || previous[routeCommitKey] !== write.beforeProof || routeStateKey(state) !== write.beforeKey) return previous;
           var currentPatch = patchFor(state);
           if (!currentPatch) return previous;
@@ -18315,11 +18318,11 @@ function getFlightCityLayout(city) {
       // failure. Retry only on an explicit new flight so unsupported devices
       // keep the Canvas scene without attempting context creation every frame.
       var loadFlightThree = function() {
-        var ensure = window.StemLab && window.StemLab.ensureThree;
-        if (typeof ensure !== 'function') { setSimpleGraphics(true); return; }
+        var lab = window.StemLab;
+        if (!lab || typeof lab.ensureThree !== 'function') { setSimpleGraphics(true); return; }
         // A loader that throws outright must not take the whole tool down with it.
         var loading;
-        try { loading = ensure({ orbit: false }); } catch (err) { loading = Promise.reject(err); }
+        try { loading = lab.ensureThree({ orbit: false }); } catch (err) { loading = Promise.reject(err); }
         Promise.resolve(loading).then(function () {
           setSimpleGraphics(false);
           setThreeLoaded(true);

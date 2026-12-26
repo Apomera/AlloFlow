@@ -674,7 +674,14 @@
               "The testimony is interesting and mentions a sixth-grader with a violin case and a municipal parking lot"
             ],
             "correctAnswer": "The speaker uses town parking data and respectful concession to reassure skeptical council members and build credibility",
-            "conceptLabel": "rhetorical analysis vs opinion or summary"
+            "conceptLabel": "rhetorical analysis vs opinion or summary",
+            "optionFeedback": [
+              "Underline what this sentence praises. Does it evaluate the proposal or trace a particular choice the speaker made?",
+              "The thesis identifies two rhetorical choices, names the skeptical audience and proposes how those choices could change its response.",
+              "This sentence advocates a policy. Which sentence would still analyze the speech if the writer personally opposed the policy?",
+              "A list of details can summarize a speech. Which statement connects a specific detail to its likely effect on council members?"
+            ],
+            "transferPrompt": "A principal tells families, “I worried about this change too, so I tested the route with three students.” Write a thesis analyzing one choice and its likely effect on families."
           },
           {
             "type": "mcq",
@@ -686,7 +693,14 @@
               "It proves that every driver in town prefers walking over using curb parking"
             ],
             "correctAnswer": "It relies on an authority the council already trusts while supplying concrete quantitative evidence for the compromise",
-            "conceptLabel": "blended ethos and logos"
+            "conceptLabel": "blended ethos and logos",
+            "optionFeedback": [
+              "The audit gives the council a familiar source to trust and figures it can use to judge the parking proposal. Both appeals support the compromise.",
+              "What objection would parking counts help a speaker address? Find where the speaker acknowledges that concern.",
+              "Look for the human story alongside the figures. How might the speaker build both credibility and a reasoned case?",
+              "Separate what a parking audit measures from a survey of preferences. Which inference do the data support?"
+            ],
+            "transferPrompt": "A student cites a school nurse’s attendance records when proposing a later start. Explain how the source and the figures could persuade a school board in different ways."
           },
           {
             "type": "mcq",
@@ -698,7 +712,14 @@
               "Statistical sampling bias"
             ],
             "correctAnswer": "Straw man distortion",
-            "conceptLabel": "identifying straw man fallacy"
+            "conceptLabel": "identifying straw man fallacy",
+            "optionFeedback": [
+              "Whose expert judgment does the critic invite us to trust? Compare the critic’s description of the plan with the original proposal.",
+              "A circular claim uses itself as support. Does the reply repeat the proposal or change what it says?",
+              "The critic turns a plan for a bike route into a demand to close every business, then attacks that exaggerated version.",
+              "A biased sample would involve a group selected to represent a population. Which words here change the speaker’s actual goal?"
+            ],
+            "transferPrompt": "A student proposes one quiet lunch table. A classmate objects, “You want to ban talking at school.” Identify the change in meaning and write a fair response."
           },
           {
             "type": "mcq",
@@ -710,7 +731,14 @@
               "It includes too many verified attendance statistics without explaining their units"
             ],
             "correctAnswer": "It presents a false dilemma by ignoring practical middle options between two extremes",
-            "conceptLabel": "identifying false dilemma"
+            "conceptLabel": "identifying false dilemma",
+            "optionFeedback": [
+              "The either-or framing leaves out alternatives such as a pilot or a revised calendar. It never establishes that only two outcomes are possible.",
+              "Find a reference to a leader’s personal traits. If you cannot find one, examine how the writer limits the choices.",
+              "A hasty generalization needs a small or unrepresentative example. What evidence does the columnist actually cite?",
+              "Look for a numerical claim in the sentence. Then ask what possible schedules the wording leaves out."
+            ],
+            "transferPrompt": "A flyer says, “Buy every student a tablet tomorrow or give up on digital learning.” Name a feasible third option and explain how it challenges the argument."
           },
           {
             "type": "mcq",
@@ -722,7 +750,14 @@
               "It builds fairness and trust (ethos) while letting the writer answer the doubt directly"
             ],
             "correctAnswer": "It builds fairness and trust (ethos) while letting the writer answer the doubt directly",
-            "conceptLabel": "function of counterclaims"
+            "conceptLabel": "function of counterclaims",
+            "optionFeedback": [
+              "Imagine a longer essay that repeats the claim. What new reason to trust the writer would an undecided reader gain?",
+              "Distinguish recognizing a concern from accepting its conclusion. Can a writer state a position and respond to an objection?",
+              "Consider a reader who still disagrees after hearing a concession. Does the writer have to change every mind to become more credible?",
+              "Giving a serious objection a fair hearing builds trust and creates a chance to answer a concern that undecided readers may share."
+            ],
+            "transferPrompt": "Write a two-sentence appeal for later library hours. Acknowledge a staffing concern and answer it. Explain how that might affect an undecided trustee."
           },
           {
             "type": "mcq",
@@ -734,7 +769,14 @@
               "It turns a personal biking story into a formal citywide traffic safety statistic"
             ],
             "correctAnswer": "It shifts tone from calm to hostile, likely turning undecided council members away",
-            "conceptLabel": "diction, tone, and audience impact"
+            "conceptLabel": "diction, tone, and audience impact",
+            "optionFeedback": [
+              "Which figure could a listener verify in the new wording? Compare that limited detail with the judgments made by “greedy” and “obsess.”",
+              "The loaded words attack the merchants’ motives. Council members seeking a compromise may find the speaker less fair and less persuasive.",
+              "Scan for a measurement of distance. Then compare the attitudes conveyed by “worry” and “obsess.”",
+              "Look for a change in the evidence behind the claim. How does the description of the people involved change?"
+            ],
+            "transferPrompt": "Compare “neighbors raised concerns” with “neighbors complained again.” Explain which wording would help a mediator open a meeting and why."
           },
           {
             "type": "shortAnswer",

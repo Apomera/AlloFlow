@@ -124,6 +124,15 @@
     ['compiled_activities', 'Compiled activities'],
   ];
   var EXTENDED_ACTIVITIES = {
+    plank_build: ['Build the bridge word', 'spelling'],
+    pattern_match: ['Match a word pattern', 'reading_words'],
+    star_spell: ['Starlight spelling', 'spelling'],
+    vocab_build: ['Word parts', 'vocabulary'],
+    vocab_context: ['Word meaning in context', 'vocabulary'],
+    vocab_apply: ['Apply a word meaning', 'vocabulary'],
+    math_bridge: ['Bridge to ten', 'math_facts'],
+    math_family: ['Fact families', 'math_facts'],
+    math_missing: ['Find the missing number', 'math_facts'],
     concept_sort: ['Concept Sort', 'choice_writing'],
     sequence_order: ['Sequencing & Timeline', 'choice_writing'],
     tiered_writing: ['Tiered Writing', 'choice_writing'],
@@ -139,6 +148,14 @@
     math_visual_routine: ['Visual Math Lesson', 'visual_math'],
     math_visual_practice: ['Visual Math Practice', 'visual_math'],
     math_studio_check: ['Math Intervention Studio Check', 'visual_math'],
+    math_pathway: ['Guided Math Pathway', 'visual_math'],
+    guided_math_pathway: ['Guided Math Pathway', 'visual_math'],
+    math_pathway_story: ['Math story problem', 'visual_math'],
+    math_ten_frame: ['Complete a tray of ten', 'visual_math'],
+    math_clock: ['Read and set a clock', 'visual_math'],
+    math_length: ['Measure a length', 'visual_math'],
+    math_groups: ['Count equal groups', 'visual_math'],
+    math_sequence: ['Extend a number pattern', 'visual_math'],
     stem_circuit: ['Circuit Lab', 'stem_labs'],
     stem_data_explorer: ['Data Explorer Lab', 'stem_labs'],
     stem_geometry_grid: ['Geometry Grid Lab', 'stem_labs'],
@@ -200,6 +217,8 @@
     math_sec_geometry: ['Linear Relationships, Geometry & Data', 'math_secondary'],
     pathway_step: ['Guided Reading Pathway', 'guided_pathway'],
     pathway_needs_teacher: ['Needs 5-Min Teacher Lesson', 'guided_pathway'],
+    pathway_oral_wcpm: ['Oral reading observation', 'guided_pathway'],
+    pathway_warmup: ['Reading warm-up', 'guided_pathway'],
   };
   var EXTENDED_MEASURES = {
     maze_correct_3m: 'CBM-Maze (3 min)',
@@ -270,7 +289,7 @@
     math_secondary_items: 'items_correct',
     math_studio_check: 'items_correct',
     compiled_math: 'items_correct',
-    guided_pathway: 'milestone_1_to_10',
+    guided_pathway: 'milestone_1_to_16',
   };
   var EXTENDED_UNITS = {
     wcpm: 'words correct per minute',
@@ -280,6 +299,7 @@
     items_per_min: 'items named correctly per minute',
     tier_1_to_8: 'decoding step (1–8)',
     milestone_1_to_10: 'milestone step (1–10)',
+    milestone_1_to_16: 'milestone step (1–16)',
     levels_solid: 'sound items right',
   };
   var LITERACY_CBM_MEASURES = { nwf: true, nwf_cls: true, lnf: true, ran: true, orf: true, cbm_nwf_cls: true, cbm_lnf_lpm: true, cbm_ran_sec: true, cbm_ran_ipm: true, cbm_orf_wcpm: true };
@@ -543,20 +563,25 @@
     var activity = activityId(raw.activity);
     // 2026-11-23: a read-along page's answers hold "read" or "played" and then the student's answers to its
     // "Check your understanding" questions, typed ones up to 240 characters: those are kept whole.
-    var answerMax = (activity === 'read_along' || activity === 'comp_reflect') ? 260 : 40;
+    // An exit ticket carries a full question, a choice or a written answer and an optional key.
+    var ticket = activity === 'exit_ticket';
+    var pathway = activity === 'pathway_step' || activity === 'pathway_needs_teacher';
+    var answerMax = ticket ? 240 : (activity === 'read_along' || activity === 'comp_reflect') ? 260 : (pathway ? 200 : 40);
     // Math worksheets, visual lessons, and Studio checks use the word column for a complete problem, including story questions.
-    var promptMax = (activity === 'math_studio_worksheet' || activity === 'math_visual_routine' || activity === 'math_visual_practice' || activity === 'math_studio_check') ? 160 : 40;
+    var mathPrompt = activity === 'math_studio_worksheet' || activity === 'math_visual_routine' || activity === 'math_visual_practice' || activity === 'math_studio_check';
+    var promptMax = ticket ? 500 : mathPrompt ? 160 : (pathway ? 200 : 40);
     var responses = (Array.isArray(raw.responses) ? raw.responses : []).slice(0, 8).map(function (r) { return text(r, answerMax); }).filter(Boolean);
     var tries = Math.max(0, Math.min(99, Math.floor(Number(raw.tries)) || 0));
     var flag = idOf(raw.flag, 40);
     // 2026-11-17: a check's item set aside at a pause ("paused", done in the JSON) or left when the time ran out ("time_up", which may
     // now keep what was typed) is not an answer: never attempted, never right, as the check's own score counts it.
     var setAside = flag === 'paused' || flag === 'time_up';
-    var correct = !setAside && raw.correct === true;
+    // Earlier Quick Check files could count a written answer as correct.
+    var correct = !setAside && !(ticket && raw.scored === false) && raw.correct === true;
     var part = text(raw.part, 20).toLowerCase();
     if (part !== 'pretest' && part !== 'teaching' && part !== 'posttest' && part !== 'transfer') part = '';
     var item = { n: whole(raw.n, 9999) || 0, itemId: text(raw.itemId, 80), activity: activity, activityTitle: text(raw.activityTitle, 60),
-      word: text(raw.word, promptMax), target: text(raw.target, 40), responses: responses, correct: correct, firstTry: correct && raw.firstTry === true, tries: tries,
+      word: text(raw.word, promptMax), target: text(raw.target, ticket ? 200 : (pathway ? 120 : 40)), responses: responses, correct: correct, firstTry: correct && raw.firstTry === true, tries: tries,
       // Letter Trace, teaching moments and unscored items are practice: counted apart, never graded.
       practice: raw.scored === false || activity === 'letter_tracing' || part === 'teaching',
       attempted: !setAside && (raw.done === true || tries > 0 || responses.length > 0 || correct),
@@ -921,8 +946,17 @@
       group.lines.push(saved.concat(group.mode === 'probe' ? PROBE_COLUMNS.map(rawCell) : []).map(quote).join(','));
       group.linesAll.push(saved.concat(extra.map(function (i) { return row[i] != null ? String(row[i]) : ''; })).map(quote).join(','));
       var scored = text(get('scored'), 8);
-      group.items.push(makeItem({ n: get('item_n'), itemId: get('item_id'), activity: get('activity'), activityTitle: get('activity_title'), word: get('word'), target: get('target'),
-        responses: get('responses').split(' | '), correct: yes(get('correct')), firstTry: yes(get('first_try')), tries: get('tries'), scored: scored === '' ? true : yes(scored),
+      var ticket = activityId(get('activity')) === 'exit_ticket';
+      // Only the new Quick Check writer doubles a literal leading apostrophe.
+      // Verify the original row above, then decode once. Older exports stay readable.
+      var quotedTicket = ticket && /(?:^|;)csv_quote_v1(?:;|$)/.test(get('supports'));
+      var answerCell = function (name) {
+        var cell = rawCell(name);
+        return quotedTicket && cell.slice(0, 2) === "''" ? cell.slice(1) : unguard(cell);
+      };
+      var response = answerCell('responses');
+      group.items.push(makeItem({ n: get('item_n'), itemId: get('item_id'), activity: get('activity'), activityTitle: get('activity_title'), word: answerCell('word'), target: answerCell('target'),
+        responses: ticket ? [response] : response.split(' | '), correct: yes(get('correct')), firstTry: yes(get('first_try')), tries: get('tries'), scored: scored === '' ? true : yes(scored),
         timeMs: get('time_ms'), supports: get('supports'), flag: get('flag'), digitsCorrect: get('digits_correct'), digitsPossible: get('digits_possible'),
         helpMode: get('help_mode'), helpLevel: get('help_level'), stepsSeen: get('steps_seen'), modeledFirst: get('modeled_first'), soundSource: get('sound_source'), phase: get('phase'),
         part: get('part'), taughtSound: get('taught_sound'), pickedSound: get('picked_sound'), teachSupports: get('teach_supports'), transferType: get('transfer_type'), itemsAfterTeaching: get('items_after_teaching'),
@@ -1245,6 +1279,9 @@
     return { ok: true, sessions: [Object.assign(bridge ? { soundBridge: bridge } : {}, { source: 'json', sid: text(data.sessionId, 80), learner: text(learner, 60), examiner: examiner, grade: grade, administration: administration, packetId: text(packet.id, 80) || text(data.lessonId, 80),
       packetVersion: text(packet.version, 40) || text(data.revision, 40), form: text(packet.form, 40), mode: probe ? 'probe' : 'practice',
       title: text(data.lessonTitle, 80) || text(packet.title, 80), activeS: active === null ? null : whole(active / 1000, 864000),
+      trailStep: data.trailMeta && data.trailMeta.step,
+      pathwayStep: packet.pathwayStep,
+      fromStoryTrail: data.player === 'alloflow-story-trail/1',
       recall: recalls.length ? { items: recalls.length, medianMs: median(recalls) } : null,
       stamps: [data.finishedLocal, data.finishedAt, data.startedLocal, data.startedAt], startedLocal: text(data.startedLocal, 40), finishedLocal: text(data.finishedLocal, 40),
       startedText: text(data.startedLocal, 40) || text(data.startedAt, 40), durationS: seconds === null ? null : whole(seconds / 1000, 864000),
@@ -1274,7 +1311,66 @@
   function isAddedFollowUp(s, it) {
     return !!s && s.mode !== 'probe' && !!it && !it.practice && (it.part === 'transfer' || (it.part === 'posttest' && !!it.transferType));
   }
+  // Original Story Trail questions, instruction and the extra end-of-trail
+  // practice are three different observations. Older files mark a repeated
+  // question only with the firmUp support. Keep the distinction on reimport.
+  function storySubject(s) {
+    var match = /^story-trail-(phonics|vocab|math)(?:-|$)/i.exec(String(s && s.packetId || ''));
+    if (match) return match[1].toLowerCase();
+    return s && /^(?:phonics|vocab|math)$/.test(s.trailSubject) ? s.trailSubject : '';
+  }
+  function storyStep(s, value) {
+    var subject = storySubject(s);
+    var n = Number(value);
+    return subject && Number.isInteger(n) && n >= 1 && n <= (subject === 'math' ? 13 : 16) ? n : 0;
+  }
+  function storyTrailReport(s) {
+    var subject = storySubject(s);
+    if (!subject || !Array.isArray(s.items)) return null;
+    var report = { subject: subject, step: storyStep(s, s.trailStep), attempted: 0, firstTry: 0, independent: 0, correct: 0,
+      withHelp: 0, reviewed: 0, reviewRight: 0, audio: 0, hints: 0, models: 0, target: '', next: '' };
+    var priority = 0;
+    s.items.forEach(function (it) {
+      if (!it || it.attempted === false || it.done === false) return;
+      var sup = parseSecSupports(it.supports);
+      if (it.practice || it.scored === false || sup.firmup) {
+        report.reviewed++;
+        if (it.correct) report.reviewRight++;
+        return;
+      }
+      var helped = !!(sup.hint || sup.model);
+      report.attempted++;
+      if (it.correct) report.correct++;
+      if (helped) report.withHelp++;
+      if (sup.hint) report.hints++;
+      if (sup.model) report.models++;
+      if (sup.audio) report.audio++;
+      var first = it.correct && it.firstTry && !(Number(it.tries || it.attempts) > 1);
+      if (first) report.firstTry++;
+      if (first && !helped) report.independent++;
+      var rank = !first ? 3 : (helped ? 2 : 1);
+      if (rank > priority) {
+        priority = rank;
+        report.target = text(it.word || it.target, 60);
+      }
+    });
+    if (priority) {
+      report.next = subject === 'math'
+        ? (priority === 3 ? 'Build this problem with objects. Explain what changes.' : 'Change one number and solve again. Explain the change.')
+        : subject === 'vocab'
+          ? (priority === 3 ? 'Read the sentence together and underline a clue to the meaning.' : 'Use this word in a new sentence. Point to a clue that shows its meaning.')
+          : (priority === 3 ? 'Say each sound together. Slide the sounds into the word.' : 'Read a different word with the same pattern, then read it in a sentence.');
+    }
+    return report;
+  }
   function tally(s) {
+    if (storySubject(s)) {
+      s.items.forEach(function (it) {
+        var tools = parseSecSupports(it.supports);
+        if (tools.firmup) it.practice = true;
+        if (it.practice || it.tries > 1) it.firstTry = false;
+      });
+    }
     var acts = Object.create(null), order = [];
     var wrong = Object.create(null), wrongList = [];
     var done = 0, graded = 0, firstTry = 0, correct = 0, given = 0, digits = 0, digitsPossible = 0, hasDigits = false;
@@ -1316,8 +1412,9 @@
         order.push(a);
       }
       a.items++;
-      // A check's sample question is practice before the scored items: not one of the items done (2026-11-13, as Class Analytics counts).
-      if (!(it.practice && s.mode === 'probe')) done++;
+      // A sample before a scored check is practice. A written exit ticket is real
+      // work awaiting teacher review, even when none of the answers are auto-graded.
+      if (!it.practice || s.mode !== 'probe' || it.activity === 'exit_ticket') done++;
       if (it.practice) return;
       a.graded++; graded++;
       if (it.correct) { a.correct++; correct++; }
@@ -1342,6 +1439,7 @@
     s.summary = { itemsInFile: s.items.length, done: done, given: given, attempted: graded, correct: correct, firstTry: firstTry,
       accuracyPct: percent(correct, given), firstTryPct: percent(firstTry, graded) };
     if (follow) s.summary.followUp = follow;
+    if (storySubject(s)) s.summary.storyTrail = storyTrailReport(s);
     s.byActivity = order;
     s.byStrand = GROUPS.map(function (row) {
       var sum = { strand: row[0], name: row[1], graded: 0, correct: 0, firstTry: 0, firstTryPct: null };
@@ -1541,6 +1639,13 @@
     if (raw.studioStrand) sessionObj.studioStrand = text(raw.studioStrand, 48);
     // Present only when the result names a sound-bridge language: an older result reads exactly as before.
     if (bridgeCode(raw.soundBridge)) sessionObj.soundBridge = bridgeCode(raw.soundBridge);
+    // Full Mailbox substitutes its pack ID for the original lesson ID.
+    if (raw.fromStoryTrail && !storySubject(sessionObj)) {
+      sessionObj.trailSubject = sessionObj.items.some(function (it) { return /^math_/.test(it.activity); }) ? 'math'
+        : sessionObj.items.some(function (it) { return /^vocab_/.test(it.activity); }) ? 'vocab' : 'phonics';
+    }
+    if (storyStep(sessionObj, raw.trailStep)) sessionObj.trailStep = storyStep(sessionObj, raw.trailStep);
+    if (whole(raw.pathwayStep, 16)) sessionObj.pathwayStep = whole(raw.pathwayStep, 16);
     return tally(sessionObj);
   }
   function refuse(reason, name) {
@@ -1584,7 +1689,21 @@
           var bundle = readBundle(data);
           return bundle.ok ? { ok: true, name: name, reason: '', why: '', sessions: [], bundle: bundle } : refuse(bundle.reason, name);
         }
-        got = readJson(data);
+        if (data && data.kind === 'alloflow-kiosk-station-bundle') {
+          // A station download contains original take-home returns. Feed each
+          // through the usual reader, never through the saved dashboard loader.
+          if ((data.domain !== 'reading' && data.domain !== 'math') || !Array.isArray(data.sessions) || data.sessions.length > 40) {
+            return refuse('not_results', name);
+          }
+          got = { ok: true, sessions: [] };
+          for (var index = 0; index < data.sessions.length; index++) {
+            var raw = data.sessions[index];
+            if (!raw || raw.kind !== RESULT_KIND || (raw.domain && raw.domain !== data.domain)) return refuse('not_results', name);
+            var one = readJson(raw);
+            if (!one.ok) return refuse(one.reason, name);
+            got.sessions.push(one.sessions[0]);
+          }
+        } else got = readJson(data);
       } else got = readCsv(source);
       if (!got.ok) return refuse(got.reason, name);
       var sessions = [];
@@ -1605,7 +1724,7 @@
     var items = (Array.isArray(s.items) ? s.items : []).slice(0, MAX_ITEMS).map(function (it) {
       it = it && typeof it === 'object' ? it : {};
       return makeItem({ n: it.n, itemId: it.itemId, activity: it.activity, activityTitle: it.activityTitle, word: it.word, target: it.target, responses: it.responses,
-        correct: it.correct === true, firstTry: it.firstTry === true, tries: it.tries, done: it.attempted === true, scored: it.practice !== true, timeMs: it.timeMs,
+        correct: it.correct === true, firstTry: it.firstTry === true, tries: it.tries, done: it.attempted === true, scored: it.practice !== true && it.scored !== false, timeMs: it.timeMs,
         supports: it.supports, flag: it.flag, digitsCorrect: it.digitsCorrect, digitsPossible: it.digitsPossible,
         helpMode: it.helpMode, helpLevel: it.helpLevel, stepsSeen: it.stepsSeen, modeledFirst: it.modeledFirst,
         soundSource: it.soundSource, phonemes: it.phonemes, phase: it.phase, questionMeta: it.questionMeta,
@@ -1639,6 +1758,10 @@
     if (s.studioStrand) cleanBase.studioStrand = text(s.studioStrand, 48);
     // 2026-12-08 (round 6): the file's sound-bridge language, when the result named one (checked again on the way in).
     if (bridgeCode(s.soundBridge)) cleanBase.soundBridge = bridgeCode(s.soundBridge);
+    if (s.trailSubject && storySubject(s)) cleanBase.trailSubject = storySubject(s);
+    var step = storyStep(cleanBase, s.trailStep || (s.trailMeta && s.trailMeta.step));
+    if (step) cleanBase.trailStep = step;
+    if (whole(s.pathwayStep, 16)) cleanBase.pathwayStep = whole(s.pathwayStep, 16);
     var out = tally(cleanBase);
     return (out.summary.done > 0 || (out.mode === 'probe' && own(LITERACY_CBM_MEASURES, out.measure) && out.value !== null)) ? out : null;
   }
@@ -1765,6 +1888,22 @@
     }).filter(function (row) { return row && typeof row.learner === 'string' && row.measure && row.name && row.date && row.value !== null; });
   }
   // Every value is read again as untrusted text, and every count is made again from the answers.
+  // Optional teacher checklist. It is read only from an explicit backup.
+  // Ignore a malformed list as a whole so a truncated list cannot change the denominator.
+  function cleanReturnChecklist(raw, seen) {
+    if (!raw || !Array.isArray(raw.codes) || !raw.codes.length || raw.codes.length > 500) return null;
+    if (raw.codes.some(function (code) {
+      return typeof code !== 'string' || !code.trim() || code.length > 40 || /[\x00-\x1f\x7f]/.test(code);
+    })) return null;
+    var copies = Array.isArray(raw.repeats) ? raw.repeats.slice(0, MAX_SESSIONS).filter(function (id) {
+      return typeof id === 'string' && id.length <= 64 && own(seen, id);
+    }) : [];
+    return {
+      codes: raw.codes.slice(), repeats: copies,
+      activity: typeof raw.activity === 'string' && raw.activity.length <= 1024 ? raw.activity : '',
+      fromDate: typeof raw.fromDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.fromDate) ? raw.fromDate : ''
+    };
+  }
   function readBundle(data) {
     if (!data || typeof data !== 'object' || Array.isArray(data) || data.kind !== BUNDLE_KIND) return { ok: false, reason: 'not_results' };
     if (Number(data.version) !== BUNDLE_VERSION) return { ok: false, reason: Number(data.version) > BUNDLE_VERSION ? 'newer' : 'not_results' };
@@ -1776,7 +1915,7 @@
       return true;
     });
     var key = function (value) { return labelKey(text(value, 80)); };
-    return { ok: true, reason: '', savedLocal: text(data.savedLocal, 40), sessions: sessions,
+    var bundle = { ok: true, reason: '', savedLocal: text(data.savedLocal, 40), sessions: sessions,
       merges: list(data.merges).map(function (row) { return row && typeof row === 'object' ? { from: key(row.from), into: key(row.into) } : null; })
         .filter(function (row) { return row && row.from && row.into && row.from !== row.into; }),
       apart: list(data.apart).map(function (row) { return Array.isArray(row) ? [key(row[0]), key(row[1])] : null; }).filter(function (row) { return row && row[0] && row[1]; }),
@@ -1784,6 +1923,9 @@
         .filter(function (row) { return row && row.measure && row.value !== null && row.value >= 0 && row.value <= 1000000; }),
       goalDates: cleanGoalDates(data.goalDates, true), paper: cleanPaper(data.paper, true), openMarks: cleanOpenMarks(data.openMarks), adultRatings: cleanAdultRatings(data.adultRatings),
       languageGoals: cleanLanguageGoals(data.languageGoals, true), languageChecks: cleanLanguageChecks(data.languageChecks, true) };
+    var checklist = cleanReturnChecklist(data.returnChecklist, seen);
+    if (checklist) bundle.returnChecklist = checklist;
+    return bundle;
   }
 
   // ---------------------------------------------------------------------------
@@ -9928,6 +10070,86 @@
     return out;
   }
 
+  // The same item evidence drives the teacher report, My Progress and Guided
+  // Reading. The track card is a fallback for old files without individual rows.
+  function secondaryPlacement(sessions) {
+    var keys = ['word_study', 'grammar', 'comprehension'];
+    var strands = Object.create(null);
+    var latest = null;
+    var latestTime = -1;
+    (Array.isArray(sessions) ? sessions : []).forEach(function (session) {
+      if (!session || !Array.isArray(session.items)) return;
+      var date = text(session.date || session.startedLocal || session.finishedLocal, 10);
+      var time = Number(session.start) || Date.parse(session.startedLocal || date) || 0;
+      var rows = Object.create(null);
+      var card = Object.create(null);
+      var seen = Object.create(null);
+      session.items.forEach(function (it) {
+        if (!it) return;
+        var act = text(it.activity, 40).toLowerCase();
+        if (act === 'hs_placement_summary') {
+          var answers = Array.isArray(it.responses) ? it.responses : [];
+          text(answers[answers.length - 1] || it.answer || it.word, 240).split(';').forEach(function (part) {
+            var m = /^\s*(word_study|grammar|comprehension)\s*:\s*(bridge|builder|advanced)\s*:\s*(\d{1,3})\s*\/\s*(\d{1,3})\s*$/i.exec(part);
+            if (!m || +m[4] < 1 || +m[3] > +m[4]) return;
+            card[m[1].toLowerCase()] = { source: 'summary', track: m[2].toLowerCase(), correct: +m[3], total: +m[4],
+              zone1Total: 0, zone3Total: 0, supported: null, firstTry: null };
+          });
+          return;
+        }
+        if (act !== 'hs_placement_item' || it.practice || it.scored === false ||
+            it.done === false || it.attempted === false || typeof it.correct !== 'boolean') return;
+        var id = text(it.itemId || it.id, 80).toLowerCase();
+        var label = (id + ' ' + text(it.word, 80) + ' ' + text(it.strand, 40)).toLowerCase();
+        var key = /(?:^|[-_ ])ws(?:[-_ ]|$)|word_study|morph/.test(label) ? 'word_study'
+          : /(?:^|[-_ ])gr(?:[-_ ]|$)|gram/.test(label) ? 'grammar'
+          : /(?:^|[-_ ])cp(?:[-_ ]|$)|comp(?:rehension)?(?:[-_ ]|$)/.test(label) ? 'comprehension' : '';
+        if (!key || (id && seen[id])) return;
+        if (id) seen[id] = true;
+        var b = rows[key] || (rows[key] = { source: 'items', total: 0, correct: 0, firstTry: 0, supported: 0,
+          zone1Total: 0, zone1Correct: 0, zone3Total: 0, zone3Correct: 0 });
+        b.total++;
+        if (it.correct) b.correct++;
+        if (it.correct && it.firstTry) b.firstTry++;
+        if (Object.keys(parseSecSupports(it.supports)).length || Number(it.helpLevel) > 0) b.supported++;
+        var zone = /(?:^|[-_ ])z([123])(?:[-_ ]|$)/.exec(label);
+        var z = zone ? +zone[1] : Number(it.zone) || (/bridge/.test(label) ? 1 : (/advanced/.test(label) ? 3 : 0));
+        if (z === 1 || z === 3) {
+          b['zone' + z + 'Total']++;
+          if (it.correct) b['zone' + z + 'Correct']++;
+        }
+      });
+      keys.forEach(function (key) {
+        var b = rows[key] || card[key];
+        if (!b || (strands[key] && strands[key].time > time)) return;
+        b.strand = key;
+        b.date = date;
+        b.time = time;
+        b.pct = Math.round(100 * b.correct / b.total);
+        b.zone1Pct = b.zone1Total ? Math.round(100 * b.zone1Correct / b.zone1Total) : null;
+        b.zone3Pct = b.zone3Total ? Math.round(100 * b.zone3Correct / b.zone3Total) : null;
+        if (!b.track) {
+          var low = b.zone1Pct === null ? b.pct : b.zone1Pct;
+          var high = b.zone3Pct === null ? b.pct : b.zone3Pct;
+          b.track = b.pct < 60 || low < 60 ? 'bridge' : (b.pct >= 80 && high >= 50 ? 'advanced' : 'builder');
+        }
+        strands[key] = b;
+        if (time >= latestTime) { latest = session; latestTime = time; }
+      });
+    });
+    if (!latest) return null;
+    var ranks = Object.keys(strands).map(function (k) { return { bridge: 1, builder: 2, advanced: 3 }[strands[k].track]; });
+    var avg = ranks.reduce(function (a, n) { return a + n; }, 0) / ranks.length;
+    var word = strands.word_study;
+    return {
+      sessionId: text(latest.sessionId, 64), date: text(latest.date || latest.startedLocal || latest.finishedLocal, 10),
+      title: text(latest.title, 80) || '3-Strand Reading Placement Check',
+      overallTrack: Math.min.apply(null, ranks) === 1 && avg < 1.8 ? 'bridge' : (avg >= 2.5 ? 'advanced' : 'builder'),
+      catNudge: !!(word && word.zone1Total && word.zone1Pct < 60),
+      strands: strands,
+    };
+  }
+
   function secondaryLiteracyReport(sessions, learnerLabel) {
     var list = (Array.isArray(sessions) ? sessions : []).slice().sort(function (a, b) {
       var sa = (a && Number(a.start)) || 0;
@@ -9956,6 +10178,8 @@
         items: 0,
         firstTryRight: 0,
         rightAny: 0,
+        summaryTotal: 0,
+        summaryRight: 0,
         scaffolds: 0,
         rescues: 0,
         missed: [],
@@ -10023,38 +10247,15 @@
           touchedStrands.comprehension_strategy = true;
           return;
         }
-        if (st === 'hs_reading_placement') {
-          if (act === 'hs_placement_item') {
-            placement.hasData = true;
-            var idLow = String((it && (it.itemId || it.id)) || '').toLowerCase();
-            var wLow = String((it && it.word) || '').toLowerCase();
-            var okP = it && it.correct === true;
-            if (/^ws_|word_study|morph/.test(idLow) || /^ws/.test(wLow)) {
-              placement.wsTotal++;
-              if (okP) placement.wsRight++;
-              if (/z1|bridge/.test(idLow)) {
-                placement.wsZ1Total++;
-                if (okP) placement.wsZ1Right++;
-              }
-            } else if (/^gr_|gram/.test(idLow) || /^gr/.test(wLow)) {
-              placement.grTotal++;
-              if (okP) placement.grRight++;
-            } else {
-              placement.cpTotal++;
-              if (okP) placement.cpRight++;
-            }
-          }
-          return;
-        }
-        if (!buckets[st]) return;
+        if (st === 'hs_reading_placement' || !buckets[st] || NON_SCORED[act] || !it ||
+            it.practice || it.scored === false || it.done === false || it.attempted === false) return;
         touchedStrands[st] = true;
-        if (NON_SCORED[act]) return;
 
         var b = buckets[st];
         b.items++;
         var isRight = it && it.correct === true;
-        var tries = Number(it && it.tries);
-        var isFirst = isRight && (!isFinite(tries) || tries <= 1);
+        var tries = Number(it.tries || it.attempts);
+        var isFirst = isRight && (typeof it.firstTry === 'boolean' ? it.firstTry : tries === 1);
         if (isRight) b.rightAny++;
         if (isFirst) b.firstTryRight++;
         if (!sessionStrandTotals[st]) sessionStrandTotals[st] = { items: 0, right: 0 };
@@ -10081,15 +10282,15 @@
           : sMeasure === 'grammar_items' ? 'grammar_syntax'
             : sMeasure === 'comprehension_items' ? 'comprehension_strategy'
               : 'maze_fluency';
-        var totalN = Number(s.total) || 0;
-        var rightN = Number(s.correct) || 0;
-        if (totalN > 0 && buckets[stOnly]) {
+        var totalN = number(s.total);
+        var rightN = number(s.correct);
+        if (Number.isSafeInteger(totalN) && totalN > 0 && Number.isSafeInteger(rightN) && rightN >= 0 && rightN <= totalN && buckets[stOnly]) {
           touchedAny = true;
           touchedStrands[stOnly] = true;
-          buckets[stOnly].items += totalN;
-          buckets[stOnly].firstTryRight += Math.min(totalN, rightN);
-          buckets[stOnly].rightAny += Math.min(totalN, rightN);
-          sessionStrandTotals[stOnly] = { items: totalN, right: Math.min(totalN, rightN) };
+          // Final totals say nothing about the number of tries. Keep them out
+          // of the first-try denominator, trend series and teaching groups.
+          buckets[stOnly].summaryTotal += totalN;
+          buckets[stOnly].summaryRight += rightN;
         }
       }
 
@@ -10112,18 +10313,23 @@
       }
     });
 
-    if (placement.hasData) {
-      var pickTrack = function (r, t) {
-        if (!t) return 'builder';
-        var p = Math.round((r / t) * 100);
-        return p < 60 ? 'bridge' : (p < 85 ? 'builder' : 'advanced');
-      };
-      placement.tracks = {
-        wordStudy: pickTrack(placement.wsRight, placement.wsTotal),
-        grammar: pickTrack(placement.grRight, placement.grTotal),
-        comprehension: pickTrack(placement.cpRight, placement.cpTotal),
-      };
-      placement.catNudge = placement.wsZ1Total > 0 && (placement.wsZ1Right / placement.wsZ1Total) < 0.6;
+    var check = secondaryPlacement(list);
+    if (check) {
+      placement.hasData = true;
+      placement.strands = check.strands;
+      placement.catNudge = check.catNudge;
+      placement.tracks = {};
+      [['word_study', 'wordStudy', 'ws'], ['grammar', 'grammar', 'gr'], ['comprehension', 'comprehension', 'cp']].forEach(function (spec) {
+        var row = check.strands[spec[0]];
+        placement.tracks[spec[1]] = row ? row.track : 'not sampled';
+        if (!row) return;
+        placement[spec[2] + 'Total'] = row.total;
+        placement[spec[2] + 'Right'] = row.correct;
+        if (spec[0] === 'word_study') {
+          placement.wsZ1Total = row.zone1Total;
+          placement.wsZ1Right = row.zone1Correct || 0;
+        }
+      });
     }
 
     var strands = [];
@@ -10131,7 +10337,7 @@
       var b = buckets[k];
       if (!b.sessions && !b.items) return;
       var pct = b.items ? Math.round((b.firstTryRight / b.items) * 100) : null;
-      var band = pct === null ? 'parallel'
+      var band = pct === null ? 'unmeasured'
         : (pct >= 85 && b.rescues === 0 ? 'advance'
           : (pct < 65 || b.rescues >= 2 ? 'reteach' : 'parallel'));
       var nextStep = band === 'advance'
@@ -10139,6 +10345,9 @@
         : (band === 'reteach'
           ? 'Reteach core pattern live and assign parallel scaffolded practice'
           : 'Assign parallel practice at current zone before advancing');
+      var summaryNote = b.summaryTotal ? 'Summary only · ' + b.summaryRight + ' of ' + b.summaryTotal + ' right. First tries unavailable.' : '';
+      if (!b.items) nextStep = 'Collect an item-level sample before choosing the next practice level';
+      if (summaryNote) nextStep = summaryNote + ' ' + nextStep;
       var ser = b.sessionSeries.slice(-10);
       var firstPct = ser.length >= 2 ? ser[0].pct : null;
       var latestPct = ser.length >= 2 ? ser[ser.length - 1].pct : null;
@@ -10156,10 +10365,13 @@
         items: b.items,
         firstTryRight: b.firstTryRight,
         pctFirstTry: pct,
+        summaryTotal: b.summaryTotal,
+        summaryRight: b.summaryRight,
+        summaryNote: summaryNote,
         scaffolds: b.scaffolds,
         rescues: b.rescues,
         band: band,
-        recommendedZone: band === 'reteach' ? 'bridge' : (band === 'advance' ? 'advanced' : 'builder'),
+        recommendedZone: pct === null ? null : (band === 'reteach' ? 'bridge' : (band === 'advance' ? 'advanced' : 'builder')),
         nextStep: nextStep,
         missed: b.missed.slice(),
         sessionSeries: ser,
@@ -10182,7 +10394,8 @@
     var hasData = strands.length > 0 || placement.hasData || writtenSamples.length > 0;
     dates.sort();
     var summaryLine = strands.map(function (st) {
-      return st.label + ': ' + (st.pctFirstTry != null ? (st.pctFirstTry + '% first-try (' + st.firstTryRight + '/' + st.items + ')') : (st.sessions + ' session(s)'));
+      return st.label + ': ' + (st.pctFirstTry != null ? (st.pctFirstTry + '% first-try (' + st.firstTryRight + '/' + st.items + ')')
+        : (st.summaryTotal ? st.summaryRight + '/' + st.summaryTotal + ' right (summary only)' : (st.sessions + ' session(s)')));
     }).join('; ');
     if (summaryLine) summaryLine += '.';
 
@@ -10255,7 +10468,8 @@
       rep.supports.forEach(function (sp) { classSupports[sp.label] = (classSupports[sp.label] || 0) + sp.count; });
 
       var hasAnyReteach = false;
-      var allAdvance = rep.strands.length > 0;
+      var hasMeasured = rep.strands.some(function (st) { return st.pctFirstTry != null && st.strand !== 'maze_fluency'; });
+      var allAdvance = hasMeasured;
       if (bySt.word_study_morphology) {
         var ws = bySt.word_study_morphology;
         ws.missed.forEach(function (w) { sharedWsMissed[w] = (sharedWsMissed[w] || 0) + 1; });
@@ -10295,12 +10509,13 @@
 
       var fmtSt = function (st) {
         if (!st) return '—';
-        return st.pctFirstTry != null ? (st.pctFirstTry + '% (' + st.firstTryRight + '/' + st.items + ')') : (st.sessions + ' sess');
+        return st.pctFirstTry != null ? (st.pctFirstTry + '% (' + st.firstTryRight + '/' + st.items + ')')
+          : (st.summaryTotal ? st.summaryRight + '/' + st.summaryTotal + ' (summary only)' : (st.sessions + ' sess'));
       };
       var topSupStr = rep.supports.slice(0, 3).map(function (s) { return s.label + ' (' + s.count + ')'; }).join(', ') || 'None logged';
       var nextMove = hasAnyReteach
         ? 'Small-group reteach'
-        : (allAdvance ? 'Advance / Semester 2' : 'Parallel practice');
+        : (allAdvance ? 'Advance / Semester 2' : (hasMeasured ? 'Parallel practice' : 'Collect an item-level sample'));
       var growthParts = [];
       var hasPosGrowth = false;
       [
@@ -10488,7 +10703,7 @@
         : '';
       return '<div class="card">'
         + '<div class="row"><strong>' + esc(stTitle) + '</strong><span>' + esc(accTxt) + '</span></div>'
-        + '<div class="bar"><div class="fill" style="width:' + pct + '%"></div></div>'
+        + (st.pctFirstTry == null ? '' : '<div class="bar"><div class="fill" style="width:' + pct + '%"></div></div>')
         + trendHtml
         + '<p class="meta"><strong>' + (bi ? ('Next step / ' + esc(bi.next) + ':') : 'Next step:') + '</strong> ' + esc(st.nextStep) + '</p>'
         + '<p class="meta">' + esc(focusTxt) + '</p>'
@@ -10660,6 +10875,7 @@
     groupLiteracyScaffoldReport: groupLiteracyScaffoldReport, groupLiteracyScaffoldCsv: groupLiteracyScaffoldCsv,
     comprehensionDiReport: comprehensionDiReport, comprehensionDiCsv: comprehensionDiCsv,
     groupComprehensionDiReport: groupComprehensionDiReport, groupComprehensionDiCsv: groupComprehensionDiCsv,
+    secondaryPlacement: secondaryPlacement, storyTrailReport: storyTrailReport,
     secondaryLiteracyReport: secondaryLiteracyReport, secondaryLiteracyNoteText: secondaryLiteracyNoteText, secondaryLiteracyProfileHtml: secondaryLiteracyProfileHtml,
     groupSecondaryLiteracyReport: groupSecondaryLiteracyReport, groupSecondaryLiteracyCsv: groupSecondaryLiteracyCsv, groupSecondaryLiteracyBriefText: groupSecondaryLiteracyBriefText, groupSecondaryLiteracyPrintHtml: groupSecondaryLiteracyPrintHtml,
     summaryCsv: summaryCsv, makeBundle: makeBundle, readBundle: readBundle, cleanSession: cleanSession, unpackZip: unpackZip,

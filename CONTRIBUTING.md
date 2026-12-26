@@ -50,7 +50,7 @@ The core UI, state management, and primary interaction tools live in the single 
 Yes, that is a very large file, and it is a deliberate trade rather than neglect. See the rules below.
 
 **Rules:**
-- **Do NOT split** the core file into standard React components (e.g., `Button.jsx`). AlloFlow must remain deployable as a single unified bundle for offline School Box instances. If you want to reduce the core, extract a *spoke module*; that is the supported direction and the reason there are 139 of them.
+- **Keep the Canvas entry point self-contained.** The complete contents of `AlloFlowANTI.txt` are pasted into Gemini Canvas. That host cannot import local React files. To move a feature out of the core, extract a [CDN module](#2-spoke-modules) and retain its registered loader in the single file.
 - **Navigate by symbol.** The old `// @section` markers are essentially gone (two remain) — search for the component/const name directly (e.g. `AlloFlowContent`, `GEMINI_MODELS`, `export default function WrappedApp`).
 
 **Finding code:**
@@ -148,22 +148,9 @@ grep -rl "window.StemLab.registerTool" stem_lab/
 
 ## 4. CDN Module Resolution
 
-Spoke modules are served from **Cloudflare Pages** (`https://alloflow-cdn.pages.dev/<file>`), **hashless**. You do **not** hand-edit CDN URLs:
+The Canvas host loads browser modules from the configured CDN. Desktop can use bundled assets. The web app also has a versioned delivery path under `/app/module-files/`. The loader checks approved files against the delivery manifest. A stale file or integrity value can prevent a tool from opening even when the source works in isolation.
 
-- `build.js --mode=prod` rewrites `pluginCdnBase` (and every module URL) to the Cloudflare base automatically, and stamps a `?v=<short-commit-hash>` query param as the cache-buster.
-- Cloudflare rebuilds from `main` on push (async, ~1-2 min); the `?v=` param + service-worker timestamp force clients to pick up new code.
-
-```js
-// In AlloFlowANTI.txt the source looks like this — a bare base, no hash.
-// The desktop build resolves to a relative path instead, because a bundled
-// offline install has no CDN to reach:
-var pluginCdnBase = isDesktopBundledApp ? './' : 'https://alloflow-cdn.pages.dev/';
-// build.js handles versioning. Do NOT paste commit hashes into URLs by hand.
-```
-
-(History: AlloFlow used jsDelivr `@{commit-hash}` URLs until 2026, when jsDelivr began returning GitHub 429s; the project moved to Cloudflare Pages. Any `cdn.jsdelivr.net` strings left in `build.js`'s legacy MODULES table are unused.)
-
-**After merging a PR that modifies any spoke module:** just commit + push the module file and run `./deploy.sh` (or `build.js --mode=prod`). No manual hash bookkeeping.
+After editing a module, regenerate its browser output if applicable. Use `node dev-tools/mirror_deliverables.cjs <file>` for the matching public copy. Coordinate changes to the host, version pins and caches with anyone currently refreshing them. Check the result with `node dev-tools/build_browser_delivery_manifest.cjs --check --host=AlloFlowANTI.txt` in a full checkout and open the tool from its hub. Leave CDN URLs and integrity values to the build tools.
 
 ---
 
@@ -186,16 +173,41 @@ In Canvas mode, `apiKey` is intentionally empty (`""`). Canvas's proxy intercept
 
 ## 6. Development Workflow
 
-1. **Fork & clone** the repository.
-2. **Deploy:** the canonical one-shot is `./deploy.sh "message"` from the repo root (it runs the pre-flight render-crash gate, commits/pushes, builds, deploys to Firebase, and verifies against the Cloudflare CDN). For a manual Firebase build, `cd desktop/web-app && npm install && npm run build && firebase deploy`.
+### Start with a small checkout
+
+For a documentation change or a first look at a tool, you can download just the files you need. This example uses Git Bash, macOS, or Linux. Substitute your fork URL if you plan to send a pull request.
+
+```bash
+git clone --branch staging --single-branch --depth=1 --filter=blob:none --no-checkout https://github.com/Apomera/AlloFlow.git
+cd AlloFlow
+git sparse-checkout set --no-cone '/README.md' '/CONTRIBUTING.md' '/SECURITY.md' '/AGENTS.md' '/.agent/workflows/alloflow-scope.md'
+git checkout staging
+git sparse-checkout add --no-cone '/stem_lab/stem_tool_angles.js' '/tests/angles_deep_wcag_browser.test.js'
+```
+
+The last command is optional. Quoted, root-relative patterns keep large files in the repository root, generated mirrors and media out of this checkout. [Partial clone](https://git-scm.com/docs/git-clone) fetches file contents on demand. [Sparse checkout](https://git-scm.com/docs/git-sparse-checkout) controls which paths appear on disk.
+
+For local builds, browser tests, and parity checks, use a complete working tree. With enough space and a network connection, run `git sparse-checkout disable` to download the remaining files. History is still shallow. Checks that compare revisions may need additional history.
+
+### Make and test a change
+
+1. Work from `staging`. Confirm your branch and inspect local changes with `git status --short --branch`.
+2. Edit the source and regenerate derived files. Keep delivery metadata current and check the feature through the real host. Use `node dev-tools/mirror_deliverables.cjs <file>` for browser assets. The root marketing page and the desktop web app have different HTML shells.
 3. For Desktop local testing, use `npm.cmd run desktop:check`, `npm.cmd run desktop:smoke`, and `npm.cmd run desktop` from the repo root. Use `docker-compose up -d` only when testing the optional School Box Server stack.
 4. If testing service worker cache changes in Chrome, disable QUIC: `chrome://flags/#enable-quic` → Disabled → Relaunch.
 5. For AI backend changes, verify the selected provider path: built-in Desktop engine, LM Studio, Ollama (`http://localhost:11434`), LocalAI, Gemini, or custom endpoint as appropriate.
-6. Open a descriptive pull request explaining which UDL checkpoint or clinical workflow your change enhances.
+6. Open a pull request against `staging` describing the workflow, the change and your test results. Leave publication to the release maintainers. The release script commits, pushes and deploys.
+
+Use [the issue forms](https://github.com/Apomera/AlloFlow/issues/new/choose) for bugs, accessibility barriers and ideas. Posts are public. Use fictional material and keep identifying details out of examples and attachments. Follow [SECURITY.md](./SECURITY.md#reporting-a-vulnerability) for private reports.
+
+Use the [review kit permissions worksheet](./docs/review-kit-permissions.md) to track source terms and evidence for documents. Keep completed records private.
 
 ### Testing
 
-- `npm test` — the Vitest suite (runs `vitest run`).
+For hands-on checks, try the [two classroom walkthroughs](./docs/classroom-workflow-check.md) with the built-in science lesson and a fictional worksheet. The checklist includes keyboard and screen reader tasks plus a place to record barriers and retests.
+
+- `npm test` runs the native tests first and then Vitest.
+- `npm run verify:security` runs the local security checks. Record the results and the exact commit in the [release evidence template](./docs/release-evidence-template.md).
 - `npm run verify:gate:blocking` — the blocking static gate (render-crash checks, i18n JSON, module registry, build smoke, privacy). Run this before deploying; CI blocks on it.
 - `npm run verify:gate:report` — the gate checks that still carry a counted backlog (unregistered, hard-coded or untranslated strings, SEL contrast, test hygiene). Every check runs and is reported; CI shows it without blocking. Move a check back to `verify:gate:blocking` in `package.json` once it passes again.
 - `npm run verify:gate` — both halves; stops at the first failure.

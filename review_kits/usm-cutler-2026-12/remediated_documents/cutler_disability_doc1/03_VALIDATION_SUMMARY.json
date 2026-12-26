@@ -6,7 +6,7 @@
     "originalPages": 51
   },
   "policy": "Unsigned working draft held for human accessibility review",
-  "pipeline": "AlloFlow remediation pipeline with local verification (veraPDF 1.30.2, axe-core, 2-stage QA)",
+  "pipeline": "Source-guided AlloFlow reading edition. Chromium tagged PDF, veraPDF 1.30.2, axe-core, accessibility tree checks and separate source comparisons.",
   "verapdfUa2": {
     "before": {
       "isCompliant": false,
@@ -111,7 +111,7 @@
     "after": {
       "isCompliant": true,
       "compliant": true,
-      "passedChecks": 76748,
+      "passedChecks": 336096,
       "failedChecks": 0,
       "passedRules": 1727,
       "failedRules": 0,
@@ -120,11 +120,105 @@
   },
   "axeCoreWcag22Aa": {
     "violations": 0,
-    "passes": 38
+    "passes": 27,
+    "byViewport": {
+      "320": {
+        "violations": 0,
+        "passes": 27,
+        "incomplete": [],
+        "overflow": 0,
+        "details": []
+      },
+      "1280": {
+        "violations": 0,
+        "passes": 27,
+        "incomplete": [],
+        "overflow": 0,
+        "details": []
+      }
+    }
   },
   "comprehensiveQa": {
     "stage1Fails": [],
     "stage1Warns": [],
-    "stage2Findings": []
-  }
+    "stage2Findings": [],
+    "stage2FailCount": 0,
+    "stage2WarnCount": 0,
+    "scope": "Repeated the speech dry run with the page limit set to the full PDF length after the standard 30-page inspection. The accessibility tree inspection is a simulation.",
+    "stage2Pdf": {
+      "pageCount": 43,
+      "pagesChecked": 43,
+      "pagesWithStruct": 43,
+      "roles": {
+        "Root": 43,
+        "Document": 43,
+        "NonStruct": 1059,
+        "P": 364,
+        "H1": 1,
+        "H2": 11,
+        "L": 10,
+        "LI": 60,
+        "LBody": 60,
+        "Link": 127,
+        "Span": 7,
+        "H3": 18,
+        "Lbl": 30,
+        "H4": 22,
+        "Table": 21,
+        "Caption": 21,
+        "TR": 104,
+        "TH": 161,
+        "TD": 221,
+        "H5": 25
+      },
+      "widgetCount": 0,
+      "unlabeledWidgets": 0,
+      "unlabeledSamples": []
+    },
+    "stage3VisionQaRan": false
+  },
+  "sourceFidelity": {
+    "scope": "Tables 1 to 12 and Figures 1 to 4 in the Maine report. The 21 reading tables include five paired coverage tables. In Figure 2, four bars have no printed counts. Source page 21 contains two wording questions.",
+    "htmlMatched": true,
+    "pdfMatched": true,
+    "sourceSha256": "09d4d768897d106e9f01625ce5df3174aacb88e093a8eae31a1c108bffe346b0",
+    "referenceSha256": "cde720b3bfa41af9dcd6730621fd8585bec7f93b488bad1d84195eca5a9093aa",
+    "htmlSha256": "ea4491703fb01aa16f91e8c9a049f90ac75173684eac627be85ca110cedb6cf0",
+    "pdfSha256": "6a2d2f2f9945349a9c70dce5625269aa44c09a5ffa307dbee5cbda10cd86a5e5",
+    "copies": {
+      "html": "ea4491703fb01aa16f91e8c9a049f90ac75173684eac627be85ca110cedb6cf0",
+      "pdf": "6a2d2f2f9945349a9c70dce5625269aa44c09a5ffa307dbee5cbda10cd86a5e5",
+      "docx": "bab8f7fa8179bf1dab016c52b0f491308f73ae311489859a406b27640fab5e3e",
+      "epub": "b50e8b3117647c782e2b4f3de726c30f8e572cf4dabf42a2f9fc933f91890a39",
+      "md": "b6a621a1653db0ed2c6d3622ca9f604ea2ebad2cdcdba56f85d488414fa204d2",
+      "brf": "32e1e67085968f8bee8b0c353596f36eb640aac847c1648af99e5e707565b68d"
+    },
+    "checkedOn": "2026-12-26",
+    "sourcePages": 51,
+    "pdfPages": 43,
+    "pdfPagesChecked": 43,
+    "readingTables": 21,
+    "readingRows": 83,
+    "checkedDataCells": 221,
+    "printedCellsComparedByPosition": 217,
+    "unlabeledChartCells": 4,
+    "narrativeBlocks": 256,
+    "abbreviations": 24,
+    "citedLinks": 39,
+    "formatScope": {
+      "html": "All reading table roles, scopes, labels and cells. Checked at 1280 and 320 CSS pixels.",
+      "pdf": "Associated marked text in tags for 21 tables. All pages included in the speech dry run.",
+      "docx": "Native tables, captions, repeat headers, first-column formatting, 4 internal bookmarks and a Word print proof. Word does not expose the same header scopes as HTML.",
+      "epub": "EPUBCheck 5.3.0 found no errors or warnings. Built-in checks covered 74 navigation links and native XHTML tables. Independent reading system review pending.",
+      "md": "Reproducible label and value records in reading order.",
+      "brf": "Uncontracted draft at 40 cells per line. Zero characters reported dropped. The numeric readback matched 827 items in order, including 45 dollar amounts and 40 percentages. Citation lines break after a slash. Full back-translation, tactile proof and specialist review are pending."
+    },
+    "ownerQuestions": [
+      "Confirm the date printed as 0/4/01/2022 for SHIP on page 21.",
+      "Confirm the wording printed as Disease of Related Dementia on page 21. The caregiver excerpt uses or."
+    ],
+    "reviewStatus": "Held for source-owner clarification and independent accessibility review. No endorsement, service eligibility decision or participant result."
+  },
+  "humanReviewRequired": true,
+  "humanReviewed": false
 }

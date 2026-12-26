@@ -31,6 +31,31 @@ describe('native AlloPack authoring coverage', () => {
     }
   });
 
+  it('flags nonstandard feedback timing in previews and preserves the original quiz on export', () => {
+    const draft = pack(examples.find(item => item.type === 'quiz')).value;
+    const quiz = draft.history[0].data;
+    const warnings = result => result.warnings.filter(issue => issue.code === 'quiz-feedback-timing-review');
+    delete quiz.deliverySettings;
+    expect(warnings(service.validatePack(draft, native))).toEqual([]);
+    for (const feedbackTiming of ['immediate', 'after-submit', 'teacher-release', 'teacher-graded']) {
+      quiz.deliverySettings = { feedbackTiming };
+      expect(warnings(service.validatePack(draft, native)), feedbackTiming).toEqual([]);
+    }
+    for (const feedbackTiming of ['after-submission', 'wait for grading', false, null]) {
+      quiz.deliverySettings = { feedbackTiming };
+      const preview = service.previewPack(draft, native);
+      expect(preview.ok).toBe(true);
+      expect(warnings(preview)).toMatchObject([{
+        path: 'pack.history[0].data.deliverySettings.feedbackTiming',
+        message: expect.stringContaining('after-submit'),
+      }]);
+      const saved = service.exportPack(draft, native);
+      expect(saved.ok).toBe(true);
+      expect(warnings(saved)).toEqual(warnings(preview));
+      expect(JSON.parse(saved.json).history[0].data.deliverySettings.feedbackTiming).toEqual(feedbackTiming);
+    }
+  });
+
   it('preserves old profile boundaries and rejects unknown types', () => {
     expect(service.getCapabilities('text').resourceTypes).toHaveLength(12);
     expect(service.getCapabilities('illustrated').resourceTypes).toHaveLength(15);

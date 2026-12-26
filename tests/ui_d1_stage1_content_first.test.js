@@ -119,11 +119,24 @@ describe('UI Complexity D1 Stage 1 — content-first resource screen', () => {
     expect(host.querySelector('button[aria-label^="Next resource"]')).toBeNull();
   });
 
-  it('unifies Lesson Map resource headings and passes hideNavButtons in AlloFlowANTI.txt', () => {
+  it('uses the same translated lesson titles on the shelf and the host, and hides duplicate navigation', () => {
     const anti = readFileSync(resolve('AlloFlowANTI.txt'), 'utf8');
-    expect(anti).toContain("t('lesson_map.box_simplified') || 'Adapted Reading'");
-    expect(anti).toContain("t('lesson_map.box_glossary') || 'Vocabulary & Visuals'");
-    expect(anti).toContain("t('lesson_map.box_quiz') || 'Check Understanding'");
+    const english = JSON.parse(readFileSync(resolve('ui_strings.js'), 'utf8'));
+    const titles = { simplified: 'Adapted Reading', glossary: 'Vocabulary & Visuals', quiz: 'Check Understanding' };
+    const headingSource = sliceBetween(anti, '  const activityHeading =', '  const lessonContextLabel =', { file: 'AlloFlowANTI.txt' });
+    const heading = new Function('activeView', 't', 'isTeacherMode', 'lessonMapMode', 'isCompareMode', 'generatedContent',
+      headingSource + '\nreturn activityHeading;');
+    const t = key => key.split('.').reduce((value, part) => value?.[part], english) ?? key;
+    const history = Object.keys(titles).map(type => ({ id: type + '-1', type, title: 'Resource ' + type }));
+    mount(window.AlloModules.LessonMapView, { history, t, isTeacherMode: true, aiTextAvailable: false });
+    for (const [type, label] of Object.entries(titles)) {
+      const key = 'lesson_map.box_teacher_' + type + '_title';
+      expect(t(key)).toBe(label);
+      expect(heading(type, t, true, true, false, {})).toBe(label);
+      expect(heading(type, k => k === key ? 'Translated ' + label : k, true, true, false, {})).toBe('Translated ' + label);
+      expect(anti.split('\n').some(line => line.includes("activeView === '" + type + "' ?") && line.includes('{activityHeading}'))).toBe(true);
+      expect(host.querySelector('[data-lesson-map-shelf-open="' + type + '"]').textContent).toContain(label);
+    }
     expect(anti).toContain("hideNavButtons:Boolean((isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer') || isSyncMode)");
   });
 
@@ -253,6 +266,38 @@ describe('UI Complexity D1 Stage 1 — content-first resource screen', () => {
     expect(readFileSync(resolve('packets-qr.css'), 'utf8')).toContain('max-width: 100%;');
     expect(readFileSync(resolve('packets-qr.js'), 'utf8')).toContain("langSel.style.maxWidth = '100%'");
     expect(readFileSync(resolve('packets-literacy-cbm.js'), 'utf8')).toContain("langSel.style.maxWidth = '100%'");
+  });
+
+  it('keeps the translated Map title and resource actions in both rail layouts', () => {
+    const labels = {
+      'lesson_map.title': 'خريطة الدرس',
+      'lesson_map.rail_back': '← خريطة الدرس',
+      'common.expand': 'توسيع',
+      'common.collapse': 'طي',
+      'resource_nav.previous': 'المورد السابق',
+      'resource_nav.next': 'المورد التالي',
+    };
+    mount(window.AlloModules.LessonMapRail, {
+      history: [{ id: 'a', type: 'simplified' }, { id: 'b', type: 'quiz' }],
+      t: key => labels[key] || key,
+    });
+    const q = selector => host.querySelector(selector);
+    const checkPager = () => {
+      expect(q('[data-lesson-map-rail-prev]').getAttribute('aria-label')).toBe(labels['resource_nav.previous']);
+      expect(q('[data-lesson-map-rail-next]').getAttribute('aria-label')).toBe(labels['resource_nav.next']);
+    };
+    checkPager();
+    expect(q('[data-lesson-map-back]').textContent.match(/[←→]/g)).toHaveLength(1);
+    expect(q('[data-lesson-map-back] [data-lm-back-arrow]').getAttribute('aria-hidden')).toBe('true');
+    const collapse = q('[data-lesson-map-rail-collapse]');
+    expect(collapse.getAttribute('aria-label')).toBe('طي خريطة الدرس');
+    act(() => collapse.click());
+    checkPager();
+    const expand = q('[data-lesson-map-rail-expand]');
+    expect(expand.textContent).toContain(labels['lesson_map.title']);
+    expect(expand.getAttribute('aria-label')).toContain('توسيع خريطة الدرس');
+    act(() => expand.click());
+    expect(document.activeElement).toBe(q('[data-lesson-map-rail-collapse]'));
   });
 
   it('minimizes LessonMapRail into a compact corner tab and remembers collapsed state', () => {

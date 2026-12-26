@@ -2552,6 +2552,12 @@
         }
         var snapshot = createEvidenceRecord(d, Date.now());
         snapshot.fingerprint = currentEvidenceFingerprint;
+        // Keep the editable worksheet, program and deck separate from the
+        // evidence summary and its fingerprint.
+        snapshot.workspace = Object.assign({}, d, {
+          lastSnapshotAt: snapshot.timestamp, lastSnapshotFingerprint: currentEvidenceFingerprint,
+          restartConfirmOpen: false
+        });
         ctx.setToolSnapshots(function (prev) { return (Array.isArray(prev) ? prev : []).concat([snapshot]); });
         update({ lastSnapshotAt: snapshot.timestamp, lastSnapshotFingerprint: currentEvidenceFingerprint });
         if (typeof ctx.addToast === 'function') ctx.addToast(t('stem.trajectorycomputing.snapshot_saved', 'Trajectory evidence snapshot saved.'), 'success');

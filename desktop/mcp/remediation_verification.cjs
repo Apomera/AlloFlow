@@ -418,6 +418,7 @@ function applyPdfDeliveryEvidence(summary,evidence) {
 // Plain-language meaning + next step for every withhold/review code, so staff never have to
 // decode `taggedPdfError` or `taggedPdfDelivery.code` themselves. Wording only: never changes a verdict.
 const WITHHOLD_EXPLANATIONS={
+  reading_layout_requires_review:['The reading copy may have lost word spacing, table structure or row labels.','Compare with the original, repair the reading copy and check the dependent formats again.'],
   page_range_tagged_pdf_unsupported:['This run made an accessible version of some pages only. A tagged PDF has to cover the whole document, so none was made.','Share the accessible HTML for these pages, or run the whole document to get a tagged PDF.'],
   active_content_scan_unavailable:['The original PDF has parts AlloFlow cannot safely inspect (for example an XFA fillable form, embedded files or an unusually deep structure), so no tagged PDF was made.','Share the accessible HTML, or have a person rebuild the PDF from it in Word or Acrobat.'],
   active_content_requires_review:['The original PDF contains scripts, launch actions or embedded files, so no tagged PDF was made. In a fillable form these are often just date or phone-number formatting.','Share the accessible HTML. If a fillable PDF is needed, ask whoever made the form for a version without scripts, or have someone review them first.'],
@@ -426,6 +427,7 @@ const WITHHOLD_EXPLANATIONS={
   // (2026-12-10) An inserted "not", two swapped times and an invented sentence came back "ready": the coverage check only sees LOST words.
   wording_requires_review:['Some of the accessible version is worded differently from the printed page, so a screen reader could say something the page does not. The tagged PDF was held back.','Compare each pair listed below with the original page. A changed meaning, name, number or time, or a sentence that was never printed, must be fixed in the accessible version, not released. If every difference is harmless, share once a person confirms every passage is right.'],
   // (2026-11-02) "then run again" looped: the held findings are deterministic, so a re-run holds the PDF again (trust run).
+  image_descriptions_require_review:['An image description or visible caption still contains draft review instructions.','Check the image against the original. Correct the description and caption, then rebuild affected formats and languages.'],
   distribution_review_required:['The accessible HTML still has findings a person must check, so the tagged PDF was held back.','Check the findings listed in this report. If they are fine as they are, share the accessible HTML; running again gives the same result.'],
   distribution_verdict_unavailable:['AlloFlow could not reach a final verdict for this document, so the tagged PDF was held back.','Run the document again. If it repeats, keep this report for support.'],
   // (2026-11-08) pdf_finalize_edited_html refuses these two before building anything; the tool also says so in plain words.
@@ -551,13 +553,15 @@ function explainDelivery(summary){
   const wordList=missingWords.length?(allMissing>missingWords.length?allMissing+' different words not found in the accessible version; the first '+missingWords.length+': ':'Words not found in the accessible version: ')+missingWords.map(w=>'"'+(w.word.length>60?w.word.slice(0,60)+'…':w.word)+'"'+(w.count>1?' (x'+w.count+')':'')).join(', '):'';
   const missingNums=(s.contentCoverage&&Array.isArray(s.contentCoverage.missingNumbers))?s.contentCoverage.missingNumbers.map(n=>String(n||'').trim()).filter(Boolean).slice(0,20):[];
   const numList=missingNums.length?'Numeric values not matched in the accessible version: '+missingNums.map(n=>'"'+n.slice(0,40)+'"').join(', '):'';
-  const relationNotes=(Array.isArray(s.fidelityNotes)?s.fidelityNotes:[]).filter(n=>['linkDestination','tableAssociation','sourceCheckIncomplete'].includes(n?.kind));
+  const relationNotes=(Array.isArray(s.fidelityNotes)?s.fidelityNotes:[]).filter(n=>['linkDestination','tableAssociation','sourceCheckIncomplete','wordSpacing','tableLayout','imageRowLabels'].includes(n?.kind));
   const relationDetail=relationNotes.map(n=>String(n.msg||'').slice(0,400)).join(' ');
   const coverageDetail=[relationDetail,wordList,numList].filter(Boolean).join(' | ');
   const corrNote=(Array.isArray(s.fidelityNotes)?s.fidelityNotes:[]).find(n=>n&&n.kind==='ocrVisionAlignment'&&n.caution!==true);
   const corrItems=corrNote&&Array.isArray(corrNote.corrections)?corrNote.corrections.slice().sort((a,b)=>(b.number===true)-(a.number===true)):[];
   const corrList=corrItems.length?'Corrections made, numbers first: '+corrItems.slice(0,25).map(c=>'"'+c.from+'" to "'+c.to+'" (page '+c.page+(c.number?', number':'')+')').join('; ')+(corrItems.length>25?'; and '+(corrItems.length-25)+' more in coverageRelease.correctionsToConfirm':''):'';
   const wordingText=wordingDifferenceText(s);
+  if(s.imageReview && s.taggedPdfError!=='image_descriptions_require_review')add('image_descriptions_require_review',s.imageReview.message);
+  if(s.layoutReview && s.taggedPdfError!=='reading_layout_requires_review')add('reading_layout_requires_review',s.layoutReview.message);
   if(s.taggedPdfError){add(s.taggedPdfError,s.taggedPdfError==='content_coverage_requires_review'&&coverageDetail?coverageDetail:s.taggedPdfError==='scan_corrections_require_review'&&corrList?corrList:s.taggedPdfError==='wording_requires_review'&&wordingText?wordingText:undefined);
     // (2026-11-05) The confirmation has somewhere to go: release the waiting file, or say plainly why it cannot be released.
     const cr=isPersonReleasableHold(s.taggedPdfError)&&s.coverageRelease&&typeof s.coverageRelease==='object'?s.coverageRelease:null,last=items[items.length-1];
@@ -751,6 +755,9 @@ function coverageReleaseFingerprint(cov,corrections,wording){
 function coverageReleaseStatus(s){
   const no=(code,message)=>({eligible:false,code,message});
   const c=s&&s.contentCoverage;
+  if(s?.imageReview)return no('image_descriptions_require_review','Correct the draft image text and regenerate affected versions before release.');
+  if(s?.layoutReview||(Array.isArray(s?.fidelityNotes)&&s.fidelityNotes.some(n=>!n?.caution&&['wordSpacing','tableLayout','imageRowLabels'].includes(n?.kind))))
+    return no('reading_layout_requires_review','Check word spacing, table structure and image labels against the original before release.');
   if(!s||!isPersonReleasableHold(s.taggedPdfError)||!c)return no('not-held','This run has no tagged PDF held for a person to check.');
   if(c.relationshipReviewRequired===true||(Array.isArray(s.fidelityNotes)&&s.fidelityNotes.some(n=>['linkDestination','tableAssociation','sourceCheckIncomplete'].includes(n?.kind))))
     return no('source-relationships-require-fix','Check the link destinations and table entries against the original, correct the reading copy and verify it again. Confirming a list of words cannot verify these associations.');

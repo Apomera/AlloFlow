@@ -384,10 +384,18 @@ function HeaderBar(props) {
 
   const [showSetupPathMenu, setShowSetupPathMenu] = React.useState(false);
   const [showHelpMenu, setShowHelpMenu] = React.useState(false);
+  // Reading Focus unmounts the header, sometimes in the same render as
+  // a role change. Keep the last layout with this workspace across Focus.
+  const localHeaderSession = React.useRef(null);
+  const headerSession = props.headerSessionRef || localHeaderSession;
+  const foldForRoleChange = viewModeAvailable && !tourRevealHeader && typeof window !== 'undefined'
+    && (window.innerWidth <= 639 || window.innerHeight <= 420);
   // Remembered per device. The compact app bar is the default: the complete
   // command surface is still one explicit "More" action away, but it no
   // longer consumes the first third of a laptop viewport on every visit.
   const [headerCollapsedPreference, setHeaderCollapsed] = React.useState(() => {
+    const last = headerSession.current;
+    if (last && foldForRoleChange) return last.isTeacherMode !== isTeacherMode || last.collapsed;
     try {
       const saved = localStorage.getItem('allo_header_collapsed');
       if (saved === 'true') return true;
@@ -405,6 +413,21 @@ function HeaderBar(props) {
   }, []);
   // The compact and expanded headers each render their own toggle, so toggling unmounts the focused one. Focus moves to its twin.
   const _toggleFocusHandoffRef = React.useRef(false);
+  // The phone's role switch lives in More. Fold it only after the role
+  // actually changes, leaving a pending access-code dialog and the saved
+  // preference for the next visit alone.
+  React.useLayoutEffect(() => {
+    const last = headerSession.current;
+    const fold = !!last && last.isTeacherMode !== isTeacherMode && foldForRoleChange;
+    headerSession.current = { isTeacherMode, collapsed: fold || headerCollapsedPreference };
+    if (!fold || headerCollapsed) return;
+    if (_collapseTimerRef.current) {
+      clearTimeout(_collapseTimerRef.current);
+      _collapseTimerRef.current = null;
+    }
+    _toggleFocusHandoffRef.current = true;
+    setHeaderCollapsed(true);
+  }, [isTeacherMode, headerCollapsed, headerCollapsedPreference, foldForRoleChange, headerSession]);
   React.useEffect(() => {
     if (!_toggleFocusHandoffRef.current) return;
     _toggleFocusHandoffRef.current = false;
@@ -1662,13 +1685,13 @@ function HeaderBar(props) {
   const compactViewFallback = String(activeView || '')
     .replace(/[-_]+/g, ' ')
     .replace(/\b\w/g, char => char.toUpperCase());
-  const compactContextLabel = guidedMode
+  const compactContextLabel = props.lessonContextLabel || (guidedMode
     ? (t('launch_pad.guided_title') || 'Guided Mode')
     : activeView === 'dashboard'
       ? dashboardNavLabel
       : activeView === 'input'
         ? (t('tools.source') || 'Source Material')
-        : (compactViewFallback || (t('common.ready') || 'Ready'));
+        : (compactViewFallback || (t('common.ready') || 'Ready')));
   const [showEngineStatus, setShowEngineStatus] = React.useState(false);
   const [engineStatusRev, setEngineStatusRev] = React.useState(0);
   const engineStatusRef = React.useRef(null);
@@ -2526,7 +2549,19 @@ function HeaderBar(props) {
           @container allo-more (max-width: 14rem) {
             .allo-expanded-shell:not([data-more-current="all"]) :is(.allo-more-nav,.allo-expanded-deck) { grid-template-columns: minmax(0,1fr); }
           }
+          /* Give AlloBot its own space beside the Map controls, above the privacy
+             line. A moved avatar no longer occupies a place in this row. */
+          [data-lesson-map-voice-slot] { display: none; }
+          /* Room for the adjacent corners of the desktop voice controls. */
+          @media (min-width: 769px) and (pointer: fine) {
+            [data-lesson-resource-bar] [data-lesson-voice-slot] { margin-inline-start: 14px; }
+          }
+          @media (max-width: 767px) {
+            [data-lesson-map-voice-slot] { display: block; flex: none; width: 64px; height: 64px; grid-area: 1 / 3; }
+            body:has([data-allobot-control-surface]:not([data-allobot-default-rest])) [data-lesson-map-voice-slot] { display: none; }
+          }
           @media (max-width: 639px) {
+            .allo-premium-compact-cluster:has(+ [data-lesson-map-voice-slot]) { flex: 1 1 0; }
             .allo-premium-appbar { flex-wrap: wrap; align-content: center; column-gap: .5rem; row-gap: .375rem; padding-block: .25rem; }
             .allo-premium-appbar-brand { display: contents; }
             .allo-premium-appbar [data-header-engine-status],
@@ -3103,7 +3138,7 @@ function HeaderBar(props) {
                   <button type="button"
                     onClick={onToggleLessonMap}
                     data-header-lesson-map-toggle=""
-                    className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-black transition-colors motion-reduce:transition-none ${lessonMapMode ? 'border-amber-300 bg-amber-300 text-slate-950 hover:bg-amber-200' : 'border-white/25 bg-white/10 text-white hover:bg-white/20'}`}
+                    className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-black transition-colors motion-reduce:transition-none ${lessonMapMode ? 'border-white/40 bg-white/10 text-white hover:bg-white/20' : 'border-white/25 bg-white/10 text-white hover:bg-white/20'}`}
                     title={lessonMapMode ? (t('lesson_map.switch_full') || 'Switch to Full Workspace') : (t('lesson_map.open_map') || 'Open Lesson Map')}
                     aria-label={lessonMapMode ? (t('lesson_map.switch_full') || 'Switch to Full Workspace') : (t('lesson_map.open_map') || 'Open Lesson Map')}
                   >
@@ -3152,6 +3187,8 @@ function HeaderBar(props) {
                       {helpDot}
                     </button>
                     {helpMenu}
+                    {/* The compact lesson bar sits directly above Reading tools and Documents.
+                        Keep Help and its menu here, and the longer introduction in the expanded header. */}
                     {showHelpOnboarding && !isHelpMode && !showHelpMenu && !showExportMenu && !showShareStudents && !showTextSettings && !showVoiceSettings && !showSetupPathMenu && !isLiveStatusOpen && !isJoinPopoverOpen && !lessonMapMode && (
                       <button type="button" onClick={dismissHelpOnboarding} data-compact-help-tip=""
                         className="no-print print:hidden absolute top-full mt-3 min-h-11 bg-indigo-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg cursor-pointer animate-bounce motion-reduce:animate-none z-[10999] border-2 border-indigo-300" style={{ insetInlineEnd: 0, width: 'max-content', maxWidth: '55vw', minWidth: '160px', textAlign: 'center', animationIterationCount: 3 }}>
@@ -3184,12 +3221,13 @@ function HeaderBar(props) {
                   className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/20 transition-colors motion-reduce:transition-none"
                 >
                   <span className="allo-compact-desktop-label">{t('header.more_settings') || 'Settings & more'}</span>
-                  <span className="allo-compact-phone-label hidden">{homeToolsText('common.more', 'More')}</span>
+                  <span className="allo-compact-phone-label hidden">{lessonMapMode ? homeToolsText('lesson_map.workspace_menu', 'Workspace') : homeToolsText('common.more', 'More')}</span>
                   <ChevronDown size={14} aria-hidden="true" />
                 </button>
                 </div>
               </div>
             )}
+            {headerCollapsed && props.lessonMapVoiceSlot && <span data-lesson-map-voice-slot="" aria-hidden="true" />}
             {/* Compact keeps context, primary destinations, session status, and
                 Setup visible while the dense settings/utility surface unmounts.
                 Every capability returns via the persisted More/Less toggle; no
@@ -3316,7 +3354,7 @@ function HeaderBar(props) {
                             <button type="button"
                               onClick={onToggleLessonMap}
                               data-header-lesson-map-toggle=""
-                              className={`px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${lessonMapMode ? 'bg-amber-300 text-slate-950 shadow-sm font-bold hover:bg-amber-200' : 'allo-expanded-soft-btn'}`}
+                              className={`px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 ${lessonMapMode ? 'allo-expanded-soft-btn font-bold' : 'allo-expanded-soft-btn'}`}
                               title={lessonMapMode ? (t('lesson_map.switch_full') || 'Switch to Full Workspace') : (t('lesson_map.open_map') || 'Open Lesson Map')}
                               aria-label={lessonMapMode ? (t('lesson_map.switch_full') || 'Switch to Full Workspace') : (t('lesson_map.open_map') || 'Open Lesson Map')}
                             >

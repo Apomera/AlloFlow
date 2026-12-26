@@ -3188,7 +3188,7 @@ window.StemLab = window.StemLab || {
     document.body.appendChild(liveRegion);
   })();
 
-  var _drag = { sym: null, proofKey: null };
+  var _drag = { proofKey: null };
 
   // Proofs actually solved (written when a proof completes). The challenge quests used
   // the SELECTED level index, so clicking the Level 4 tab completed them.
@@ -3382,6 +3382,17 @@ window.StemLab = window.StemLab || {
       var _llCrisisState = React.useState('');
       var crisisNotice = _llCrisisState[0], setCrisisNotice = _llCrisisState[1];
       var _llCanvasRef = React.useRef(null);
+      var formulaInput = React.useRef(null);
+      var nextCaret = React.useRef(null);
+      var formulaSelection = React.useRef(null);
+      var formulaDrag = React.useRef(null);
+      var formulaHintIdRef = React.useRef(null);
+      if (!formulaHintIdRef.current) formulaHintIdRef.current = 'll-formula-help-' + Math.random().toString(36).slice(2, 9);
+      var formulaHintId = formulaHintIdRef.current;
+      var pendingExplanation = React.useRef(null);
+      var rowList = React.useRef(null);
+      var practicePanel = React.useRef(null);
+      var practiceFocus = React.useRef(null);
       var _mountedRef = React.useRef(true);
       React.useEffect(function() {
         _mountedRef.current = true;
@@ -3416,13 +3427,43 @@ window.StemLab = window.StemLab || {
       var llAnim = _llAnimState[0], setLlAnim = _llAnimState[1];
       var _llAnimTimerRef = React.useRef(null);
       var _llTopD = (labToolData && labToolData.logicLab && typeof labToolData.logicLab === 'object') ? labToolData.logicLab : {};
-      var _llAnimScope = String(_llTopD.mode || '') + '|' + String(_llTopD.gatesSubMode || '') + '|' + String(_llTopD.expression || '');
+      var _llAnimScope = String(_llTopD.mode || '') + '|' + String(_llTopD.gatesSubMode || '') + '|' + String(_llTopD.expression || '') + '|' + !!_llTopD.predictMode + '|' + !!_llTopD.predictRevealed;
       React.useEffect(function() {
         return function() {
           if (_llAnimTimerRef.current) { clearInterval(_llAnimTimerRef.current); _llAnimTimerRef.current = null; }
           setLlAnim(null);
         };
       }, [_llAnimScope]);
+      React.useEffect(function() {
+        return function() { pendingExplanation.current = null; formulaDrag.current = null; };
+      }, [_llTopD.expression, _llActiveProfile]);
+      // Keep a traced row in view without scrolling the surrounding lesson.
+      React.useEffect(function() {
+        var list = rowList.current;
+        if (!list || list.scrollHeight <= list.clientHeight) return;
+        var row = list.querySelector('[data-ll-eval-row]');
+        if (!row) return;
+        var visible = list.getBoundingClientRect();
+        var top = visible.top + list.querySelector('thead').offsetHeight;
+        var rect = row.getBoundingClientRect();
+        if (rect.top < top) list.scrollTop += rect.top - top;
+        else if (rect.bottom > visible.bottom) list.scrollTop += rect.bottom - visible.bottom;
+      }, [_llAnimScope, _llTopD.evalRow]);
+      React.useEffect(function() {
+        if (nextCaret.current !== null && formulaInput.current) {
+          formulaInput.current.setSelectionRange(nextCaret.current, nextCaret.current);
+          formulaSelection.current = { start: nextCaret.current, end: nextCaret.current };
+          nextCaret.current = null;
+        }
+        if (!practiceFocus.current) return;
+        var panel = practicePanel.current;
+        var target = panel && panel.querySelector(practiceFocus.current);
+        practiceFocus.current = null;
+        if (target) {
+          target.focus({ preventScroll: true });
+          if (target.scrollIntoView) target.scrollIntoView({ block: 'center' });
+        } else if (formulaInput.current) formulaInput.current.focus();
+      });
       return (function() {
 // ── state (type-guarded against hostile toolData) ──
 
@@ -3493,12 +3534,11 @@ window.StemLab = window.StemLab || {
           var offlineSeed = (Number.isInteger(d.offlineSeed) && d.offlineSeed >= 0) ? d.offlineSeed : 0;
           var predictMode = !!d.predictMode;
           var predictExpr = typeof d.predictExpr === 'string' ? d.predictExpr : '';
-          var predictType = (d.predictType === 'tautology' || d.predictType === 'contradiction' || d.predictType === 'contingency') ? d.predictType : null;
-          var predictRowVal = (d.predictRowVal === true || d.predictRowVal === false) ? d.predictRowVal : null;
-          var predictRevealed = !!d.predictRevealed && predictExpr === expr;
+          var predictType = predictExpr === expr && (d.predictType === 'tautology' || d.predictType === 'contradiction' || d.predictType === 'contingency') ? d.predictType : null;
+          var predictRowVal = predictExpr === expr && (d.predictRowVal === true || d.predictRowVal === false) ? d.predictRowVal : null;
+          var predictRevealed = d.predictRevealed === true && !!predictType && predictRowVal !== null;
           var showTutor = !!d.showTutor;
           var compareExpr = typeof d.compareExpr === 'string' ? d.compareExpr : '¬P ∨ ¬Q';
-          var _showTruthTools = _aiOn || typeof d.expression === 'string' || d.mode === 'truth' || predictMode || !!aiExplain || showEnglish || showTruthLab || showTutor || typeof callTTS === 'function';
 
           var _safeCopyObj = function(base, extra) {
             var out = {};
@@ -3517,6 +3557,17 @@ window.StemLab = window.StemLab || {
 
           // Pure StrictMode state updater: prototype-safe merges for xpCredited and solvedProofs buckets so batched clicks never clobber earlier credits.
           var upd = function(patch) {
+            // Every route into the builder starts a fresh attempt, including a
+            // return from Gates or a paste that restores the previous formula.
+            if (typeof patch.expression === 'string') {
+              pendingExplanation.current = null;
+              formulaSelection.current = null;
+              patch = Object.assign({}, patch, {
+                aiExplain: '', aiExplainSource: '', predictExpr: patch.expression,
+                predictType: null, predictRowVal: null, predictRevealed: false,
+                evalRow: 0, cmpPick: null
+              });
+            }
             setLabToolData(function(prev) {
               var safePrev = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
               var cur = (safePrev.logicLab && typeof safePrev.logicLab === 'object' && !Array.isArray(safePrev.logicLab)) ? safePrev.logicLab : {};
@@ -3673,6 +3724,8 @@ window.StemLab = window.StemLab || {
             }
             if (_mountedRef.current) setAiLoading(true);
             var studentPayload = 'Expression: ' + targetExpr + (userTopic ? ('\nTopic analogy interest: ' + userTopic) : '');
+            var request = {};
+            pendingExplanation.current = request;
             var fencedPrompt = LOGICLAB_ENGINE.fenceStudentPrompt(systemPrompt, studentPayload, 600);
             var reqPromise;
             try {
@@ -3687,6 +3740,7 @@ window.StemLab = window.StemLab || {
             reqPromise.then(function(result) {
               if (!_mountedRef.current) return;
               setAiLoading(false);
+              if (pendingExplanation.current !== request) return;
               if (typeof result === 'string' && result.trim()) {
                 upd({ aiExplain: result, aiExplainSource: 'ai' });
               } else {
@@ -3695,7 +3749,7 @@ window.StemLab = window.StemLab || {
             }).catch(function() {
               if (!_mountedRef.current) return;
               setAiLoading(false);
-              runOfflineExplain();
+              if (pendingExplanation.current === request) runOfflineExplain();
             });
           };
 
@@ -3947,11 +4001,13 @@ window.StemLab = window.StemLab || {
 
             if (node.type === 'var') return Object.prototype.hasOwnProperty.call(engMap, node.name) ? engMap[node.name] : node.name;
 
-            if (node.type === 'not') return "it's NOT the case that " + nodeToEng(node.child);
+            if (node.type === 'not') return "it's NOT the case that " + (node.child.type === 'bin' ? '(' + nodeToEng(node.child) + ')' : nodeToEng(node.child));
 
             if (node.type === 'bin') {
 
               var l = nodeToEng(node.left); var r = nodeToEng(node.right);
+              if (node.left.type === 'bin') l = '(' + l + ')';
+              if (node.right.type === 'bin') r = '(' + r + ')';
 
               if (node.op === '→') return 'If ' + l + ', then ' + r;
 
@@ -4599,8 +4655,168 @@ window.StemLab = window.StemLab || {
 
           var solvedCount = _solvedProofCount(d);
 
+          var truthTable = genTable(expr);
+          var selectedRow = truthTable ? LL_VIS.clampRow(d.evalRow, truthTable.rows.length) : 0;
+          var selectRow = function(index) {
+            llStopAnim();
+            setLlAnim(null);
+            upd({ evalRow: index });
+          };
+          var startPrediction = function(enabled) {
+            llStopAnim();
+            setLlAnim(null);
+            pendingExplanation.current = null;
+            if (enabled) practiceFocus.current = 'h3';
+            upd({ predictMode: enabled, predictExpr: expr, predictType: null, predictRowVal: null, predictRevealed: false });
+          };
+
+          // Give the student a fix to choose. Only the strict parser can accept a formula.
+          var formulaGuide = function() {
+            if (truthTable) {
+              var n = truthTable.vars.length;
+              return { text: n === 1 ? t('stem.logiclab.guide_one', 'One variable gives 2 rows.')
+                : t('stem.logiclab.guide_ready', '{n} variables give {rows} rows.').replace('{n}', n).replace('{rows}', truthTable.rows.length) };
+            }
+            var tokens = tokenize(expr);
+            if (!tokens.length) return { text: t('stem.logiclab.guide_start', 'Start with a letter. Try P, then AND, then Q.') };
+            var count = tableLetterCount(expr);
+            if (count > 8) return { limit: true, text: t('stem.logiclab.too_many_letters', 'This formula uses {n} different letters. A truth table doubles with each letter, so this lab stops at 8 letters, or 256 rows. Try a formula with fewer letters.').replace('{n}', count) };
+
+            var suggestion = expr.trim().replace(/\b(?:and|or|not|xor)\b/gi, function(word) {
+              return { AND: '∧', OR: '∨', NOT: '¬', XOR: '⊕' }[word.toUpperCase()];
+            }).replace(/[a-z]/g, function(ch) { return ch.toUpperCase(); })
+              .replace(/<->/g, '↔').replace(/->/g, '→').replace(/&&?/g, '∧').replace(/\|\|?/g, '∨').replace(/[!~]/g, '¬')
+              .replace(/\s*([∧∨⊕→↔])\s*/g, ' $1 ').replace(/¬\s*/g, '¬');
+            if (suggestion !== expr && genTable(suggestion)) {
+              return { text: t('stem.logiclab.guide_notation', 'Use capital letters and the logic symbols below.'), suggestion: suggestion };
+            }
+            var depth = 0, needValue = true;
+            for (var i = 0; i < tokens.length; i++) {
+              var token = tokens[i];
+              if (token === ')') {
+                if (!depth) return { text: t('stem.logiclab.guide_extra_close', 'This closing parenthesis has no matching opening parenthesis.') };
+                if (needValue) return { text: t('stem.logiclab.guide_empty_group', 'Add a letter or a complete expression before the closing parenthesis.') };
+                depth--;
+              } else if (token === '(' || token === '¬' || /^[A-Z]$/.test(token)) {
+                if (!needValue) return { text: t('stem.logiclab.guide_join', 'Add a connective between {left} and {right}. Try ∧ or ∨.').replace('{left}', tokens[i - 1]).replace('{right}', token) };
+                if (token === '(') depth++;
+                else if (token !== '¬') needValue = false;
+              } else if (Object.prototype.hasOwnProperty.call(CONN, token)) {
+                if (needValue) return { text: t('stem.logiclab.guide_before', 'Add a letter or a group before {symbol}.').replace('{symbol}', token) };
+                needValue = true;
+              } else {
+                return { text: t('stem.logiclab.guide_symbol', 'Check symbol {n}. Use A–Z, parentheses or a connective below.').replace('{n}', i + 1) };
+              }
+            }
+            if (needValue) return { text: t('stem.logiclab.guide_after', 'Add a letter or a group after {symbol}.').replace('{symbol}', tokens[tokens.length - 1]) };
+            if (depth) {
+              var closed = expr.trimEnd() + ')'.repeat(depth);
+              return { text: t('stem.logiclab.guide_close', 'Add a closing parenthesis for each open group.'), suggestion: genTable(closed) ? closed : null };
+            }
+            return { text: t('stem.logiclab.guide_shorter', 'Try a shorter expression with fewer nested groups.') };
+          };
+
+          // Evaluation tree: the parse tree, worked out bottom-up for one table row (shape + color + check/cross).
+          var explainOperation = function(tr, nd) {
+            if (!nd || !nd.children.length) return null;
+            var values = nd.children.map(function(i) { return llTF(tr.nodes[i].value); });
+            var op = nd.label;
+            var reason;
+            if (op === '∧') reason = t('stem.logiclab.why_and', 'AND needs both sides to be true.');
+            if (op === '∨') reason = t('stem.logiclab.why_or', 'OR needs at least one true side. Both can be true.');
+            if (op === '⊕') reason = t('stem.logiclab.why_xor', 'XOR needs exactly one true side.');
+            if (op === '¬') reason = t('stem.logiclab.why_not', 'NOT flips the truth value.');
+            if (op === '→') reason = t('stem.logiclab.why_if', 'An if–then rule fails only when the first part is true and the second is false.');
+            if (op === '↔') reason = t('stem.logiclab.why_iff', 'The two sides of ↔ must have the same truth value.');
+            var operation = op === '¬' ? '¬' + values[0] : values.join(' ' + op + ' ');
+            return h('div', { 'data-ll-rule': op, className: 'my-2 rounded-lg p-2 text-sm', style: { background: llSubtleBg } },
+              h('code', { dir: 'ltr', className: 'block font-black mb-1', style: { color: llVP.hi } }, operation + ' = ' + llTF(nd.value)), reason);
+          };
+          var renderEvaluationTree = function() {
+            try {
+              var tTab = truthTable;
+              if (!tTab) return null;
+              var nRows = tTab.rows.length;
+              var evRow = selectedRow;
+              var tr = LL_VIS.treeForRow(expr, evRow);
+              if (!tr) return null;
+              var headRow = React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap mb-2" },
+                React.createElement("span", { className: "text-xs font-black uppercase tracking-wider", style: { color: isContrast ? '#ffff00' : (isDark ? '#c4b5fd' : '#5b21b6') } }, t('stem.logiclab.ast_heading', '🌳 Parse Tree (Operator Precedence)')),
+                React.createElement("span", { className: "text-xs font-mono", style: { color: llMuted } }, '¬ > ∧ > ∨/⊕ > → > ↔')
+              );
+              var boxStyle = { background: llCardBg, borderColor: llBorder };
+              if (tr.tooBig) {
+                return React.createElement("div", { className: "rounded-2xl border-2 p-3", style: boxStyle, "data-ll-eval-tree": "too-big" }, headRow,
+                  React.createElement("p", { className: "text-sm", style: { color: llMuted } }, t('stem.logiclab.tree_too_big', 'This formula is too long to draw as a tree. The truth table below still shows every row.')));
+              }
+              var evKey = expr + '|' + evRow;
+              var animOn = !!(llAnim && llAnim.kind === 'tree' && llAnim.key === evKey);
+              var revealed = _llPredictLocked ? null : (animOn ? llAnim.idx : tr.total);
+              var done = revealed === tr.total;
+              var envTxt = llEnvText(tr.env, tr.vars);
+              var byPost = tr.nodes.slice().sort(function(a, b) { return a.post - b.post; });
+              var lastShown = revealed && revealed > 0 ? byPost[revealed - 1] : null;
+              var rootTxt = llNodeText(tr.nodes[0].node, true);
+              var aria = _llPredictLocked
+                ? t('stem.logiclab.ast_aria', 'Syntax parse tree for expression ') + expr
+                : t('stem.logiclab.tree_aria_row', 'Evaluation tree for {expr}, row {row}: {env}. Filled nodes are true, hollow dashed nodes are false. Result: {val}.')
+                    .replace('{expr}', expr).replace('{row}', String(evRow + 1)).replace('{env}', envTxt).replace('{val}', done ? llTF(tr.rootValue) : '?');
+              var btn = function(label, ariaLabel, onClick, disabled, pressed) {
+                return React.createElement("button", {
+                  type: "button", "aria-label": ariaLabel, onClick: onClick, disabled: !!disabled,
+                  "aria-pressed": pressed == null ? undefined : !!pressed,
+                  className: "px-3 rounded-xl text-sm font-black border cursor-pointer",
+                  style: { minHeight: 44, minWidth: 44, background: llSubtleBg, color: isContrast ? '#ffff00' : (isDark ? '#ddd6fe' : '#5b21b6'), borderColor: llBorder, opacity: disabled ? 0.5 : 1 }
+                }, label);
+              };
+              return React.createElement("div", { className: "rounded-2xl border-2 p-3", style: boxStyle, "data-ll-eval-tree": "true" },
+                headRow,
+                !_llPredictLocked && React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-2" },
+                  btn('◀', t('stem.logiclab.tree_prev_row', 'Previous row'), function() { selectRow((evRow - 1 + nRows) % nRows); }),
+                  React.createElement("span", { className: "text-sm font-black", style: { color: llInk, minWidth: 0 } },
+                    t('stem.logiclab.tree_row_label', 'Row {row} of {n}:').replace('{row}', String(evRow + 1)).replace('{n}', String(nRows)) + ' ' + envTxt),
+                  btn('▶', t('stem.logiclab.tree_next_row', 'Next row'), function() { selectRow((evRow + 1) % nRows); })
+                ),
+                !_llPredictLocked && React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-2" },
+                  btn(t('stem.logiclab.tree_play', '▶ Work it out'), t('stem.logiclab.tree_play_aria', 'Work out this row step by step, from the letters up to the answer'), function() {
+                    llPlay('tree', evKey, tr.total, 800, t('stem.logiclab.tree_done_say', '{expr} is {val} on this row.').replace('{expr}', rootTxt).replace('{val}', tr.rootValue ? 'true' : 'false'));
+                  }),
+                  btn(t('stem.logiclab.tree_step', 'One step'), t('stem.logiclab.tree_step_aria', 'Show the next step'), function() {
+                    llStopAnim();
+                    var next = animOn && llAnim.idx < tr.total ? llAnim.idx + 1 : 1;
+                    setLlAnim({ kind: 'tree', key: evKey, idx: next, total: tr.total });
+                    var nd = byPost[next - 1];
+                    if (nd && typeof announceToSR === 'function') announceToSR(t('stem.logiclab.tree_step_say', 'Step {k} of {n}: {part} is {val}.').replace('{k}', String(next)).replace('{n}', String(tr.total)).replace('{part}', llNodeText(nd.node, true)).replace('{val}', nd.value ? 'true' : 'false'));
+                  }),
+                  animOn && !done && btn(t('stem.logiclab.tree_show_all', 'Show all'), t('stem.logiclab.tree_show_all_aria', 'Show every value now'), function() { llStopAnim(); setLlAnim(null); })
+                ),
+                llTreeSvg(tr, revealed, aria, 'tree'),
+                React.createElement("div", { role: "status", className: "mt-2 text-sm font-bold", style: { color: llInk } },
+                  _llPredictLocked
+                    ? t('stem.logiclab.tree_locked', 'Values stay hidden until you check your prediction.')
+                    : (done
+                      ? t('stem.logiclab.tree_result', 'Result for row {row}: {expr} is {val}.').replace('{row}', String(evRow + 1)).replace('{expr}', rootTxt).replace('{val}', tr.rootValue ? 'T (true)' : 'F (false)')
+                      : (lastShown
+                        ? t('stem.logiclab.tree_step_line', 'Step {k} of {n}: {part} is {val}.').replace('{k}', String(revealed)).replace('{n}', String(tr.total)).replace('{part}', llNodeText(lastShown.node, true)).replace('{val}', lastShown.value ? 'T' : 'F')
+                        : '')),
+                  explainOperation(tr, lastShown)
+                ),
+                !_llPredictLocked && React.createElement("div", { className: "mt-1 flex flex-wrap items-center justify-between gap-2 text-xs font-bold", style: { color: llMuted } },
+                  React.createElement("span", null, t('stem.logiclab.tree_legend', 'Filled node with a check = T (true). Hollow dashed node with an X = F (false). Each node uses the values just below it.')),
+                  React.createElement("button", {
+                    type: "button",
+                    "aria-label": t('stem.logiclab.tree_to_circuit_aria', 'Open this formula as a circuit in Logic Gates'),
+                    onClick: function() { sfxLogiclClick(); upd({ mode: 'gates', gatesSubMode: 'circuit', circuitIn: Object.assign({}, tr.env) }); },
+                    className: "px-3 rounded-xl text-sm font-black border cursor-pointer",
+                    style: { minHeight: 44, background: llSubtleBg, color: isContrast ? '#ffff00' : (isDark ? '#ddd6fe' : '#5b21b6'), borderColor: llBorder }
+                  }, t('stem.logiclab.tree_to_circuit', 'See it as a circuit →'))
+                )
+              );
+            } catch (e) { return null; }
+          };
+
           var renderLogicStudioFocus = function() {
-            var table = genTable(expr);
+            var table = truthTable;
             var rowCount = table && table.rows ? table.rows.length : 0;
             var trueCount = table && table.rows ? table.rows.filter(function(r) { return r.result; }).length : 0;
             var falseCount = rowCount - trueCount;
@@ -4655,8 +4871,8 @@ window.StemLab = window.StemLab || {
                   ),
                   React.createElement("div", { className: "mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2" },
                     [
-                      ['Expression', expr || 'P \u2192 Q', _llPredictLocked ? t('stem.logiclab.hero_predict_first', 'predict first') : (rowCount ? table.type : 'ready')],
-                      ['Rows', rowCount || 'Build', _llPredictLocked ? t('stem.logiclab.hero_hidden', 'hidden') : trueCount + ' true'],
+                      ['Expression', expr || '—', _llPredictLocked ? t('stem.logiclab.hero_predict_first', 'predict first') : (rowCount ? table.type : '—')],
+                      ['Rows', rowCount || '—', _llPredictLocked ? t('stem.logiclab.hero_hidden', 'hidden') : (rowCount ? trueCount + ' true' : '—')],
                       ['Proofs', solvedCount + ' / ' + PROOF_CHALLENGES.length, 'target ' + proofTarget],
                       ['Best', bestStreak + ' streak', score + ' pts']
                     ].map(function(stat) {
@@ -4676,7 +4892,7 @@ window.StemLab = window.StemLab || {
                       );
                     })
                   ),
-                  React.createElement("div", { className: "mt-4 rounded-xl border p-3", "data-ll-density": _llPredictLocked ? 'hidden' : (trueCount + '/' + rowCount), style: { background: llCardBg, borderColor: llBorder } },
+                  table && React.createElement("div", { className: "mt-4 rounded-xl border p-3", "data-ll-density": _llPredictLocked ? 'hidden' : (trueCount + '/' + rowCount), style: { background: llCardBg, borderColor: llBorder } },
                     React.createElement("div", { className: "flex items-center justify-between text-xs font-black", style: { color: llMuted } },
                       React.createElement("span", null, t('stem.logiclab.truth_mix', 'Truth density')),
                       React.createElement("span", { style: { color: llInk } }, _llPredictLocked ? t('stem.logiclab.hero_density_hidden', 'hidden until you check your prediction') : trueCount + ' true / ' + falseCount + ' false (' + truePct + '%)')
@@ -4888,10 +5104,32 @@ window.StemLab = window.StemLab || {
             );
           };
 
-          return React.createElement("div", { className: "max-w-4xl mx-auto", "data-logiclab-root": "true", "data-ll-theme": llTheme },
+          return React.createElement("div", { className: "max-w-4xl mx-auto", "data-logiclab-root": "true", "data-ll-theme": llTheme,
+            style: { containerType: 'inline-size', containerName: 'logiclab', minWidth: 0, overflowWrap: 'anywhere' } },
 
             // CSS animations (pulse propagation, pin resonance, LED bloom & gate transition flash — respects prefers-reduced-motion)
             React.createElement("style", null,
+              '[data-logiclab-root] .ll-editor{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}' +
+              '[data-logiclab-root] .ll-tiles{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}' +
+              '[data-logiclab-root] .ll-tile-label{font-size:12px;font-weight:800;margin-bottom:6px}' +
+              '[data-logiclab-root] .ll-letters,[data-logiclab-root] .ll-operators{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}' +
+              '[data-logiclab-root] .ll-tile{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;border:1px solid;border-radius:10px;line-height:1.1;min-height:46px;padding:4px 2px;font-weight:800;cursor:grab}' +
+              '[data-logiclab-root] .ll-tile:hover{box-shadow:inset 0 0 0 2px currentColor}' +
+              '[data-logiclab-root] .ll-tile:active{cursor:grabbing}' +
+              '[data-logiclab-root] .ll-results{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}' +
+              '[data-logiclab-root] .ll-results>*{min-width:0}' +
+              '[data-logiclab-root] :is(button,input,summary,[tabindex]):focus-visible{outline:3px solid ' + llVP.hi + '!important;outline-offset:2px;box-shadow:0 0 0 2px ' + llCardBg + '}' +
+              '[data-logiclab-root] [data-ll-rows] button:focus-visible{outline-offset:-5px;outline-color:' + (isDark || isContrast ? '#000000' : '#ffffff') + '!important}' +
+              '[data-logiclab-root] [data-ll-rows] button[aria-pressed=false]:focus-visible{outline-color:' + llVP.hi + '!important}' +
+              '@media(forced-colors:active){[data-logiclab-root] [data-ll-rows] button:focus-visible{outline-color:Highlight!important}}' +
+              '[data-logiclab-root] .ll-editor button:disabled{opacity:.65;cursor:default}' +
+              '[data-logiclab-root] [data-logic-predict-lab] button,[data-logiclab-root] .ll-analysis button{min-height:44px}' +
+              '@container logiclab (min-width:820px){[data-logiclab-root] .ll-tiles{grid-template-columns:294px minmax(0,1fr)}}' +
+              '@container logiclab (min-width:720px){[data-logiclab-root] .ll-results{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}' +
+              '@container logiclab (min-width:760px){[data-logiclab-root] .ll-modes{grid-template-columns:repeat(5,minmax(0,1fr))}}' +
+              '@container logiclab (max-width:560px){[data-logiclab-root] .ll-editor{grid-template-columns:minmax(0,1fr)}[data-logiclab-root] .ll-operators{grid-template-columns:repeat(3,minmax(0,1fr))}[data-logiclab-root] .ll-subtitle{display:none}[data-logiclab-root] .ll-title{padding:10px 12px;gap:6px}[data-logiclab-root] .ll-title h2{font-size:20px}}' +
+              '@container logiclab (max-width:520px){[data-logiclab-root] .ll-modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}[data-logiclab-root] .ll-modes button{padding:6px;font-size:13px}[data-logiclab-root] .ll-modes button:last-child{grid-column:1/-1}}' +
+              '@container logiclab (max-width:325px){[data-logiclab-root] .ll-letters{grid-template-columns:repeat(3,minmax(0,1fr))}[data-logiclab-root] .ll-operators{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
               '@keyframes logicPop{0%{transform:scale(0.7);opacity:0.4}60%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}' +
               '@keyframes wrongShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}' +
               '@keyframes llSignalIn{0%{transform:translateX(0);opacity:0}16%{opacity:0.98}84%{opacity:0.98}100%{transform:translateX(84px);opacity:0}}' +
@@ -4908,7 +5146,7 @@ window.StemLab = window.StemLab || {
             // Bespoke Formal Logic Workbench Header
             React.createElement("div", { className: "mb-5" },
               React.createElement("div", {
-                className: "rounded-2xl p-4 sm:p-5 border flex flex-wrap items-center justify-between gap-3",
+                className: "ll-title rounded-2xl p-4 border flex flex-wrap items-center justify-between gap-3",
                 style: isContrast
                   ? { background: '#000000', borderColor: '#ffff00', borderWidth: '2px', color: '#ffff00' }
                   : { background: _gViolet, borderColor: '#6d28d9', boxShadow: '0 8px 28px rgba(91,33,182,0.28)', color: '#ffffff' }
@@ -4916,7 +5154,7 @@ window.StemLab = window.StemLab || {
                 React.createElement("div", { className: "flex items-center gap-3", style: { minWidth: 0 } },
                   React.createElement("span", { className: "text-3xl shrink-0", "aria-hidden": "true" }, "\uD83E\uDDE0"),
                   React.createElement("div", { style: { minWidth: 0 } },
-                    React.createElement("div", { className: "flex items-center gap-2 flex-wrap" },
+                    React.createElement("div", { className: "ll-subtitle flex items-center gap-2 flex-wrap" },
                       React.createElement("span", {
                         className: "px-2 py-0.5 rounded-full text-[0.6875rem] font-black uppercase tracking-wider border",
                         style: isContrast
@@ -4931,7 +5169,7 @@ window.StemLab = window.StemLab || {
                       }, solvedCount + '/8 ' + t('stem.logiclab.proofs_pill', 'Proofs'))
                     ),
                     React.createElement("h2", { className: "text-2xl font-black tracking-tight mt-0.5", style: { color: isContrast ? '#ffff00' : '#ffffff' } }, t('stem.logiclab.logic_lab', "Logic Lab")),
-                    React.createElement("p", { className: "text-xs sm:text-sm font-medium", style: { color: isContrast ? '#fde047' : '#ede9fe' } }, t('stem.logiclab.propositional_logic_reasoning', "Propositional Logic, Truth Tables, Natural Deduction & Digital Gates"))
+                    React.createElement("p", { className: "ll-subtitle text-xs sm:text-sm font-medium", style: { color: isContrast ? '#fde047' : '#ede9fe' } }, t('stem.logiclab.propositional_logic_reasoning', "Propositional Logic, Truth Tables, Natural Deduction & Digital Gates"))
                   )
                 ),
                 React.createElement("div", { className: "flex items-center gap-2 flex-wrap" },
@@ -4968,7 +5206,7 @@ window.StemLab = window.StemLab || {
               React.createElement("div", {
                 role: "tablist",
                 "aria-label": t('stem.logiclab.modes_tablist', 'Logic Lab modes'),
-                className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mt-3"
+                className: "ll-modes grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mt-3"
               },
                 (function() {
                   var _llModes = [['truth', '\uD83D\uDCCA', 'Truth Tables'], ['proof', '\uD83E\uDDE9', 'Proof Builder'], ['challenges', '\u26A1', 'Challenges'], ['gates', '\u26A1\uFE0F', 'Logic Gates'], ['simLogic', '\uD83C\uDFB2', 'Probability']];
@@ -5017,10 +5255,8 @@ window.StemLab = window.StemLab || {
               )
             ),
 
-            renderLogicStudioFocus(),
-
-            // ── Topic-accent hero band per mode ──
-            (function() {
+            // Keep the active task directly below the mode tabs.
+            mode !== 'truth' && (function() {
               var MODE_META = {
                 truth:      { accent: '#7c3aed', darkAccent: '#c4b5fd', soft: 'rgba(124,58,237,0.10)', icon: '\uD83D\uDCCA', title: t('stem.logiclab.truth_tables_every_input_combination_e', 'Truth Tables \u2014 every input combination, every output'), hint: t('stem.logiclab.for_n_variables_the_table_has_2_rows_a', 'For n variables, the table has 2\u207F rows. AND, OR, NOT, XOR, IFF \u2014 each gate is just a column. Boolean algebra (Boole 1854) underlies every digital circuit, every search query, every conditional in code.') },
                 proof:      { accent: '#0e7490', darkAccent: '#67e8f9', soft: 'rgba(8,145,178,0.10)',  icon: '\uD83E\uDDE9', title: t('stem.logiclab.proof_builder_derive_conclusions_step_', 'Proof Builder \u2014 derive conclusions step by step'),     hint: t('stem.logiclab.modus_ponens_modus_tollens_hypothetica', 'Modus ponens, modus tollens, hypothetical syllogism, disjunctive syllogism \u2014 the eight inference rules cover most introductory propositional logic. Each step justifies itself by NAME, not vibe.') },
@@ -5054,174 +5290,136 @@ window.StemLab = window.StemLab || {
 
             mode === 'truth' && React.createElement("div", { className: "space-y-4" },
 
-              // Expression builder — drag-and-drop
-              React.createElement("div", { 'data-logic-expression-builder': true, className: "p-5 rounded-2xl border-2 border-violet-200", style: { background: _gCard } },
-
-                React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-3" },
-                  React.createElement("span", { style: { fontSize: '18px' } }, "\uD83E\uDDE9"),
-                  React.createElement("h3", { className: "font-black text-violet-900 text-sm" }, t('stem.logiclab.expression_builder', 'Expression builder')),
-                  React.createElement("span", { className: "text-xs text-violet-700 font-bold ml-auto" }, t('stem.logiclab.drag_tiles_or_click_to_add', "Drag tiles or click to add"))
-                ),
-
-                // Symbol palette
-                React.createElement("div", { className: "mb-3 space-y-2" },
-                  React.createElement("div", { className: "text-xs font-black text-violet-700 uppercase tracking-wider" }, t('stem.logiclab.variables', "Variables")),
-                  React.createElement("div", { className: "flex flex-wrap gap-2" },
-                    ['P','Q','R','S'].map(function(v) {
-                      return React.createElement("button", { type: "button",
-                        key: v, draggable: true,
-                        onDragStart: function(e) { _drag.sym = v; e.dataTransfer.effectAllowed='copy'; },
-                        'aria-label': t('stem.logiclab.insert_variable_aria', 'Insert variable {v}').replace('{v}', v),
-                        onClick: function() { upd({ expression: expr + v, aiExplain: '', predictRevealed: false }); },
-                        className: "w-11 h-11 flex items-center justify-center font-black text-white text-base rounded-xl cursor-grab hover:scale-110 shadow-md select-none transition-transform",
-                        style: { background: _symColor[v], minWidth: 44, minHeight: 44 }
-                      }, v);
-                    })
+              (function() {
+                var guide = formulaGuide();
+                var hasText = !!expr.trim();
+                var hintInk = !truthTable && hasText ? (isContrast ? llInk : isDark ? '#fde68a' : '#92400e') : llMuted;
+                var toolStyle = { minHeight: 44, padding: '6px 12px', borderRadius: 10, background: llSubtleBg, color: llInk, border: '1px solid ' + llBorder, fontWeight: 700, fontSize: 13 };
+                var insert = function(sym) {
+                  var field = formulaInput.current;
+                  var start = field && field.selectionStart != null ? field.selectionStart : expr.length;
+                  var end = field && field.selectionEnd != null ? field.selectionEnd : start;
+                  // The host can collapse a blurred input's selection to zero when
+                  // a tile takes focus. Keep an intentional caret at zero, too.
+                  if (field && field.ownerDocument.activeElement !== field && start === 0 && end === 0) {
+                    var saved = formulaSelection.current;
+                    start = saved ? saved.start : expr.length;
+                    end = saved ? saved.end : start;
+                  }
+                  var before = expr.slice(0, start), after = expr.slice(end);
+                  var binary = Object.prototype.hasOwnProperty.call(CONN, sym) && !CONN[sym].unary;
+                  var piece = (binary && before && !/\s$/.test(before) ? ' ' : '') + sym + (binary && !/^\s/.test(after) ? ' ' : '');
+                  // Restore after React updates the controlled input, without stealing button focus.
+                  nextCaret.current = start + piece.length;
+                  upd({ expression: before + piece + after });
+                };
+                var tile = function(sym) {
+                  var op = Object.prototype.hasOwnProperty.call(CONN, sym) ? CONN[sym] : null;
+                  var label = op ? t('stem.logiclab.insert_connective_aria', 'Insert {sym}').replace('{sym}', op.eng)
+                    : sym === '(' ? t('stem.logiclab.insert_open_paren_aria', 'Insert opening parenthesis')
+                    : sym === ')' ? t('stem.logiclab.insert_close_paren_aria', 'Insert closing parenthesis')
+                    : t('stem.logiclab.insert_variable_aria', 'Insert variable {v}').replace('{v}', sym);
+                  return h('button', {
+                    key: sym, type: 'button', 'aria-label': label, title: label, draggable: true,
+                    onDragStart: function(e) {
+                      formulaDrag.current = sym;
+                      e.dataTransfer.effectAllowed = 'copy';
+                      e.dataTransfer.setData('text/plain', sym);
+                    },
+                    onDragEnd: function() { formulaDrag.current = null; },
+                    onClick: function() { insert(sym); },
+                    className: 'll-tile',
+                    style: { color: isContrast ? llInk : '#ffffff', background: isContrast ? '#000000' : _symColor[sym], borderColor: isContrast ? llInk : 'transparent' }
+                  }, h('span', { 'aria-hidden': true, style: { fontSize: 19 } }, sym),
+                    op && h('span', { style: { fontSize: 12 } }, sym === '↔' ? 'IFF' : sym === '→' ? 'IF…THEN' : op.eng));
+                };
+                return h('div', { 'data-logic-expression-builder': true, className: 'rounded-2xl border-2', style: { padding: 'clamp(12px, 2vw, 20px)', background: llCardBg, borderColor: llBorder, color: llInk } },
+                  h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
+                    h('h3', { className: 'font-black text-base' }, t('stem.logiclab.expression_builder', 'Expression builder')),
+                    h('button', {
+                      type: 'button', 'aria-pressed': predictMode,
+                      onClick: function() { sfxLogiclClick(); startPrediction(!predictMode); },
+                      style: Object.assign({}, toolStyle, { background: isContrast ? '#000000' : (predictMode ? llSubtleBg : '#5b21b6'), color: isContrast || predictMode ? llInk : '#ffffff' })
+                    }, predictMode ? t('stem.logiclab.exit_practice', 'Exit practice') : t('stem.logiclab.predict_mode_off', '🎯 Predict First'))
                   ),
-                  React.createElement("div", { className: "text-xs font-black text-violet-700 uppercase tracking-wider" }, t('stem.logiclab.connectives', "Connectives")),
-                  React.createElement("div", { className: "flex flex-wrap gap-2" },
-                    ['\u2227','\u2228','\u00AC','\u2192','\u2194','\u2295'].map(function(sym) {
-                      return React.createElement("button", { type: "button",
-                        key: sym, draggable: true,
-                        onDragStart: function(e) { _drag.sym = ' '+sym+' '; e.dataTransfer.effectAllowed='copy'; },
-                        'aria-label': t('stem.logiclab.insert_connective_aria', 'Insert {sym}').replace('{sym}', CONN[sym] ? CONN[sym].eng : sym),
-                        onClick: function() { upd({ expression: expr+' '+sym+' ', aiExplain: '', predictRevealed: false }); },
-                        className: "px-3 py-2 flex items-center justify-center font-black text-white text-sm rounded-xl cursor-grab hover:scale-110 shadow-md select-none transition-transform",
-                        title: CONN[sym] ? CONN[sym].eng : sym,
-                        style: { background: _symColor[sym], minWidth: 44, minHeight: 44, maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere' }
-                      }, sym + ' ' + (CONN[sym] ? CONN[sym].eng : ''));
+                  h('div', { className: 'll-editor' },
+                    h('input', {
+                      type: 'text', ref: formulaInput, value: expr, dir: 'ltr', spellCheck: false, autoComplete: 'off',
+                      placeholder: t('stem.logiclab.formula_placeholder', 'P → Q'),
+                      'aria-label': t('stem.logiclab.logic_expression_input', 'Logic expression input'),
+                      'aria-describedby': formulaHintId, 'aria-invalid': !truthTable && hasText,
+                      onChange: function(e) { upd({ expression: e.target.value }); },
+                      onBlur: function(e) {
+                        formulaSelection.current = { start: e.target.selectionStart, end: e.target.selectionEnd };
+                      },
+                      onDragOver: function(e) { if (formulaDrag.current) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } },
+                      onDrop: function(e) {
+                        if (!formulaDrag.current) return;
+                        e.preventDefault();
+                        insert(formulaDrag.current);
+                        formulaDrag.current = null;
+                      },
+                      className: 'min-w-0 w-full rounded-xl px-3 font-mono font-bold',
+                      style: { fontSize: 20, minHeight: 50, background: llSubtleBg, color: llInk, border: '2px solid ' + (!truthTable && hasText ? hintInk : llVP.hi) }
                     }),
-                    ['(',')'].map(function(v) {
-                      return React.createElement("button", { type: "button",
-                        key: v, draggable: true,
-                        onDragStart: function(e) { _drag.sym = v; e.dataTransfer.effectAllowed='copy'; },
-                        'aria-label': v === '(' ? t('stem.logiclab.insert_open_paren_aria', 'Insert opening parenthesis') : t('stem.logiclab.insert_close_paren_aria', 'Insert closing parenthesis'),
-                        style: { minWidth: 44, minHeight: 44 },
-                        onClick: function() { upd({ expression: expr+v, aiExplain: '', predictRevealed: false }); },
-                        className: "w-11 h-11 flex items-center justify-center font-black text-slate-600 text-base rounded-xl cursor-grab hover:scale-110 shadow-md select-none transition-transform bg-slate-100 hover:bg-slate-200"
-                      }, v);
-                    })
-                  )
-                ),
-
-                // Drop zone — expression canvas
-                React.createElement("div", {
-                  className: "min-h-14 p-3 rounded-xl border-2 border-dashed flex items-center gap-1 flex-wrap mb-3 transition-all",
-                  style: { borderColor: d._dragOver ? '#7c3aed' : '#c4b5fd', background: d._dragOver ? '#f5f3ff' : 'white', boxShadow: d._dragOver ? '0 0 0 3px rgba(124,58,237,0.15)' : 'none' },
-                  onDragOver: function(e) { e.preventDefault(); upd({ _dragOver: true }); },
-                  onDragLeave: function() { upd({ _dragOver: false }); },
-                  onDrop: function(e) { e.preventDefault(); if (_drag.sym) { upd({ expression: expr+_drag.sym, _dragOver: false }); _drag.sym=null; } }
-                },
-                  expr.length === 0
-                    ? React.createElement("span", { className: "text-slate-600 text-sm font-bold" }, t('stem.logiclab.drop_symbols_here_or_click_above', "Drop symbols here or click above…"))
-                    : (function() {
-                        var toks = tokenize(expr);
-                        return toks.length === 0
-                          ? React.createElement("code", { className: "text-lg font-mono font-bold text-violet-800" }, expr)
-                          : toks.map(function(tok, ti) {
-                              return React.createElement("span", {
-                                key: ti,
-                                className: "inline-flex items-center justify-center px-2 py-1 rounded-lg font-black text-white text-sm shadow-sm",
-                                style: { background: (Object.prototype.hasOwnProperty.call(_symColor, tok) ? _symColor[tok] : '#94a3b8'), animation: ti===toks.length-1?'logicPop 0.25s ease-out':'none' }
-                              }, tok);
-                            });
-                      })()
-                ),
-
-                // Inline controls row
-                React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-3" },
-                  React.createElement("input", {
-                    type: "text", value: expr, style: { minHeight: 44, flexBasis: '100%' },
-                    onChange: function(e) { upd({ expression: e.target.value }); },
-                    placeholder: t('stem.logiclab.or_type_p_q', "Or type: P \u2192 Q"),
-                    'aria-label': t('stem.logiclab.logic_expression_input', 'Logic expression input'),
-                    className: "min-w-0 flex-1 px-3 py-2 rounded-lg border border-violet-500 text-sm font-mono text-violet-800 bg-white focus:ring-2 focus:ring-violet-400 outline-none"
-                  }),
-                  React.createElement("button", { type: 'button', style: { minHeight: 44, minWidth: 44 }, "aria-label": t('stem.logiclab.remove_last_character', 'Delete last character'),
-                    onClick: function() { upd({ expression: expr.slice(0,-1).trimEnd() }); },
-                    className: "px-3 py-2 bg-red-100 hover:bg-red-200 text-red-800 font-bold rounded-lg text-sm"
-                  }, t('stem.logiclab.remove_last_character', 'Delete last character')),
-                  React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.clear', "Clear"),
-                    onClick: function() { upd({ expression: '' }); },
-                    className: "px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-lg text-sm"
-                  }, t('stem.logiclab.clear_2', "Clear"))
-                ),
-
-                // Current expression display (kept for English toggle)
-                React.createElement("div", { className: "flex items-center gap-3 mb-4 p-3 bg-white rounded-xl border border-violet-200" },
-                  React.createElement("code", { className: "text-lg font-mono font-bold text-violet-800 flex-1" }, expr),
-
-                  React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.toggle_english_and_formal_notation', "Toggle English and Formal notation"),
-
-                    onClick: function() { upd({ showEnglish: !showEnglish }); },
-
-                    className: "text-xs font-bold px-3 py-1.5 rounded-full transition-all " + (showEnglish ? "bg-violet-600 text-white" : "bg-violet-100 text-violet-700 hover:bg-violet-200")
-
-                  }, showEnglish ? "\uD83D\uDCDD English" : "\u2234 Formal")
-
-                ),
-
-                showEnglish && (function() {
-
-                  try {
-
-                    var toks = tokenize(expr);
-
-                    if (toks.length > 0) {
-
-                      var parsed = parseExpr(toks, 0);
-                      if (!parsed || !parsed.node || parsed.pos !== toks.length) return null;
-
-                      return React.createElement("div", { className: "mb-3 p-3 bg-amber-50 rounded-xl border border-amber-200 text-sm text-amber-800 italic" },
-
-                        "\"\u200A" + nodeToEng(parsed.node) + "\u200A\""
-
-                      );
-
-                    }
-
-                  } catch(e) {}
-
-                  return null;
-
-                })(),
-
-                // Presets (progressive disclosure)
-
-                React.createElement("details", { 'data-logic-presets': 'true', className: "rounded-xl border border-violet-200 bg-white/80 px-3 py-2" },
-
-                  React.createElement("summary", { className: "cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-violet-800 list-none" },
-                    React.createElement("span", null, "⚡ " + t('stem.logiclab.presets_summary', 'Preset Formulas') + " (" + PRESETS.length + ")"),
-                    React.createElement("span", { className: "text-violet-600 font-semibold" }, t('stem.logiclab.presets_expand', 'Browse presets ▾'))
+                    h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                      h('button', {
+                        type: 'button', disabled: !expr, style: Object.assign({}, toolStyle, { minWidth: 44 }),
+                        'aria-label': t('stem.logiclab.backspace_last_symbol', 'Backspace last symbol'),
+                        title: t('stem.logiclab.backspace_last_symbol', 'Backspace last symbol'),
+                        onClick: function() { upd({ expression: expr.trimEnd().slice(0, -1).trimEnd() }); }
+                      }, h('span', { 'aria-hidden': true, style: { fontSize: 18 } }, '⌫')),
+                      h('button', { type: 'button', style: toolStyle, disabled: !expr,
+                        'aria-label': t('stem.logiclab.clear', 'Clear'), onClick: function() { upd({ expression: '' }); }
+                      }, t('stem.logiclab.clear_2', 'Clear')),
+                      h('button', {
+                        type: 'button', 'aria-pressed': showEnglish, title: t('stem.logiclab.toggle_english_and_formal_notation', 'Toggle English and Formal notation'),
+                        onClick: function() { upd({ showEnglish: !showEnglish }); },
+                        style: Object.assign({}, toolStyle, showEnglish && !isContrast ? { background: '#5b21b6', color: '#ffffff' } : {})
+                      }, t('stem.logiclab.in_words', 'In words'))
+                    )
                   ),
-
-                  React.createElement("div", { className: "flex flex-wrap gap-1.5 mt-2 pt-2 border-t border-violet-100" },
-
-                    PRESETS.map(function(p) {
-
-                      return React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.load_preset_aria', 'Load preset: {label}').replace('{label}', p.label),
-
-                        key: p.label,
-
-                        onClick: function() { payOnce('preset:' + p.expr, 3, 'Truth table explored', { expression: p.expr, aiExplain: '', predictRevealed: false, predictType: null, predictRowVal: null }); },
-
-                        className: "px-2.5 py-1 bg-white border border-violet-200 hover:border-violet-400 text-violet-600 text-xs font-bold rounded-full transition-all hover:shadow-sm"
-
-                      }, p.label);
-
-                    })
-
+                  h('div', { className: 'flex flex-wrap items-center gap-2 mt-2', style: { fontSize: 14, color: hintInk, lineHeight: 1.45 } },
+                    h('span', { id: formulaHintId, role: 'status', 'aria-atomic': true, 'data-logic-too-many': guide.limit ? 'true' : undefined },
+                      guide.text, truthTable ? ' ' + t('stem.logiclab.guide_tiles', 'Select text to replace it with a tile.') : ''),
+                    guide.suggestion && h('button', {
+                      type: 'button', style: toolStyle, dir: 'ltr',
+                      onClick: function() { upd({ expression: guide.suggestion }); }
+                    }, t('stem.logiclab.apply_formula', 'Use {formula}').replace('{formula}', guide.suggestion))
+                  ),
+                  showEnglish && truthTable && h('div', {
+                    className: 'mt-2 p-3 rounded-xl text-sm', style: { background: llSubtleBg, color: llInk }
+                  }, nodeToEng(LOGICLAB_ENGINE.parseFormula(expr).node)),
+                  h('div', { className: 'll-tiles' },
+                    h('div', { role: 'group', 'aria-label': t('stem.logiclab.variables', 'Variables') },
+                      h('div', { className: 'll-tile-label', style: { color: llMuted } }, t('stem.logiclab.variables_and_groups', 'Variables and parentheses')),
+                      h('div', { className: 'll-letters' }, ['P', 'Q', 'R', 'S', '(', ')'].map(tile))
+                    ),
+                    h('div', { role: 'group', 'aria-label': t('stem.logiclab.connectives', 'Connectives') },
+                      h('div', { className: 'll-tile-label', style: { color: llMuted } }, t('stem.logiclab.connectives', 'Connectives')),
+                      h('div', { className: 'll-operators' }, ['∧', '∨', '¬', '→', '↔', '⊕'].map(tile))
+                    )
+                  ),
+                  React.createElement("details", { 'data-logic-presets': 'true', className: 'mt-3 border-t', style: { borderColor: llBorder } },
+                    h('summary', { className: 'cursor-pointer font-bold text-sm', style: { color: llVP.hi, paddingTop: 12, minHeight: 40 } },
+                      t('stem.logiclab.presets_summary', 'Preset Formulas') + ' (' + PRESETS.length + ')'),
+                    h('div', { className: 'flex flex-wrap gap-2 mt-2' },
+                      PRESETS.map(function(p) {
+                        var label = _llPredictLocked ? p.expr : p.label;
+                        return h('button', {
+                          type: 'button', key: p.expr, 'aria-label': t('stem.logiclab.load_preset_aria', 'Load preset: {label}').replace('{label}', label),
+                          onClick: function() { payOnce('preset:' + p.expr, 3, 'Truth table explored', { expression: p.expr }); },
+                          style: toolStyle
+                        }, label);
+                      })
+                    )
                   )
-
-                )
-
-              ),
-
-
+                );
+              })(),
 
               // Tautology/Contradiction XP
-              (function() {
-                var _t2 = genTable(expr);
+              !_llPredictLocked && (function() {
+                var _t2 = truthTable;
                 if (!_t2 || _t2.type === 'contingency') return null;
                 var claimKey = 'claim:' + _t2.type + ':' + expr.replace(/\s+/g, '');
                 var claimed = !window.StemLab.grading.creditOnce(d.xpCredited, claimKey).isNew;
@@ -5244,99 +5442,13 @@ window.StemLab = window.StemLab || {
                 );
               })(),
 
-              // Evaluation tree: the parse tree, worked out bottom-up for one table row (shape + color + check/cross).
-              (function() {
-                try {
-                  var tTab = genTable(expr);
-                  if (!tTab) return null;
-                  var nRows = tTab.rows.length;
-                  var evRow = LL_VIS.clampRow(d.evalRow, nRows);
-                  var tr = LL_VIS.treeForRow(expr, evRow);
-                  if (!tr) return null;
-                  var headRow = React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap mb-2" },
-                    React.createElement("span", { className: "text-xs font-black uppercase tracking-wider", style: { color: isContrast ? '#ffff00' : (isDark ? '#c4b5fd' : '#5b21b6') } }, t('stem.logiclab.ast_heading', '🌳 Parse Tree (Operator Precedence)')),
-                    React.createElement("span", { className: "text-xs font-mono", style: { color: llMuted } }, '¬ > ∧ > ∨/⊕ > → > ↔')
-                  );
-                  var boxStyle = { background: llCardBg, borderColor: llBorder };
-                  if (tr.tooBig) {
-                    return React.createElement("div", { className: "rounded-2xl border-2 p-3", style: boxStyle, "data-ll-eval-tree": "too-big" }, headRow,
-                      React.createElement("p", { className: "text-sm", style: { color: llMuted } }, t('stem.logiclab.tree_too_big', 'This formula is too long to draw as a tree. The truth table below still shows every row.')));
-                  }
-                  var evKey = expr + '|' + evRow;
-                  var animOn = !!(llAnim && llAnim.kind === 'tree' && llAnim.key === evKey);
-                  var revealed = _llPredictLocked ? null : (animOn ? llAnim.idx : tr.total);
-                  var done = revealed === tr.total;
-                  var envTxt = llEnvText(tr.env, tr.vars);
-                  var byPost = tr.nodes.slice().sort(function(a, b) { return a.post - b.post; });
-                  var lastShown = revealed && revealed > 0 ? byPost[revealed - 1] : null;
-                  var rootTxt = llNodeText(tr.nodes[0].node, true);
-                  var aria = _llPredictLocked
-                    ? t('stem.logiclab.ast_aria', 'Syntax parse tree for expression ') + expr
-                    : t('stem.logiclab.tree_aria_row', 'Evaluation tree for {expr}, row {row}: {env}. Filled nodes are true, hollow dashed nodes are false. Result: {val}.')
-                        .replace('{expr}', expr).replace('{row}', String(evRow + 1)).replace('{env}', envTxt).replace('{val}', done ? llTF(tr.rootValue) : '?');
-                  var btn = function(label, ariaLabel, onClick, disabled, pressed) {
-                    return React.createElement("button", {
-                      type: "button", "aria-label": ariaLabel, onClick: onClick, disabled: !!disabled,
-                      "aria-pressed": pressed == null ? undefined : !!pressed,
-                      className: "px-3 rounded-xl text-sm font-black border cursor-pointer",
-                      style: { minHeight: 44, minWidth: 44, background: llSubtleBg, color: isContrast ? '#ffff00' : (isDark ? '#ddd6fe' : '#5b21b6'), borderColor: llBorder, opacity: disabled ? 0.5 : 1 }
-                    }, label);
-                  };
-                  var goRow = function(r) { llStopAnim(); setLlAnim(null); upd({ evalRow: r }); };
-                  return React.createElement("div", { className: "rounded-2xl border-2 p-3", style: boxStyle, "data-ll-eval-tree": "true" },
-                    headRow,
-                    !_llPredictLocked && React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-2" },
-                      btn('◀', t('stem.logiclab.tree_prev_row', 'Previous row'), function() { goRow((evRow - 1 + nRows) % nRows); }),
-                      React.createElement("span", { className: "text-sm font-black", style: { color: llInk, minWidth: 0 } },
-                        t('stem.logiclab.tree_row_label', 'Row {row} of {n}:').replace('{row}', String(evRow + 1)).replace('{n}', String(nRows)) + ' ' + envTxt),
-                      btn('▶', t('stem.logiclab.tree_next_row', 'Next row'), function() { goRow((evRow + 1) % nRows); })
-                    ),
-                    !_llPredictLocked && React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-2" },
-                      btn(t('stem.logiclab.tree_play', '▶ Work it out'), t('stem.logiclab.tree_play_aria', 'Work out this row step by step, from the letters up to the answer'), function() {
-                        llPlay('tree', evKey, tr.total, 800, t('stem.logiclab.tree_done_say', '{expr} is {val} on this row.').replace('{expr}', rootTxt).replace('{val}', tr.rootValue ? 'true' : 'false'));
-                      }),
-                      btn(t('stem.logiclab.tree_step', 'One step'), t('stem.logiclab.tree_step_aria', 'Show the next step'), function() {
-                        llStopAnim();
-                        var next = animOn && llAnim.idx < tr.total ? llAnim.idx + 1 : 1;
-                        setLlAnim({ kind: 'tree', key: evKey, idx: next, total: tr.total });
-                        var nd = byPost[next - 1];
-                        if (nd && typeof announceToSR === 'function') announceToSR(t('stem.logiclab.tree_step_say', 'Step {k} of {n}: {part} is {val}.').replace('{k}', String(next)).replace('{n}', String(tr.total)).replace('{part}', llNodeText(nd.node, true)).replace('{val}', nd.value ? 'true' : 'false'));
-                      }),
-                      animOn && !done && btn(t('stem.logiclab.tree_show_all', 'Show all'), t('stem.logiclab.tree_show_all_aria', 'Show every value now'), function() { llStopAnim(); setLlAnim(null); })
-                    ),
-                    llTreeSvg(tr, revealed, aria, 'tree'),
-                    React.createElement("div", { role: "status", className: "mt-2 text-sm font-bold", style: { color: llInk } },
-                      _llPredictLocked
-                        ? t('stem.logiclab.tree_locked', 'Values stay hidden until you check your prediction.')
-                        : (done
-                          ? t('stem.logiclab.tree_result', 'Result for row {row}: {expr} is {val}.').replace('{row}', String(evRow + 1)).replace('{expr}', rootTxt).replace('{val}', tr.rootValue ? 'T (true)' : 'F (false)')
-                          : (lastShown
-                            ? t('stem.logiclab.tree_step_line', 'Step {k} of {n}: {part} is {val}.').replace('{k}', String(revealed)).replace('{n}', String(tr.total)).replace('{part}', llNodeText(lastShown.node, true)).replace('{val}', lastShown.value ? 'T' : 'F')
-                            : ''))
-                    ),
-                    !_llPredictLocked && React.createElement("div", { className: "mt-1 flex flex-wrap items-center justify-between gap-2 text-xs font-bold", style: { color: llMuted } },
-                      React.createElement("span", null, t('stem.logiclab.tree_legend', 'Filled node with a check = T (true). Hollow dashed node with an X = F (false). Each node uses the values just below it.')),
-                      React.createElement("button", {
-                        type: "button",
-                        "aria-label": t('stem.logiclab.tree_to_circuit_aria', 'Open this formula as a circuit in Logic Gates'),
-                        onClick: function() { sfxLogiclClick(); upd({ mode: 'gates', gatesSubMode: 'circuit' }); },
-                        className: "px-3 rounded-xl text-sm font-black border cursor-pointer",
-                        style: { minHeight: 44, background: llSubtleBg, color: isContrast ? '#ffff00' : (isDark ? '#ddd6fe' : '#5b21b6'), borderColor: llBorder }
-                      }, t('stem.logiclab.tree_to_circuit', 'See it as a circuit →'))
-                    )
-                  );
-                } catch (e) { return null; }
-              })(),
               // Truth table output
 
               (function() {
 
-                var table = genTable(expr);
+                var table = truthTable;
 
-                // text-slate-600 on the dark tool shell is ~2:1. Use the theme var so the
-                // empty state stays readable in light, dark and high-contrast.
-                if (!table && tableLetterCount(expr) > 8) return React.createElement("div", { role: "status", "data-logic-too-many": "true", className: "p-8 text-center text-sm", style: { color: 'var(--allo-stem-text-soft, #475569)' } }, t('stem.logiclab.too_many_letters', 'This formula uses {n} different letters. A truth table doubles with each letter, so this lab stops at 8 letters, or 256 rows. Try a formula with fewer letters.').replace('{n}', tableLetterCount(expr)));
-            if (!table) return React.createElement("div", { className: "p-8 text-center text-sm", style: { color: 'var(--allo-stem-text-soft, #475569)' } }, t('stem.logiclab.enter_an_expression_above_to_generate_', "Enter an expression above to generate a truth table"));
+                if (!table) return null;
 
                 var typeBadge = table.type === 'tautology' ? { bg: 'bg-emerald-100', text: 'text-emerald-700', border: 'border-emerald-300', label: t('stem.logiclab.tautology_always_true', '\u2705 Tautology (always true)'), glow: '0 0 20px rgba(16,185,129,0.3)' }
 
@@ -5346,37 +5458,130 @@ window.StemLab = window.StemLab || {
 
 
 
-                var _isPredictLocked = predictMode && !predictRevealed;
                 var _predTarget = predictMode ? LOGICLAB_ENGINE.pickPredictTarget(expr, table) : null;
                 var _predEval = (predictMode && predictRevealed && _predTarget && predictType && predictRowVal !== null)
                   ? LOGICLAB_ENGINE.evaluateTruthPrediction(expr, table, predictType, _predTarget.rowIndex, predictRowVal)
                   : null;
-                var _offlineExpDetail = (aiExplain && aiExplainSource === 'offline') ? LOGICLAB_ENGINE.explainTruthTableOffline(expr, table) : null;
+                var _offlineExpDetail = (!_llPredictLocked && aiExplain && aiExplainSource === 'offline') ? LOGICLAB_ENGINE.explainTruthTableOffline(expr, table) : null;
 
                 return React.createElement("div", { className: "rounded-2xl border-2 border-violet-200 overflow-hidden", style: { background: _gCard } },
 
-                  // Badge
-
-                  React.createElement("div", { className: "px-5 py-3 flex items-center justify-between" },
-
-                    React.createElement("h3", { className: "font-black text-violet-900 text-sm" }, t('stem.logiclab.truth_table', "\uD83D\uDCCA Truth Table")),
-
-                    _isPredictLocked
-                      ? React.createElement("span", { className: "px-3 py-1 rounded-full text-xs font-black border bg-violet-100 text-violet-800 border-violet-300" }, t('stem.logiclab.predict_locked_badge', "\uD83D\uDD12 Predict classification first"))
-                      : React.createElement("span", { className: "px-3 py-1 rounded-full text-xs font-black border " + typeBadge.bg + " " + typeBadge.text + " " + typeBadge.border, style: { boxShadow: typeBadge.glow } }, typeBadge.label),
-
-                    _showTruthTools && React.createElement("div", { className: "flex items-center gap-1.5 flex-wrap" },
+                  // Predict-Before-Reveal Truth-Table Lab
+                  predictMode && _predTarget && React.createElement("div", {
+                    "data-logic-predict-lab": "true", ref: practicePanel,
+                    className: "m-3 p-3 rounded-xl border-2 border-indigo-300 bg-white space-y-3",
+                    style: { background: llCardBg, borderColor: isContrast ? '#ffff00' : '#818cf8' }
+                  },
+                    React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap" },
+                      h('h3', { tabIndex: -1, className: 'font-black text-base', style: { color: llVP.hi } }, t('stem.logiclab.predict_lab_title', '🎯 Predict-Before-Reveal Lab')),
+                      h('button', {
+                        type: 'button', className: 'px-3 text-sm font-bold rounded-xl border',
+                        style: { background: llSubtleBg, color: llInk, borderColor: llBorder },
+                        onClick: function() {
+                          var current = PRESETS.findIndex(function(p) { return p.expr.replace(/\s/g, '') === expr.replace(/\s/g, ''); });
+                          var next = PRESETS[(current + 1) % PRESETS.length].expr;
+                          upd({ expression: next });
+                          if (typeof announceToSR === 'function') announceToSR(t('stem.logiclab.new_formula', 'Predict the result for {formula}.').replace('{formula}', next));
+                        }
+                      }, t('stem.logiclab.next_formula', 'Next formula →'))
+                    ),
+                    React.createElement("div", { className: "space-y-1.5" },
+                      React.createElement("div", { className: "text-xs font-bold text-slate-700" }, t('stem.logiclab.predict_step_a', "1. Classify the whole truth table for ") + expr + ":"),
+                      React.createElement("div", { className: "flex flex-wrap gap-2" },
+                        [
+                          ['tautology', t('stem.logiclab.pred_opt_tautology', 'Tautology (always T)')],
+                          ['contradiction', t('stem.logiclab.pred_opt_contradiction', 'Contradiction (always F)')],
+                          ['contingency', t('stem.logiclab.pred_opt_contingency', 'Contingency (mix of T & F)')]
+                        ].map(function(opt) {
+                          var selOpt = predictType === opt[0];
+                          return React.createElement("button", {
+                            key: opt[0],
+                            type: "button",
+                            disabled: predictRevealed,
+                            "aria-pressed": selOpt,
+                            "aria-label": t('stem.logiclab.predict_type_opt_aria', 'Predict classification: {opt}').replace('{opt}', opt[1]),
+                            onClick: function() { sfxLogiclClick(); upd({ predictType: opt[0], predictRowVal: predictRowVal, predictExpr: expr, predictRevealed: false }); },
+                            className: "px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer " + (selOpt ? "bg-indigo-600 text-white border-indigo-700" : "bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100")
+                          }, opt[1]);
+                        })
+                      )
+                    ),
+                    React.createElement("div", { className: "space-y-1.5" },
+                      React.createElement("div", { className: "text-xs font-bold text-slate-700" }, t('stem.logiclab.predict_step_b', "2. Predict the output for target row ({row}):").replace('{row}', _predTarget.envText)),
+                      React.createElement("div", { className: "flex gap-2" },
+                        [
+                          [true, t('stem.logiclab.pred_row_true', 'T (True)')],
+                          [false, t('stem.logiclab.pred_row_false', 'F (False)')]
+                        ].map(function(ropt) {
+                          var selR = predictRowVal === ropt[0];
+                          return React.createElement("button", {
+                            key: String(ropt[0]),
+                            type: "button",
+                            disabled: predictRevealed,
+                            "aria-pressed": selR,
+                            "aria-label": t('stem.logiclab.predict_row_opt_aria', 'Predict row output: {val}').replace('{val}', ropt[1]),
+                            onClick: function() { sfxLogiclClick(); upd({ predictRowVal: ropt[0], predictType: predictType, predictExpr: expr, predictRevealed: false }); },
+                            className: "px-4 py-1.5 rounded-lg text-xs font-black border transition-all cursor-pointer " + (selR ? (ropt[0] ? "bg-emerald-700 text-white border-emerald-800" : "bg-red-600 text-white border-red-700") : "bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100")
+                          }, ropt[1]);
+                        })
+                      )
+                    ),
+                    !predictRevealed && React.createElement("div", { className: "flex items-center gap-2 pt-1 flex-wrap" },
                       React.createElement("button", {
                         type: "button",
-                        "aria-label": predictMode ? t('stem.logiclab.exit_predict_mode_aria', "Exit Predict-Before-Reveal mode") : t('stem.logiclab.enter_predict_mode_aria', "Open Predict-Before-Reveal Truth-Table Lab"),
-                        "aria-pressed": predictMode,
+                        disabled: !predictType || predictRowVal === null,
+                        "aria-label": t('stem.logiclab.unlock_truth_table_aria', "Unlock and check truth table prediction"),
                         onClick: function() {
-                          sfxLogiclClick();
-                          upd({ predictMode: !predictMode, predictExpr: expr, predictType: null, predictRowVal: null, predictRevealed: false });
+                          var ev = LOGICLAB_ENGINE.evaluateTruthPrediction(expr, table, predictType, _predTarget.rowIndex, predictRowVal);
+                          practiceFocus.current = '[role="status"]';
+                          var predPatch = { predictRevealed: true, predictExpr: expr, evalRow: _predTarget.rowIndex };
+                          if (ev && ev.allCorrect) {
+                            var predKey = 'predict:' + expr.replace(/\s+/g, '');
+                            var paidNow = payOnce(predKey, 5, 'Truth table prediction mastered', predPatch);
+                            safeBeep(660, 0.1);
+                            if (paidNow && stemCelebrate) stemCelebrate();
+                            if (paidNow && addToast) addToast(t('stem.logiclab.toast_predict_mastered', '\uD83C\uDFAF Prediction spot on! +5 XP'), 'success');
+                          } else {
+                            upd(predPatch);
+                            safeBeep(240, 0.1);
+                          }
+                          if (ev && ev.summary && typeof announceToSR === 'function') announceToSR(ev.summary);
                         },
-                        className: "px-3 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer " + (predictMode ? "bg-indigo-600 text-white border-indigo-700" : "bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100")
-                      }, predictMode ? t('stem.logiclab.predict_mode_on', "\uD83D\uDCCA Show Table") : t('stem.logiclab.predict_mode_off', "\uD83C\uDFAF Predict First")),
+                        style: isContrast ? { background: '#000000', border: '2px solid #ffff00', color: llInk } : undefined,
+                        className: "px-4 py-2 rounded-xl text-sm font-black border cursor-pointer " + ((!predictType || predictRowVal === null) ? "bg-slate-200 text-slate-700 cursor-not-allowed" : "bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm")
+                      }, t('stem.logiclab.unlock_truth_table', "\uD83D\uDD13 Unlock & Check Truth Table"))
+                    ),
+                    _predEval && React.createElement("div", {
+                      role: "status", tabIndex: -1,
+                      className: "p-3 rounded-xl border-2 space-y-1.5 text-xs " + (_predEval.allCorrect ? "bg-emerald-50 border-emerald-300 text-emerald-900" : "bg-amber-50 border-amber-300 text-amber-950")
+                    },
+                      React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap" },
+                        React.createElement("span", { className: "font-black" }, _predEval.allCorrect ? t('stem.logiclab.predict_all_matched', "\uD83C\uDF89 Both predictions matched!") : t('stem.logiclab.predict_review_whynot', "\uD83D\uDD0D Review the misconception note below:")),
+                        React.createElement("div", { className: "flex items-center gap-1.5" },
+                          typeof callTTS === 'function' && React.createElement("button", {
+                            type: "button",
+                            "aria-label": t('stem.logiclab.read_predict_feedback_aria', "Read prediction feedback aloud"),
+                            onClick: function() { readAloud(_predEval.summary); },
+                            className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold bg-white border border-amber-300 text-slate-800 hover:bg-amber-100 cursor-pointer"
+                          }, t('stem.logiclab.read_aloud', "\uD83D\uDD0A Read aloud")),
+                          React.createElement("button", {
+                            type: "button",
+                            "aria-label": t('stem.logiclab.predict_reset_aria', "Reset prediction for this formula"),
+                            onClick: function() { startPrediction(true); },
+                            className: "px-2 py-1 rounded-lg text-xs font-bold bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-50 cursor-pointer"
+                          }, t('stem.logiclab.predict_try_again', "\u21BA Predict Again"))
+                        )
+                      ),
+                      _predEval.allCorrect && React.createElement("div", null, _predEval.summary),
+                      _predEval.whyNotType && React.createElement("div", { className: "font-semibold" }, _predEval.whyNotType),
+                      _predEval.whyNotRow && React.createElement("div", { className: "font-semibold" }, _predEval.whyNotRow)
+                    )
+                  ),
 
+                  !_llPredictLocked && h("div", { className: "px-4 py-3 flex flex-wrap items-center justify-between gap-2" },
+                    h("h3", { className: "font-black text-violet-900 text-base" }, t("stem.logiclab.truth_table", "📊 Truth Table")),
+                    h("span", { className: "px-3 py-1 rounded-full text-xs font-black border " + typeBadge.bg + " " + typeBadge.text + " " + typeBadge.border }, typeBadge.label),
+                    h("div", { className: "ll-analysis flex items-center gap-2 flex-wrap" },
                       React.createElement("button", {
                         type: "button",
                         "aria-label": showTutor ? t('stem.logiclab.hide_tutor_aria', "Hide Offline Equivalence Tutor") : t('stem.logiclab.open_tutor_aria', "Open Offline Equivalence Tutor and Counter-Example Coach"),
@@ -5385,7 +5590,7 @@ window.StemLab = window.StemLab || {
                         className: "px-3 py-1 rounded-full text-xs font-bold border cursor-pointer " + (showTutor ? "bg-emerald-800 text-white border-emerald-900" : "bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100")
                       }, showTutor ? t('stem.logiclab.hide_tutor_btn', "\u25B2 Tutor") : t('stem.logiclab.open_tutor_btn', "\u2696\uFE0F Compare & Tutor")),
 
-                      React.createElement("button", {
+                      (table.vars.length === 2 || table.vars.length === 3) && React.createElement("button", {
                         type: "button",
                         "aria-label": t('stem.logiclab.open_kmap_from_truth_aria', "Open current formula in Karnaugh Map Simplifier"),
                         onClick: function() {
@@ -5393,8 +5598,6 @@ window.StemLab = window.StemLab || {
                           var km = LOGICLAB_ENGINE.buildKmapFromExpr(expr);
                           if (km) {
                             upd({ mode: 'gates', gatesSubMode: 'kmap', kmapVars: km.vars, kmapMinterms: km.minterms, kmapPresetId: '', kmapForecastPick: null, kmapForecastRevealed: false });
-                          } else {
-                            upd({ mode: 'gates', gatesSubMode: 'kmap' });
                           }
                         },
                         className: "px-3 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
@@ -5402,7 +5605,7 @@ window.StemLab = window.StemLab || {
 
                       React.createElement("button", {
                         type: "button",
-                        "aria-label": t('stem.logiclab.ai_explain_truth_table_expression', "AI explain truth table expression"),
+                        "aria-label": _aiOn ? t('stem.logiclab.ai_explain_truth_table_expression', "AI explain truth table expression") : t('stem.logiclab.explain_offline', 'Explain this formula offline'),
                         onClick: function() {
                           if (aiExplain) { upd({ aiExplain: '', aiExplainSource: '' }); return; }
                           aiExplainCall('Explain the student propositional logic expression inside student_question. Its truth-table classification is ' + table.type + '. Include: (1) what it means in plain English, (2) why it is a ' + table.type + ', (3) a brief everyday analogy if a topic interest is given. Keep it under 4 sentences in simple student-friendly language.', expr, table);
@@ -5435,7 +5638,7 @@ window.StemLab = window.StemLab || {
                   ),
 
                   // Deterministic Offline Logic Tutor & Two-Formula Equivalence Comparator
-                  showTutor && (function() {
+                  !_llPredictLocked && showTutor && (function() {
                     var cmp = LOGICLAB_ENGINE.compareExpressionsOffline(expr, compareExpr);
                     var quickPairs = [
                       { label: "De Morgan Trap", a: '¬(P ∧ Q)', b: '¬P ∧ ¬Q' },
@@ -5522,7 +5725,6 @@ window.StemLab = window.StemLab || {
                       (function() {
                         var mr = LL_VIS.matchRows(expr, compareExpr);
                         if (!mr.valid || !mr.rows.length) return null;
-                        if (_llPredictLocked) return React.createElement("p", { "data-ll-fig": "match-strip-locked", className: "text-sm font-bold", style: { color: llMuted } }, t('stem.logiclab.match_locked', 'The row-by-row picture stays hidden until you check your prediction.'));
                         var pairKey = expr + '||' + compareExpr;
                         var savedPick = (d.cmpPick && typeof d.cmpPick === 'object' && !Array.isArray(d.cmpPick) && d.cmpPick.key === pairKey) ? d.cmpPick.row : null;
                         var selRow = LL_VIS.clampRow(savedPick == null ? (mr.firstMismatch >= 0 ? mr.firstMismatch : 0) : savedPick, mr.rows.length);
@@ -5576,7 +5778,7 @@ window.StemLab = window.StemLab || {
                     );
                   })(),
 
-                  aiExplain && React.createElement("div", { className: "mx-4 mb-2 p-3 bg-purple-50 rounded-xl border border-purple-200 text-sm text-purple-800 leading-relaxed" },
+                  !_llPredictLocked && aiExplain && React.createElement("div", { className: "mx-4 mb-2 p-3 bg-purple-50 rounded-xl border border-purple-200 text-sm text-purple-800 leading-relaxed" },
 
                     React.createElement("div", { className: "flex items-start justify-between gap-2" },
                       React.createElement("div", { className: "flex-1" },
@@ -5601,185 +5803,84 @@ window.StemLab = window.StemLab || {
 
                   ),
 
-                  // Predict-Before-Reveal Truth-Table Lab
-                  predictMode && _predTarget && React.createElement("div", {
-                    "data-logic-predict-lab": "true",
-                    className: "mx-4 mb-3 p-4 rounded-xl border-2 border-indigo-300 bg-white space-y-3",
-                    style: { background: llCardBg, borderColor: isContrast ? '#ffff00' : '#818cf8' }
-                  },
-                    React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap" },
-                      React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-indigo-700" }, t('stem.logiclab.predict_lab_title', "\uD83C\uDFAF Predict-Before-Reveal Lab")),
-                      React.createElement("span", { className: "text-[0.6875rem] font-mono text-slate-600" }, t('stem.logiclab.predict_prec_hint', "Precedence: \u00AC > \u2227 > \u2228/\u2295 > \u2192 > \u2194"))
-                    ),
-                    React.createElement("div", { className: "space-y-1.5" },
-                      React.createElement("div", { className: "text-xs font-bold text-slate-700" }, t('stem.logiclab.predict_step_a', "1. Classify the whole truth table for ") + expr + ":"),
-                      React.createElement("div", { className: "flex flex-wrap gap-2" },
-                        [
-                          ['tautology', t('stem.logiclab.pred_opt_tautology', 'Tautology (always T)')],
-                          ['contradiction', t('stem.logiclab.pred_opt_contradiction', 'Contradiction (always F)')],
-                          ['contingency', t('stem.logiclab.pred_opt_contingency', 'Contingency (mix of T & F)')]
-                        ].map(function(opt) {
-                          var selOpt = predictType === opt[0];
-                          return React.createElement("button", {
-                            key: opt[0],
-                            type: "button",
-                            disabled: predictRevealed,
-                            "aria-pressed": selOpt,
-                            "aria-label": t('stem.logiclab.predict_type_opt_aria', 'Predict classification: {opt}').replace('{opt}', opt[1]),
-                            onClick: function() { sfxLogiclClick(); upd({ predictType: opt[0], predictExpr: expr }); },
-                            className: "px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer " + (selOpt ? "bg-indigo-600 text-white border-indigo-700" : "bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100")
-                          }, opt[1]);
-                        })
-                      )
-                    ),
-                    React.createElement("div", { className: "space-y-1.5" },
-                      React.createElement("div", { className: "text-xs font-bold text-slate-700" }, t('stem.logiclab.predict_step_b', "2. Predict the output for target row ({row}):").replace('{row}', _predTarget.envText)),
-                      React.createElement("div", { className: "flex gap-2" },
-                        [
-                          [true, t('stem.logiclab.pred_row_true', 'T (True)')],
-                          [false, t('stem.logiclab.pred_row_false', 'F (False)')]
-                        ].map(function(ropt) {
-                          var selR = predictRowVal === ropt[0];
-                          return React.createElement("button", {
-                            key: String(ropt[0]),
-                            type: "button",
-                            disabled: predictRevealed,
-                            "aria-pressed": selR,
-                            "aria-label": t('stem.logiclab.predict_row_opt_aria', 'Predict row output: {val}').replace('{val}', ropt[1]),
-                            onClick: function() { sfxLogiclClick(); upd({ predictRowVal: ropt[0], predictExpr: expr }); },
-                            className: "px-4 py-1.5 rounded-lg text-xs font-black border transition-all cursor-pointer " + (selR ? (ropt[0] ? "bg-emerald-700 text-white border-emerald-800" : "bg-red-600 text-white border-red-700") : "bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100")
-                          }, ropt[1]);
-                        })
-                      )
-                    ),
-                    !predictRevealed && React.createElement("div", { className: "flex items-center gap-2 pt-1" },
-                      React.createElement("button", {
-                        type: "button",
-                        disabled: !predictType || predictRowVal === null,
-                        "aria-label": t('stem.logiclab.unlock_truth_table_aria', "Unlock and check truth table prediction"),
-                        onClick: function() {
-                          var ev = LOGICLAB_ENGINE.evaluateTruthPrediction(expr, table, predictType, _predTarget.rowIndex, predictRowVal);
-                          var predPatch = { predictRevealed: true, predictExpr: expr };
-                          if (ev && ev.allCorrect) {
-                            var predKey = 'predict:' + expr.replace(/\s+/g, '');
-                            var paidNow = payOnce(predKey, 5, 'Truth table prediction mastered', predPatch);
-                            safeBeep(660, 0.1);
-                            if (paidNow && stemCelebrate) stemCelebrate();
-                            if (paidNow && addToast) addToast(t('stem.logiclab.toast_predict_mastered', '\uD83C\uDFAF Prediction spot on! +5 XP'), 'success');
-                          } else {
-                            upd(predPatch);
-                            safeBeep(240, 0.1);
-                          }
-                          if (ev && ev.summary && typeof announceToSR === 'function') announceToSR(ev.summary);
-                        },
-                        className: "px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer " + ((!predictType || predictRowVal === null) ? "bg-slate-200 text-slate-700 cursor-not-allowed" : "bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm")
-                      }, t('stem.logiclab.unlock_truth_table', "\uD83D\uDD13 Unlock & Check Truth Table"))
-                    ),
-                    _predEval && React.createElement("div", {
-                      role: "status",
-                      className: "p-3 rounded-xl border-2 space-y-1.5 text-xs " + (_predEval.allCorrect ? "bg-emerald-50 border-emerald-300 text-emerald-900" : "bg-amber-50 border-amber-300 text-amber-950")
-                    },
-                      React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap" },
-                        React.createElement("span", { className: "font-black" }, _predEval.allCorrect ? t('stem.logiclab.predict_all_matched', "\uD83C\uDF89 Both predictions matched!") : t('stem.logiclab.predict_review_whynot', "\uD83D\uDD0D Review the misconception note below:")),
-                        React.createElement("div", { className: "flex items-center gap-1.5" },
-                          typeof callTTS === 'function' && React.createElement("button", {
-                            type: "button",
-                            "aria-label": t('stem.logiclab.read_predict_feedback_aria', "Read prediction feedback aloud"),
-                            onClick: function() { readAloud(_predEval.summary); },
-                            className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold bg-white border border-amber-300 text-slate-800 hover:bg-amber-100 cursor-pointer"
-                          }, t('stem.logiclab.read_aloud', "\uD83D\uDD0A Read aloud")),
-                          React.createElement("button", {
-                            type: "button",
-                            "aria-label": t('stem.logiclab.predict_reset_aria', "Reset prediction for this formula"),
-                            onClick: function() { upd({ predictType: null, predictRowVal: null, predictRevealed: false }); },
-                            className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-50 cursor-pointer"
-                          }, t('stem.logiclab.predict_try_again', "\u21BA Predict Again"))
-                        )
-                      ),
-                      _predEval.allCorrect && React.createElement("div", null, _predEval.summary),
-                      _predEval.whyNotType && React.createElement("div", { className: "font-semibold" }, _predEval.whyNotType),
-                      _predEval.whyNotRow && React.createElement("div", { className: "font-semibold" }, _predEval.whyNotRow)
-                    )
-                  ),
-
-                  // Table
-
-                  !_isPredictLocked && React.createElement("div", { className: "overflow-x-auto px-4 pb-4" },
-
-                    React.createElement("table", { className: "w-full text-sm", style: { borderCollapse: 'separate', borderSpacing: '0 2px' } },
-
-                      React.createElement("caption", { className: "sr-only" }, t('stem.logiclab.logiclab_data_table', "logiclab data table")), React.createElement("thead", null,
-
-                        React.createElement("tr", null,
-
-                          table.vars.map(function(v) {
-
-                            return React.createElement("th", { scope: "col", key: v, className: "px-4 py-2 text-violet-600 font-black text-center bg-violet-100 first:rounded-l-lg last:rounded-r-lg" }, v);
-
-                          }),
-
-                          React.createElement("th", { scope: "col", className: "px-4 py-2 text-white font-black text-center rounded-lg", style: { background: _gViolet } }, expr)
-
-                        )
-
-                      ),
-
-                      React.createElement("tbody", null,
-
-                        table.rows.map(function(row, ri) {
-
-                          var isPredHighlight = !!(predictMode && predictRevealed && _predTarget && _predTarget.rowIndex === ri);
-                          var isEvalRow = !isPredHighlight && LL_VIS.clampRow(d.evalRow, table.rows.length) === ri;
-
-                          return React.createElement("tr", { key: ri, "data-ll-eval-row": isEvalRow ? "true" : undefined, onClick: function() { llStopAnim(); setLlAnim(null); upd({ evalRow: ri }); }, title: t('stem.logiclab.tree_row_click', 'Show this row in the tree'), className: isPredHighlight ? "group ring-2 ring-indigo-500 cursor-pointer" : "group cursor-pointer", style: isEvalRow ? { outline: '3px solid ' + llVP.hi, outlineOffset: '-2px' } : undefined },
-
-                            table.vars.map(function(v) {
-
-                              return React.createElement("td", { key: v, className: "px-4 py-2 text-center font-bold bg-white group-hover:bg-violet-50 transition-colors " + (row.env[v] ? "text-emerald-600" : "text-slate-600") },
-
-                                row.env[v] ? "T" : "F"
-
-                              );
-
-                            }),
-
-                            React.createElement("td", { key: "result", className: "px-4 py-2 text-center font-black transition-colors " + (row.result ? "bg-emerald-50 text-emerald-700 group-hover:bg-emerald-100" : "bg-red-50 text-red-700 group-hover:bg-red-100") },
-
-                              row.result ? "\u2705 T" : "\u274C F"
-
+                  h("div", { className: "ll-results", style: { padding: "0 12px 12px", gridTemplateColumns: _llPredictLocked ? "minmax(0,1fr)" : undefined } },
+                    !_llPredictLocked && h('div', { style: { color: llInk } },
+                      h('p', { className: 'text-sm mb-2', style: { color: llMuted } },
+                        t('stem.logiclab.row_hint', 'Choose a row to trace it in the tree. Move with ↑ and ↓.')),
+                      h('div', { ref: rowList, 'data-ll-rows': true, style: { overflow: 'auto', maxHeight: 346, borderRadius: 10 } },
+                        h('table', { className: 'w-full text-sm', dir: 'ltr', style: { borderCollapse: 'separate', borderSpacing: '0 2px' } },
+                          h('caption', { className: 'sr-only' }, t('stem.logiclab.table_caption', 'Truth table for {expr}').replace('{expr}', expr)),
+                          h('thead', { style: { position: 'sticky', top: 0, zIndex: 1, background: llCardBg } },
+                            h('tr', null,
+                              h('th', { scope: 'col', style: { width: 50 } }, t('stem.logiclab.row_heading', 'Row')),
+                              table.vars.map(function(v) {
+                                return h('th', { scope: 'col', key: v, className: 'px-1 py-2 text-center', style: { minWidth: 25 } }, v);
+                              }),
+                              h('th', { scope: 'col', className: 'px-2 py-2 text-center rounded-lg',
+                                style: { background: _gViolet, color: isContrast ? llInk : '#ffffff', minWidth: 62, maxWidth: 180 }
+                              }, expr.length > 24 ? t('stem.logiclab.result_heading', 'Result') : expr)
                             )
-
-                          );
-
-                        })
-
-                      )
-
-                    ),
-                    // \u2500\u2500 Row stats: T/F counts + visual ratio bar \u2500\u2500
-                    // Quick read on the table's character: how often the expression is satisfied.
-                    (function() {
-                      var trueCount = table.rows.filter(function(r) { return r.result; }).length;
-                      var falseCount = table.rows.length - trueCount;
-                      var truePct = (trueCount / table.rows.length) * 100;
-                      return React.createElement("div", { className: "mt-3 bg-slate-50 rounded-lg p-2 border border-slate-200" },
-                        React.createElement("div", { className: "flex items-center justify-between text-[0.6875rem] font-bold mb-1.5" },
-                          React.createElement("span", { className: "text-emerald-700" }, "\u2713 True: " + trueCount + " / " + table.rows.length + " rows"),
-                          React.createElement("span", { className: "text-slate-500 font-mono" }, truePct.toFixed(0) + "% satisfied"),
-                          React.createElement("span", { className: isDark ? "text-red-400" : "text-red-700" }, "\u2717 False: " + falseCount + " / " + table.rows.length + " rows")
-                        ),
-                        React.createElement("div", { className: "h-2 rounded-full overflow-hidden flex bg-red-100" },
-                          React.createElement("div", { className: "bg-gradient-to-r from-emerald-400 to-emerald-500", style: { width: truePct + '%', transition: 'width 0.3s' } })
+                          ),
+                          h('tbody', null,
+                            table.rows.map(function(row, ri) {
+                              var active = selectedRow === ri;
+                              var target = !!(predictMode && _predTarget && _predTarget.rowIndex === ri);
+                              var rowLabel = t('stem.logiclab.row_select', 'Trace row {row}. {inputs}. Result {value}.')
+                                .replace('{row}', ri + 1).replace('{inputs}', llEnvText(row.env, table.vars)).replace('{value}', llTF(row.result));
+                              return h('tr', {
+                                key: ri, 'data-ll-eval-row': active ? 'true' : undefined, 'data-ll-target': target || undefined,
+                                onClick: function() { selectRow(ri); }, title: t('stem.logiclab.tree_row_click', 'Show this row in the tree'),
+                                className: 'group cursor-pointer', style: { background: llCardBg, outline: active ? '3px solid ' + llVP.hi : undefined, outlineOffset: -3 }
+                              },
+                                h('th', { scope: 'row' },
+                                  h('button', {
+                                    type: 'button', tabIndex: active ? 0 : -1, 'aria-pressed': active,
+                                    'aria-label': target ? t('stem.logiclab.predicted_row', 'Prediction row') + '. ' + rowLabel : rowLabel,
+                                    onKeyDown: function(e) {
+                                      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+                                      var last = table.rows.length - 1;
+                                      var next = e.key === 'ArrowUp' ? Math.max(0, ri - 1) : e.key === 'ArrowDown' ? Math.min(last, ri + 1)
+                                        : e.key === 'Home' ? 0 : e.key === 'End' ? last : null;
+                                      if (next === null) return;
+                                      e.preventDefault();
+                                      selectRow(next);
+                                      rowList.current.querySelectorAll('tbody button')[next].focus();
+                                    },
+                                    className: 'font-black rounded-lg', style: {
+                                      minWidth: 44, minHeight: 44, background: active ? llVP.hi : 'transparent',
+                                      color: active ? (isDark || isContrast ? '#000000' : '#ffffff') : llInk
+                                    }
+                                  }, target ? '◎ ' + (ri + 1) : ri + 1)
+                                ),
+                                table.vars.map(function(v) {
+                                  return h('td', { key: v, className: 'px-1 text-center font-bold', style: { color: row.env[v] ? llVP.tLine : llMuted } }, llTF(row.env[v]));
+                                }),
+                                h('td', { className: 'px-2 py-2 text-center font-black ' + (row.result ? 'bg-emerald-50 text-emerald-700 group-hover:bg-emerald-100' : 'bg-red-50 text-red-700 group-hover:bg-red-100') },
+                                  row.result ? '✓ T' : '✕ F')
+                              );
+                            })
+                          )
                         )
-                      );
-                    })()
-
+                      ),
+                      (function() {
+                        var n = table.rows.length;
+                        var yes = table.rows.filter(function(r) { return r.result; }).length;
+                        var pct = 100 * yes / n;
+                        return h('div', { className: 'mt-3 rounded-xl p-3', style: { background: llCardBg } },
+                          h('div', { className: 'flex flex-wrap items-center justify-between gap-2 text-sm font-bold mb-2' },
+                            h('span', { style: { color: llVP.tLine } }, t('stem.logiclab.true_rows', 'True {count} / {total}').replace('{count}', yes).replace('{total}', n)),
+                            h('span', { style: { color: llVP.fInk } }, t('stem.logiclab.false_rows', 'False {count} / {total}').replace('{count}', n - yes).replace('{total}', n))
+                          ),
+                          h('div', { 'aria-hidden': true, className: 'h-2 rounded-full overflow-hidden', style: { background: llVP.fLine } },
+                            h('div', { className: 'h-full', style: { width: pct + '%', background: llVP.tLine } })
+                          )
+                        );
+                      })()
+                    ),
+                    renderEvaluationTree()
                   )
-
                 );
-
               })()
-
             ),
 
 
@@ -7240,13 +7341,13 @@ window.StemLab = window.StemLab || {
 
                 // \u2500\u2500 FORMULA CIRCUIT: the current formula wired as gates, driven by input switches \u2500\u2500
                 gatesSubMode === 'circuit' && (function() {
-                  var cTab = genTable(expr);
+                  var cTab = truthTable;
                   var cc = cTab ? LL_VIS.circuitFor(expr) : null;
                   var panelStyle = { background: _gCard, borderColor: llBorder };
                   var goTruth = React.createElement("button", {
                     type: "button",
                     "aria-label": t('stem.logiclab.circuit_edit_aria', 'Change the formula in Truth Tables'),
-                    onClick: function() { sfxLogiclClick(); upd({ mode: 'truth' }); },
+                    onClick: function() { sfxLogiclClick(); upd({ mode: 'truth', evalRow: Number.isInteger(rowIdx) ? rowIdx : selectedRow }); },
                     className: "px-3 rounded-xl text-sm font-black border cursor-pointer",
                     style: { minHeight: 44, background: llCardBg, color: isContrast ? '#ffff00' : (isDark ? '#ddd6fe' : '#5b21b6'), borderColor: llBorder }
                   }, t('stem.logiclab.circuit_edit', 'Change formula'));
@@ -7996,6 +8097,12 @@ window.StemLab = window.StemLab || {
                 React.createElement('div', { className: 'text-[0.6875rem] italic text-slate-500' }, t('stem.logiclab.design_note_discrete_4_state_inference', 'Design note: discrete 4-state inference marker; no probability score; no reveal — by design.'))
               );
             })(),
+
+            h('details', { className: 'mt-4 rounded-xl border', style: { borderColor: llBorder, background: llCardBg, color: llInk } },
+              h('summary', { className: 'cursor-pointer p-3 text-sm font-bold', style: { minHeight: 44 } },
+                t('stem.logiclab.workspace_summary', 'Workspace overview and progress')),
+              renderLogicStudioFocus()
+            ),
 
             // ═══ EDUCATIONAL PANEL ═══
 

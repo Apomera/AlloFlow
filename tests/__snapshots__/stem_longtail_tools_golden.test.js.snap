@@ -2,11 +2,11 @@
 
 exports[`career/nature long-tail render goldens (default state) > renders + pins a digest for autoRepair 1`] = `
 {
-  "buttons": 61,
+  "buttons": 63,
   "inputs": 1,
-  "lengthBucket": 324,
-  "sha": "f3bf208994b76730",
-  "svgs": 3,
+  "lengthBucket": 323,
+  "sha": "4210ffa9c179cf09",
+  "svgs": 9,
 }
 `;
 

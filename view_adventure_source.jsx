@@ -127,8 +127,114 @@ function adventureStorybookXpNeeded(state, minimumXP) {
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.AdventureStorybookGate = { xpEarned: adventureXpEarned, xpNeeded: adventureStorybookXpNeeded };
 
+// A private end-of-episode note. A vote, automated evaluation and a student's
+// own explanation are separate, even when the teacher is leading the story.
+function AdventureEpisodeNote({ journal, state, social, prompt, t }) {
+  const label = (key, fallback) => adventureSettingsText(t, 'recap_' + key, fallback);
+  const field = React.useId();
+  const prior = _offlineEntry((findOfflineReflection(journal.history, journal.book.id) || { data: {} }).data.reflections, 'ending');
+  const [draft, setDraft] = React.useState(() => journal.book.draft || journal.book.lastSaved || {
+    text: prior?.text || '', turn: '', paragraph: '', quote: ''
+  });
+  const [saved, setSaved] = React.useState(!!prior && !journal.book.draft);
+  const change = patch => {
+    const next = { ...draft, ...patch };
+    journal.book.draft = next;
+    setDraft(next);
+    setSaved(false);
+  };
+  const turns = React.useMemo(() => {
+    if (journal.shared || !Array.isArray(state.history)) return [];
+    const points = [];
+    let next = state.currentScene;
+    for (let i = state.history.length - 1; i >= 0 && points.length < 50; --i) {
+      const item = state.history[i];
+      if (item?.type === 'scene') next = item;
+      if (item?.type === 'choice' && typeof item.text === 'string' && item.text.trim()) {
+        points.unshift({ label: _offlineStr(item.text, 300), next: _offlineStr(next?.text, 500) });
+      }
+    }
+    return points;
+  }, [state.history, state.currentScene, journal.shared]);
+  const choice = draft.turn !== '' && turns[Number(draft.turn)];
+  const paragraphs = React.useMemo(() => {
+    const api = typeof window !== 'undefined' && window.AlloModules?.AdventureRubric;
+    const source = state.readingSource?.text;
+    if (!source || journal.hideSource || typeof api?.formatNumberedSource !== 'function') return [];
+    return api.formatNumberedSource(source, 28000).paragraphs || [];
+  }, [state.readingSource?.text, journal.hideSource]);
+  const paragraph = paragraphs.find(p => String(p.num) === draft.paragraph);
+  const lines = React.useMemo(() => paragraph ? offlineQuoteLines(paragraph.text) : [], [paragraph]);
+  const citation = paragraph && lines.includes(draft.quote) ? { paragraph: paragraph.num, quote: draft.quote } : null;
+  const save = () => {
+    if (saved || !draft.text.trim()) return;
+    const context = { shared: journal.shared, social: !!social };
+    if (choice) context.decision = choice;
+    if (citation) context.citation = citation;
+    const title = _offlineStr(state.readingSource?.title, 120) || label('episode_note', 'Adventure reflection');
+    if (saveAdventureReflection(journal.setHistory, journal.book.id, title,
+        { id: 'ending', text: journal.shared ? '' : state.currentScene?.text || '' }, draft.text, t, { episode: context })) {
+      journal.book.lastSaved = draft;
+      journal.book.draft = null;
+      setSaved(true);
+    }
+  };
+  return <details data-adventure-episode-note className="mt-3 min-w-0 border-t border-[var(--av-line)]" style={{ overflowWrap: 'anywhere' }}>
+    <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-[var(--av-accent)]">
+      {label('write_note', 'Write my own reflection')}
+    </summary>
+    <div className="grid min-w-0 gap-3 pt-1">
+      {journal.shared && <p className="m-0 text-sm">{label('own_opinion', 'The class made a choice together. You can disagree. Only your own explanation goes in this reflection.')}</p>}
+      {turns.length > 0 && <label className="grid min-w-0 gap-1 text-sm font-bold">
+        {label('decision_select', 'Look back at a decision')}
+        <select value={draft.turn} data-recap-decision className={OFFLINE_FIELD + ' min-w-0'} onChange={e => change({ turn: e.target.value })}>
+          <option value="">{label('whole_story', 'The whole story')}</option>
+          {turns.map((turn, i) => <option key={i} value={i}>{i + 1} · {turn.label}</option>)}
+        </select>
+      </label>}
+      {choice?.next && <blockquote className="m-0 text-sm" data-recap-consequence>
+        <strong>{label('what_followed', 'What happened next')}</strong>
+        <p dir="auto">{choice.next}</p>
+      </blockquote>}
+      {paragraphs.length > 0 && <>
+        <label className="grid min-w-0 gap-1 text-sm font-bold">
+          {label('find_source', 'Add evidence from the reading (optional)')}
+          <select value={draft.paragraph} data-recap-paragraph className={OFFLINE_FIELD + ' min-w-0'}
+            onChange={e => change({ paragraph: e.target.value, quote: '' })}>
+            <option value="">{label('no_detail', 'No passage selected')}</option>
+            {paragraphs.map(p => <option key={p.num} value={p.num}>{p.label} · {p.text.slice(0, 80)}</option>)}
+          </select>
+        </label>
+        {paragraph && <fieldset className="m-0 grid min-w-0 gap-2 border-0 p-0" data-recap-evidence>
+          <legend className="text-sm font-semibold">{label('pick_line', 'Choose the line that supports your thinking.')}</legend>
+          {lines.map((line, i) => <button key={i} type="button" aria-pressed={draft.quote === line}
+            onClick={() => change({ quote: draft.quote === line ? '' : line })}
+            className={OFFLINE_SECONDARY + ' text-left font-normal'} dir="auto">
+            {draft.quote === line && <span aria-hidden="true">✓</span>}{line}
+          </button>)}
+        </fieldset>}
+      </>}
+      {prior?.firstText && <div className="text-sm">
+        <strong>{label('first_note', 'My first thought')}</strong>
+        <p dir="auto" className="whitespace-pre-wrap">{_offlineStr(prior.firstText, 1000)}</p>
+      </div>}
+      <label htmlFor={field} className="text-sm font-semibold">{social
+        ? label('consider_view', 'How might someone else see it? What could you ask them, or try next?') : prompt}</label>
+      <textarea id={field} rows={4} maxLength={1000} dir="auto" aria-describedby={field + '-count'}
+        className={OFFLINE_FIELD} value={draft.text} onChange={e => change({ text: e.target.value })} />
+      <span id={field + '-count'} className="text-xs text-[var(--av-muted)] tabular-nums">{draft.text.length} / 1000</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" data-recap-save className={OFFLINE_SECONDARY} disabled={saved || !draft.text.trim()} onClick={save}>
+          {prior ? label('save_revision', 'Save revision') : label('save_note', 'Save to my work')}
+        </button>
+        <span role="status" className="text-xs text-[var(--av-muted)]">{saved ? label('saved_note', 'Saved to your work.') : label('unscored', 'For reflection only. No score.')}</span>
+      </div>
+    </div>
+  </details>;
+}
+
 function AdventureEpisodeRecap({ state, t, theme, immersive = false, mode, social,
-  minimumXP, isProcessing, onExport, onSequel, canContinue = true }) {
+  minimumXP, isProcessing, onExport, onSequel, canContinue = true, journal }) {
   if (!state.isGameOver) return null;
   const label = (key, fallback) => adventureSettingsText(t, 'recap_' + key, fallback);
   const _isDefeat = adventureEpisodeDepleted(state);
@@ -244,6 +350,8 @@ function AdventureEpisodeRecap({ state, t, theme, immersive = false, mode, socia
     <div className="rounded-xl border-l-[3px] border-[var(--av-accent)] bg-[var(--av-wash)] p-3">
       <p className="text-xs font-bold text-[var(--av-accent)] mb-2">{label('reflect', 'Take one idea with you')}</p>
       <p className="text-sm leading-relaxed">{label(prompt[0], prompt[1])}</p>
+      {journal && !!state.isImmersiveMode === immersive && <AdventureEpisodeNote key={journal.book.id} journal={journal}
+        state={state} social={social} prompt={label(prompt[0], prompt[1])} t={t} />}
     </div>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       {portfolio && (portfolio.hasRubricData || portfolio.choiceEvaluatedCount > 0) && <button type="button" data-adventure-download-portfolio onClick={downloadWritingPortfolio} disabled={busy} className={buttonClass}>
@@ -1402,6 +1510,16 @@ function AdventureView(props) {
   var immersiveInventoryRef = React.useRef(null);
   var immersiveInventoryButtonRef = React.useRef(null);
   var autoOpenedRecapRef = React.useRef(false);
+  // Keep the same personal note when switching between reading and immersive
+  // mode. Never use a class code, an access token or the child's name as its ID.
+  var episodeBook = React.useMemo(function () {
+    if (!adventureState.isGameOver || isTeacherMode || typeof props.setHistory !== 'function') return null;
+    return { id: 'episode-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) };
+  }, [adventureState.isGameOver, activeSessionCode, isTeacherMode, adventureState.turnCount, typeof props.setHistory]);
+  var episodeJournal = episodeBook && {
+    book: episodeBook, history: props.history, setHistory: props.setHistory, shared: !!activeSessionCode,
+    hideSource: (adventureState.rigorConfig || props.adventureRigorConfig || {}).showSourceDrawer === false
+  };
   useAdventureDialogFocus(showLedger, ledgerDialogRef, handleSetShowLedgerToFalse);
   useAdventureDialogFocus(!!selectedInventoryItem, inventoryDialogRef, handleSetSelectedInventoryItemToNull);
   React.useEffect(() => {
@@ -3451,7 +3569,7 @@ function AdventureView(props) {
                                 <div className="min-h-full flex flex-col items-center py-4 sm:py-10 animate-in fade-in zoom-in duration-300 motion-reduce:animate-none">
                                     {offlinePlay ? (
                                         <AdventureOfflinePlayer key={offlineAdventure.item.id} story={offlineAdventure.story} t={t} theme={theme}
-                                            onReflect={typeof props.setHistory === 'function' ? (scene, text) => saveOfflineReflection(props.setHistory, offlineAdventure.item, offlineAdventure.story, scene, text, t) : undefined}
+                                            onReflect={typeof props.setHistory === 'function' ? (scene, text, review) => saveOfflineReflection(props.setHistory, offlineAdventure.item, offlineAdventure.story, scene, text, t, review) : undefined}
                                             reflections={(findOfflineReflection(props.history, offlineAdventure.item.id) || { data: {} }).data.reflections} />
                                     ) : soloStudentAiOff ? (
                                         <p data-adventure-solo-ai-off role="status" className="max-w-md my-auto text-center text-sm font-medium text-[var(--av-ink)]">
@@ -3717,7 +3835,7 @@ function AdventureView(props) {
                                 const _isDefeat = adventureEpisodeDepleted(adventureState);
                                 return <>
                                     {!_isDefeat && adventureState.canStartSequel && <div aria-hidden="true"><ConfettiExplosion /></div>}
-                                    <AdventureEpisodeRecap state={adventureState} t={t} theme={theme} mode={adventureInputMode} social={props.isSocialStoryMode} minimumXP={studentProjectSettings.adventureMinXP} isProcessing={isProcessing} onExport={handleSetShowStorybookExportModalToTrue} onSequel={handleStartSequel} canContinue={(isTeacherMode || !activeSessionCode) && !soloStudentAiOff} />
+                                    <AdventureEpisodeRecap journal={episodeJournal} state={adventureState} t={t} theme={theme} mode={adventureInputMode} social={props.isSocialStoryMode} minimumXP={studentProjectSettings.adventureMinXP} isProcessing={isProcessing} onExport={handleSetShowStorybookExportModalToTrue} onSequel={handleStartSequel} canContinue={(isTeacherMode || !activeSessionCode) && !soloStudentAiOff} />
                                 </>;
                             })()}
                         </div>
@@ -3994,7 +4112,7 @@ function AdventureView(props) {
                                                 {!failedAdventureAction && <AdventureTurnStatus state={adventureState} t={t} theme={theme} immersive />}
                                                 {!adventureState.isGameOver && !failedAdventureAction && renderDebateSetupGuide()}
                                                 {adventureState.isGameOver ? (
-                                                    <AdventureEpisodeRecap state={adventureState} t={t} theme={theme} mode={adventureInputMode} social={props.isSocialStoryMode} minimumXP={studentProjectSettings.adventureMinXP} isProcessing={isProcessing} onExport={handleSetShowStorybookExportModalToTrue} onSequel={handleStartSequel} canContinue={(isTeacherMode || !activeSessionCode) && !soloStudentAiOff} immersive />
+                                                    <AdventureEpisodeRecap journal={episodeJournal} state={adventureState} t={t} theme={theme} mode={adventureInputMode} social={props.isSocialStoryMode} minimumXP={studentProjectSettings.adventureMinXP} isProcessing={isProcessing} onExport={handleSetShowStorybookExportModalToTrue} onSequel={handleStartSequel} canContinue={(isTeacherMode || !activeSessionCode) && !soloStudentAiOff} immersive />
                                                 ) : failedAdventureAction ? (
                                                     <AdventureTurnRecovery t={t} theme={theme} immersive loading={adventureState.isLoading} onRetry={handleRetryAdventureTurn} />
                                                 ) : (

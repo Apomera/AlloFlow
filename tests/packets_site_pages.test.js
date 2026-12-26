@@ -348,6 +348,7 @@ describe('the pages as files', () => {
       'packets-sound-check.html', 'packets-sound-skills-guide.html',
       // 2026-11-28: Adaptive Word Reading Check (CAT) with pre-loaded mixed-tier audio pools.
       'packets-cat.html', 'packets-class.html',
+      'packets-pathway.html#zen=1', 'packets-math-pathway.html', 'packets-math-pathway.html#zen=1',
       // 2026-12-01 (Decision 1): Dedicated 1-minute Literacy CBM checks (ORF, NWF, LNF, RAN).
       'packets-literacy-cbm.html',
       // 2026-12-07: the Word Sounds goal also links straight to the maker with Dynamic practice chosen.
@@ -355,7 +356,7 @@ describe('the pages as files', () => {
       // 2026-12-13: Math Intervention Studio launcher and "What Packets is based on" research page.
       'packets-math-routines.html', 'packets-math-studio.html', 'packets-research.html', 'packets-story-trail.html',
       // 2026-12-13 (Wave 56): Live Direct Instruction studios & lesson planners indexed in #more-words, #more-math, #more-packs.
-      'packets-area-model-teach.html', 'packets-balance-teach.html', 'packets-chain-teach.html',
+      'packets-pathway.html', 'packets-area-model-teach.html', 'packets-balance-teach.html', 'packets-chain-teach.html',
       'packets-fluency-teach.html', 'packets-fraction-teach.html', 'packets-lesson-block.html', 'packets-lesson-block.html#triage',
       'packets-math-teach.html', 'packets-morphology-teach.html', 'packets-number-line-teach.html',
       'packets-place-value-teach.html', 'packets-sentence-teach.html', 'packets-spelling-teach.html',
@@ -384,6 +385,10 @@ describe('the pages as files', () => {
     const door = doc.querySelector('section[aria-label="What you can do here"] > .student-door');
     expect(door).toBeTruthy();
     expect(door.querySelector('a').getAttribute('href')).toBe('packets-open.html');
+    for (const [file, end] of [['packets-pathway.html', 16], ['packets-math-pathway.html', 13]]) {
+      expect(door.querySelector('a[href="' + file + '#zen=1"]')).toBeTruthy();
+      expect(doc.querySelector('.goal-pack[href="' + file + '"]').textContent).toContain('Steps 1–' + end);
+    }
     expect(door.textContent).toContain('got a file from your teacher');
     expect(parse('packets-open.html').querySelector('h1').textContent).toBe('Open a practice file or check');
     // 2026-11-16: the hero is the headline, one line and the scope.

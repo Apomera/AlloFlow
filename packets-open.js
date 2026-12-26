@@ -1312,6 +1312,7 @@
     frame.srcdoc = current.bridged ? withSnapshot(current.html, keptFor(current)) : current.html;
     setText('run-title', current.title);
     setText('run-said', '');
+    resetLiteTurnIn();
     show('run-again', false);
     show('run-share', false);
     if ($('run-share')) $('run-share').classList.remove('btn-primary');
@@ -1444,7 +1445,7 @@
   }
 
   var liteTurnInConfig = null;
-  var liteTurnInSending = false;
+  var liteBatch = null;
   function updateLiteTurnInBanner(msg, showRetry) {
     var banner = $('lite-turnin-banner');
     if (!banner) return;
@@ -1452,6 +1453,14 @@
     if (!liteTurnInConfig) return;
     setText('lite-turnin-text', msg);
     show('lite-turnin-retry', !!showRetry);
+    show('run-retry-turnin', !!showRetry && !!session);
+  }
+  function resetLiteTurnIn() {
+    liteBatch = null;
+    if (!liteTurnInConfig) return;
+    var room = liteTurnInConfig.code;
+    updateLiteTurnInBanner('Live turn-in ready (Room ' + room + '). Finished results send automatically to this room. Keep your copy until your teacher confirms receipt.', false);
+    if (session) note('Finished results send to Room ' + room + '.');
   }
   function initLiteTurnIn() {
     var lite = window.AlloPacketMailboxLiteTurnIn;
@@ -1460,27 +1469,67 @@
     if (!parsed) return;
     liteTurnInConfig = parsed;
     try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
-    updateLiteTurnInBanner('Live turn-in ready (Room ' + parsed.code + '). Open your activity file below; finished work sends automatically to your teacher\'s device (no Google login).', false);
+    resetLiteTurnIn();
   }
   function sendToLiteTurnIn(file) {
     var lite = window.AlloPacketMailboxLiteTurnIn;
-    if (!liteTurnInConfig || !lite || !file || liteTurnInSending) return;
-    liteTurnInSending = true;
-    updateLiteTurnInBanner('Sending results to Room ' + liteTurnInConfig.code + '…', false);
-    lite.sendStudentResult({
-      endpoint: liteTurnInConfig.endpoint,
-      code: liteTurnInConfig.code,
-      roomKey: liteTurnInConfig.roomKey,
-      file: file
-    }).then(function () {
-      liteTurnInSending = false;
-      updateLiteTurnInBanner('Sent to teacher (Room ' + liteTurnInConfig.code + ')! You can also keep a copy on this device if you want.', false);
-      note('Sent to teacher (Room ' + liteTurnInConfig.code + ').');
-    }, function (err) {
-      liteTurnInSending = false;
-      var msg = (err && err.message) ? err.message : 'Could not send to teacher right now.';
-      updateLiteTurnInBanner(msg + ' You can try sending again or save the file on this device.', true);
-    });
+    if (!liteTurnInConfig || !lite || !file) return;
+    if (!liteBatch) liteBatch = { config: liteTurnInConfig, pending: [], sending: false, last: null };
+    var batch = liteBatch;
+    var same = function (entry) { return entry && entry.file.name === file.name && entry.file.text === file.text; };
+    if (same(batch.last)) {
+      note('Already sent to Room ' + batch.config.code + '. Keep your copy.');
+      return;
+    }
+    if (!batch.pending.some(same)) {
+      // Keep a bounded in-memory queue, including a stable ID across retries.
+      if (file.text.length > 88 * 1024 || batch.pending.length >= 10) {
+        var msg = 'This file could not be queued for live turn-in. Save it on this device and give your teacher the copy.';
+        updateLiteTurnInBanner(msg, !batch.sending && batch.pending.length > 0);
+        note(msg);
+        return;
+      }
+      batch.pending.push({ file: file, id: '' });
+    }
+    flushLiteTurnIn(batch);
+  }
+
+  async function flushLiteTurnIn(batch) {
+    if (!batch || batch.sending || !batch.pending.length || batch !== liteBatch) return;
+    var lite = window.AlloPacketMailboxLiteTurnIn;
+    var cfg = batch.config;
+    var status = function (msg, retry) {
+      if (batch !== liteBatch) return;
+      updateLiteTurnInBanner(msg, retry);
+      if (session) note(msg);
+    };
+    batch.sending = true;
+    status('Sending results to Room ' + cfg.code + '…', false);
+    var failed = [];
+    var problem = '';
+    while (batch.pending.length && batch === liteBatch) {
+      var entry = batch.pending[0];
+      try {
+        if (!entry.id) entry.id = lite.generateSubmissionId();
+        var receipt = await lite.sendStudentResult({
+          endpoint: cfg.endpoint, code: cfg.code, roomKey: cfg.roomKey,
+          submissionId: entry.id, file: entry.file
+        });
+        if (!receipt || !receipt.ok) throw new Error('The room did not confirm this return.');
+        batch.last = entry;
+      } catch (err) {
+        failed.push(entry);
+        problem = (err && err.message) || 'Could not send the file right now.';
+      }
+      batch.pending.shift();
+    }
+    batch.pending = failed;
+    batch.sending = false;
+    if (failed.length) {
+      status(problem + ' ' + failed.length + ' still to send. Retry or give your teacher the saved file.', true);
+    } else {
+      status('Sent to Room ' + cfg.code + '. Keep your copy until your teacher confirms receipt.', false);
+    }
   }
 
   window.addEventListener('message', function (event) {
@@ -1889,11 +1938,11 @@
     }
     wire();
     initLiteTurnIn();
-    if ($('lite-turnin-retry')) {
-      $('lite-turnin-retry').addEventListener('click', function () {
-        if (session && session.file) sendToLiteTurnIn(session.file);
+    ['lite-turnin-retry', 'run-retry-turnin'].forEach(function (id) {
+      if ($(id)) $(id).addEventListener('click', function () {
+        if (liteBatch && !liteBatch.sending) flushLiteTurnIn(liteBatch);
       });
-    }
+    });
     window.addEventListener('hashchange', initLiteTurnIn);
     syncForget();
     drawProgress();

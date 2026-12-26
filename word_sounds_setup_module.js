@@ -136,7 +136,7 @@ function createWordSoundsCore(options = {}) {
     return { before: sentence.slice(0, start), answer, after: sentence.slice(start + answer.length) };
   }
   const root = typeof window !== "undefined" ? window : typeof globalThis !== "undefined" ? globalThis : {};
-  const scriptUrl = typeof document !== "undefined" ? document.currentScript?.src || document.baseURI : "";
+  const scriptUrl = typeof document !== "undefined" ? document.currentScript?.alloAssetUrl || document.currentScript?.src || document.baseURI : "";
   const pronunciationData = () => options.pronunciations || root.AlloModules?.WordSoundsPronunciations;
   const loadSyllablePronunciations = async () => {
     if (pronunciationData()?.lookup) return true;

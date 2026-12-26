@@ -12998,11 +12998,24 @@ function EcoPairMeasurement(props) {
         playSound('snapshot');
         var snapshotCommitment = completedRunCommitment || null;
         var snapshotParameters = snapshotCommitment && snapshotCommitment.parameters ? snapshotCommitment.parameters : getModelParameters();
+        var now = Date.now();
         var snap = {
-          tool: 'ecosystem',
+          id: 'eco-' + now, tool: 'ecosystem', label: activeScenario.name,
           scenarioId: scenarioId,
           scenarioName: activeScenario.name,
-          timestamp: Date.now(),
+          timestamp: now,
+          // Preserve the samples that produced the recorded outcome. A live canvas
+          // run after saving must not replace the graph in this experiment.
+          data: Object.assign({}, snapshotParameters, {
+            scenarioId: scenarioId, biome: biome, modelRangeMode: modelRangeMode, tab: 'explore',
+            data: data.map(function(sample) { return Object.assign({}, sample); }), steps: steps,
+            runPrediction: snapshotCommitment ? snapshotCommitment.prediction : runPrediction,
+            runPredictionReason: snapshotCommitment ? snapshotCommitment.reason : runPredictionReason,
+            completedRunCommitment: snapshotCommitment, committedRunPrediction: null,
+            replayStep: 0, livePopHistory: [], eventHistory: [], eventsTriggered: {},
+            uncertaintyResult: null, interventionResult: null, predictionFeedback: '',
+            poeStage: data.length > 1 ? 'observe' : 'predict'
+          }),
           prey0: snapshotParameters.prey0, pred0: snapshotParameters.pred0,
           preyBirth: snapshotParameters.preyBirth, preyDeath: snapshotParameters.preyDeath,
           predBirth: snapshotParameters.predBirth, predDeath: snapshotParameters.predDeath,

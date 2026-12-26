@@ -263,7 +263,7 @@ async function _buildAccessibleOfficeExport({ html, title, format, includeTeache
     return {
       blob,
       fileName: safeTitle + '-accessible.docx',
-      message: 'Accessible Word file downloaded. Verify it in Word: Review > Check Accessibility.',
+      message: 'Word file prepared. In Word, choose Review > Check Accessibility before sharing.',
       counts: spec.counts,
     };
   }
@@ -290,7 +290,7 @@ async function _buildAccessibleOfficeExport({ html, title, format, includeTeache
   return {
     blob,
     fileName: safeTitle + '-accessible.odt',
-    message: 'Accessible OpenDocument file downloaded. Verify it in LibreOffice or Word before distributing.',
+    message: 'OpenDocument file prepared. Check it in LibreOffice or Word before sharing.',
   };
 }
 
@@ -611,6 +611,7 @@ function _alloProjectSpeech(root, fallback) {
   return unsupported;
 }
 function _narrationPrepareDocument(doc, options) {
+  if (typeof _alloPrepareStaticFields === 'function') _alloPrepareStaticFields(doc, false);
   _alloDedupeVennActivityDom(doc);
   _alloProjectSpeech(doc.body || doc, options?.language);
   _alloReplaceFormControlsForText(doc, doc.body || doc, ' blank ', true, !(options && options.languageRuns));

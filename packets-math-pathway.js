@@ -5,14 +5,10 @@
 (function () {
   'use strict';
 
-  var HEART_FAST_VOICE_ID = 'af_heart_fast';
-  var heartFastLoaderPromise = null;
   var MAILBOX_ROOM_CODE_RE = /^[A-Z0-9]{4,8}$/;
   var MAILBOX_ROOM_KEY_RE = /^L1\.[0-9a-f]{64}$/i;
-  var MAILBOX_PACK_ID_RE = /^PK-[0-9a-f-]{8,60}$/i;
-  var MAILBOX_SECRET_RE = /^[0-9a-f]{32,128}$/i;
-  var MAILBOX_FULL_CHUNK_CHARS = 48000;
-  var MAILBOX_TIMEOUT_MS = 18000;
+  var MAILBOX_PACK_ID_RE = /^PK-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var MAILBOX_SECRET_RE = /^[A-Za-z0-9_-]{12,96}$/;
 
   function safeJsonParse(raw) {
     try {
@@ -39,20 +35,9 @@
   }
 
   function validateMailboxEndpoint(rawUrl) {
-    var trimmed = String(rawUrl || '').trim();
-    if (!trimmed) return { ok: false, error: 'Enter your Google Apps Script web app URL (ends in /exec).' };
-    try {
-      var u = new URL(trimmed);
-      if (u.protocol !== 'https:' || u.hostname !== 'script.google.com') {
-        return { ok: false, error: 'Mailbox URL must start with https://script.google.com/.' };
-      }
-      if (!/\/macros\/(?:u\/\d+\/|a\/[^/]+\/)?s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname)) {
-        return { ok: false, error: 'Mailbox URL must be a Google Apps Script web app address ending in /exec.' };
-      }
-      return { ok: true, url: u.origin + u.pathname };
-    } catch (_) {
-      return { ok: false, error: 'Enter a valid https://script.google.com/.../exec address.' };
-    }
+    var api = typeof window !== 'undefined' && window.AlloPacketMailboxLiteTurnIn;
+    return api && api.validateEndpoint ? api.validateEndpoint(rawUrl) :
+      { ok: false, error: 'Mailbox tools are unavailable. Save the results on this device.' };
   }
 
   function parseMathMailboxConfig(rawInput, liteApi) {
@@ -109,102 +94,23 @@
     return { ok: false, error: 'Could not find a Class Mailbox or Mailbox Lite link.' };
   }
 
-  function generateSubmissionId() {
-    var c = (typeof window !== 'undefined' && window.crypto) || (typeof globalThis !== 'undefined' && globalThis.crypto) || null;
-    if (c && typeof c.randomUUID === 'function') return 'SUB-' + c.randomUUID().toLowerCase();
-    var bytes = new Uint8Array(16);
-    if (c && typeof c.getRandomValues === 'function') c.getRandomValues(bytes);
-    else { for (var i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256); }
-    bytes[6] = (bytes[6] & 0x0f) | 0x40;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    var hex = '';
-    for (var j = 0; j < 16; j++) hex += (bytes[j] < 16 ? '0' : '') + bytes[j].toString(16);
-    return 'SUB-' + hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
-  }
-
   function submitFullMathMailbox(opts) {
-    var o = opts || {};
-    var chk = validateMailboxEndpoint(o.endpoint);
-    if (!chk.ok) return Promise.reject(new Error(chk.error));
-    var packId = String(o.packId || '').trim();
-    var secret = String(o.secret || '').trim();
-    if (!MAILBOX_PACK_ID_RE.test(packId)) return Promise.reject(new Error('Invalid Class Mailbox Pack ID.'));
-    if (!MAILBOX_SECRET_RE.test(secret)) return Promise.reject(new Error('Invalid Class Mailbox pack secret.'));
-    if (o.expiresAt && isFinite(Date.parse(o.expiresAt)) && Date.parse(o.expiresAt) <= Date.now()) {
-      return Promise.reject(new Error('This Class Mailbox link has closed. Save your results file to this device instead.'));
-    }
-    var fn = o.fetch || (typeof window !== 'undefined' && window.fetch) || (typeof fetch === 'function' ? fetch : null);
-    if (!fn) return Promise.reject(new Error('Network fetch is not available in this browser.'));
-    var prepared = safeJsonParse(JSON.stringify(o.resultObj || {})) || {};
-    prepared.lessonId = packId;
-    prepared.packet = Object.assign({}, prepared.packet || {}, { id: packId, domain: 'math' });
-    var sid = /^SUB-[0-9a-f-]{36}$/i.test(String(o.sid || '')) ? String(o.sid) : generateSubmissionId();
-    var submission = {
-      kind: 'alloflow-take-home-submission',
-      schemaVersion: 1,
-      studentName: String(o.studentName || prepared.learner || 'MathExplorer1').slice(0, 80),
-      assignmentId: packId,
-      submissionDate: prepared.finishedAt || new Date().toISOString(),
-      takeHomeResult: prepared,
-    };
-    var serialized = JSON.stringify(submission);
-    var parts = [];
-    for (var at = 0; at < serialized.length; at += MAILBOX_FULL_CHUNK_CHARS) {
-      parts.push(serialized.slice(at, at + MAILBOX_FULL_CHUNK_CHARS));
-    }
-    var chain = Promise.resolve(null);
-    parts.forEach(function (chunk, idx) {
-      chain = chain.then(function () {
-        var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, MAILBOX_TIMEOUT_MS) : null;
-        var init = {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          redirect: 'follow',
-          credentials: 'omit',
-          referrerPolicy: 'no-referrer',
-          body: JSON.stringify({
-            a: 'putsubmission',
-            id: packId,
-            k: secret,
-            sid: sid,
-            part: idx + 1,
-            of: parts.length,
-            data: chunk,
-          }),
-        };
-        if (ctrl) init.signal = ctrl.signal;
-        return Promise.resolve(fn(chk.url, init)).then(function (resp) {
-          if (timer !== null) clearTimeout(timer);
-          if (!resp || resp.ok === false) throw new Error('Class Mailbox returned HTTP ' + ((resp && resp.status) || 'error') + '.');
-          return typeof resp.text === 'function' ? resp.text().then(safeJsonParse) : resp.json();
-        }, function () {
-          if (timer !== null) clearTimeout(timer);
-          var e = new Error('Could not reach Class Mailbox. Saved an offline JSON backup to this device.');
-          e.offlineFallback = true;
-          throw e;
-        }).then(function (data) {
-          if (!data || data.ok !== true) throw new Error('Could not turn in to Class Mailbox (' + ((data && data.e) || 'error') + ').');
-          return data;
-        });
-      });
-    });
-    return chain.then(function (receipt) {
-      return { ok: true, sid: sid, filename: String((receipt && receipt.filename) || '').slice(0, 120), parts: parts.length };
-    });
+    var api = typeof window !== 'undefined' && window.AlloPacketMailboxLiteTurnIn;
+    if (!api || !api.sendFullClassMailbox) return Promise.reject(new Error('Class Mailbox is unavailable. Save the results file instead.'));
+    return api.sendFullClassMailbox(opts);
   }
 
   function parseKioskRoster(raw) {
     var s = String(raw || '').trim();
     if (!s) return [];
     var out = [];
-    s.split(',').slice(0, 36).forEach(function (tok) {
+    s.split(',').slice(0, 40).forEach(function (tok) {
       var clean = tok.trim();
       if (!clean) return;
       var parts = clean.split(':');
       var code = String(parts[0] || '').replace(/[^\w .-]+/g, '').trim().slice(0, 40);
       var step = Math.max(1, Math.min(13, Math.round(Number(parts[1]) || 1)));
-      if (code) out.push({ code: code, step: step });
+      if (code && !out.some(function (row) { return row.code.toLowerCase() === code.toLowerCase(); })) out.push({ code: code, step: step });
     });
     return out;
   }
@@ -280,9 +186,11 @@
       var rev = url;
       url = '';
       setTimeout(function () { try { URL.revokeObjectURL(rev); } catch (_) {} }, 2500);
+      return true;
     } catch (_) {
       if (a && a.parentNode) { try { a.parentNode.removeChild(a); } catch (__) {} }
       if (url) { try { URL.revokeObjectURL(url); } catch (__) {} }
+      return false;
     }
   }
 
@@ -341,30 +249,6 @@
     return node;
   }
 
-  function ensureHeartFastVoice() {
-    var existing = window._kokoroFastTTS || window.AlloKokoroFastTTS;
-    if (existing && typeof existing.speak === 'function') {
-      return Promise.resolve(existing);
-    }
-    if (heartFastLoaderPromise) return heartFastLoaderPromise;
-    heartFastLoaderPromise = new Promise(function (resolve) {
-      try {
-        var s = document.createElement('script');
-        s.src = 'kokoro_fast_tts_loader.js';
-        s.async = true;
-        s.onload = function () {
-          var loaded = window._kokoroFastTTS || window.AlloKokoroFastTTS;
-          resolve((loaded && typeof loaded.speak === 'function') ? loaded : null);
-        };
-        s.onerror = function () { resolve(null); };
-        document.head.appendChild(s);
-      } catch (_) {
-        resolve(null);
-      }
-    });
-    return heartFastLoaderPromise;
-  }
-
   function init() {
     var bank = window.AlloMathPathwayBank;
     var engine = window.AlloMathPathway;
@@ -375,37 +259,68 @@
 
     var rawHash = (window.location && window.location.hash) || '';
     var hashParams = parseHashParams(rawHash);
+    var stationEntry = (hashParams.kiosk || hashParams.roster) && window.AlloPathwayReturns ? window.AlloPathwayReturns.stationEntry(
+      hashParams['lite-turnin'] || hashParams.mb || hashParams.practice || hashParams.mailbox || hashParams.hub) : null;
     var hasSensitiveHash = !!(hashParams.student || hashParams.learner || hashParams['lite-turnin'] || hashParams.mb || hashParams.practice || hashParams.mailbox || hashParams.hub || hashParams.token || hashParams.syncToken || hashParams.kiosk || hashParams.roster);
     if (hasSensitiveHash) {
       try {
         if (window.history && typeof window.history.replaceState === 'function') {
-          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          var keep = [];
+          ['student', 'learner', 'step', 'zen', 'kiosk', 'roster', 'from', 'builder', 'print', 'lang'].forEach(function (key) {
+            if (hashParams[key]) keep.push(key + '=' + encodeURIComponent(hashParams[key]));
+          });
+          window.history.replaceState(stationEntry, '', window.location.pathname + window.location.search + (keep.length ? '#' + keep.join('&') : ''));
         }
       } catch (_) {}
     }
 
-    var profile = null;
-    try {
-      var savedRaw = window.localStorage ? window.localStorage.getItem(engine.STORAGE_KEY) : null;
-      if (savedRaw) profile = engine.importBackpack(savedRaw);
-    } catch (_) {}
-    if (!profile) {
-      profile = engine.createProfile({
-        learnerCode: hashParams.student || hashParams.learner || 'MathExplorer1',
-        startStep: Number(hashParams.step) || 1,
-      });
-    } else {
-      if (hashParams.student || hashParams.learner) {
-        profile.learnerCode = String(hashParams.student || hashParams.learner).trim().slice(0, 40) || profile.learnerCode;
+    var assigned = String(hashParams.student || hashParams.learner || '').trim().slice(0, 40);
+    var roster = parseKioskRoster(hashParams.kiosk || hashParams.roster);
+    var rememberKey = 'alloflow-packets-math-pathway-remember/1';
+    var storageSlot = engine.STORAGE_KEY;
+    var remembered = false;
+    var profilesHere = Object.create(null);
+    var deliveries = new WeakMap();
+    var fractionTrail = null;
+    var checkingFractionTrail = false;
+
+    function mathProfileFor(code) {
+      var restored = null;
+      storageSlot = engine.STORAGE_KEY;
+      if (!roster.length) {
+        try {
+          var storage = window.localStorage;
+          var primary = storage.getItem(engine.STORAGE_KEY);
+          var p = primary && engine.importBackpack(primary);
+          if (code && ((p && p.learnerCode !== code) || storage.getItem(engine.STORAGE_KEY + '/' + code))) {
+            storageSlot = engine.STORAGE_KEY + '/' + code;
+            p = engine.importBackpack(storage.getItem(storageSlot));
+          }
+          if (p && (!code || code === p.learnerCode) &&
+              (storageSlot !== engine.STORAGE_KEY || storage.getItem(rememberKey) === '1')) restored = p;
+        } catch (_) {}
       }
-      if (hashParams.step && isFinite(Number(hashParams.step))) {
-        var reqStep = Math.max(1, Math.min(bank.MILESTONES.length, Math.round(Number(hashParams.step))));
-        profile.currentStep = reqStep;
-        if (profile.milestones && profile.milestones[reqStep]) profile.milestones[reqStep].unlocked = true;
-      }
+      remembered = !!restored;
+      return profilesHere[code] || restored || engine.createProfile({ learnerCode: code || 'MathExplorer1' });
     }
 
-    var syncClient = (syncApi && typeof syncApi.createClient === 'function') ? syncApi.createClient() : null;
+    var profile = mathProfileFor(roster.length ? '' : assigned);
+    if (hashParams.step && isFinite(Number(hashParams.step))) {
+      var reqStep = Math.max(1, Math.min(bank.MILESTONES.length, Math.round(Number(hashParams.step))));
+      profile.currentStep = reqStep;
+      if (profile.milestones[reqStep]) profile.milestones[reqStep].unlocked = true;
+    }
+
+    var syncClient = null;
+    if (hashParams.hub && syncApi && typeof syncApi.createSyncClient === 'function') {
+      // Keep a math link's credentials and queue out of the reading hub storage.
+      var storageForMath = {
+        getItem: function (k) { return window.sessionStorage.getItem('math/' + k); },
+        setItem: function (k, v) { window.sessionStorage.setItem('math/' + k, v); },
+        removeItem: function (k) { window.sessionStorage.removeItem('math/' + k); },
+      };
+      syncClient = syncApi.createSyncClient({ storage: storageForMath });
+    }
     var bootHubToken = hashParams.syncToken || hashParams.token || '';
     if (syncClient && hashParams.hub && bootHubToken) {
       try {
@@ -422,7 +337,7 @@
       placement: null,
       warmup: null,
       capstone: null,
-      kioskRoster: parseKioskRoster(hashParams.kiosk || hashParams.roster),
+      kioskRoster: roster,
       kioskProfiles: Object.create(null),
       kioskScratchpads: Object.create(null),
       kioskActiveCode: '',
@@ -434,21 +349,43 @@
       activeItem: null,
       branchState: null,
       supportsUsed: [],
-      zenMode: !!(hashParams.student || hashParams.learner || hashParams['lite-turnin'] || hashParams.mb || hashParams.mailbox || hashParams.zen === '1'),
+      zenMode: !!(assigned || roster.length || hashParams['lite-turnin'] || hashParams.mb || hashParams.practice || hashParams.mailbox || hashParams.zen === '1'),
       autoRead: Boolean(profile.autoRead),
       naturalVoice: Boolean(profile.naturalVoice),
       quietChimes: false,
       celebration: null,
       lastActivityTs: Date.now(),
       mailbox: null,
-      sendingMailbox: false,
-      lastMailboxFailed: false,
-      rememberDevice: false,
+      rememberDevice: remembered,
     };
 
-    try {
-      state.rememberDevice = !!(window.localStorage && window.localStorage.getItem(engine.STORAGE_KEY));
-    } catch (_) {}
+    if ($('mpw-unit-progress') && window.matchMedia && window.matchMedia('(max-width: 44rem)').matches) $('mpw-unit-progress').open = false;
+    function resetMathView() {
+      if ($('mpw-zen-tools')) $('mpw-zen-tools').open = false;
+      if ($('mpw-unit-progress')) $('mpw-unit-progress').open = !(window.matchMedia && window.matchMedia('(max-width: 44rem)').matches);
+      stopSpeech();
+      state.autoRead = Boolean(profile.autoRead);
+      state.naturalVoice = Boolean(profile.naturalVoice);
+      if (speech) speech.reset();
+      state.rememberDevice = !roster.length && remembered;
+      state.warmup = null;
+      state.capstone = null;
+      state.celebration = null;
+      state.freshItemsByStep = Object.create(null);
+      state.freshPoolByStep = Object.create(null);
+      state.supportsUsed = [];
+      state.lastActivityTs = Date.now();
+      if ($('mpw-learner-code')) $('mpw-learner-code').value = profile.learnerCode;
+      if ($('mpw-remember-device')) $('mpw-remember-device').checked = state.rememberDevice;
+      if ($('mpw-erase-device')) $('mpw-erase-device').disabled = !state.rememberDevice;
+      if ($('mpw-scratchpad-input')) $('mpw-scratchpad-input').value = '';
+      if ($('mpw-scratchpad-box')) $('mpw-scratchpad-box').hidden = true;
+      ['mpw-builder-sheet', 'mpw-mailbox-status', 'mpw-import-status', 'mpw-export-status'].forEach(function (id) {
+        if ($(id)) $(id).textContent = '';
+      });
+      if ($('mpw-builder-sheet')) $('mpw-builder-sheet').hidden = true;
+      setFeedback('', '');
+    }
 
     function markActive() { state.lastActivityTs = Date.now(); }
 
@@ -456,15 +393,16 @@
       if (!state.kioskRoster || !state.kioskRoster.length) return '';
       var sig = state.kioskRoster.map(function (r) {
         return String(r.code || '').toLowerCase() + ':' + r.step;
-      }).join(',').slice(0, 180);
-      return 'alloflow-kiosk-session/math/' + sig;
+      }).join(',');
+      return 'alloflow-kiosk-session/math/' + (stationEntry ? stationEntry.stationId + '/' : '') + sig;
     }
 
     function saveKioskSession() {
       var key = getKioskSessionKey();
       if (!key) return;
+      var warning = $('mpw-storage-warning');
       try {
-        if (!window.sessionStorage) return;
+        if (!window.sessionStorage) throw new Error('Storage unavailable');
         if (state.kioskActiveCode) {
           var ak = state.kioskActiveCode.toLowerCase();
           state.kioskProfiles[ak] = profile;
@@ -472,13 +410,14 @@
         }
         var serialized = Object.create(null);
         Object.keys(state.kioskProfiles).forEach(function (k) {
-          if (state.kioskProfiles[k]) serialized[k] = engine.exportBackpack(state.kioskProfiles[k]);
+          if (state.kioskProfiles[k]) serialized[k] = engine.exportBackpack(state.kioskProfiles[k], true);
         });
         window.sessionStorage.setItem(key, JSON.stringify({
           profiles: serialized,
           scratchpads: state.kioskScratchpads,
         }));
-      } catch (_) {}
+        if (warning) warning.hidden = true;
+      } catch (_) { if (warning) warning.hidden = false; }
     }
 
     function restoreKioskSession() {
@@ -495,7 +434,7 @@
         if (parsed.profiles && typeof parsed.profiles === 'object') {
           Object.keys(parsed.profiles).forEach(function (k) {
             var p = engine.importBackpack(parsed.profiles[k]);
-            if (p) {
+            if (p && p.learnerCode.toLowerCase() === k && roster.some(function (r) { return r.code === p.learnerCode; })) {
               state.kioskProfiles[k] = p;
               if ((Array.isArray(p.attemptHistory) && p.attemptHistory.length > 0) || Number(p.activeSeconds || 0) > 0 || (p.capstones && Object.keys(p.capstones).length > 0)) {
                 restored += 1;
@@ -505,7 +444,7 @@
         }
         if (parsed.scratchpads && typeof parsed.scratchpads === 'object') {
           Object.keys(parsed.scratchpads).forEach(function (k) {
-            state.kioskScratchpads[k] = String(parsed.scratchpads[k] || '').slice(0, 4000);
+            if (state.kioskProfiles[k]) state.kioskScratchpads[k] = String(parsed.scratchpads[k] || '').slice(0, 4000);
           });
         }
         state.kioskRestoredCount = restored;
@@ -514,12 +453,22 @@
 
     function clearKioskSession() {
       var key = getKioskSessionKey();
+      var warning = $('mpw-storage-warning');
+      try {
+        if (key) window.sessionStorage.removeItem(key);
+        if (warning) warning.hidden = true;
+      } catch (_) {
+        if (warning) {
+          warning.textContent = 'Could not clear this station’s saved work. Save the results and close this tab before another group uses the device.';
+          warning.hidden = false;
+        }
+        return;
+      }
       state.kioskProfiles = Object.create(null);
       state.kioskScratchpads = Object.create(null);
       state.kioskActiveCode = '';
       state.kioskRestoredCount = 0;
       if ($('mpw-scratchpad-input')) $('mpw-scratchpad-input').value = '';
-      try { if (key && window.sessionStorage) window.sessionStorage.removeItem(key); } catch (_) {}
       setFeedback('Cleared this tab\'s station session. Ready for a new group.', '');
       renderRosterKiosk();
     }
@@ -528,10 +477,33 @@
 
     function persistIfEnabled() {
       saveKioskSession();
-      if (!state.rememberDevice) return;
+      if (!state.rememberDevice || roster.length) return;
       try {
-        if (window.localStorage) window.localStorage.setItem(engine.STORAGE_KEY, engine.exportBackpack(profile));
-      } catch (_) {}
+        var storage = window.localStorage;
+        var saved = engine.importBackpack(storage.getItem(storageSlot));
+        if (storageSlot === engine.STORAGE_KEY && saved && saved.learnerCode !== profile.learnerCode) storageSlot += '/' + profile.learnerCode;
+        storage.setItem(storageSlot, engine.exportBackpack(profile, true));
+        if (storageSlot === engine.STORAGE_KEY) storage.setItem(rememberKey, '1');
+        if ($('mpw-erase-device')) $('mpw-erase-device').disabled = false;
+      } catch (_) {
+        state.rememberDevice = false;
+        if ($('mpw-remember-device')) $('mpw-remember-device').checked = false;
+        setFeedback('Could not remember this learner. Save a backpack before leaving.', 'warn');
+      }
+    }
+
+    function forgetMathProfile() {
+      try {
+        var stored = engine.importBackpack(window.localStorage.getItem(storageSlot));
+        if (stored && stored.learnerCode === profile.learnerCode) {
+          window.localStorage.removeItem(storageSlot);
+          if (storageSlot === engine.STORAGE_KEY) window.localStorage.removeItem(rememberKey);
+        }
+      } catch (_) { setFeedback('Could not erase this saved learner.', 'warn'); return false; }
+      state.rememberDevice = false;
+      if ($('mpw-remember-device')) $('mpw-remember-device').checked = false;
+      if ($('mpw-erase-device')) $('mpw-erase-device').disabled = true;
+      return true;
     }
 
     function playChime(kind) {
@@ -556,47 +528,43 @@
       } catch (_) {}
     }
 
+    var speech = window.AlloPathwaySpeech && window.AlloPathwaySpeech.create('mpw', {
+      stop: stopSpeech,
+      preview: function () { speakText('Three plus two is five.'); },
+      useHeart: function () { return state.naturalVoice; },
+      setHeart: function (on) {
+        state.naturalVoice = profile.naturalVoice = on;
+        persistIfEnabled();
+      },
+    });
+
     function stopSpeech() {
-      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
-      try {
-        var ft = window._kokoroFastTTS || window.AlloKokoroFastTTS;
-        if (ft && typeof ft.stop === 'function') ft.stop();
-      } catch (_) {}
+      if (speech) {
+        speech.cancel();
+      } else {
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+        try {
+          var ft = window._kokoroFastTTS || window.AlloKokoroFastTTS;
+          if (ft && typeof ft.stop === 'function') ft.stop();
+        } catch (_) {}
+      }
     }
 
     function speakText(text) {
       var clean = mathTextToSpeech(text);
-      if (!clean) return;
+      if (!clean) return false;
+      if (speech) return !!speech.speak(clean, profile.calmPace ? 0.8 : 0.94);
       stopSpeech();
-      var voiceRate = profile.calmPace ? 0.8 : 0.96;
-      if (state.naturalVoice) {
-        ensureHeartFastVoice().then(function (tts) {
-          if (tts && typeof tts.speak === 'function') {
-            var readyP = (typeof tts.init === 'function' && (!tts.isVoiceReady || !tts.isVoiceReady(HEART_FAST_VOICE_ID)))
-              ? Promise.resolve(tts.init(null, HEART_FAST_VOICE_ID)).catch(function () { return null; })
-              : Promise.resolve(true);
-            readyP.then(function () {
-              return Promise.resolve(tts.speak(clean, HEART_FAST_VOICE_ID, voiceRate)).then(function (url) {
-                if (typeof url === 'string' && typeof tts.play === 'function') tts.play(url, 1.0, 1.0);
-              });
-            }).catch(function () { speakBrowser(clean); });
-            return;
-          }
-          speakBrowser(clean);
-        });
-      } else {
-        speakBrowser(clean);
-      }
-    }
-
-    function speakBrowser(text) {
       try {
-        if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') return;
-        var u = new window.SpeechSynthesisUtterance(text);
-        u.lang = 'en-US';
-        u.rate = profile.calmPace ? 0.8 : 0.94;
-        window.speechSynthesis.speak(u);
+        if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+          var u = new window.SpeechSynthesisUtterance(clean);
+          u.lang = 'en-US';
+          u.rate = profile.calmPace ? 0.8 : 0.94;
+          window.speechSynthesis.speak(u);
+          return true;
+        }
       } catch (_) {}
+      return false;
     }
 
     function setFeedback(msg, tone) {
@@ -617,9 +585,9 @@
       if ($('mpw-zen-meta')) {
         var ms = bank.getMilestone(profile.currentStep);
         var stInfo = profile.milestones[ms.step] || { completedIds: [] };
-        var lit = (stInfo.completedIds || []).length;
+        var lit = Math.min(ms.items.length, (stInfo.independentIds || []).length);
         var tot = (ms.items || []).length || 3;
-        $('mpw-zen-meta').textContent = profile.learnerCode + ' · Step ' + ms.step + ': ' + ms.name + ' · ' + lit + '/' + tot + ' lanterns';
+        $('mpw-zen-meta').textContent = profile.learnerCode + ' · Step ' + ms.step + ' · ' + lit + '/' + tot + ' lanterns';
       }
       if ($('mpw-open-warmup')) {
         $('mpw-open-warmup').hidden = !!profile.untimedMode;
@@ -737,8 +705,8 @@
       };
       var wrap = el('div', 'mpw-diag-grid');
       var c1 = el('div', 'pw-diag-card');
-      c1.appendChild(el('strong', '', 'First-Try Independent CRA Mastery'));
-      c1.appendChild(el('p', '', diag.totalAttempts ? (diag.firstTryPct + '% across ' + diag.totalAttempts + ' attempt(s) · Guided wins: ' + diag.guidedWins + ' · Worked-model wins: ' + diag.lessonWins) : 'Solve visual math problems to build diagnostic telemetry.'));
+      c1.appendChild(el('strong', '', 'Solved independently on the first try'));
+      c1.appendChild(el('p', '', diag.totalProblems ? (diag.firstTryPct + '% across ' + diag.totalProblems + (diag.totalProblems === 1 ? ' problem' : ' problems') + ' · With a clue ' + diag.guidedWins + ' · After an example ' + diag.lessonWins) : 'Solve a problem to see how much support helped.'));
       wrap.appendChild(c1);
 
       var c2 = el('div', 'pw-diag-card');
@@ -770,7 +738,7 @@
       var ms = bank.getMilestone(state.activeStep || profile.currentStep);
       var stInfo = profile.milestones[ms.step] || { completedIds: [] };
       var total = Math.max(1, (ms.items || []).length);
-      var lit = Math.min(total, (stInfo.completedIds || []).length);
+      var lit = Math.min(total, (stInfo.independentIds || []).length);
       var themes = {
         number_place_value: { sky: '#e0f2fe', hill1: '#bae6fd', hill2: '#7dd3fc', label: 'Place Value Valley' },
         operations_arrays: { sky: '#dcfce7', hill1: '#bbf7d0', hill2: '#86efac', label: 'Array Meadow' },
@@ -858,9 +826,7 @@
             state.kioskProfiles[kKey] = profile;
           }
           state.kioskActiveCode = entry.code;
-          state.celebration = null;
-          state.lastMailboxFailed = false;
-          state.supportsUsed = [];
+          resetMathView();
           if ($('mpw-scratchpad-input')) $('mpw-scratchpad-input').value = state.kioskScratchpads[kKey] || '';
           if ($('mpw-scratchpad-box')) $('mpw-scratchpad-box').hidden = true;
           if ($('mpw-toggle-scratchpad')) $('mpw-toggle-scratchpad').setAttribute('aria-expanded', 'false');
@@ -869,56 +835,48 @@
           saveKioskSession();
           host.hidden = true;
           setZenMode(true);
-          setFeedback('Welcome, ' + profile.learnerCode + '! Starting at Step ' + profile.currentStep + '.', 'good');
           loadNextPractice({ step: profile.currentStep });
+          var heading = $('mpw-stage-heading');
+          if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
         });
         grid.appendChild(tile);
       });
       host.appendChild(grid);
       if (state.kioskActiveCode) state.kioskProfiles[state.kioskActiveCode.toLowerCase()] = profile;
-      var practicedProfiles = Object.keys(state.kioskProfiles).map(function (k) { return state.kioskProfiles[k]; }).filter(function (p) {
-        return p && ((Array.isArray(p.attemptHistory) && p.attemptHistory.length > 0)
-          || Number(p.activeSeconds || 0) > 0
-          || (p.capstones && Object.keys(p.capstones).length > 0));
-      });
-      if (practicedProfiles.length) {
-        var kFoot = el('div', 'pw-alert-actions');
-        var csvAllBtn = el('button', 'pw-btn', 'Download All Station Results (.csv · ' + practicedProfiles.length + ' ' + (practicedProfiles.length === 1 ? 'learner' : 'learners') + ')');
-        csvAllBtn.type = 'button';
-        csvAllBtn.setAttribute('data-kiosk-export-all', 'csv');
-        csvAllBtn.addEventListener('click', function () {
-          var header = '';
-          var bodyLines = [];
-          practicedProfiles.forEach(function (p) {
-            var lines = String(engine.buildCsvExport(p) || '').split(/\r?\n/).filter(Boolean);
-            if (!lines.length) return;
-            if (!header) header = lines[0];
-            bodyLines = bodyLines.concat(lines.slice(1));
+      var station = liteApi;
+      if (station && station.mountStationExports) {
+        station.mountStationExports(host, {
+          domain: 'math', profiles: state.kioskProfiles, deliveries: deliveries, engine: engine,
+          download: downloadBlob, save: saveKioskSession, clear: clearKioskSession
+        });
+      } else {
+        var practicedProfiles = Object.keys(state.kioskProfiles).map(function (k) { return state.kioskProfiles[k]; }).filter(function (p) {
+          return p && ((Array.isArray(p.attemptHistory) && p.attemptHistory.length > 0)
+            || Number(p.activeSeconds || 0) > 0
+            || (p.capstones && Object.keys(p.capstones).length > 0));
+        });
+        if (practicedProfiles.length) {
+          var kFoot = el('div', 'pw-alert-actions');
+          var jsonAllBtn = el('button', 'pw-btn pw-btn-quiet', 'Download All Station Bundle (.json)');
+          jsonAllBtn.type = 'button';
+          jsonAllBtn.setAttribute('data-kiosk-export-all', 'json');
+          jsonAllBtn.addEventListener('click', function () {
+            var bundle = {
+              kind: 'alloflow-kiosk-station-bundle',
+              domain: 'math',
+              exportedAt: new Date().toISOString(),
+              sessions: practicedProfiles.map(function (p) { return engine.buildTakeHomeResult(p); }),
+            };
+            downloadBlob('math-kiosk-station-bundle.json', JSON.stringify(bundle, null, 2), 'application/json;charset=utf-8');
           });
-          if (header) {
-            downloadBlob('math-kiosk-station-results.csv', [header].concat(bodyLines).join('\r\n') + '\r\n', 'text/csv;charset=utf-8');
-          }
-        });
-        var jsonAllBtn = el('button', 'pw-btn pw-btn-quiet', 'Download All Station Bundle (.json)');
-        jsonAllBtn.type = 'button';
-        jsonAllBtn.setAttribute('data-kiosk-export-all', 'json');
-        jsonAllBtn.addEventListener('click', function () {
-          var bundle = {
-            kind: 'alloflow-kiosk-station-bundle',
-            domain: 'math',
-            exportedAt: new Date().toISOString(),
-            sessions: practicedProfiles.map(function (p) { return engine.buildTakeHomeResult(p); }),
-          };
-          downloadBlob('math-kiosk-station-bundle.json', JSON.stringify(bundle, null, 2), 'application/json;charset=utf-8');
-        });
-        var clearSessBtn = el('button', 'pw-btn pw-btn-quiet', 'Reset Station Session');
-        clearSessBtn.type = 'button';
-        clearSessBtn.setAttribute('data-kiosk-clear-session', '1');
-        clearSessBtn.addEventListener('click', clearKioskSession);
-        kFoot.appendChild(csvAllBtn);
-        kFoot.appendChild(jsonAllBtn);
-        kFoot.appendChild(clearSessBtn);
-        host.appendChild(kFoot);
+          var clearSessBtn = el('button', 'pw-btn pw-btn-quiet', 'Reset Station Session');
+          clearSessBtn.type = 'button';
+          clearSessBtn.setAttribute('data-kiosk-clear-session', '1');
+          clearSessBtn.addEventListener('click', clearKioskSession);
+          kFoot.appendChild(jsonAllBtn);
+          kFoot.appendChild(clearSessBtn);
+          host.appendChild(kFoot);
+        }
       }
     }
 
@@ -939,7 +897,49 @@
       };
       setFeedback('Apply Step ' + s + ' visual math strategies to 2 real-world word problems.', '');
       renderStage();
+      focusMathStory();
       if (state.autoRead && items[0]) speakText(items[0].prompt);
+    }
+
+    function focusMathStory() {
+      var prompt = document.querySelector('[data-mpw-capstone] .mn-prompt') || document.querySelector('[data-mpw-capstone]');
+      if (prompt) { prompt.tabIndex = -1; prompt.focus(); }
+    }
+
+    function renderMathStory(step, milestone) {
+      var link = $('mpw-story-trail-link');
+      var local = $('mpw-story-problems');
+      if (!link || !local) return;
+      link.hidden = true;
+      link.removeAttribute('href');
+      local.hidden = true;
+      if (!milestone || (roster.length && !state.kioskActiveCode)) return;
+      var facts = (milestone.items || []).map(function (item) {
+        var pair = /^(\d+\s*[x+\-]\s*\d+)(?:\s*=\s*\d+)?$/.exec(item.word);
+        return pair ? pair[1].replace('x', '×') : '';
+      }).filter(Boolean);
+      // Older Story Trail builds only support whole-number facts. Keep the
+      // local fraction stories available when that page cannot read a step link.
+      if (step === 7 && fractionTrail === null && !checkingFractionTrail && typeof window.fetch === 'function') {
+        checkingFractionTrail = true;
+        window.fetch('packets-story-trail.html', { credentials: 'omit', redirect: 'error' })
+          .then(function (res) { return res.ok ? res.text() : ''; })
+          .then(function (html) {
+            fractionTrail = /src=["']packets_story_pathway\.js(?:[?"'])/.test(html);
+            if (fractionTrail && (state.activeStep || profile.currentStep) === 7) renderMathStory(7, bank.getMilestone(7));
+          }).catch(function () { fractionTrail = false; });
+      }
+      if (facts.length < 2 && !(step === 7 && fractionTrail)) {
+        local.hidden = false;
+        local.textContent = 'Try Step ' + step + ' story problems in Guided Math';
+        return;
+      }
+      link.href = 'packets-story-trail.html#subject=math&pathway=math&step=' + step
+        + '&title=' + encodeURIComponent('Step ' + step + ': ' + milestone.name)
+        + '&learner=' + encodeURIComponent(profile.learnerCode)
+        + (step === 7 ? '&skill=equivalent-fractions' : '&words=' + encodeURIComponent(facts.join(', ')));
+      link.textContent = (step === 7 ? 'Practice equivalent fractions' : 'Practice Step ' + step + ' facts') + ' in Story Trail (new tab)';
+      link.hidden = false;
     }
 
     function openWarmup() {
@@ -966,8 +966,11 @@
 
     function setZenMode(on) {
       state.zenMode = !!on;
+      if (speech) speech.moveControls(state.zenMode);
       document.body.classList.toggle('pw-zen-mode', state.zenMode);
-      if ($('mpw-zen-bar')) $('mpw-zen-bar').hidden = !state.zenMode;
+      var picking = !!(roster.length && !state.kioskActiveCode);
+      if ($('mpw-zen-bar')) $('mpw-zen-bar').hidden = !state.zenMode || picking;
+      if ($('mpw-stage-section')) $('mpw-stage-section').hidden = picking;
       if ($('mpw-start-section')) $('mpw-start-section').hidden = state.zenMode;
       if ($('mpw-enter-zen')) $('mpw-enter-zen').setAttribute('aria-pressed', state.zenMode ? 'true' : 'false');
       if ($('mpw-toggle-zen')) $('mpw-toggle-zen').setAttribute('aria-expanded', state.zenMode ? 'false' : 'true');
@@ -1040,7 +1043,7 @@
         capBox.setAttribute('data-mpw-capstone', String(cap.step));
         if (cap.done && cap.entry) {
           if (pill) pill.textContent = 'Word-Problem Transfer Complete · Step ' + cap.step;
-          capBox.appendChild(el('h3', '', cap.entry.passed ? 'Word-Problem Transfer Mastered!' : 'Word-Problem Check Complete'));
+          capBox.appendChild(el('h3', '', cap.entry.passed ? 'Both story problems solved independently' : 'Word-Problem Check Complete'));
           capBox.appendChild(el('p', '', 'Solved ' + cap.entry.correct + ' of ' + cap.entry.total + ' real-world problems for Step ' + cap.step + '.'));
           var cActs = el('div', 'pw-alert-actions');
           var backC = el('button', 'pw-btn pw-btn-primary', 'Return to Visual Math Stage');
@@ -1075,11 +1078,15 @@
             var isOk = String(ch) === String(curC.answer);
             if (!isOk && !cap.hintShown) {
               cap.hintShown = true;
+              cap.firstResponse = String(ch);
               setFeedback('Look at the schema clue and try once more!', 'warn');
               renderStage();
+              focusMathStory();
               return;
             }
-            cap.results.push({ id: curC.id, correct: isOk });
+            cap.results.push({ id: curC.id, correct: isOk, usedHint: cap.hintShown, prompt: curC.prompt,
+              response: ch, firstResponse: cap.firstResponse || '' });
+            cap.firstResponse = '';
             playChime(isOk ? 'ok' : '');
             setFeedback(isOk ? ('Nice transfer! ' + curC.explain) : ('Strategy check: ' + curC.explain), isOk ? 'good' : 'warn');
             cap.idx += 1;
@@ -1091,9 +1098,11 @@
                 : { step: cap.step, correct: cap.results.filter(function (r) { return r.correct; }).length, total: cap.results.length, passed: cap.results.every(function (r) { return r.correct; }) };
               persistIfEnabled();
               renderDiagnostics();
+              updateMailboxUi();
               if (cap.entry.passed) playChime('milestone');
             }
             renderStage();
+            focusMathStory();
             if (state.autoRead && !cap.done && cap.items[cap.idx]) speakText(cap.items[cap.idx].prompt);
           });
           cGrid.appendChild(b);
@@ -1255,11 +1264,12 @@
       if (!item || !bs) return;
 
       var phaseLabels = {
-        standard: 'Standard (Anti-Spoiler)',
-        guided: 'Guided Clue (Visual Scaffolds On)',
-        micro_lesson: '30-Second Visual Worked Model',
+        standard: 'Practice',
+        guided: 'Guided clue',
+        micro_lesson: 'Worked example',
       };
       if (pill) pill.textContent = 'Step ' + ms.step + ' · ' + (phaseLabels[bs.phase] || 'Practice');
+      if ($('mpw-stage-heading')) $('mpw-stage-heading').textContent = ms.name;
 
       if (bs.phase === 'micro_lesson') {
         if (banner) banner.hidden = true;
@@ -1375,6 +1385,7 @@
         },
         isDone: function () { return answered; },
         answer: function (summary, ok, feedbackObj) {
+          if (bs !== state.branchState || answered) return 'done';
           markActive();
           var out = engine.evaluateAttempt(profile, bs, item, ok, { response: summary, supports: state.supportsUsed });
           persistIfEnabled();
@@ -1386,7 +1397,8 @@
               state.celebration = {
                 step: ms.step,
                 title: 'Milestone Complete: Step ' + ms.step + ' (' + ms.name + ')!',
-                body: out.stepAdvancedTo ? ('Unlocked Step ' + out.stepAdvancedTo + ' — ' + bank.getMilestone(out.stepAdvancedTo).name + '.') : 'You completed all 13 milestones on the Guided Math Pathway!',
+                body: out.stepAdvancedTo ? ('Unlocked Step ' + out.stepAdvancedTo + ' — ' + bank.getMilestone(out.stepAdvancedTo).name + '.')
+                  : 'You solved four different problems independently. Try the story problems to use this skill in a new situation.',
               };
             }
             renderCelebration();
@@ -1435,7 +1447,7 @@
       clear(grid);
       bank.MILESTONES.forEach(function (ms) {
         var st = profile.milestones[ms.step] || {};
-        var doneCount = Array.isArray(st.completedIds) ? st.completedIds.length : 0;
+        var doneCount = Math.min(ms.items.length, (st.independentIds || []).length);
         var totalCount = ms.items.length;
         var isCurrent = ms.step === state.activeStep;
         var card = el('button', 'pw-map-node' + (st.mastered ? ' is-mastered' : '') + (isCurrent ? ' is-current' : ''));
@@ -1476,7 +1488,7 @@
       bank.MILESTONES.forEach(function (ms) {
         var st = profile.milestones[ms.step] || { completedIds: [], mastered: false, unlocked: false };
         var hasAlert = (profile.needsTeacherQueue || []).some(function (a) { return a.step === ms.step && !a.resolved; });
-        var done = (st.completedIds || []).length;
+        var done = Math.min(ms.items.length, (st.independentIds || []).length);
         var total = (ms.items || []).length || 3;
         var status = hasAlert ? 'needs-teacher' : (st.mastered ? 'mastered' : (done > 0 || ms.step === profile.currentStep ? 'in-progress' : 'locked'));
         var cell = el('button', 'pw-heat-cell is-' + status);
@@ -1607,7 +1619,10 @@
       var htmlOut = (built && built.html) || '';
       if (!htmlOut) return;
       var fname = 'math-step-' + builtSpec.ms.step + '-' + safeFileStem(profile.learnerCode) + '.html';
-      downloadBlob(fname, htmlOut, 'text/html;charset=utf-8');
+      if (!downloadBlob(fname, htmlOut, 'text/html;charset=utf-8')) {
+        if ($('mpw-export-status')) $('mpw-export-status').textContent = 'The packet download did not start. Keep this tab open and try again.';
+        return;
+      }
       if ($('mpw-export-status')) $('mpw-export-status').textContent = 'Downloaded standalone offline math packet (' + fname + ', ' + builtSpec.lesson.blocks.length + ' activity block' + (builtSpec.lesson.blocks.length === 1 ? '' : 's') + '). Works completely offline.';
     }
     if (window.AlloMathPathwayMailbox) window.AlloMathPathwayMailbox.buildOfflineLessonForStep = buildOfflineLessonForStep;
@@ -1693,102 +1708,109 @@
       host.appendChild(actions);
     }
 
+    function deliveryForMath() {
+      var box = deliveries.get(profile);
+      if (!box || box.config !== state.mailbox) {
+        box = { config: state.mailbox, sending: false, lastError: '' };
+        deliveries.set(profile, box);
+      }
+      return box;
+    }
+
     function updateMailboxUi() {
-      var conn = !!state.mailbox;
-      if ($('mpw-mailbox-summary')) {
-        $('mpw-mailbox-summary').hidden = !conn;
-        if (conn) {
-          $('mpw-mailbox-summary').textContent = state.mailbox.mode === 'full'
-            ? ('Connected for this tab: Full Google Class Mailbox · Pack ' + state.mailbox.packId)
-            : ('Connected for this tab: Google Mailbox Lite · Room ' + state.mailbox.code + ' (encryption key stays in memory only).');
-        }
+      var box = deliveryForMath();
+      var cfg = box.config;
+      var sent = !!(cfg && box.sentThrough === profile.returnSequence);
+      var ready = !!(cfg && (box.pending || profile.returnSequence > 0) && (!roster.length || state.kioskActiveCode));
+      var label = sent ? (cfg.mode === 'lite' ? 'Sent to room' : 'Turned in') :
+        (box.sending ? 'Turning in…' : (box.lastError ? 'Retry turn-in' : 'Turn in session'));
+      var summary = $('mpw-mailbox-summary');
+      if (summary) {
+        summary.hidden = !cfg;
+        summary.textContent = !cfg ? '' : (cfg.mode === 'full'
+          ? 'Full Google Class Mailbox · Pack ' + cfg.packId.slice(0, 14) + '…'
+          : 'Google Mailbox Lite · Room ' + cfg.code);
       }
-      if ($('mpw-mailbox-submit')) $('mpw-mailbox-submit').disabled = !conn || state.sendingMailbox;
-      if ($('mpw-mailbox-retry')) $('mpw-mailbox-retry').hidden = !conn || !state.lastMailboxFailed || state.sendingMailbox;
-      if ($('mpw-mailbox-clear')) $('mpw-mailbox-clear').hidden = !conn;
-      if ($('mpw-zen-turnin')) {
-        $('mpw-zen-turnin').hidden = !conn;
-        $('mpw-zen-turnin').disabled = !conn || state.sendingMailbox;
-      }
+      ['mpw-mailbox-clear', 'mpw-mailbox-load-link', 'mpw-mailbox-apply-manual'].forEach(function (id) {
+        if ($(id)) $(id).disabled = box.sending;
+      });
+      ['mpw-mailbox-submit', 'mpw-zen-turnin'].forEach(function (id) {
+        if (!$(id)) return;
+        $(id).disabled = !ready || sent || box.sending;
+        $(id).textContent = cfg && !ready && id === 'mpw-mailbox-submit' ? 'Answer a question to turn in' : label;
+      });
+      if ($('mpw-mailbox-retry')) $('mpw-mailbox-retry').hidden = !cfg || !box.lastError || box.sending;
+      if ($('mpw-mailbox-clear')) $('mpw-mailbox-clear').hidden = !cfg;
+      if ($('mpw-zen-turnin')) $('mpw-zen-turnin').hidden = !cfg;
+    }
+
+    function mathMailboxStatus(message, tone) {
+      if ($('mpw-mailbox-status')) $('mpw-mailbox-status').textContent = message;
+      if (state.zenMode) setFeedback(message, tone || '');
     }
 
     function connectMailboxFromInput(raw) {
+      if (deliveryForMath().sending) return false;
       var parsed = parseMathMailboxConfig(raw, liteApi);
       if (!parsed || !parsed.ok || !parsed.config) {
-        if ($('mpw-mailbox-status')) $('mpw-mailbox-status').textContent = (parsed && parsed.error) || 'Paste a valid Class Mailbox or Mailbox Lite link.';
+        mathMailboxStatus((parsed && parsed.error) || 'Paste a valid Class Mailbox or Mailbox Lite link.', 'warn');
         return false;
       }
       state.mailbox = parsed.config;
-      state.lastMailboxFailed = false;
-      if ($('mpw-mailbox-link-input')) $('mpw-mailbox-link-input').value = '';
-      if ($('mpw-mailbox-status')) {
-        $('mpw-mailbox-status').textContent = state.mailbox.mode === 'full'
-          ? ('Connected to Full Class Mailbox (Pack ' + state.mailbox.packId + ').')
-          : ('Connected to Mailbox Lite room ' + state.mailbox.code + '.');
-      }
+      ['mpw-mailbox-link-input', 'mpw-mailbox-key', 'mpw-mailbox-secret'].forEach(function (id) {
+        if ($(id)) $(id).value = '';
+      });
+      mathMailboxStatus(state.mailbox.mode === 'full' ? 'Connected to Full Class Mailbox.'
+        : 'Connected to Mailbox Lite room ' + state.mailbox.code + '.', 'good');
       updateMailboxUi();
       return true;
     }
 
-    function submitMailboxNow() {
-      if (!state.mailbox || state.sendingMailbox) return;
-      state.sendingMailbox = true;
-      state.lastMailboxFailed = false;
+    async function submitMailboxNow() {
+      var owner = profile;
+      var box = deliveryForMath();
+      var cfg = box.config;
+      if (!cfg || box.sending || (roster.length && !state.kioskActiveCode) || box.sentThrough === owner.returnSequence) return;
+      function nextResult() { return engine.buildTakeHomeResult(owner, { mode: cfg.mode }); }
+      var result = box.pending || nextResult();
+      if (!result.items.length) return mathMailboxStatus('Answer a question before turning in your work.');
+      var name = 'math-pathway-results-' + safeFileStem(owner.learnerCode) + '.json';
+      var current = function () { return profile === owner && cfg === state.mailbox && deliveries.get(owner) === box; };
+      box.sending = true;
+      box.lastError = '';
       updateMailboxUi();
-      var res = engine.buildTakeHomeResult(profile);
-      var fname = 'math-pathway-' + safeFileStem(profile.learnerCode) + '.json';
-      var promise;
-      if (state.mailbox.mode === 'full') {
-        if ($('mpw-mailbox-status')) $('mpw-mailbox-status').textContent = 'Sending math session to Full Class Mailbox (Pack ' + state.mailbox.packId + ')…';
-        promise = submitFullMathMailbox({
-          endpoint: state.mailbox.endpoint,
-          packId: state.mailbox.packId,
-          secret: state.mailbox.secret,
-          expiresAt: state.mailbox.expiresAt,
-          studentName: profile.learnerCode,
-          resultObj: res,
+      mathMailboxStatus('Sending your math results…');
+      try {
+        if (!liteApi || !liteApi.sendPathwayReturn) throw new Error('Mailbox tools are unavailable.');
+        var sent = await window.AlloPathwayReturns.deliver(owner, box, result, {
+          current: current, next: nextResult, persist: persistIfEnabled,
+          send: function (part) { return liteApi.sendPathwayReturn(box, part, name); },
+          progress: function (part) { mathMailboxStatus('Sending part ' + part + ' of your math work…'); }
         });
-      } else {
-        if (!liteApi || typeof liteApi.sendStudentResult !== 'function') {
-          state.sendingMailbox = false;
-          updateMailboxUi();
-          return;
+        result = sent.result;
+        var receipt = sent.receipt;
+        if (current()) {
+          var message = cfg.mode === 'lite' ? 'Sent to Room ' + cfg.code + '. Keep a copy until your teacher confirms receipt.'
+            : 'Class Mailbox confirmed your file (' + receipt.filename + ').';
+          if (sent.parts > 1) message += ' Sent ' + sent.parts + ' parts.';
+          if (owner.returnSequence > result.returnSequence) message += ' More work is ready. Choose Turn in again for the next part.';
+          mathMailboxStatus(message, 'good');
+        } else if (roster.length) saveKioskSession();
+      } catch (err) {
+        box.lastError = err && err.message || 'Turn-in was not confirmed.';
+        if (current()) {
+          var msg = box.lastError + ' Retry or save a results file on this device.';
+          if ((err && err.offlineFallback) || /offline|network|fetch|abort/i.test(box.lastError)) {
+            msg = downloadBlob(name, JSON.stringify(box.pending || result, null, 2), 'application/json')
+              ? 'Turn-in not confirmed. Offline backup download started. Retry when connected.'
+              : 'Turn-in not confirmed. The backup did not download. Keep this tab open and retry.';
+          }
+          mathMailboxStatus(msg, 'warn');
         }
-        if ($('mpw-mailbox-status')) $('mpw-mailbox-status').textContent = 'Encrypting and turning in math session to room ' + state.mailbox.code + '…';
-        promise = Promise.resolve(liteApi.sendStudentResult({
-          endpoint: state.mailbox.endpoint,
-          code: state.mailbox.code,
-          roomKey: state.mailbox.roomKey,
-          codeName: profile.learnerCode,
-          name: fname,
-          text: JSON.stringify(res, null, 2),
-        }));
+      } finally {
+        box.sending = false;
+        if (current()) updateMailboxUi();
       }
-      promise.then(function () {
-        state.sendingMailbox = false;
-        state.lastMailboxFailed = false;
-        updateMailboxUi();
-        if ($('mpw-mailbox-status')) {
-          $('mpw-mailbox-status').textContent = state.mailbox.mode === 'full'
-            ? ('Turned in to Full Class Mailbox (Pack ' + state.mailbox.packId + ') as ' + profile.learnerCode + '!')
-            : ('Turned in to room ' + state.mailbox.code + ' as ' + profile.learnerCode + '!');
-        }
-      }, function (err) {
-        state.sendingMailbox = false;
-        state.lastMailboxFailed = true;
-        updateMailboxUi();
-        var backupSaved = false;
-        try {
-          downloadBlob(fname, JSON.stringify(res, null, 2), 'application/json;charset=utf-8');
-          backupSaved = true;
-        } catch (_) {}
-        var errDetail = (err && err.message) ? err.message : 'Could not reach Class Mailbox.';
-        var msg = backupSaved
-          ? (errDetail + ' Saved an offline JSON backup (' + fname + ') to this device so your work is safe — you can retry turning in when back online.')
-          : (errDetail + ' Save CSV/JSON as backup.');
-        if ($('mpw-mailbox-status')) $('mpw-mailbox-status').textContent = msg;
-        if (state.zenMode) setFeedback(msg, 'warn');
-      });
     }
 
     function renderStepUnits() {
@@ -1800,7 +1822,7 @@
       var items = (state.freshItemsByStep[s] && state.freshItemsByStep[s].length) ? state.freshItemsByStep[s] : (ms.items || []);
       var stInfo = profile.milestones[s] || { completedIds: [] };
       var doneSet = Object.create(null);
-      (stInfo.completedIds || []).forEach(function (id) { doneSet[id] = true; });
+      (stInfo.independentIds || []).forEach(function (id) { doneSet[id] = true; });
       items.forEach(function (it, idx) {
         var isDone = !!doneSet[it.id];
         var isCur = state.mode === 'practice' && state.activeItem && state.activeItem.id === it.id;
@@ -1841,7 +1863,6 @@
       if ($('mpw-toggle-untimed')) $('mpw-toggle-untimed').setAttribute('aria-pressed', profile.untimedMode ? 'true' : 'false');
       if ($('mpw-toggle-slow')) $('mpw-toggle-slow').setAttribute('aria-pressed', profile.calmPace ? 'true' : 'false');
       if ($('mpw-toggle-autoread')) $('mpw-toggle-autoread').setAttribute('aria-pressed', state.autoRead ? 'true' : 'false');
-      if ($('mpw-toggle-natural-voice')) $('mpw-toggle-natural-voice').setAttribute('aria-pressed', state.naturalVoice ? 'true' : 'false');
       var studioA = $('mpw-current-studio-link');
       var ms = bank.getMilestone(curStep);
       if (studioA) {
@@ -1855,11 +1876,7 @@
         manipA.href = 'packets-manipulatives.html#activity=' + encodeURIComponent(primaryAct);
         manipA.textContent = 'Build Custom ' + ((actMeta && actMeta.title) || 'Visual Math') + ' Packet';
       }
-      var mstLink = $('mpw-story-trail-link');
-      if (mstLink) {
-        mstLink.href = 'packets-story-trail.html#subject=math&title=' + encodeURIComponent('Step ' + curStep + ': ' + ((ms && ms.name) || 'Math Story Trail'));
-        mstLink.textContent = 'Play Step ' + curStep + ' in Math Story Trail';
-      }
+      renderMathStory(curStep, ms);
     }
 
     function renderAll() {
@@ -1893,10 +1910,17 @@
     // Wire UI controls
     if ($('mpw-learner-code')) {
       $('mpw-learner-code').value = profile.learnerCode;
-      $('mpw-learner-code').addEventListener('input', function (e) {
-        profile.learnerCode = String(e.target.value || 'MathExplorer1').trim().slice(0, 40) || 'MathExplorer1';
-        persistIfEnabled();
-        updateUsageStrip();
+      $('mpw-learner-code').readOnly = !!(assigned || roster.length);
+      $('mpw-learner-code').addEventListener('change', function (e) {
+        var code = String(e.target.value || '').trim().slice(0, 40);
+        if (!assigned && !roster.length && code && code !== profile.learnerCode) {
+          profilesHere[profile.learnerCode] = profile;
+          profile = mathProfileFor(code);
+          resetMathView();
+          loadNextPractice({ step: profile.currentStep });
+          setFeedback('Now practicing as ' + profile.learnerCode + '. Each learner has separate progress.', 'good');
+        }
+        e.target.value = profile.learnerCode;
       });
     }
     if ($('mpw-toggle-large')) {
@@ -1923,22 +1947,6 @@
         } else stopSpeech();
       });
     }
-    if ($('mpw-toggle-natural-voice')) {
-      $('mpw-toggle-natural-voice').setAttribute('aria-pressed', state.naturalVoice ? 'true' : 'false');
-      $('mpw-toggle-natural-voice').addEventListener('click', function (e) {
-        state.naturalVoice = !state.naturalVoice;
-        profile.naturalVoice = state.naturalVoice;
-        persistIfEnabled();
-        e.currentTarget.setAttribute('aria-pressed', state.naturalVoice ? 'true' : 'false');
-        if (state.naturalVoice) {
-          ensureHeartFastVoice().then(function (tts) {
-            setFeedback(tts ? 'Heart Fast on-device voice ready.' : 'Heart Fast unavailable here — using built-in device speech voice.', '');
-          });
-        } else {
-          setFeedback('Using built-in device speech voice.', '');
-        }
-      });
-    }
     if ($('mpw-toggle-slow')) {
       $('mpw-toggle-slow').setAttribute('aria-pressed', profile.calmPace ? 'true' : 'false');
       $('mpw-toggle-slow').addEventListener('click', function (e) {
@@ -1962,6 +1970,7 @@
       });
     }
     if ($('mpw-open-capstone')) $('mpw-open-capstone').addEventListener('click', openCapstone);
+    if ($('mpw-story-problems')) $('mpw-story-problems').addEventListener('click', openCapstone);
     if ($('mpw-open-warmup')) $('mpw-open-warmup').addEventListener('click', openWarmup);
     if ($('mpw-home-lang')) {
       populateLanguageSelect();
@@ -2063,8 +2072,17 @@
         }
       });
     }
-    if ($('mpw-enter-zen')) $('mpw-enter-zen').addEventListener('click', function () { setZenMode(!state.zenMode); });
-    if ($('mpw-toggle-zen')) $('mpw-toggle-zen').addEventListener('click', function () { setZenMode(!state.zenMode); });
+    if ($('mpw-enter-zen')) $('mpw-enter-zen').addEventListener('click', function () {
+      setZenMode(true);
+      if ($('mpw-zen-tools')) {
+        $('mpw-zen-tools').open = false;
+        $('mpw-zen-tools').querySelector('summary').focus();
+      }
+    });
+    if ($('mpw-toggle-zen')) $('mpw-toggle-zen').addEventListener('click', function () {
+      setZenMode(false);
+      if ($('mpw-enter-zen')) $('mpw-enter-zen').focus();
+    });
     if ($('mpw-zen-switch')) {
       $('mpw-zen-switch').addEventListener('click', function () {
         if (state.kioskActiveCode) {
@@ -2076,6 +2094,10 @@
         }
         saveKioskSession();
         state.kioskActiveCode = '';
+        profile = engine.createProfile({});
+        resetMathView();
+        loadNextPractice({ step: profile.currentStep });
+        setZenMode(true);
         if ($('mpw-scratchpad-input')) $('mpw-scratchpad-input').value = '';
         if ($('mpw-scratchpad-box')) $('mpw-scratchpad-box').hidden = true;
         if ($('mpw-toggle-scratchpad')) $('mpw-toggle-scratchpad').setAttribute('aria-expanded', 'false');
@@ -2122,8 +2144,10 @@
         var file = e.target.files && e.target.files[0];
         e.target.value = '';
         if (!file) return;
+        var owner = profile;
         var fr = new FileReader();
         fr.onload = function () {
+          if (owner !== profile) return;
           var rawTxt = String(fr.result || '');
           var imported = typeof engine.importExternalMathResults === 'function'
             ? engine.importExternalMathResults(rawTxt)
@@ -2135,53 +2159,106 @@
             if ($('mpw-import-status')) $('mpw-import-status').textContent = 'Could not read a Math Backpack, Math Placement Check, or Math Results file from that upload.';
             return;
           }
-          profile = imported.profile;
-          state.autoRead = Boolean(profile.autoRead);
-          state.naturalVoice = Boolean(profile.naturalVoice);
+          if ((assigned && assigned !== imported.profile.learnerCode) || (roster.length && state.kioskActiveCode !== imported.profile.learnerCode)) {
+            if ($('mpw-import-status')) $('mpw-import-status').textContent = 'Open this file under its matching learner code.';
+            return;
+          }
+          profilesHere[profile.learnerCode] = profile;
+          var prior = mathProfileFor(imported.profile.learnerCode);
+          profile = imported.source === 'backpack' ? imported.profile : prior;
+          if (imported.source !== 'backpack') {
+            profile.currentStep = imported.profile.currentStep;
+            profile.milestones[profile.currentStep].unlocked = true;
+            if (imported.profile.placement) profile.placement = imported.profile.placement;
+          }
+          resetMathView();
           if ($('mpw-learner-code')) $('mpw-learner-code').value = profile.learnerCode;
           if ($('mpw-import-status')) $('mpw-import-status').textContent = imported.summary;
           persistIfEnabled();
           loadNextPractice({ step: profile.currentStep });
         };
+        fr.onerror = function () {
+          if (owner === profile && $('mpw-import-status')) $('mpw-import-status').textContent = 'Could not read this file. Your current progress is unchanged.';
+        };
         fr.readAsText(file);
       });
     }
+    function canExport(result) {
+      if (result.items.length) return true;
+      if ($('mpw-export-status')) $('mpw-export-status').textContent = 'Answer a question before saving results. You can save a backpack at any time.';
+      return false;
+    }
+
+    function saveReturn(result, name, text, type) {
+      if (!canExport(result)) return;
+      var status = $('mpw-export-status');
+      if (!downloadBlob(name, text, type)) {
+        if (status) status.textContent = 'The download did not start. Try again or save your backpack.';
+        return;
+      }
+      engine.markReturned(profile, result);
+      persistIfEnabled();
+      if (status) status.textContent = 'Download started for ' + name + '.' + (profile.returnSequence > result.returnSequence
+        ? ' Download again to include your newer work in a separate file.' : ' New answers will go in a separate return.');
+    }
+
     if ($('mpw-export-csv')) {
       $('mpw-export-csv').addEventListener('click', function () {
+        var result = resultForFile();
         var fname = 'math-pathway-results-' + safeFileStem(profile.learnerCode) + '.csv';
-        downloadBlob(fname, engine.buildCsvExport(profile), 'text/csv;charset=utf-8');
-        if ($('mpw-export-status')) $('mpw-export-status').textContent = 'Saved standard CSV results (' + fname + ').';
+        try {
+          saveReturn(result, fname, engine.buildCsvExport(profile, result), 'text/csv;charset=utf-8');
+        } catch (_) {
+          if ($('mpw-export-status')) $('mpw-export-status').textContent = 'CSV tools are unavailable. Save JSON instead.';
+        }
       });
     }
     if ($('mpw-export-json')) {
       $('mpw-export-json').addEventListener('click', function () {
+        var result = resultForFile();
         var fname = 'math-pathway-results-' + safeFileStem(profile.learnerCode) + '.json';
-        downloadBlob(fname, JSON.stringify(engine.buildTakeHomeResult(profile), null, 2), 'application/json;charset=utf-8');
-        if ($('mpw-export-status')) $('mpw-export-status').textContent = 'Saved standard JSON results (' + fname + ').';
+        saveReturn(result, fname, JSON.stringify(result, null, 2), 'application/json');
       });
     }
+    function resultForFile() {
+      var pending = deliveryForMath().pending;
+      // A backup of an unconfirmed return needs the same session ID and items.
+      // Once saved, a second export can pick up work done during the retry.
+      if (pending && !profile.resultWindow.closed && pending.sessionId === profile.resultWindow.id) return pending;
+      return engine.buildTakeHomeResult(profile, { mode: state.mailbox && state.mailbox.mode });
+    }
+
     if ($('mpw-send-results')) {
-      $('mpw-send-results').addEventListener('click', function () {
-        var handoff = window.AlloPacketHandoff;
-        var fname = 'math-pathway-results-' + safeFileStem(profile.learnerCode) + '.json';
-        var txt = JSON.stringify(engine.buildTakeHomeResult(profile), null, 2);
-        if (handoff && typeof handoff.sendFiles === 'function') {
-          var bytes = typeof TextEncoder === 'function' ? new TextEncoder().encode(txt) : txt;
-          Promise.resolve(handoff.sendFiles([{ name: fname, bytes: bytes }])).then(function () {
-            window.open('packets-results.html#' + (handoff.RESULTS_HASH || 'import-results'), '_blank', 'noopener');
-          }, function () {
-            downloadBlob(fname, txt, 'application/json;charset=utf-8');
-          });
-        } else {
-          downloadBlob(fname, txt, 'application/json;charset=utf-8');
+      $('mpw-send-results').addEventListener('click', async function () {
+        var owner = profile;
+        var result = resultForFile();
+        if (!canExport(result)) return;
+        var fname = 'math-pathway-results-' + safeFileStem(owner.learnerCode) + '.json';
+        var content = JSON.stringify(result, null, 2);
+        var button = this;
+        button.disabled = true;
+        try {
+          await liteApi.openResultsTab(fname, content);
+          engine.markReturned(owner, result);
+          if (owner === profile) {
+            persistIfEnabled();
+            if ($('mpw-export-status')) $('mpw-export-status').textContent = 'Sent your file to Add up results in another tab.' +
+              (owner.returnSequence > result.returnSequence ? ' Open the next part to include the rest of your work.' : '');
+          } else if (state.kioskRoster.length) saveKioskSession();
+        } catch (_) {
+          if (owner === profile) saveReturn(result, fname, content, 'application/json');
+        } finally {
+          button.disabled = false;
         }
       });
     }
     if ($('mpw-export-backpack')) {
       $('mpw-export-backpack').addEventListener('click', function () {
         var fname = 'math-pathway-backpack-' + safeFileStem(profile.learnerCode) + '.json';
-        downloadBlob(fname, engine.exportBackpack(profile), 'application/json;charset=utf-8');
-        if ($('mpw-export-status')) $('mpw-export-status').textContent = 'Saved portable Math Backpack (' + fname + ').';
+        var started = downloadBlob(fname, engine.exportBackpack(profile), 'application/json;charset=utf-8');
+        if ($('mpw-export-status')) $('mpw-export-status').textContent = started
+          ? 'Math Backpack download started (' + fname + ').'
+          : 'The backpack download did not start. Keep this tab open and try again.';
       });
     }
     if ($('mpw-download-window')) $('mpw-download-window').addEventListener('click', downloadOfflineWindow);
@@ -2239,31 +2316,33 @@
     if ($('mpw-mailbox-clear')) {
       $('mpw-mailbox-clear').addEventListener('click', function () {
         state.mailbox = null;
-        state.lastMailboxFailed = false;
+        ['mpw-mailbox-link-input', 'mpw-mailbox-key', 'mpw-mailbox-secret'].forEach(function (id) {
+          if ($(id)) $(id).value = '';
+        });
         if ($('mpw-mailbox-status')) $('mpw-mailbox-status').textContent = 'Disconnected from Class Mailbox for this tab.';
         updateMailboxUi();
       });
     }
     if ($('mpw-remember-device')) {
+      $('mpw-remember-device').disabled = !!roster.length;
       $('mpw-remember-device').checked = state.rememberDevice;
       $('mpw-remember-device').addEventListener('change', function (e) {
         state.rememberDevice = !!e.target.checked;
         if (state.rememberDevice) persistIfEnabled();
-        else { try { if (window.localStorage) window.localStorage.removeItem(engine.STORAGE_KEY); } catch (_) {} }
+        else forgetMathProfile();
       });
     }
     if ($('mpw-erase-device')) {
+      $('mpw-erase-device').disabled = !state.rememberDevice;
       $('mpw-erase-device').addEventListener('click', function () {
-        state.rememberDevice = false;
-        if ($('mpw-remember-device')) $('mpw-remember-device').checked = false;
-        try { if (window.localStorage) window.localStorage.removeItem(engine.STORAGE_KEY); } catch (_) {}
-        if ($('mpw-export-status')) $('mpw-export-status').textContent = 'Erased saved progress from this device.';
+        if (forgetMathProfile() && $('mpw-export-status')) $('mpw-export-status').textContent = 'Erased saved progress for this learner.';
       });
     }
 
     document.addEventListener('keydown', function (e) {
+      if (roster.length && !state.kioskActiveCode) return;
       markActive();
-      if (!e || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!e || e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
       var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'Escape') {
@@ -2296,7 +2375,7 @@
     document.addEventListener('pointerdown', markActive);
 
     var activeTimerId = window.setInterval(function () {
-      if (document.hidden || (Date.now() - state.lastActivityTs) > 45000) return;
+      if (document.hidden || (Date.now() - state.lastActivityTs) > 45000 || (roster.length && !state.kioskActiveCode)) return;
       engine.recordActiveSeconds(profile, 5);
       updateUsageStrip();
     }, 5000);
@@ -2305,7 +2384,8 @@
       persistIfEnabled();
       if (syncClient && syncClient.isConfigured()) {
         try {
-          syncClient.enqueueSession(engine.buildTakeHomeResult(profile), profile);
+          var result = engine.buildTakeHomeResult(profile);
+          if (result.items.length && (!roster.length || state.kioskActiveCode)) syncClient.enqueueSession(result, profile);
           syncClient.flushQueue();
         } catch (_) {}
       }
@@ -2326,7 +2406,9 @@
       setFeedback('Opened from your AlloFlow Math lesson — matched to Step ' + profile.currentStep + ' (' + (bootMs ? bootMs.name : 'Visual Math') + ').', 'good');
     }
     if (syncClient && syncClient.isConfigured() && typeof syncClient.getPendingOverrides === 'function') {
+      var requestedProfile = profile;
       Promise.resolve(syncClient.getPendingOverrides(profile.learnerCode)).then(function (resp) {
+        if (profile !== requestedProfile) return;
         var list = (resp && Array.isArray(resp.overrides)) ? resp.overrides : [];
         if (!list.length) return;
         var changed = false;

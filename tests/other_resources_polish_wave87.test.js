@@ -119,10 +119,12 @@ describe('Other Resources Polish — Wave 87 (EducatorHub, LearningHub, SchoolRe
     localStorage.clear();
   });
 
-  it('1. view_educator_hub_modal_module.js: 4-way mirror, 67/67 typed buttons, scoped WCAG CSS, IME/modifier guards, and 0 axe violations', async () => {
+  it('1. view_educator_hub_modal_module.js: 4-way mirror, all source buttons compiled and typed, scoped WCAG CSS, IME/modifier guards, and 0 axe violations', async () => {
     assertFourWayParity('view_educator_hub_modal_module.js');
     const audit = auditModuleAst('view_educator_hub_modal_module.js');
-    expect(audit.reactBtnTotal).toBe(67);
+    const source = fs.readFileSync(path.resolve(ROOT, 'view_educator_hub_modal_source.jsx'), 'utf8');
+    expect(audit.reactBtnTotal).toBeGreaterThanOrEqual(67);
+    expect(audit.reactBtnTotal).toBe(source.match(/<button\b/g).length);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 

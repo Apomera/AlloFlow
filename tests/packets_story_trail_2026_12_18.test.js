@@ -57,16 +57,16 @@ function playCompleteRun(apiMount, ctrl) {
 }
 
 describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
-  it('supports all 5 seeded scene archetypes (brook, train, crates, garden, lantern) and visitors', () => {
-    expect(trailEngine.SCENE_ARCHETYPES).toEqual(['brook', 'train', 'crates', 'garden', 'lantern']);
+  it('supports all eight seeded scenes and six visitors', () => {
+    expect(trailEngine.SCENE_ARCHETYPES).toEqual(['brook', 'train', 'bridge', 'crates', 'garden', 'meadow', 'lantern', 'lighthouse']);
     expect(trailEngine.COTTAGE_ZONES).toHaveLength(6);
     expect(trailEngine.PORCH_ZONES).toHaveLength(6);
     expect(trailEngine.OBSERVATORY_ZONES).toHaveLength(6);
-    expect(trailEngine.CRAFT_ITEMS).toHaveLength(20);
-    expect(trailEngine.VILLAGE_VISITORS).toHaveLength(4);
+    expect(trailEngine.CRAFT_ITEMS).toHaveLength(26);
+    expect(trailEngine.VILLAGE_VISITORS).toHaveLength(6);
 
     // Forced route verifies train (blending) + garden (decoding) + lantern scenes
-    const tg = trailEngine.createStoryRun({ subject: 'phonics', words: ['ship', 'chip', 'chin', 'shin', 'shop', 'chop'], seed: 'tg-1', stop1: 'train', stop2: 'garden' });
+    const tg = trailEngine.createStoryRun({ subject: 'phonics', words: ['ship', 'chip', 'chin', 'shin', 'shop', 'chop'], seed: 'tg-1', story: 'oren', stop1: 'train', stop2: 'garden' });
     expect(tg.route).toEqual(['train', 'garden', 'lantern']);
     expect(tg.scenes.map((s) => s.trials[0].activity)).toEqual(['blending', 'decoding', 'missing_letter']);
 
@@ -152,7 +152,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     });
     vCtrl.startTrail();
     const vRes = playCompleteRun(vHost, vCtrl);
-    expect(vRes.activityTitles).toEqual({ vocab_meaning: 'Word to meaning', vocab_word: 'Meaning to word', vocab_blank: 'Fill the blank' });
+    expect(vRes.activityTitles).toEqual({ vocab_build: 'Word-Parts Bridge', vocab_apply: 'Trail Note Accuracy', vocab_context: 'Meadow Sentence Fit', vocab_meaning: 'Word to meaning', vocab_word: 'Meaning to word', vocab_blank: 'Fill the blank' });
     expect(resultsReader.readJson(vRes).ok).toBe(true);
   });
 
@@ -247,7 +247,13 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     for (const [name, src] of [['engine', read('packets_story_trail.js')], ['ctrl', read('packets-story-trail.js')], ['css', read('packets-story-trail.css')]]) {
       const codeOnly = src.replace(/^\s*\/\/.*$/gm, '');
       expect(codeOnly, name).not.toMatch(/\binnerHTML\b|\bouterHTML\b|\beval\s*\(|\bfetch\s*\(|window\.(?:prompt|confirm|alert)\s*\(/);
-      expect(src, name).not.toMatch(/\bnorms?\b|\bbenchmark\b|at[- ]risk|below grade level|\bdeficit\b/i);
+      // Screen the language in the product. An identifier like "norm"
+      // inside a path normalization function does not reach a learner.
+      const strings = [];
+      if (name !== 'css') for (const token of require('acorn').tokenizer(src, { ecmaVersion: 'latest' })) {
+        if (token.type.label === 'string' || token.type.label === 'template') strings.push(token.value);
+      }
+      expect(name === 'css' ? src : strings.join('\n'), name).not.toMatch(/\bnorms?\b|\bbenchmark\b|at[- ]risk|below grade level|\bdeficit\b/i);
     }
   });
 
@@ -279,7 +285,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const nextFromClassic = trailEngine.createStoryRun({ subject: 'phonics', words: digraphs, seed: 'digraphs-2', previousRoute: ['brook', 'crates', 'lantern'] });
     expect(nextFromClassic.route).toEqual(['train', 'garden', 'lantern']);
     const nextFromAlt = trailEngine.createStoryRun({ subject: 'phonics', words: digraphs, seed: 'digraphs-3', previousRoute: ['train', 'garden', 'lantern'] });
-    expect(nextFromAlt.route).toEqual(['brook', 'crates', 'lantern']);
+    expect(nextFromAlt.route).toEqual(['bridge', 'meadow', 'lighthouse']);
 
     const dom = new JSDOM('<!doctype html><html><body><div id="g"></div></body></html>', { runScripts: 'outside-only', url: 'https://packets.test/' });
     dom.window.eval(read('packets_story_trail.js'));
@@ -366,7 +372,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(restored.cottage.lastRoute).toEqual(['train', 'garden', 'lantern']);
     expect(restored.cottage.log).toHaveLength(1);
     expect(trailEngine.importCottageBackup('{bad').ok).toBe(false);
-    expect(trailEngine.importCottageBackup('x'.repeat(512 * 1024 + 10)).reason).toBe('too_large');
+    expect(trailEngine.importCottageBackup('x'.repeat(2 * 1024 * 1024 + 10)).reason).toBe('too_large');
     const poisoned = trailEngine.importCottageBackup('{"__proto__":{"polluted":true},"kind":"alloflow-story-trail-cottage-save","cottage":{"__proto__":{"x":1},"day":2,"companion":"barnaby","wallPalette":"cedar"}}');
     expect(poisoned.ok).toBe(true);
     expect(({}).polluted).toBeUndefined();
@@ -374,8 +380,8 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(poisoned.cottage.wallPalette).toBe('cedar');
   });
 
-  it('adds 5 chapters, non-giveaway lantern clues, trail map, sound boxes, room companion, zone highlight, and key badges', () => {
-    expect(trailEngine.COTTAGE_CHAPTERS).toHaveLength(5);
+  it('adds 7 chapters, non-giveaway lantern clues, trail map, sound boxes, room companion, zone highlight, and key badges', () => {
+    expect(trailEngine.COTTAGE_CHAPTERS.map(c => c.min)).toEqual([0, 1, 3, 6, 10, 14, 18]);
     const makePlaced = (n) => {
       const placed = {};
       const items = trailEngine.CRAFT_ITEMS;
@@ -435,7 +441,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const starter = Object.assign({ day: 2, unlockedIds: ['brass-lamp'], companion: 'bramble', wallPalette: 'sage', log: [] }, makePlaced(1));
     dom.window.localStorage.setItem(trailEngine.STORE_KEY, JSON.stringify(starter));
     const ctrl = dom.window.AlloPacketStoryTrail.mountStoryTrail(host, {
-      initialConfig: { subject: 'phonics', route: 'classic', words: ['ship', 'chip', 'chin', 'shin'], seed: 'm8-play' }
+      initialConfig: { subject: 'phonics', route: 'classic', words: ['ship', 'chip', 'chin', 'shin'], seed: 'm8-play', story: 'oren' }
     });
     expect(host.querySelector('[data-st-chapter="2"]').textContent).toContain('Chapter 2: Warming the Hearth');
     const placedZoneId = Object.keys(starter.placed)[0];
@@ -444,7 +450,8 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
     ctrl.startTrail();
     const map = host.querySelector('[data-st-trail-map="1"]');
-    expect(map.querySelectorAll('[role="listitem"]')).toHaveLength(4);
+    expect(map.querySelectorAll('[role="listitem"]')).toHaveLength(5);
+    expect(map.querySelector('[data-st-action="open-world-map-ribbon"]')).toBeTruthy();
     expect(map.querySelector('[aria-current="step"]').textContent).toContain('Brook');
     expect(host.querySelector('.st-story-beat').textContent).toContain(ctrl.getCurrentRun().visitor.name);
 
@@ -516,7 +523,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
     // Journal collection summary
     mount.querySelector('[data-st-action="toggle-journal"]').click();
-    expect(mount.querySelector('[data-st-collection-summary="1"]').textContent).toContain('0 / 20 pieces crafted');
+    expect(mount.querySelector('[data-st-collection-summary="1"]').textContent).toContain('0 / 26 pieces crafted');
     expect(mount.querySelector('[data-st-collection-summary="1"]').textContent).toContain('0 / 18 cottage spots furnished');
 
     // Presets load cleanly
@@ -808,8 +815,8 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     aHost.querySelector('[data-st-action="toggle-album"]').click();
     const album = aHost.querySelector('[data-st-album="1"]');
     expect(album).toBeTruthy();
-    expect(album.querySelectorAll('.st-album-card')).toHaveLength(20);
-    expect(album.querySelectorAll('[data-st-album-locked="1"]')).toHaveLength(18);
+    expect(album.querySelectorAll('.st-album-card')).toHaveLength(26);
+    expect(album.querySelectorAll('[data-st-album-locked="1"]')).toHaveLength(24);
     expect(album.textContent).toContain('Placed');
     expect(album.textContent).toContain('In storage');
 
@@ -852,7 +859,8 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
       if (chipTrial) {
         checkedChip += 1;
         const fromPool = chipTrial.choices.filter((c) => c !== 'chip' && dg.includes(c));
-        expect(fromPool.length).toBeGreaterThanOrEqual(2);
+        if (r.harborStudy) expect(fromPool).toEqual(['ship']);
+        else expect(fromPool.length).toBeGreaterThanOrEqual(2);
       }
     }
     expect(checkedChip).toBeGreaterThan(0);
@@ -1029,7 +1037,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
     const host = window.document.getElementById('m15');
     const ctrl = window.AlloPacketStoryTrail.mountStoryTrail(host, {
-      initialConfig: { subject: 'phonics', route: 'classic', words: ['ship', 'chip', 'chin', 'shin'], seed: 'kokoro-m15' }
+      initialConfig: { subject: 'phonics', route: 'classic', words: ['ship', 'chip', 'chin', 'shin'], seed: 'kokoro-m15', story: 'oren' }
     });
     ctrl.startTrail();
 
@@ -1040,6 +1048,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const clueBtn = host.querySelector('[data-st-read-clue="1"]');
     expect(clueBtn.textContent).toBe('Hear clue');
     expect(clueBtn.textContent).not.toContain(firstTrial.clueWord);
+    expect(clueBtn.textContent).not.toContain(firstTrial.target);
     clueBtn.click();
     expect(played[0]).toBe(kokoroBank.words[firstTrial.clueWord]);
     expect(played[0]).not.toBe(kokoroBank.words[firstTrial.target]);
@@ -1280,7 +1289,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const audioBtn = mount.querySelector('[data-st-read-clue="1"], [data-st-audio="1"]');
     audioBtn.click();
     const pausedBefore = paused;
-    [...mount.querySelectorAll('button')].find((b) => b.textContent === 'Back to Cottage').click();
+    mount.querySelector('[data-st-action="back-home"]').click();
     expect(paused).toBeGreaterThan(pausedBefore);
 
     // Enriched Observatory SVG art (crescent/stars + attic hatch) clear of zones
@@ -3601,7 +3610,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
       if (new RegExp('\\b' + word + '\\b', 'i').test(clue)) leaks.push(`${word}: ${clue}`);
     }
     expect(leaks).toEqual([]);
-    expect(read('packets-story-trail.html')).toContain('Need an answer key?');
+    expect(read('packets-story-trail.html')).toContain('Teaching plan and answer key for all 3 stops');
   });
 
   it('M59: centers a single ten-frame for subtraction within 10 and restores focus + aria-expanded when closing Trail Journal/Craft Album with Escape', () => {
@@ -3811,13 +3820,14 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const host = window.document.createElement('div');
     window.document.body.appendChild(host);
     const ctrl = api.mountStoryTrail(host, { initialConfig: { subject: 'phonics', words: ['ship', 'chip'], seed: 'm64-bh' } });
-    // Normal back-home focuses start-trail
     ctrl.startTrail();
     host.querySelector('[data-st-action="back-home"]').click();
-    expect(window.document.activeElement).toBe(host.querySelector('[data-st-action="start-trail"]'));
-    // Guard when pendingItemId hides start-trail
+    const resume = host.querySelector('[data-st-action="resume-trail"]');
+    expect(resume).toBeTruthy();
+    expect(window.document.activeElement).toBe(resume);
+    resume.click();
+    expect(host.querySelector('[data-st-action="back-home"]')).toBeTruthy();
     const src = read('packets_story_trail.js');
-    expect(src).toContain("var homeFocus = stage.querySelector('[data-st-action=\"start-trail\"], [data-st-zone], [data-st-action=\"toggle-journal\"]');");
     expect(src).not.toContain("stage.querySelector('[data-st-action=\"start-trail\"]').focus();");
   });
 

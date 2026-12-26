@@ -204,7 +204,7 @@
               <textarea id="returns-codes" rows="4" spellcheck="false" autocomplete="off" autocapitalize="none"></textarea>
               <button type="button" id="returns-use" class="btn btn-small btn-primary">Check returns</button>
             </div>
-            <p class="hint">The class list stays in this tab. Only the code names you choose for follow-up go to the practice maker.</p>
+            <p class="hint">The class list stays in this tab unless you include it in a saved results file. Only the code names you choose for follow-up go to the practice maker.</p>
           </div>
           <div id="returns-report" hidden>
             <div class="class-list-tools">
@@ -279,6 +279,7 @@
               <button type="button" class="btn" id="save-bundle">Save all of this as one file</button>
               <button type="button" class="btn" id="export-mtss">Export MTSS triage JSON</button>
             </div>
+            <label class="radio results-lock-opt" id="include-return-list-wrap" hidden><input type="checkbox" id="include-return-list"> <span>Include the return checklist in this file. It includes code names for students still waiting. Keep the file private.</span></label>
             <label class="radio results-lock-opt" id="lock-bundle-wrap"><input type="checkbox" id="lock-bundle"> <span>Lock saved results file with a passphrase (optional)</span></label>
             <div class="vault-recovery-card" id="results-recovery-box" hidden role="region" aria-labelledby="results-recovery-title">
               <p class="vault-recovery-title" id="results-recovery-title">Save your one-time recovery code</p>

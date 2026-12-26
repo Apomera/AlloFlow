@@ -87,6 +87,44 @@ Short answer: `{ "type": "shortAnswer", "question", "expectedAnswer", "conceptLa
 misconceptions, not random wrong answers. `conceptLabel` is stable across items testing the
 same concept (retention tracking).
 
+#### Choice feedback and practice on a new example
+
+For a practice question, add `optionFeedback` in the **same order** as `options`.
+Write one short, student-facing clue for each distractor and a reason for the
+key. Move the matching clue whenever you move an option. A clue should ask the
+learner to notice evidence, draw a model or test a prediction. Keep the key,
+staff notes and grading directions out of every clue. The optional
+`transferPrompt` asks for a new, unscored application of the idea.
+
+```json
+{
+  "type": "mcq",
+  "question": "Where did the carbon atoms in an oak tree’s wood mainly come from?",
+  "options": [
+    "Carbon dioxide from the air",
+    "Minerals and soil the roots ate",
+    "Water alone",
+    "Sunlight turning directly into wood"
+  ],
+  "correctAnswer": "Carbon dioxide from the air",
+  "conceptLabel": "plant mass source",
+  "optionFeedback": [
+    "Leaves take in a gas that supplies carbon. The tree uses that carbon to make sugars, then builds wood from the sugars.",
+    "The willow grew much heavier while its soil barely changed. What enters a leaf from the air that could supply carbon?",
+    "Water is H₂O. Which atoms does that formula show? Look for an input that also contains C.",
+    "Light supplies energy. Trace a carbon atom on the diagram. Which arrow brings matter into the leaf?"
+  ],
+  "transferPrompt": "Lettuce grows new leaves in water with dissolved minerals and no soil. Where did the carbon in the new leaves come from? Explain how it got there."
+}
+```
+
+Preview the first response, each clue, the retry and the new example in
+Student View. Check both practice and withheld-feedback delivery settings.
+Give learners their usual reading, listening and input supports. For an
+independent check, put away the worked example and record any additional
+instructional help separately. A correct retry alone cannot show transfer.
+Keep illustrations and descriptions marked for educator review until reviewed.
+
 ### `sentence-frames`
 `data`: `{ "mode": "list", "items": [{ "text" }], "rubric": "<markdown table>" }`.
 

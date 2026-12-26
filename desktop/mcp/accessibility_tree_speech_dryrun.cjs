@@ -26,6 +26,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { isDraftDescription } = require('./remediation_image_review.cjs');
 
 /**
  * Pure audit of a single spoken math label (`aria-label` or `alttext`).
@@ -257,6 +258,7 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
 
   const images = [];
   const badAltImages = [];
+  let draftAltCount = 0;
   const verboseAltImages = [];
 
   const landmarks = { main: 0, banner: 0, navigation: [], region: [] };
@@ -332,7 +334,9 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
     } else if (role === 'image' || role === 'img') {
       images.push(name);
       if (name) {
-        if (/^(?:image|photo|picture|graphic|logo|icon|img|screenshot|untitled|figure)(?:\s*\d+)?(?:\.[a-z]{3,4})?$/i.test(name) || /\.(?:png|jpe?g|gif|webp|svg|bmp)$/i.test(name)) {
+        if (isDraftDescription(name)) {
+          draftAltCount++;
+        } else if (/^(?:image|photo|picture|graphic|logo|icon|img|screenshot|untitled|figure)(?:\s*\d+)?(?:\.[a-z]{3,4})?$/i.test(name) || /\.(?:png|jpe?g|gif|webp|svg|bmp)$/i.test(name)) {
           badAltImages.push(name.slice(0, 70));
         } else if (/^(?:image of|picture of|photo of|graphic of)\s+/i.test(name)) {
           badAltImages.push('redundant prefix: ' + name.slice(0, 70));
@@ -414,6 +418,7 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
   if (genericLinks.length) {
     addFinding('warn', 'links', 'generic-link-name', genericLinks.length + ' link(s) use non-descriptive text ("click here", "read more").', genericLinks.slice(0, 5));
   }
+  if (draftAltCount) addFinding('fail', 'images', 'draft-alt-placeholder', draftAltCount + ' image name(s) contain draft instructions in the accessibility tree.');
   if (badAltImages.length) {
     addFinding('warn', 'images', 'suspicious-alt-text', badAltImages.length + ' image(s) have placeholder, filename, or redundant-prefix alt text.', badAltImages.slice(0, 5));
   }

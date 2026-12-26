@@ -856,9 +856,23 @@ async function extractPage1CoverArtworkFn({ b64, workers, maxWidthPx = 1200 }) {
   }
 }
 
+// Run the browser-only PDF work on the existing isolated page. Keep the
+// extracted image in this run's closure so the page only supplies the HTML.
+async function preparePageMasthead(page, input) {
+  try {
+    const image = await page.evaluate(extractPage1MastheadFn, input);
+    if (!image?.found) return { found: false, reason: image?.reason || 'no-masthead-detected' };
+    await page.exposeFunction('__mcpApplySourceMasthead', html => applySourceMastheadToHtml(html, image));
+    return { found: true, method: image.method, width: image.width, height: image.height };
+  } catch {
+    return { found: false, reason: 'masthead-preparation-failed' };
+  }
+}
+
 module.exports = {
   extractPage1MastheadFn,
   extractPage1CoverArtworkFn,
   extractSourceMasthead,
   applySourceMastheadToHtml,
+  preparePageMasthead,
 };

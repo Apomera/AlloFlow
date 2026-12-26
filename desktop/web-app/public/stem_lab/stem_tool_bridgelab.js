@@ -50,22 +50,49 @@
       '}' +
       '.selh-bridgelab{container:bridge-lab / inline-size;width:100%;min-width:0;}' +
       '.selh-bridgelab .bl-hero-deck{position:relative;padding:11px 14px 9px;border-bottom:1px solid #334155;background:linear-gradient(118deg,#0b1222 5%,#192d44 70%,#243d52);display:flex;flex-direction:column;gap:7px;flex:none;}' +
-      '.selh-bridgelab .bl-brief{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;flex:none;padding:5px 14px;background:#142035;border-bottom:1px solid #334155;color:#f8fafc;}' +
-      '.selh-bridgelab .bl-brief-details{flex:1 1 auto;min-width:0;max-width:100%;}' +
+      '.selh-bridgelab .bl-navigation{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none;padding:6px 12px;background:#0a1020;border-bottom:1px solid #334155;}' +
+      '.selh-bridgelab .bl-navigation [role=tablist]{display:flex;gap:4px;flex-wrap:wrap;flex:1 1 auto;}' +
+      '.selh-bridgelab .bl-navigation button{padding:8px 12px;font-size:13px;min-height:44px;line-height:1.3;border-radius:8px;background:transparent;border:1px solid transparent;color:#d4deed;font-weight:600;cursor:pointer;}' +
+      '.selh-bridgelab .bl-navigation button:hover{background:#20324a;}' +
+      '.selh-bridgelab .bl-navigation .bl-references{border-color:#526884;color:#fde68a;}' +
+      '.selh-bridgelab .bl-navigation [aria-selected=true]{color:#ffe49a;border-color:#ca9434;background:#3b3020;box-shadow:inset 0 -3px #fbbf24;font-weight:800;}' +
+      '.selh-bridgelab .bl-navigation select{font:inherit;font-size:16px;font-weight:700;min-height:44px;min-width:0;width:100%;padding:6px 28px 6px 12px;background-color:#16283f;border:1px solid #8b9fb6;border-radius:8px;color:#f8fafc;color-scheme:dark;appearance:auto;background-image:none;}' +
+      '.selh-bridgelab .bl-reading{display:flex;align-items:center;flex:1 1 auto;flex-wrap:wrap;gap:8px 24px;font-size:13px;line-height:1.4;overflow-wrap:anywhere;min-width:0;}' +
+      '.selh-bridgelab .bl-verdict{display:flex;align-items:center;gap:9px;}' +
+      '.selh-bridgelab .bl-verdict>span{display:grid;place-items:center;border:2px solid currentColor;border-radius:50%;flex:0 0 27px;height:27px;font-size:17px;font-weight:900;}' +
+      '.selh-bridgelab .bl-reading strong{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;}' +
+      '.selh-bridgelab .bl-spec,.selh-bridgelab .bl-target{color:#c4d4e8;font-size:12px;}' +
+      '.selh-bridgelab .bl-margin{display:grid;grid-template-columns:auto minmax(80px,136px);gap:1px 14px;align-items:center;}' +
+      '.selh-bridgelab .bl-margin>span:first-child{grid-row:span 2;}' +
+      '.selh-bridgelab .bl-track{position:relative;display:block;border-radius:5px;height:8px;background:#526682;overflow:hidden;}' +
+      '.selh-bridgelab .bl-track span{display:block;height:100%;}' +
+      '.selh-bridgelab .bl-track:after{content:"";position:absolute;inset:0 auto 0 50%;border-left:2px solid #0a1020;}' +
+      '.selh-bridgelab .bl-brief{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;flex:none;padding:8px 14px;background:linear-gradient(115deg,#172a43,#111d31);border-bottom:1px solid #334155;color:#f8fafc;}' +
+      '.selh-bridgelab .bl-brief-details{min-width:0;max-width:100%;}' +
       '.selh-bridgelab .bl-brief-details[open]{flex-basis:100%;}' +
       '.selh-bridgelab .bl-brief-details summary,.selh-bridgelab .bl-start summary{cursor:pointer;padding:10px 8px;color:#fde68a;font-weight:800;font-size:13px;line-height:20px;min-height:40px;}' +
       '.selh-bridgelab .bl-brief-details summary:hover,.selh-bridgelab .bl-start summary:hover{background:#263855;border-radius:8px;}' +
-      '.selh-bridgelab .bl-brief-values{display:inline-flex;flex-wrap:wrap;gap:4px 20px;font-variant-numeric:tabular-nums;margin-inline-start:20px;color:#b9cce1;font-size:12px;font-weight:500;}' +
-      '.selh-bridgelab .bl-brief-values strong{font-weight:800;color:#f8fafc;}' +
-      '.selh-bridgelab .bl-brief-details[open] .bl-brief-values{display:none;}' +
       '.selh-bridgelab .bl-brief-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));padding-block:8px;overflow-wrap:anywhere;}' +
       '.selh-bridgelab .bl-brief-grid>div:last-child>div:last-child{grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr))!important;}' +
-      '.selh-bridgelab .bl-orientation{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;min-height:36px;margin:0 0 6px;}' +
       '.selh-bridgelab .bl-start{background:#1a293d;border-radius:8px;max-width:100%;}' +
       '.selh-bridgelab .bl-start[open]{flex:1 1 100%;padding:0 10px 10px;}' +
-      '.selh-bridgelab .bl-force-key{color:#cbd5e1!important;}' +
-      '.selh-bridgelab .bl-view-controls button[aria-pressed=true]{background:#fbbf24!important;color:#10182a!important;border-color:#fde68a!important;}' +
-      '@media (forced-colors: active) { .selh-bridgelab .bl-view-controls button[aria-pressed=true], [data-stem-tool-shell="bridgeLab"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } .selh-bridgelab .bl-view-controls button[aria-pressed=true], [data-stem-tool-shell="bridgeLab"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }' +
+      '.selh-bridgelab .bl-force-key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-block:8px 10px;color:#dce6f3;font-size:13px;line-height:1.5;}' +
+      '.selh-bridgelab .bl-force-key>span{display:inline-flex;align-items:center;gap:6px;}' +
+      '.selh-bridgelab .bl-weight{display:inline-block;width:26px;height:11px;border-top:2px solid currentColor;border-bottom:6px solid currentColor;}' +
+      '@media not all and (forced-colors:active){' +
+      '.selh-bridgelab .bl-view-controls button[aria-pressed=true]{background:#fbbf24!important;color:#10182a!important;border-color:#fde68a!important;box-shadow:inset 0 -3px #7c4700;}' +
+      '.theme-contrast .selh-bridgelab .bl-view-controls button[aria-pressed=true],.theme-contrast .selh-bridgelab .bl-navigation [aria-selected=true]{background:#ffff00!important;color:#000!important;}' +
+      '}' +
+      // Keep the host's system highlight and text as a pair. The meter and
+      // opposing arrows also need to work when both force colours disappear.
+      '@media (forced-colors:active){' +
+      '.selh-bridgelab .bl-view-controls button[aria-pressed=true], [data-stem-tool-shell="bridgeLab"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; text-decoration: underline; text-underline-offset: 3px; }' +
+      '.selh-bridgelab .bl-view-controls button[aria-pressed=true], [data-stem-tool-shell="bridgeLab"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; }' +
+      '.selh-bridgelab .bl-track{border:1px solid CanvasText;}' +
+      '.selh-bridgelab .bl-track>span{background:CanvasText!important;}' +
+      '.selh-bridgelab .bl-track:after{border-left:2px solid CanvasText;border-right:2px solid Canvas;}' +
+      '.selh-bridgelab .bl-force-key svg{border:0!important;}.selh-bridgelab .bl-force-key path{stroke:CanvasText;}' +
+      '}' +
       '.selh-bridgelab [role=tab]{min-height:40px;}' +
       '.selh-bridgelab .bl-view-controls button,.selh-bridgelab [data-bridge-orbit-controls] button{flex:0 1 auto;padding:8px 12px!important;font-size:12px!important;min-height:44px!important;}' +
       '.selh-bridgelab .bl-quiet-quake{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:7px 12px!important;}' +
@@ -87,37 +114,43 @@
       '.selh-bridgelab .bl-workbench.bl-side{display:grid;grid-template-columns:minmax(0,1fr) clamp(342px,30%,392px);column-gap:14px;align-items:start;}' +
       '.selh-bridgelab .bl-side .bl-view-controls button{padding-inline:9px!important;}' +
       '}' +
-      '@container bridge-lab (max-width:810px){.selh-bridgelab .bl-brief-values{display:none;}.selh-bridgelab .bl-hero-top{gap:6px;}.selh-bridgelab .bl-view-controls button,.selh-bridgelab [data-bridge-orbit-controls] button{flex:1 1 auto;}}' +
+      '@container bridge-lab (max-width:810px){.selh-bridgelab .bl-view-controls button,.selh-bridgelab [data-bridge-orbit-controls] button{flex:1 1 auto;}}' +
       '@container bridge-lab (max-width:560px){' +
       '.selh-bridgelab .bl-hero-deck,.selh-bridgelab .bl-stress,.selh-bridgelab .bl-brief{padding-inline:9px!important;}' +
-      '.selh-bridgelab .bl-hero-brand h2{font-size:17px!important;}.selh-bridgelab .bl-hero-brand{gap:8px;}.selh-bridgelab .bl-hero-badges{gap:4px;}' +
-      '.selh-bridgelab .bl-hero-badges .bl-hero-pill{padding:2px 6px;min-height:24px;white-space:normal;overflow-wrap:anywhere;flex-wrap:wrap;}' +
+      '.selh-bridgelab .bl-hero-brand h2{font-size:17px!important;}.selh-bridgelab .bl-hero-brand{gap:8px;}' +
       '.selh-bridgelab .bl-brief .bl-preset-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}' +
       '.selh-bridgelab .bl-preset-bar .bl-preset-chip{border-radius:8px;min-height:36px;white-space:normal;overflow-wrap:anywhere;}' +
       '.selh-bridgelab .bl-view-controls,.selh-bridgelab [data-bridge-orbit-controls]{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px!important;}' +
       '.selh-bridgelab .bl-view-controls button,.selh-bridgelab [data-bridge-orbit-controls] button{padding:5px!important;overflow-wrap:anywhere;}' +
-      '.selh-bridgelab .bl-brief{align-items:center;gap:4px;}.selh-bridgelab .bl-brief>details:not([open]),.selh-bridgelab .bl-brief>button{flex:1 1 0;min-width:0;}' +
-      '.selh-bridgelab .bl-brief>details>summary,.selh-bridgelab .bl-brief>button{font-size:12px;line-height:16px;min-height:44px!important;padding:12px 3px;overflow-wrap:anywhere;}' +
-      '.selh-bridgelab .bl-brief>button{padding:4px!important;}' +
       '.selh-bridgelab .bl-view-controls{grid-template-columns:repeat(6,minmax(0,1fr))!important;}' +
       '.selh-bridgelab .bl-view-controls>button{grid-column:span 2;}.selh-bridgelab .bl-view-controls:has(>button:nth-child(5):last-child)>button:nth-last-child(-n+2){grid-column:span 3;}' +
-      '.selh-bridgelab .bl-force-key{display:contents!important;}.selh-bridgelab .bl-force-key>span{color:#cbd5e1;font-size:12px;}.selh-bridgelab .bl-orientation{gap:5px 10px;color:#cbd5e1;}' +
-      '.selh-bridgelab .bl-start summary{font-size:12px;padding-inline:6px;}' +
+      '.selh-bridgelab .bl-view-controls:has(>button:nth-child(4):last-child)>button{grid-column:span 3;}' +
       '}' +
-      '@container bridge-lab (max-width:350px){' +
-      '.selh-bridgelab .bl-hero-badges .bl-hero-pill{padding:2px 4px;font-size:11px;gap:3px;}' +
-      '.selh-bridgelab .bl-hero-deck .bl-hero-badges{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);width:100%;}' +
-      '.selh-bridgelab .bl-hero-badges .bl-hero-pill:nth-child(3){grid-column:1/-1;grid-row:2;}.selh-bridgelab .bl-hero-badges .bl-hero-pill:nth-child(4){grid-column:1/-1;}' +
-      '.selh-bridgelab .bl-brief>details>summary{font-size:11px;line-height:15px;padding-inline:0;}.selh-bridgelab .bl-force-key>span{font-size:11px;}' +
+      '@container bridge-lab (max-width:960px){' +
+      '.selh-bridgelab .bl-brief .bl-reading{flex:1 1 100%;justify-content:space-between;}' +
+      '.selh-bridgelab .bl-brief>details:not([open]){flex:1 1 0;text-align:center;min-width:0;}' +
+      '}' +
+      '@container bridge-lab (max-width:610px){' +
+      '.selh-bridgelab .bl-navigation{padding-inline:9px;}' +
+      '.selh-bridgelab .bl-brief{gap:4px;padding-block:6px;}' +
+      '.selh-bridgelab .bl-brief .bl-reading{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding-block:3px;}' +
+      '.selh-bridgelab .bl-verdict{gap:6px;}' +
+      '.selh-bridgelab .bl-verdict>span{display:none;}' +
+      '.selh-bridgelab .bl-reading strong{font-size:14px;}' +
+      '.selh-bridgelab .bl-margin{display:flex;flex-direction:column;align-items:stretch;gap:3px;}' +
+      '.selh-bridgelab .bl-brief>details>summary{font-size:12px;line-height:16px;min-height:44px;padding:12px 3px;overflow-wrap:anywhere;}' +
+      '.selh-bridgelab .bl-orientation{gap:5px 10px;color:#cbd5e1;}' +
+      '}' +
+      '@container bridge-lab (max-width:290px){' +
+      '.selh-bridgelab .bl-brief .bl-reading{display:flex;gap:3px;}' +
+      '.selh-bridgelab .bl-track{display:none;}' +
+      '.selh-bridgelab .bl-brief>details>summary{list-style:none;padding:6px 1px;hyphens:auto;}' +
+      '.selh-bridgelab .bl-brief>details>summary::before{content:"";display:block;width:7px;height:7px;margin:2px auto 6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);}' +
+      '.selh-bridgelab .bl-brief>details[open]>summary::before{transform:rotate(225deg);}' +
       '}' +
       '.theme-contrast .selh-bridgelab .bl-brief,.theme-contrast .selh-bridgelab .bl-start{background:#000!important;color:#fff!important;}' +
-      '.theme-contrast .selh-bridgelab .bl-view-controls button[aria-pressed=true]{background:#ffff00!important;color:#000!important;}' +
-      '.selh-bridgelab .bl-hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}' +
       '.selh-bridgelab .bl-hero-brand{display:flex;align-items:center;gap:12px;min-width:0;}' +
       '.selh-bridgelab .bl-hero-emblem{width:46px;height:46px;border-radius:12px;background:rgba(2,6,23,0.62);border:1px solid rgba(251,191,36,0.45);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 6px 18px rgba(2,6,23,0.45);}' +
-      '.selh-bridgelab .bl-hero-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}' +
-      '.selh-bridgelab .bl-hero-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:rgba(2,6,23,0.58);border:1px solid rgba(148,163,184,0.32);color:#f1f5f9;font-size:11px;font-weight:700;white-space:nowrap;}' +
-      '.selh-bridgelab .bl-hero-pill strong{color:#fde68a;font-weight:900;}' +
       '.selh-bridgelab .bl-preset-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}' +
       '.selh-bridgelab .bl-preset-lbl{display:list-item;list-style:revert;font-size:13px;font-weight:800;cursor:pointer;padding:10px 8px;min-height:40px;line-height:20px;color:#fde68a;}' +
       '.selh-bridgelab .bl-preset-lbl:hover{background:#172338;border-radius:8px;}' +
@@ -127,8 +160,8 @@
       '.selh-bridgelab .bl-preset-chip[aria-pressed="true"]{background:#f59e0b;color:#0b1220;border-color:#fde68a;font-weight:900;}' +
       '.selh-bridgelab .bl-preset-chip:disabled{opacity:0.45;cursor:not-allowed;}' +
       '.theme-contrast .selh-bridgelab .bl-hero-deck{background:#000!important;border-bottom:2px solid #ffff00!important;}' +
-      '.theme-contrast .selh-bridgelab .bl-hero-emblem,.theme-contrast .selh-bridgelab .bl-hero-pill,.theme-contrast .selh-bridgelab .bl-preset-chip{background:#000!important;color:#fff!important;border:1.5px solid #ffff00!important;}' +
-      '.theme-contrast .selh-bridgelab .bl-hero-pill strong,.theme-contrast .selh-bridgelab .bl-preset-lbl{color:#ffff00!important;}' +
+      '.theme-contrast .selh-bridgelab .bl-hero-emblem,.theme-contrast .selh-bridgelab .bl-preset-chip{background:#000!important;color:#fff!important;border:1.5px solid #ffff00!important;}' +
+      '.theme-contrast .selh-bridgelab .bl-preset-lbl{color:#ffff00!important;}' +
       '.theme-contrast .selh-bridgelab .bl-preset-chip[aria-pressed="true"]{background:#ffff00!important;color:#000!important;}';
     document.head.appendChild(_blVars);
   }
@@ -4203,9 +4236,40 @@
       ];
 
       var BRIDGE_CORE_TABS = ['build', 'types', 'materials', 'forces', 'cycle', 'quiz'];
-      var showFullBridgeNav = !!d.showBridgeLibrary || BRIDGE_CORE_TABS.indexOf(d.tab) === -1;
-      var visibleBridgeTabs = showFullBridgeNav ? TABS : TABS.filter(function(tab) { return BRIDGE_CORE_TABS.indexOf(tab.id) !== -1; });
+      // Use the space available to the tool, including a split-screen host.
+      // Both navigation layouts drive the same tab and preserve its work.
+      var bridgeRoot = React.useRef(null);
+      function bridgeLayoutFor(width) { return width < 510 ? 'phone' : width < 880 ? 'tablet' : 'wide'; }
+      var bridgeLayout = React.useState(function() {
+        return bridgeLayoutFor(ctx.hostOwnsBack && typeof window !== 'undefined' ? window.innerWidth - 48 : 1024);
+      });
+      var bridgeSmall = bridgeLayout[0] !== 'wide';
+      React.useEffect(function() {
+        if (!bridgeRoot.current || typeof ResizeObserver === 'undefined') return;
+        var observer = new ResizeObserver(function(entries) {
+          if (entries.length) bridgeLayout[1](bridgeLayoutFor(entries[0].contentRect.width));
+        });
+        observer.observe(bridgeRoot.current);
+        return function() { observer.disconnect(); };
+      }, []);
+      var showFullBridgeNav = !!d.showBridgeLibrary;
+      var visibleBridgeTabs = TABS.filter(function(tab) {
+        return showFullBridgeNav || tab.id === d.tab || BRIDGE_CORE_TABS.indexOf(tab.id) !== -1;
+      });
       var currentBridgeTab = TABS.find(function(tab) { return tab.id === d.tab; }) || TABS[0];
+      function chooseBridgeTab(id, trigger) {
+        upd({ tab: id });
+        // The STEAM host remounts this tool on a section change. Keep arrow
+        // navigation working, but never take focus back from another control.
+        var doc = trigger && trigger.ownerDocument;
+        if (!doc || doc.activeElement !== trigger || typeof requestAnimationFrame !== 'function') return;
+        requestAnimationFrame(function() {
+          if (trigger.isConnected || doc.activeElement !== doc.body) return;
+          var next = doc.getElementById('stem-bridgelab-tab-' + id) ||
+            doc.querySelector('.selh-bridgelab .bl-navigation select');
+          if (next && (next.getAttribute('aria-selected') === 'true' || next.value === id)) next.focus();
+        });
+      }
       var bridgeTabKeyDown = function(e, index) {
         if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         var nextIndex = -1;
@@ -4252,10 +4316,27 @@
       // Text in the same hue, light enough for 4.5:1 on the header's darkest and lightest ground.
       var bridgeBriefStatusInk = bridgeBriefStatus === 'safe' ? '#86efac' : bridgeBriefStatus === 'marginal' ? '#fcd34d' : '#fca5a5';
       var bridgeBriefStyle = ({ warren: 'Warren', pratt: 'Pratt', howe: 'Howe', ktruss: 'K-truss' }[d.trussStyle] || 'Warren');
+      var bridgeHasDemand = bridgeBriefGov.analysis.maxForce >= 1e-9 && isFinite(bridgeBriefSF);
+      var bridgeLimit = bridgeBriefGov.bucklingMargin <= bridgeBriefGov.safetyFactor
+        ? __alloT('stem.bridgelab.gl_buckling', 'Buckling')
+        : __alloT('stem.bridgelab.gl_yield', 'Yield');
+      // Keep the result readable during vehicle playback without announcing
+      // every frame. The bar ends at the same learning target as the verdict.
+      var bridgeReadout = h('div', { className: 'bl-reading', role: 'group',
+        'aria-label': __alloT('stem.bridgelab.live_structural_telemetry', 'Live structural telemetry') },
+        h('div', { className: 'bl-verdict', style: { color: bridgeHasDemand ? bridgeBriefStatusInk : '#e2e8f0' } },
+          h('span', { 'aria-hidden': true }, !bridgeHasDemand ? '–' : bridgeBriefStatus === 'safe' ? '✓' : '!'),
+          h('div', null, h('strong', null, bridgeBriefStatusCopy),
+            h('div', { className: 'bl-spec' }, bridgeBriefStyle + ' · ' + d.span + ' m · ' + bridgeBriefMat.name))),
+        bridgeHasDemand ? h('div', { className: 'bl-margin' },
+          h('span', null, __alloT('stem.bridgelab.gl_sf', 'Safety factor'), ' ',
+            h('strong', null, bridgeFactor(bridgeBriefSF)), bridgeBriefStatus !== 'safe' ? ' · ' + bridgeLimit : null),
+          h('span', { className: 'bl-track', 'aria-hidden': true },
+            h('span', { style: { width: Math.max(0, Math.min(100, bridgeBriefSF * 50)) + '%', background: bridgeBriefStatusInk } })),
+          h('span', { className: 'bl-target' }, __alloT('stem.bridgelab.target_two', '2.0 (learning target)'))) : null);
 
       var tabBar = h('div', {
-        role: 'tablist', 'aria-label': __alloT('stem.bridgelab.bridge_engineering_sections', 'Bridge Engineering sections'),
-        style: { display: 'flex', gap: 4, padding: '5px 12px', borderBottom: '1px solid var(--allo-stem-border, #1e293b)', overflowX: 'auto', flexShrink: 0, background: '#0a0e1a' }
+        id: 'bl-sections', role: 'tablist', 'aria-label': __alloT('stem.bridgelab.bridge_engineering_sections', 'Bridge Engineering sections'),
       },
         visibleBridgeTabs.map(function(t, tabIndex) {
           var active = d.tab === t.id;
@@ -4266,9 +4347,8 @@
             'aria-label': t.label,
             tabIndex: active ? 0 : -1,
             onKeyDown: function(e) { bridgeTabKeyDown(e, tabIndex); },
-            onClick: function() { upd({ tab: t.id }); },
-            style: { padding: '6px 12px', borderRadius: 8, border: 'none', background: active ? 'rgba(245,158,11,0.25)' : 'transparent', color: active ? '#fbbf24' : '#94a3b8', fontWeight: active ? 700 : 500, fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap' }
-          }, t.icon + ' ' + t.label);
+            onClick: function(e) { chooseBridgeTab(t.id, e && e.currentTarget); }
+          }, h('span', { 'aria-hidden': true }, t.icon + ' '), t.label);
         })
       );
 
@@ -7942,16 +8022,30 @@
         //   pratt   — verticals + diagonals sloping toward center (diagonals in tension)
         //   howe    — verticals + diagonals sloping away from center (diagonals in compression)
         //   ktruss  — verticals + K-shaped diagonals meeting at mid-height
+        // Outward and inward chevrons also identify forces without colour.
+        function forceArrows(tension) {
+          return tension ? 'M-6 -5L-12 0L-6 5M6 -5L12 0L6 5' : 'M-9 -5L-3 0L-9 5M9 -5L3 0L9 5';
+        }
+        function bridgeForceSymbol(tension) {
+          var color = tension ? '#ff8680' : '#7dd3fc';
+          return h('svg', { width: 32, height: 18, viewBox: '-16 -9 32 18', focusable: false, 'aria-hidden': true },
+            h('path', { d: 'M-14 0H14', stroke: color, strokeWidth: 2 }),
+            h('path', { d: forceArrows(tension), stroke: color, strokeWidth: 3, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' }));
+        }
+
         function trussSvg() {
           var n = d.nBays;
           var a = d.span / n;
           var h2 = d.height;
           var style = d.trussStyle || 'warren';
-          var paddingX = 20, paddingY = 20;
-          var svgW = 700, svgH = 280;
-          var scale = Math.min((svgW - 2 * paddingX) / d.span, (svgH - 2 * paddingY) / (d.height * 1.5));
+          var smallDiagram = bridgeLayout[0] === 'phone';
+          var textSize = smallDiagram ? 28 : bridgeLayout[0] === 'tablet' ? 18 : 14;
+          var svgW = 700, svgH = smallDiagram ? 380 : 304;
+          // Reserve label space without stretching the truss. Keep the vehicle
+          // on the span, including both end positions, with its own clamped label.
+          var originY = svgH - (smallDiagram ? 70 : 50);
+          var scale = Math.min((svgW - 64) / d.span, (originY - (smallDiagram ? 102 : 78)) / d.height);
           var originX = (svgW - d.span * scale) / 2;
-          var originY = svgH - paddingY - 30;
           var bottoms = [], tops = [], bottomChord = [], topChord = [], diagonals = [], verticals = [];
 
           if (style === 'warren') {
@@ -8063,16 +8157,9 @@
             }
           }
 
-          function stressColor(forceKn, fallbackKind, ratio) {
-            if (forceKn != null && Math.abs(forceKn) < 0.001) return '#94a3b8';
-            // tension red, compression blue. Saturation by ratio.
-            var alpha = 0.35 + 0.65 * ratio;
-            // If we have an exact force, sign tells us tension/compression
-            var isTension;
-            if (forceKn != null) isTension = forceKn > 0;
-            else isTension = (fallbackKind === 'tension');
-            if (isTension) return 'rgba(220,38,38,' + alpha.toFixed(2) + ')';
-            return 'rgba(37,99,235,' + alpha.toFixed(2) + ')';
+          function stressColor(forceKn, fallbackKind) {
+            if (forceKn != null && Math.abs(forceKn) < 0.001) return '#a6b4c6';
+            return (forceKn != null ? forceKn > 0 : fallbackKind === 'tension') ? '#ff8680' : '#7dd3fc';
           }
 
           // Map qualitative position-based ratios (used when MOJ is not available)
@@ -8086,6 +8173,14 @@
             return Math.max(0.3, distFromCenter / (totalDiags / 2));
           }
 
+          function forceReading(id, force) {
+            if (force == null) return '';
+            var kind = Math.abs(force) < .001 ? __alloT('stem.bridgelab.zero_force', 'Zero force')
+              : force > 0 ? __alloT('stem.bridgelab.tension', 'Tension') : __alloT('stem.bridgelab.compression', 'Compression');
+            return id + ': ' + kind + ' ' + Math.abs(force).toFixed(2) + ' kN';
+          }
+          var selectedId = d.inspectedMember && spec && spec.members.some(function(member) { return member.id === d.inspectedMember; }) ? d.inspectedMember : governingCompression.id;
+          if (useExact && !spec.members.some(function(member) { return member.id === selectedId; })) selectedId = spec.members[0].id;
           var renderMember = function(m, idx, allLen, kindForStress, mid) {
             mid = m.id || mid;
             var ratio, forceKn = null;
@@ -8098,15 +8193,32 @@
               else ratio = 0.6;
             } else ratio = 0.4;
             var utilVal = svgUtilOn && mid ? (fea.memberUtilization[mid] || 0) : null;
-            var stroke = svgUtilOn ? bridgeUtilizationColor(utilVal) : stressColor(forceKn, m.kind, ratio);
-            var sw = 2 + ratio * 4;
+            var stroke = svgUtilOn ? bridgeUtilizationColor(utilVal) : stressColor(forceKn, m.kind);
+            var sw = (smallDiagram ? 4 : 2.5) + ratio * (smallDiagram ? 6 : 4.5);
+            var mx1 = dtx(m.j1), my1 = dty(m.j1), mx2 = dtx(m.j2), my2 = dty(m.j2);
+            var dx = mx2 - mx1, dy = my2 - my1;
+            var midX = mx1 + dx / 2, midY = my1 + dy / 2;
+            var glyphSize = Math.min(smallDiagram ? 1.9 : 1.15, (Math.hypot(dx, dy) - 20) / 28, a * scale / 46, h2 * scale / 36);
+            var angle = Math.atan2(dy, dx) * 180 / Math.PI;
             var isWoodMat = d.materialId === 'wood';
             var glowCol = svgUtilOn ? stroke : (forceKn != null && Math.abs(forceKn) < 0.001 ? null : (forceKn != null ? forceKn > 0 : m.kind === 'tension') ? '#f87171' : '#38bdf8');
-            var ariaLabel = forceKn != null ? mid + ': ' + (Math.abs(forceKn) < 0.001 ? 'Zero force ' : forceKn > 0 ? 'Tension ' : 'Compression ') + Math.abs(forceKn).toFixed(2) + ' kN' + (utilVal != null ? ' (Utilization ' + Math.round(utilVal * 100) + '%)' : '') : '';
-            var selectedId = d.inspectedMember && spec && spec.members.some(function(member) { return member.id === d.inspectedMember; }) ? d.inspectedMember : governingCompression.id;
-            if (useExact && !spec.members.some(function(member) { return member.id === selectedId; })) selectedId = spec.members[0].id;
-            var selected = useExact && mid === selectedId;
-            var mx1 = dtx(m.j1), my1 = dty(m.j1), mx2 = dtx(m.j2), my2 = dty(m.j2);
+            var ariaLabel = forceReading(mid, forceKn) + (utilVal != null ? ' (Utilization ' + Math.round(utilVal * 100) + '%)' : '');
+            var selected = useExact && mid === selectedId, memberLabel = null;
+            if (selected) {
+              // On a tall, tightly spaced truss, put the identifier in the
+              // free space beside it. Keep it in the member’s SVG group.
+              var side = midX < svgW / 2 ? -1 : 1;
+              var beside = originX > textSize * 3.5 && a * scale < textSize * 3;
+              var offset = beside ? 0 : dx === 0 ? 1.7 : dy && Math.abs(midX - svgW / 2) > d.span * scale * .33 ? 1.25 : 0;
+              var labelX = beside ? svgW / 2 + side * (d.span * scale / 2 + textSize * 2)
+                : Math.max(textSize * 1.6, Math.min(svgW - textSize * 1.6, midX + side * textSize * offset));
+              var labelY = midY + (beside || dx === 0 ? textSize * .35 : -textSize);
+              memberLabel = h('g', { pointerEvents: 'none' },
+                beside ? h('line', { x1: midX, y1: midY, x2: labelX - side * textSize * 1.35, y2: midY, stroke: '#fff', strokeWidth: 2.5 }) : null,
+                h('text', { x: labelX, y: labelY, textAnchor: 'middle', fill: '#fff', stroke: '#071422',
+                  strokeWidth: 5, paintOrder: 'stroke', fontSize: textSize, fontWeight: 800 }, mid)
+              );
+            }
             return h('g', { key: kindForStress + '_' + idx, 'data-bridge-member': mid || undefined },
               svgSagOn ? h('line', { x1: tx(m.j1.x), y1: ty(m.j1.y), x2: tx(m.j2.x), y2: ty(m.j2.y), stroke: 'rgba(148,163,184,0.34)', strokeWidth: 1.4, strokeDasharray: '4 4' }) : null,
               selected ? h('line', { x1: mx1, y1: my1, x2: mx2, y2: my2, stroke: '#f8fafc', strokeWidth: sw + 5, strokeLinecap: 'round', opacity: 0.8 }) : null,
@@ -8128,14 +8240,29 @@
                 stroke: isWoodMat ? '#fde68a' : '#f8fafc', strokeWidth: Math.max(0.7, sw * 0.22), strokeLinecap: 'round',
                 opacity: isWoodMat ? 0.24 : 0.28, pointerEvents: 'none'
               }),
-              selected ? h('text', { x: (mx1 + mx2) / 2, y: (my1 + my2) / 2 - 10,
-                textAnchor: 'middle', fill: '#fff', stroke: '#0f172a', strokeWidth: 4, paintOrder: 'stroke', fontSize: 12, fontWeight: 800 }, mid) : null
+              // Only exact nonzero forces get direction arrows. Leave short
+              // members clear of overlapping marks at the joints.
+              forceKn != null && glowCol && glyphSize >= (smallDiagram ? 1.2 : .7) ? h('g', {
+                transform: 'translate(' + midX + ' ' + midY + ') rotate(' + angle + ') scale(' + glyphSize + ')',
+                fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round', pointerEvents: 'none', 'aria-hidden': true,
+                'data-bridge-force': forceKn > 0 ? 'tension' : 'compression'
+              },
+                h('path', { d: forceArrows(forceKn > 0), stroke: '#071422', strokeWidth: 6 }),
+                h('path', { d: forceArrows(forceKn > 0), stroke: stroke, strokeWidth: 3 })
+              ) : null,
+              memberLabel
             );
           };
           var styleLabel = { warren: 'Warren', pratt: 'Pratt', howe: 'Howe', ktruss: 'K-truss' }[style] || 'Warren';
-          return h('svg', { viewBox: '0 0 ' + svgW + ' ' + svgH, width: '100%', height: svgH, role: 'img', 'aria-labelledby': 'trussSvgT trussSvgD', style: { background: 'linear-gradient(180deg, #090e1a 0%, #030712 100%)', borderRadius: 12, border: '1px solid var(--allo-stem-border, #1e293b)', boxShadow: '0 8px 32px rgba(0,0,0,0.5)', overflow: 'hidden' } },
+          var loadedTops = tops.filter(function(j) { return style !== 'ktruss' || j.y === d.height; });
+          return h('svg', { viewBox: '0 0 ' + svgW + ' ' + svgH, width: '100%', role: 'img', 'aria-labelledby': 'trussSvgT trussSvgD',
+            style: { display: 'block', height: 'auto', background: '#0b1729', borderRadius: 11, overflow: 'hidden' } },
             h('title', { id: 'trussSvgT' }, styleLabel + ' truss diagram'),
-            h('desc', { id: 'trussSvgD' }, styleLabel + ' truss with ' + n + ' bays, span ' + d.span + ' meters, height ' + d.height + ' meters. Red members are in tension; blue members are in compression. Thickness shows magnitude of force.'),
+            h('desc', { id: 'trussSvgD' }, styleLabel + ' truss with ' + n + ' bays, span ' + d.span + ' meters, height ' + d.height + ' meters. ' +
+              (loadMode === 'vehicle' ? d.vehicleLoad + ' kN at ' + Math.round(d.vehiclePos * 100) + '% of the span.' : d.loadPerJoint + ' kN at each of ' + loadedTops.length + ' top joints.') +
+              ' Red indicates tension, blue indicates compression. Thickness shows force magnitude.' +
+              (useExact ? ' Outward arrows show tension and inward arrows show compression. Selected member ' +
+                forceReading(selectedId, moj.memberForces[selectedId]) + '.' : '')),
             h('defs', null,
               h('linearGradient', { id: 'bridgeSkyGrad', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
                 h('stop', { offset: '0%', stopColor: '#071122' }),
@@ -8163,10 +8290,21 @@
                 h('feComposite', { in: 'SourceGraphic', in2: 'blur', operator: 'over' })
               )
             ),
-            // Scenic Sky, Distant Valley Ridges, Canyon Banks & Shimmering River Reflection
-            h('rect', { x: 0, y: 0, width: svgW, height: ty(0), fill: 'url(#bridgeSkyGrad)' }),
-            h('path', { d: 'M 0,' + ty(0) + ' L 85,' + (ty(0) - 56) + ' L 185,' + (ty(0) - 24) + ' L 305,' + (ty(0) - 72) + ' L 430,' + (ty(0) - 34) + ' L 555,' + (ty(0) - 64) + ' L 650,' + (ty(0) - 30) + ' L ' + svgW + ',' + (ty(0) - 44) + ' L ' + svgW + ',' + ty(0) + ' Z', fill: '#0d2036', opacity: 0.65 }),
-            h('path', { d: 'M 0,' + ty(0) + ' L 125,' + (ty(0) - 28) + ' L 245,' + (ty(0) - 12) + ' L 385,' + (ty(0) - 36) + ' L 515,' + (ty(0) - 18) + ' L 635,' + (ty(0) - 34) + ' L ' + svgW + ',' + (ty(0) - 16) + ' L ' + svgW + ',' + ty(0) + ' Z', fill: '#152c44', opacity: 0.72 }),
+            // Layered ridges stay behind the working diagram. The treeline
+            // and reflected light mark the banks even on a very short span.
+            h('rect', { width: svgW, height: ty(0), fill: 'url(#bridgeSkyGrad)' }),
+            h('g', { transform: 'translate(0 ' + ty(0) + ')', 'aria-hidden': true },
+              h('path', { d: 'M0 0V-55L71 -100L130 -57L162 -66L231 -27L302 -56L385 -17L489 -70L517 -64L597 -112L700 -50V0Z', fill: '#23405b' }),
+              h('path', { d: 'M0 -55L71 -100L49 -62L75 -74L103 -62L14 -19ZM489 -70L517 -64L597 -112L571 -62L602 -76L500 -12Z', fill: '#2b5067' }),
+              h('path', { d: 'M0 0V-41L107 -59L223 -9L348 -33L496 -14L608 -64L700 -33V0Z', fill: '#102a3d' }),
+              [0, 1].map(function(side) {
+                return h('g', { key: side, transform: side ? 'translate(700 0) scale(-1 1)' : undefined, fill: '#081d2d' },
+                  [41, 28, 54, 26, 35, 23, 28, 12].map(function(size, i) {
+                    return h('path', { key: i, transform: 'translate(' + (i * 17 + 4) + ' 0) scale(' + size / 40 + ')',
+                      d: 'M-13 0L-5 -15H-10L-3 -27H-6L0 -40L6 -27H3L10 -15H5L13 0Z' });
+                  }));
+              })
+            ),
             h('rect', { x: tx(0) - 15, y: ty(0), width: d.span * scale + 30, height: svgH - ty(0), fill: 'url(#riverGrad)' }),
             // Soft inverted bridge silhouette reflection in the river below
             h('line', { x1: tx(0), y1: ty(0) + 10, x2: tx(d.span), y2: ty(0) + 10, stroke: '#7dd3fc', strokeWidth: 2.5, opacity: 0.16 }),
@@ -8217,18 +8355,18 @@
               var b0x = tx(0), bnx = tx(d.span), gy = ty(0);
               return [
                 // Pin support (fixed) at B0
-                h('polygon', { key: 'sup0', points: (b0x - 10) + ',' + (gy + 14) + ' ' + (b0x + 10) + ',' + (gy + 14) + ' ' + b0x + ',' + (gy + 2), fill: '#64748b', stroke: '#334155', strokeWidth: 1 }),
+                h('polygon', { key: 'sup0', points: (b0x - 10) + ',' + (gy + 14) + ' ' + (b0x + 10) + ',' + (gy + 14) + ' ' + b0x + ',' + (gy + 2), fill: '#dae7f7', stroke: '#081729', strokeWidth: 1.5 }),
                 // Roller support at Bn
-                h('polygon', { key: 'supN', points: (bnx - 10) + ',' + (gy + 10) + ' ' + (bnx + 10) + ',' + (gy + 10) + ' ' + bnx + ',' + (gy + 2), fill: '#64748b', stroke: '#334155', strokeWidth: 1 }),
-                h('circle', { key: 'supNr1', cx: bnx - 5, cy: gy + 14, r: 2.5, fill: '#cbd5e1' }),
-                h('circle', { key: 'supNr2', cx: bnx + 5, cy: gy + 14, r: 2.5, fill: '#cbd5e1' })
+                h('polygon', { key: 'supN', points: (bnx - 10) + ',' + (gy + 10) + ' ' + (bnx + 10) + ',' + (gy + 10) + ' ' + bnx + ',' + (gy + 2), fill: '#dae7f7', stroke: '#081729', strokeWidth: 1.5 }),
+                h('circle', { key: 'supNr1', cx: bnx - 5, cy: gy + 14, r: 3.6, fill: '#f8fafc', stroke: '#081729', strokeWidth: 1.5 }),
+                h('circle', { key: 'supNr2', cx: bnx + 5, cy: gy + 14, r: 3.6, fill: '#f8fafc', stroke: '#081729', strokeWidth: 1.5 })
               ];
             })(),
             // Load indicators / Dynamic illuminated vehicle
             loadMode === 'vehicle' ? (function() {
               var vx = ((typeof d.vehiclePos === 'number' && isFinite(d.vehiclePos)) ? d.vehiclePos : 0.5) * d.span;
               var vxScreen = tx(vx);
-              var vTop = ty(d.height) - 14;
+              var vTop = ty(d.height) - (smallDiagram ? 29 : 24);
               return h('g', { key: 'vehicle' },
                 // Headlight Beam Cone
                 h('polygon', { points: (vxScreen + 18) + ',' + (vTop - 3) + ' ' + (vxScreen + 66) + ',' + (vTop - 13) + ' ' + (vxScreen + 66) + ',' + (vTop + 9), fill: 'url(#headlightGrad)' }),
@@ -8252,56 +8390,38 @@
                 // Load transfer arrow down to bridge deck
                 h('line', { x1: vxScreen, y1: vTop + 4, x2: vxScreen, y2: ty(d.height) - 2, stroke: '#facc15', strokeWidth: 2, strokeDasharray: '3 2' }),
                 h('polygon', { points: (vxScreen - 3.5) + ',' + (ty(d.height) - 6) + ' ' + (vxScreen + 3.5) + ',' + (ty(d.height) - 6) + ' ' + vxScreen + ',' + (ty(d.height) - 1), fill: '#facc15' }),
-                // Load Badge
-                h('g', null,
-                  h('rect', { x: vxScreen - 30, y: vTop - 28, width: 60, height: 16, rx: 8, fill: '#047857', stroke: '#34d399', strokeWidth: 1 }),
-                  h('text', { x: vxScreen, y: vTop - 16, textAnchor: 'middle', fill: '#ffffff', fontSize: 10, fontWeight: 800 }, d.vehicleLoad + ' kN')
+                // Clamp only the badge. The vehicle and arrow retain their
+                // actual position at the supports.
+                h('g', { transform: 'translate(' + Math.min(svgW - textSize * 2.7, Math.max(textSize * 2.7, vxScreen)) + ' ' + (vTop - 18 - textSize * .7) + ')' },
+                  h('rect', { x: -textSize * 2.4, y: -textSize * .7, width: textSize * 4.8, height: textSize * 1.4, rx: 8, fill: '#065749', stroke: '#6ee7b7', strokeWidth: 1.5 }),
+                  h('text', { y: textSize * .34, textAnchor: 'middle', fill: '#ffffff', fontSize: textSize, fontWeight: 800 }, d.vehicleLoad + ' kN')
                 )
               );
-            })() : tops.map(function(j, i) {
-              if (style === 'ktruss' && j.y < d.height) return null;
-              var jx = tx(j.x), jy = ty(j.y) - 22;
-              return h('g', { key: 'load_' + i },
-                h('line', { x1: jx, y1: jy, x2: jx, y2: ty(j.y) - 2, stroke: '#22c55e', strokeWidth: 2 }),
-                h('polygon', { points: (jx - 5) + ',' + (ty(j.y) - 7) + ' ' + (jx + 5) + ',' + (ty(j.y) - 7) + ' ' + jx + ',' + (ty(j.y) - 1), fill: '#22c55e' }),
-                h('text', { x: jx, y: jy - 4, textAnchor: 'middle', fill: '#86efac', fontSize: 9.5, fontWeight: 700 }, d.loadPerJoint + 'kN')
-              );
-            }),
-            // Span dim line
-            h('line', { x1: tx(0), y1: ty(0) + 28, x2: tx(d.span), y2: ty(0) + 28, stroke: '#64748b', strokeWidth: 1 }),
-            h('text', { x: (tx(0) + tx(d.span)) / 2, y: ty(0) + 40, textAnchor: 'middle', fill: '#cbd5e1', fontSize: 10, fontWeight: 600 }, 'Span = ' + d.span + ' m')
+            })() : h('g', null,
+              // A single label for equal loads stays readable on a phone and
+              // avoids collisions on a tall truss with closely spaced joints.
+              h('text', { x: svgW / 2, y: ty(d.height) - textSize * 2.65, textAnchor: 'middle',
+                fill: '#97ffcf', fontSize: textSize, fontWeight: 800, stroke: '#071422', strokeWidth: 4, paintOrder: 'stroke' },
+                loadedTops.length + ' × ' + d.loadPerJoint + ' kN'),
+              d.loadPerJoint > 0 && loadedTops.map(function(j, i) {
+                var size = smallDiagram ? 1.65 : 1;
+                return h('path', { key: 'load_' + i, transform: 'translate(' + tx(j.x) + ' ' + ty(j.y) + ') scale(' + size + ')',
+                  d: 'M0 -27V-8M-5 -14L0 -8L5 -14', stroke: '#73f6b6', strokeWidth: 3, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' });
+              })
+            ),
+            h('g', { transform: 'translate(0 ' + (svgH - textSize * 1.18) + ')' },
+              h('path', { d: 'M' + tx(0) + ' -8v16m0 -8H' + tx(d.span) + 'm0 -8v16', fill: 'none', stroke: '#a5dffd', strokeWidth: smallDiagram ? 3 : 2 }),
+              h('text', { x: svgW / 2, y: textSize * .34, textAnchor: 'middle', fill: '#e0f5ff', stroke: '#072035',
+                strokeWidth: textSize * .55, paintOrder: 'stroke', fontSize: textSize, fontWeight: 700 },
+                __alloT('stem.bridgelab.status_span', 'Span') + ' ' + d.span + ' m')
+            )
           );
         }
 
         return h('div', { className: 'bl-stress', style: { padding: '8px 14px 16px' } },
-          // The orientation and the live key share one row. Dismissing the
-          // orientation does not remove the key or the design instructions.
-          h('div', { className: 'bl-orientation' },
-            !d.introDismissed ? h('details', { className: 'bl-start' },
-              h('summary', null, '\uD83E\uDDED ' + __alloT('stem.bridgelab.intro_title', "Start here")),
-              h('ol', { style: { margin: '0 0 8px 18px', padding: 0, fontSize: 12.5, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.7 } },
-                h('li', null, __alloT('stem.bridgelab.intro_step1', "Read the verdict card below the picture: is this bridge SAFE, MARGINAL, or FAILED, and why?")),
-                h('li', null, __alloT('stem.bridgelab.intro_step2', "Drag any slider and watch the verdict, the colors, and the numbers respond instantly. Breaking it on purpose is a great way to learn.")),
-                h('li', null, __alloT('stem.bridgelab.intro_compare', 'Save your starting design in the notebook. Improve its safety margin, then compare material cost under the same applied load.'))
-              ),
-              h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '0 0 10px 0', lineHeight: 1.6 } },
-                __alloT('stem.bridgelab.intro_colors', "In every picture: red pieces are being STRETCHED (tension), blue pieces are being SQUEEZED (compression), and thicker means working harder.")),
-              h('button', { type: 'button',
-                onClick: function() { upd({ introDismissed: true }); },
-                style: { padding: '6px 12px', borderRadius: 8, border: '1px solid rgba(245,158,11,0.6)', background: 'transparent', color: '#fbbf24', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
-              }, __alloT('stem.bridgelab.intro_dismiss', "Got it — hide this"))
-            ) : null,
-            h('div', { className: 'bl-force-key', style: { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', margin: 0, fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
-              h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 5 } }, h('span', { style: { width: 16, height: 4, borderRadius: 2, background: '#f87171', display: 'inline-block' } }), __alloT('stem.bridgelab.tension', 'Tension')),
-              h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 5 } }, h('span', { style: { width: 16, height: 4, borderRadius: 2, background: '#7dd3fc', display: 'inline-block' } }), __alloT('stem.bridgelab.compression', 'Compression')),
-              h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 5 } }, h('span', { style: { width: 16, height: 8, borderRadius: 2, background: '#94a3b8', display: 'inline-block' } }), __alloT('stem.bridgelab.thicker_larger_force', 'Thicker = larger force')),
-              h('span', null, __alloT('stem.bridgelab.supports_pin_left_roller_right', 'Supports: pin (left) ▲  ·  roller (right) ▲⊙'))
-            )
-          ),
-
           // Keep live inputs in view during ordinary stress tests. Immersive
           // observation and earthquake evidence use the full available width.
-          h('div', { className: 'bl-workbench' + (!d.seismicEnabled && d.bridgeView === '3d' ? ' bl-side' : '') },
+          h('div', { className: 'bl-workbench' + (!d.seismicEnabled && (d.bridgeView === '3d' || d.bridgeView === '2d') ? ' bl-side' : '') },
           // 3D view + the elevation it was hiding half of.
           //
           // The elevation is the guaranteed floor: it ALWAYS renders, and is
@@ -8571,10 +8691,16 @@
                   overflowX: 'auto', outlineOffset: 3,
                   visibility: glLive ? 'hidden' : 'visible',
                   height: glLive ? 0 : undefined,
-                  padding: glLive ? 0 : 12,
+                  padding: 0,
                   border: glLive ? 'none' : '1px solid var(--allo-stem-border, #334155)'
                 }
               }, trussSvg()),
+              h('div', { className: 'bl-force-key' },
+                h('span', null, bridgeForceSymbol(true), __alloT('stem.bridgelab.tension', 'Tension')),
+                h('span', null, bridgeForceSymbol(false), __alloT('stem.bridgelab.compression', 'Compression')),
+                h('span', null, h('span', { 'aria-hidden': true, className: 'bl-weight' }), __alloT('stem.bridgelab.thicker_larger_force', 'Thicker = larger force')),
+                !glLive ? h('span', null, __alloT('stem.bridgelab.supports_pin_left_roller_right', 'Supports: pin (left) ▲  ·  roller (right) ▲⊙')) : null
+              ),
               !glLive ? renderBridgeMotionGuide(false) : null,
               !glLive ? renderBridgeForceLens(false) : null,
               !glLive ? renderBridgeEnergyOrbit(false) : null,
@@ -12501,9 +12627,8 @@
       ];
       var bridgeChallengeLocked = !!bridgeChallengeById(d.challengeId);
 
-      return h('div', { className: 'selh-bridgelab', style: { display: 'flex', flexDirection: 'column', height: '100%', background: BG, color: 'var(--allo-stem-text, #e2e8f0)' } },
-        h('div', { className: 'bl-hero-deck' },
-          h('div', { className: 'bl-hero-top' },
+      return h('div', { ref: bridgeRoot, className: 'selh-bridgelab', style: { display: 'flex', flexDirection: 'column', height: '100%', background: BG, color: 'var(--allo-stem-text, #e2e8f0)' } },
+        ctx.hostOwnsBack ? null : h('div', { className: 'bl-hero-deck' },
             h('div', { className: 'bl-hero-brand' },
               h('div', { className: 'bl-hero-emblem', 'aria-hidden': 'true' },
                 h('svg', { width: 34, height: 34, viewBox: '0 0 36 36', fill: 'none' },
@@ -12520,32 +12645,40 @@
                 h('h2', { style: { margin: 0, color: '#fbbf24', fontSize: 20, fontWeight: 900, lineHeight: 1.15 } }, __alloT('stem.bridgelab.bridge_engineering_lab', 'Bridge Engineering Lab')),
                 h('div', { style: { fontSize: 12, color: '#e2e8f0', marginTop: 2 } }, __alloT('stem.bridgelab.engineering_design_structural_mechanic', 'Engineering Design · Structural Mechanics · NGSS HS-ETS1 + HS-PS2'))
               )
-            ),
-            h('div', { className: 'bl-hero-badges', 'aria-label': __alloT('stem.bridgelab.live_structural_telemetry', 'Live structural telemetry') },
-              h('span', { className: 'bl-hero-pill' }, __alloT('stem.bridgelab.status_span', 'Span') + ' ', h('strong', null, d.span + ' m')),
-              h('span', { className: 'bl-hero-pill' }, bridgeBriefStyle + ' · ', h('strong', null, d.nBays + '×')),
-              h('span', { className: 'bl-hero-pill' }, __alloT('stem.bridgelab.status_material', 'Material') + ' ', h('strong', null, bridgeBriefMat.name)),
-              h('span', { className: 'bl-hero-pill', style: { borderColor: bridgeBriefStatusColor } },
-                h('span', { 'aria-hidden': 'true', style: { width: 7, height: 7, borderRadius: '50%', background: bridgeBriefStatusColor, display: 'inline-block' } }),
-                h('strong', { style: { color: bridgeBriefStatusInk } }, bridgeBriefStatusCopy + ' \u00b7 SF ' + bridgeFactor(bridgeBriefSF))
-              )
-            )
           )
         ),
+        bridgeSmall
+          ? h('div', { className: 'bl-navigation' },
+            h('select', { value: d.tab, 'aria-label': __alloT('stem.bridgelab.bridge_engineering_sections', 'Bridge Engineering sections'),
+              'aria-controls': 'stem-bridgelab-panel-' + d.tab, onChange: function(e) { chooseBridgeTab(e.target.value, e.currentTarget); } },
+              TABS.map(function(tab) { return h('option', { key: tab.id, value: tab.id }, tab.label); })))
+          : h('div', { className: 'bl-navigation' }, tabBar,
+          h('button', { type: 'button', 'aria-controls': 'bl-sections', 'aria-expanded': showFullBridgeNav ? 'true' : 'false',
+            onClick: function() { upd({ showBridgeLibrary: !d.showBridgeLibrary }); },
+            className: 'bl-references' },
+            showFullBridgeNav ? __alloT('stem.bridgelab.hide_reference_tabs', 'Hide reference tabs') : __alloT('stem.bridgelab.show_reference_tabs', 'Show reference tabs'))),
         h('section', { 'data-bridgelab-design-brief': 'true',
           role: 'region',
           'aria-labelledby': 'bridgelab-brief-heading',
           className: 'bl-brief' },
-          h('details', { className: 'bl-brief-details' },
-            h('summary', null,
-              h('span', { id: 'bridgelab-brief-heading' }, __alloT('stem.bridgelab.design_brief', 'Design brief')),
-              h('span', { className: 'bl-brief-values' },
-                h('span', null, __alloT('stem.bridgelab.status_load', 'Load'), ' ', h('strong', null, (d.loadMode === 'vehicle' ? d.vehicleLoad : d.loadPerJoint) + ' kN')),
-                h('span', null, __alloT('stem.bridgelab.status_stress', 'Stress'), ' ', h('strong', null, bridgeBriefStress.toFixed(0) + ' MPa')),
-                h('span', null, __alloT('stem.bridgelab.status_mass', 'Mass'), ' ', h('strong', null, (bridgeBriefVolumeM3 * bridgeBriefMat.densityKgM3).toFixed(0) + ' kg')),
-                h('span', null, __alloT('stem.bridgelab.status_cost', 'Material cost'), ' ', h('strong', null, '$' + (bridgeBriefVolumeM3 * bridgeBriefMat.costPerM3).toFixed(0)))
-              )
+          bridgeReadout,
+          d.tab === 'build' && !d.introDismissed ? h('details', { className: 'bl-start' },
+            h('summary', null, __alloT('stem.bridgelab.intro_title', "Start here")),
+            h('ol', { style: { margin: '0 0 8px 18px', padding: 0, fontSize: 12.5, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.7 } },
+              h('li', null, __alloT('stem.bridgelab.intro_step1', "Read the verdict card below the picture: is this bridge SAFE, MARGINAL, or FAILED, and why?")),
+              h('li', null, __alloT('stem.bridgelab.intro_step2', "Drag any slider and watch the verdict, the colors, and the numbers respond instantly. Breaking it on purpose is a great way to learn.")),
+              h('li', null, __alloT('stem.bridgelab.intro_compare', 'Save your starting design in the notebook. Improve its safety margin, then compare material cost under the same applied load.'))
             ),
+            h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '0 0 10px 0', lineHeight: 1.6 } },
+              __alloT('stem.bridgelab.intro_colors', "In every picture: red pieces are being STRETCHED (tension), blue pieces are being SQUEEZED (compression), and thicker means working harder.")),
+            h('button', { type: 'button',
+              onClick: function() { upd({ introDismissed: true }); },
+              style: { padding: '6px 12px', borderRadius: 8, border: '1px solid rgba(245,158,11,0.6)', background: 'transparent', color: '#fbbf24', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+            }, __alloT('stem.bridgelab.intro_dismiss', "Got it — hide this"))
+          ) : null,
+          h('details', { className: 'bl-brief-details' },
+            h('summary', { id: 'bridgelab-brief-heading' }, __alloT('stem.bridgelab.design_brief', 'Design brief')),
+            ctx.hostOwnsBack ? h('p', { className: 'bl-spec' }, __alloT('stem.bridgelab.engineering_design_structural_mechanic', 'Engineering Design · Structural Mechanics · NGSS HS-ETS1 + HS-PS2')) : null,
             h('div', { className: 'bl-brief-grid' },
             h('div', null,
               h('h3', { style: { margin: 0, fontSize: 20, fontWeight: 900, lineHeight: 1.15, marginBottom: 6 } }, currentBridgeTab.label),
@@ -12624,14 +12757,15 @@
                 }, preset.label);
               })
             )
-          ),
-          h('button', { type: 'button', 'aria-expanded': showFullBridgeNav ? 'true' : 'false',
-            onClick: function() { upd({ showBridgeLibrary: !d.showBridgeLibrary }); },
-            style: { minHeight: 40, maxWidth: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(251,191,36,0.32)', background: 'rgba(245,158,11,0.12)', color: '#fde68a', fontSize: 11, fontWeight: 900, cursor: 'pointer' } },
-            showFullBridgeNav ? __alloT('stem.bridgelab.hide_reference_tabs', 'Hide reference tabs') : __alloT('stem.bridgelab.show_reference_tabs', 'Show reference tabs'))
+          )
         ),
-        tabBar,
-        h('div', { role: 'tabpanel', id: 'stem-bridgelab-panel-' + d.tab, 'aria-labelledby': 'stem-bridgelab-tab-' + d.tab, tabIndex: 0, style: { flex: 1, overflow: 'auto' } }, body)
+        h('div', Object.assign(bridgeSmall
+          ? { role: 'region', id: 'stem-bridgelab-panel-' + d.tab, 'aria-label': currentBridgeTab.label }
+          : { role: 'tabpanel', id: 'stem-bridgelab-panel-' + d.tab, 'aria-labelledby': 'stem-bridgelab-tab-' + d.tab },
+          { tabIndex: 0, style: { flex: 1, overflow: 'auto' } }), body),
+        !bridgeSmall && visibleBridgeTabs.filter(function(t) { return t.id !== d.tab; }).map(function(t) {
+          return h('div', { key: t.id, hidden: true, role: 'tabpanel', id: 'stem-bridgelab-panel-' + t.id, 'aria-labelledby': 'stem-bridgelab-tab-' + t.id });
+        })
       );
     }
   });

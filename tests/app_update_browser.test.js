@@ -17,7 +17,8 @@ test('real browser update lifecycle preserves genuine updates and suppresses fal
     });
     const evidence = JSON.parse(fs.readFileSync(report, 'utf8'));
     expect(evidence.passed, result.stdout + result.stderr).toBe(true);
-    expect(evidence.records).toHaveLength(10);
+    expect(evidence.records).toHaveLength(11);
+    expect(evidence.records.find(row => row.visitedVersions === 2)).toMatchObject({ distinctDownloads: 2, shell: 'B' });
     expect(evidence.records.every(record => record.passed)).toBe(true);
   } finally {
     if (!path.resolve(directory).startsWith(path.resolve(os.tmpdir()) + path.sep)

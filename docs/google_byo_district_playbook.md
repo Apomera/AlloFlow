@@ -21,7 +21,7 @@ For schools that want live teacher-led AlloFlow sessions without granting **any*
 
 1. **Zero OAuth scopes:** Generated and AST-verified by `dev-tools/build_mailbox_lite.cjs` (and auto-bundled outside `site/` in every non-offline release by `dev-tools/build_district_release.cjs`). Its `appsscript.json` declares `"oauthScopes": []` and uses only `CacheService`, `ContentService`, `LockService`, `PropertiesService`, and `Utilities`.
 2. **End-to-end encrypted payloads:** Each live session mints a fresh 256-bit `AES-GCM` room key (`L1.<64 hex>`) placed strictly in the student URL `#fragment` (`#allo_mb=L1...`). Google Apps Script receives only a domain-separated SHA-256 join proof (`lh1_...`) and encrypted `E1.` boxes, never plaintext lesson text, student codenames, poll options, or quiz receipts.
-3. **Live-only boundary:** Mailbox Lite intentionally refuses Drive uploads, Google Forms creation, and Packets private practice links (`live-only`), and both `packets-class.html` and `packets-drive.html` explicitly identify Lite URLs and `lite1_` keys so teachers know when a Full Class Mailbox is needed.
+3. **Temporary Packets links and live returns** use encrypted messages. The teacher keeps the original tab open, checks for missing submissions and saves the results locally. Cache can clear early. Version 36 requests the selected window up to six hours for all lesson pieces and returns. Older encrypted scripts are limited to 30-minute private links. Choose Full for recordings or work that must be available later.
 4. **Workspace URL support:** Both `/macros/s/.../exec` and Workspace `/a/macros/<domain>/s/.../exec` URLs are supported, and `doGet()` reports `{ lite: true, liteCrypto: 1 }` for unambiguous IT health checks.
 
 ---
@@ -33,8 +33,12 @@ For schools that want live teacher-led AlloFlow sessions without granting **any*
 3. Click **Deploy → New deployment → Web app**:
    - **Execute as:** Me (`USER_DEPLOYING`)
    - **Who has access:** Anyone (`ANYONE_ANONYMOUS`)
-4. Paste the `/exec` URL back into Packets. Both consumer (`/macros/s/.../exec`) and Workspace (`/a/macros/<domain>/s/.../exec`) URLs are supported across Packets and the main AlloFlow app.
-5. *(Optional)* Save the private connection file (`alloflow-mailbox-connection/1` JSON) in a private teacher folder to reconnect quickly in `packets-class.html` or `packets-drive.html`. Keep it private like a password.
+4. Paste the `/exec` URL back into Packets. Both consumer (`/macros/s/.../exec`) and Workspace (`/a/macros/<domain>/s/.../exec`) URLs work. Verify the teacher token and the disposable Drive write, read, lookup and removal test. The Full manifest includes Drive v3 with `drive.file`. If your district uses a standard Cloud project, have IT verify that the Drive API is enabled.
+5. Save a private `alloflow-mailbox-connection/1` file to reconnect in the app or Packets. Keep it like a password. Enable device storage only on private computers. Replace backups after rotation. The current `admin` in Script properties takes priority over the original code.
+
+**Updating Full to version 36.** Keep the same private project, deployment and teacher account. Replace the code and required manifest. Keep any approved Forms scope. Set the Script property `mailbox_folder_id` to the ID of the existing private app folder. Run `testMailboxDrive` and verify that the teacher can still open older files. Stop if access fails. `startNewMailboxFolder` starts empty and does not migrate existing files.
+
+**Student sign-in.** Only use standard Full or Lite pages where school policy permits no-sign-in links. The domain lock checks the address. Packets omits Google credentials when contacting the script. A Lite `DOMAIN` manifest needs a separately tested signed-in client. Use the School Portal below or offline files when required.
 
 ### Optional Google Forms delivery
 By default, `appsscript.json` requests only `userinfo.email`, `drive.file`, and `script.external_request`. To enable Google Form quiz creation from `packets-drive.html`, add `"https://www.googleapis.com/auth/forms"` to `oauthScopes` in `appsscript.json` and redeploy.

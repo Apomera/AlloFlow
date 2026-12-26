@@ -14658,8 +14658,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         </button>
 
                         {/* Translate with free-text input + datalist suggestions */}
-                        <div className="flex gap-1.5">
-                          <input id="pdf-translate-lang" list="pdf-translate-suggestions" className="flex-1 min-w-0 text-xs border border-violet-600 rounded-lg px-2 py-2 bg-white text-slate-700" aria-label={t('pdf_audit.translate.lang_aria') || 'Translation language — type any language or pick from suggestions'} placeholder={t('pdf_audit.translate.lang_placeholder') || '🌐 Type language (e.g. Spanish, Tagalog, Dari...)'} />
+                        <div className="flex flex-wrap gap-1.5">
+                          <input id="pdf-translate-lang" list="pdf-translate-suggestions" className="flex-1 min-w-0 basis-40 text-xs border border-violet-600 rounded-lg px-2 py-2 bg-white text-slate-700" aria-label={t('pdf_audit.translate.lang_aria') || 'Translation language — type any language or pick from suggestions'} placeholder={t('pdf_audit.translate.lang_placeholder') || '🌐 Type language (e.g. Spanish, Tagalog, Dari...)'} />
                           <datalist id="pdf-translate-suggestions">
                             <option value="Spanish" /><option value="French" /><option value="Arabic" />
                             <option value="Somali" /><option value="Vietnamese" /><option value="Portuguese" />
@@ -14714,8 +14714,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         </div>
 
                         {/* Simplify with grade level dropdown */}
-                        <div className="flex gap-1.5">
-                          <select id="pdf-simplify-level" className="flex-1 min-w-0 text-xs border border-violet-600 rounded-lg px-2 py-2 bg-white text-slate-700" aria-label={t('pdf_audit.simplify.level_aria') || 'Simplification grade level'} defaultValue="5th">
+                        <div className="flex flex-wrap gap-1.5">
+                          <select id="pdf-simplify-level" className="flex-1 min-w-0 basis-40 text-xs border border-violet-600 rounded-lg px-2 py-2 bg-white text-slate-700" aria-label={t('pdf_audit.simplify.level_aria') || 'Simplification grade level'} defaultValue="5th">
                             <option value="K">{__t("pdf_audit.ui.kindergarten", "📖 Kindergarten")}</option>
                             <option value="1st">{__t("pdf_audit.ui.1st_grade", "📖 1st Grade")}</option>
                             <option value="2nd">{__t("pdf_audit.ui.2nd_grade", "📖 2nd Grade")}</option>

@@ -3780,6 +3780,7 @@
   }
   function notebookMeasurementModel(source) {
     var tab = source.tab || 'field';
+    if (tab === 'field' && (!source.fieldView || source.fieldView === '2d') && source.fieldCapture === 'compass') return 'field:compass';
     if (tab === 'field') return 'field:' + (source.fieldView || '2d');
     if (tab === 'electro') return source.electroView === '3d' ? 'electro:finite' : 'electro:ideal';
     if (tab === 'motor') {
@@ -3837,6 +3838,14 @@
         var probe = source.field3dProbe || { x: 0, y: 1.8, z: 1.2 };
         var total = fieldAt3D(probe.x, probe.y, probe.z, source.field3dMagnets || []);
         add('field_3d', '3D field magnitude', Math.hypot(total.x, total.y, total.z), 'relative', 3);
+      } else if (source.fieldCapture === 'compass' && source.compass && Array.isArray(source.magnets) && source.magnets.every(Boolean)) {
+        var compass = fieldProbeReading(source.compass.x, source.compass.y, source.magnets, 0);
+        add('compass_rel', 'Compass field', compass.magnitude, 'relative units', compass.magnitude < 0.01 ? 5 : 2);
+        if (source.fieldPin && Number.isFinite(source.fieldPin.magnitude)) {
+          add('compass_pin', 'Pinned field', source.fieldPin.magnitude, 'relative units', source.fieldPin.magnitude < 0.01 ? 5 : 2);
+        }
+        add('compass_bx', 'Horizontal field', compass.bx, 'relative units', 3);
+        add('compass_by', 'Vertical field (down positive)', compass.by, 'relative units', 3);
       } else {
         var forceEvidence = forceBenchEvidenceState(source.pairStrength1, source.pairStrength2, source.pairDistance, source.pairAttract, source.forceBenchBaseline, source.forceBenchPrediction, source.forceBenchResultSeen);
         add('force_rel', 'Pair force', forceEvidence.force, 'relative', 3);
@@ -4751,9 +4760,9 @@
       var MAG_DEFAULTS = {
         tab: 'field',
         // Field Explorer
-        magnets: [{ x: -70, y: 0, angle: 0, polarity: 1 }],
+        magnets: [{ x: 0, y: 0, angle: 0, polarity: 1 }],
         compass: { x: 90, y: 90 }, filings: false, compassMoved: false,
-        sawAttract: false, sawRepel: false, fieldVectors: true, fieldDrag: null, fieldSelected: 0,
+        sawAttract: false, sawRepel: false, fieldVectors: true, fieldPin: null, fieldSelected: 0,
         fieldView: '2d', field3dStatus: 'loading', field3dAttempt: 0, field3dUsed: false,
         fieldMapProbe: { x: 90, y: 0 }, fieldMapPath: 'axial',
         fieldMapStrength: 1, fieldMapNoise: 0, fieldMapSamples: [], fieldMapUsed: false,
@@ -4861,6 +4870,24 @@
       if (!Array.isArray(d.magnets)) d.magnets = MAG_DEFAULTS.magnets;
       if (!d.compass || typeof d.compass !== 'object' || Array.isArray(d.compass)
         || typeof d.compass.x !== 'number' || typeof d.compass.y !== 'number') d.compass = MAG_DEFAULTS.compass;
+      var fieldPointer = React.useRef(null);
+      function validBarMagnet(m) {
+        return m && Number.isFinite(m.x) && Number.isFinite(m.y) && Number.isFinite(m.angle) &&
+          (m.polarity === 1 || m.polarity === -1) && (m.strength == null || Number.isFinite(m.strength));
+      }
+      d.magnets = d.magnets.filter(validBarMagnet).slice(0, 2);
+      if (!d.magnets.length) d.magnets = MAG_DEFAULTS.magnets;
+      if (!Number.isFinite(d.compass.x) || !Number.isFinite(d.compass.y)) d.compass = MAG_DEFAULTS.compass;
+      if (!Number.isInteger(d.fieldSelected) || !d.magnets[d.fieldSelected]) d.fieldSelected = 0;
+      if (d.fieldPin && (!Number.isFinite(d.fieldPin.magnitude) || d.fieldPin.magnitude < 0 ||
+          !Number.isFinite(d.fieldPin.angle) || !Number.isFinite(d.fieldPin.x) || !Number.isFinite(d.fieldPin.y))) d.fieldPin = null;
+      // Legacy projects may predate the choice of instrument. Keep any
+      // existing force experiment, and start fresh sessions on the compass.
+      if (d.fieldCapture !== 'compass' && d.fieldCapture !== 'force') {
+        var savedForce = d.forceBenchBaseline || d.forceBenchResultSeen || d.forceBenchPrediction != null ||
+          ['pairDistance', 'pairAttract', 'pairStrength1', 'pairStrength2'].some(function (key) { return d[key] !== MAG_DEFAULTS[key]; });
+        d.fieldCapture = savedForce ? 'force' : 'compass';
+      }
       if (typeof d.motorAngle !== 'number' || !isFinite(d.motorAngle)) d.motorAngle = MAG_DEFAULTS.motorAngle || 0;
       _motorSpinConfig.current = Number(d.motorCurrent) || 0;
       _motorSpinConfig.field = Number(d.motorField) || 0;
@@ -4899,6 +4926,13 @@
           var base = (prev && typeof prev === 'object' && !Array.isArray(prev)) ? prev : {};
           var previous = (base.magnetism && typeof base.magnetism === 'object' && !Array.isArray(base.magnetism)) ? base.magnetism : {};
           var s = Object.assign({}, previous, patch);
+          // The compass and the force bench share a station but measure different quantities.
+          if (patch.compass || patch.magnets || 'fieldPin' in patch || 'filings' in patch || 'fieldVectors' in patch || 'fieldSelected' in patch) s.fieldCapture = 'compass';
+          if (Object.keys(patch).some(function (key) { return /^(pair|forceBench(?!Used))/.test(key); })) {
+            s.fieldCapture = 'force';
+            s.magLastChange = null;
+          }
+          if (patch.fieldView && previous.fieldView !== patch.fieldView) s.magLastChange = null;
           if (Object.prototype.hasOwnProperty.call(patch || {}, 'tab') && previous.tab !== patch.tab) {
             s.magLastChange = null;
           }
@@ -5418,16 +5452,131 @@
           '@media(max-width:640px){.mag-root .mag-station{grid-template-columns:1fr 1fr}.mag-root .mag-station-main{grid-column:1/-1}.mag-root .mag-cycle{border-left:0;border-top:2px solid ' + BORDER + '}.mag-root .mag-cycle:last-child{grid-column:1/-1}.mag-root .mag-passport{margin-left:-4px;margin-right:-4px}.mag-root .mag-tabs button{flex:0 0 auto}.mag-root .mag-lab-context{flex-basis:100%}}' +
           '@media(max-width:480px){.mag-root .mag-guide>summary{grid-template-columns:auto minmax(0,1fr) auto}.mag-root .mag-guide-route{display:none}.mag-root .mag-hunt-step{padding:0 2px}.mag-root .mag-hunt-step small{display:none}.mag-root .mag-hunt-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}.mag-root .mag-hunt-next{align-items:start}.mag-root .mag-fair-flow{grid-template-columns:1fr}.mag-root .mag-fair-change{grid-template-columns:auto minmax(0,1fr);place-content:initial;justify-items:start;align-items:center;text-align:left}.mag-root .mag-fair-change i{transform:rotate(90deg)}.mag-root .mag-speed-actions button{flex:1 1 120px}.mag-root .mag-maze-metrics{grid-template-columns:1fr 1fr}.mag-root .mag-maze-metric:last-child{grid-column:1/-1}.mag-root .mag-crane-ledger{grid-template-columns:repeat(2,minmax(0,1fr))}.mag-root .mag-crane-metrics{grid-template-columns:1fr 1fr}.mag-root .mag-crane-metric:last-child{grid-column:1/-1}.mag-root .mag-crane-predict button{flex:1 1 130px}.mag-root .mag-xfmr-goals{grid-template-columns:1fr}.mag-root .mag-xfmr-missions button{flex:1 1 135px}}' +
           '@media(max-width:390px){.mag-root .mag-station{grid-template-columns:1fr}.mag-root .mag-cycle:last-child{grid-column:auto}.mag-root .mag-speed-grid{grid-template-columns:1fr 1fr}.mag-root .mag-speed-run:last-child{grid-column:1/-1}}' +
-          '.mag-root .mag-adaptive-shell{--mag-shell-tone:#38bdf8;position:relative;overflow:hidden;margin:0 0 8px;border:1px solid ' + BORDER + ';border-radius:16px;background:radial-gradient(circle at 5% 0,rgba(56,189,248,.13),transparent 36%),' + PANEL + ';box-shadow:0 12px 28px rgba(2,6,23,.18)}.mag-root .mag-adaptive-shell:after{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--mag-shell-tone),#fbbf24,#f43f5e,transparent 88%)}.mag-root .mag-shell-main{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(200px,280px);gap:12px;align-items:center;padding:14px 15px 10px}.mag-root .mag-shell-emblem{display:grid;place-items:center;width:56px;height:56px;border:1px solid ' + BORDER + ';border-radius:16px;background:' + INSTRUMENT + '}.mag-root .mag-shell-emblem svg{width:50px;height:50px}.mag-root .mag-shell-orbit{fill:none;stroke:var(--mag-shell-tone);opacity:.6;transform-origin:32px 32px;animation:mag-shell-orbit 9s linear infinite}.mag-root .orbit-b{stroke:#fbbf24;animation-direction:reverse}.mag-root .mag-shell-pole.n{fill:#f43f5e}.mag-root .mag-shell-pole.s{fill:#3b82f6}.mag-root .mag-shell-spark{fill:#fbbf24}' +
-          '.mag-root .mag-shell-copy{min-width:0}.mag-root .mag-shell-copy>small{color:var(--mag-shell-tone);font-size:10.5px;font-weight:900;text-transform:uppercase}.mag-root .mag-shell-copy h2{overflow:hidden;margin:2px 0;color:' + TEXT + ';font-size:19px;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}.mag-root .mag-shell-copy p{margin:4px 0 0;color:' + SOFT + ';font-size:12.5px;line-height:1.4}.mag-root .mag-shell-copy p b{color:' + TEXT + '}.mag-root .mag-shell-status{padding:9px;border:1px solid ' + BORDER + ';border-radius:11px;background:' + INSTRUMENT + ';color:' + SOFT + ';font-size:10px}.mag-root .mag-shell-status-head{display:flex;justify-content:space-between;gap:8px;font-size:10.5px}.mag-root .mag-shell-status-head b{color:' + TEXT + ';font-size:12px}.mag-root .mag-shell-status progress{display:block;width:100%;height:7px;margin:6px 0;accent-color:var(--mag-shell-tone)}.mag-root .mag-shell-status>small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-          '.mag-root .mag-shell-actions{display:grid;grid-template-columns:1.3fr .75fr .75fr;gap:7px;padding:0 15px 12px}.mag-root .mag-shell-actions>button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;min-width:0;min-height:48px;padding:7px 10px!important;text-align:left}.mag-root .mag-shell-actions>button>span:first-child{font-size:17px}.mag-root .mag-shell-actions small,.mag-root .mag-shell-actions b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mag-root .mag-shell-actions small{color:' + SOFT + ';font-size:10px}.mag-root .mag-shell-actions b{font-size:12.5px}.mag-root .mag-shell-next{background:' + ACTIVE + '!important;box-shadow:0 7px 16px rgba(2,6,23,.16)!important}.mag-root .mag-shell-next small,.mag-root .mag-shell-actions>button[aria-expanded="true"] small,.mag-root .mag-shell-actions>button[aria-pressed="true"] small{color:#ffffff!important}' +
-          '.mag-root .mag-shell-journey{height:4px;background:rgba(148,163,184,.12)}.mag-root .mag-shell-journey span{display:block;height:100%;background:linear-gradient(90deg,var(--mag-shell-tone),#fbbf24,#34d399)}.mag-root .mag-shell-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0 15px 12px;animation:mag-shell-menu-in .2s ease-out}.mag-root .mag-shell-menu-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px;align-items:center;min-width:0;padding:7px 8px;border:1px solid ' + BORDER + ';border-radius:10px;background:' + INSTRUMENT + ';color:' + TEXT + ';text-align:left}.mag-root .mag-shell-menu-item[aria-pressed="true"]{border-color:var(--mag-menu-tone)}.mag-root .mag-shell-menu-item b,.mag-root .mag-shell-menu-item small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mag-root .mag-shell-menu-item b{font-size:12px}.mag-root .mag-shell-menu-item small{color:' + SOFT + ';font-size:10px}.mag-root .mag-shell-menu-item i{color:var(--mag-menu-tone);font-style:normal}' +
-          '.mag-root .mag-shell-panel-frame[hidden]{display:none!important}.mag-root .mag-shell-panel-frame{margin:0 0 10px;padding:10px;border:1px solid ' + BORDER + ';border-radius:14px;background:' + PANEL + ';box-shadow:0 8px 20px rgba(2,6,23,.14);scroll-margin-top:72px}.mag-root .mag-shell-panel-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid ' + BORDER + '}.mag-root .mag-shell-panel-icon{font-size:17px}.mag-root .mag-shell-panel-head small,.mag-root .mag-shell-panel-head b{display:block}.mag-root .mag-shell-panel-head small{color:color-mix(in srgb,var(--mag-shell-panel-tone) 45%,#0f172a);font-size:9.5px;font-weight:900;text-transform:uppercase}.theme-dark .mag-root .mag-shell-panel-head small{color:var(--mag-shell-panel-tone)}.mag-root .mag-shell-panel-head b{color:' + TEXT + ';font-size:14px}.mag-root .mag-shell-panel-frame>:last-child{margin-bottom:0}.mag-root .mag-passport.is-shell-passport{margin-bottom:9px;box-shadow:0 6px 16px rgba(2,6,23,.15)}.mag-root .mag-passport.is-shell-passport .mag-passport-head{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.mag-root .mag-passport.is-shell-passport .mag-tabs{padding:6px}.mag-root .mag-passport.is-shell-passport .mag-station-tab{min-width:112px;min-height:45px;padding:5px 7px 8px}.mag-root .mag-passport.is-shell-passport .mag-station-tab-copy b{font-size:12px}.mag-root .mag-passport.is-shell-passport .mag-station-tab-copy small{display:none}.mag-root .mag-passport.is-shell-passport .mag-station-tab-count{font-size:10px}' +
+          '.mag-root .mag-shell-panel-frame[hidden]{display:none!important}.mag-root .mag-shell-panel-frame{margin:0 0 10px;padding:10px;border:1px solid ' + BORDER + ';border-radius:14px;background:' + PANEL + ';box-shadow:0 8px 20px rgba(2,6,23,.14);scroll-margin-top:72px}.mag-root .mag-shell-panel-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid ' + BORDER + '}.mag-root .mag-shell-panel-icon{font-size:17px}.mag-root .mag-shell-panel-head small,.mag-root .mag-shell-panel-head b{display:block}.mag-root .mag-shell-panel-head small{color:var(--mag-muted);font-size:12px;font-weight:900;text-transform:uppercase}.mag-root .mag-shell-panel-head b{color:' + TEXT + ';font-size:14px}.mag-root .mag-shell-panel-frame>:last-child{margin-bottom:0}.mag-root .mag-passport.is-shell-passport{margin-bottom:9px;box-shadow:0 6px 16px rgba(2,6,23,.15)}.mag-root .mag-passport.is-shell-passport .mag-passport-head{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.mag-root .mag-passport.is-shell-passport .mag-tabs{padding:6px}.mag-root .mag-passport.is-shell-passport .mag-station-tab{min-width:112px;min-height:45px;padding:5px 7px 8px}.mag-root .mag-passport.is-shell-passport .mag-station-tab-copy b{font-size:12px}.mag-root .mag-passport.is-shell-passport .mag-station-tab-copy small{display:none}.mag-root .mag-passport.is-shell-passport .mag-station-tab-count{font-size:10px}' +
           '.mag-root .mag-lab-toolbar.is-signal-only{display:block;padding:0;margin:0 0 8px;border:0;background:transparent}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-strip{padding:8px}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-head{margin-bottom:5px}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-node b{font-size:11px}.mag-root .mag-lab-toolbar.is-signal-only .mag-causal-node span{font-size:9.5px}.mag-root .mag-active-panel{scroll-margin-top:72px}.mag-root .mag-card-title{font-size:15px}.mag-root .mag-range-label{font-size:13px}.mag-root .mag-range-value{font-size:12px}.mag-root .mag-range-scale{font-size:10px}.mag-root .mag-range-hint{font-size:9px}.mag-root .mag-scene-text{font-size:12.5px}.mag-root .mag-model-badge{font-size:11px}.mag-root .mag-kicker{font-size:10.5px}' +
-          '@keyframes mag-shell-orbit{to{transform:rotate(360deg)}}@keyframes mag-shell-menu-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}' +
-          '@media(max-width:820px){.mag-root .mag-shell-main{grid-template-columns:auto minmax(0,1fr)}.mag-root .mag-shell-status{grid-column:1/-1}.mag-root .mag-shell-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
-          '@media(max-width:560px){.mag-root .mag-shell-main{padding:12px 11px 9px}.mag-root .mag-shell-emblem{width:48px;height:48px}.mag-root .mag-shell-emblem svg{width:43px;height:43px}.mag-root .mag-shell-copy h2{font-size:16px}.mag-root .mag-shell-copy p{font-size:11.5px}.mag-root .mag-shell-actions{grid-template-columns:1fr 1fr;padding:0 11px 10px}.mag-root .mag-shell-next{grid-column:1/-1}.mag-root .mag-shell-menu{grid-template-columns:1fr;padding:0 11px 10px}.mag-root .mag-passport.is-shell-passport{margin-left:0;margin-right:0}.mag-root .mag-passport.is-shell-passport .mag-station-tab{min-width:101px}.mag-root .mag-range-label{font-size:12.5px}.mag-root .mag-range-hint{font-size:8.5px}}' +
-          '@media(max-width:350px){.mag-root .mag-shell-actions{grid-template-columns:1fr}.mag-root .mag-shell-next{grid-column:auto}.mag-root .mag-shell-copy p{display:none}}' +
+          `.mag-root{container:magnetism / inline-size;box-sizing:border-box;width:100%;--mag-ui:var(--allo-stem-panel,#1e293b);--mag-ink:var(--allo-stem-text,#e2e8f0);--mag-muted:var(--allo-stem-text-soft,#94a3b8);--mag-line:var(--allo-stem-border,#334155)}
+.mag-root .mag-adaptive-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(345px,43%);align-items:center;gap:10px 16px;margin-bottom:7px;padding:10px 12px;background:var(--mag-ui);border:1px solid var(--mag-line);border-radius:13px}
+.mag-root .mag-shell-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.mag-root .mag-shell-emblem{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#0b2344}
+.mag-root .mag-shell-emblem svg{width:45px;height:45px}.mag-root .mag-shell-orbit{fill:none;stroke:var(--mag-shell-tone);stroke-width:1.8}.mag-root .orbit-b{stroke:#fbbf24}.mag-root .mag-shell-pole.n{fill:#f43f5e}.mag-root .mag-shell-pole.s{fill:#3b82f6}.mag-root .mag-shell-spark{fill:#fbbf24}
+.mag-root .mag-shell-copy h2{font-size:19px;font-weight:800;line-height:1.2;margin:0;color:var(--mag-ink)}
+.mag-root .mag-shell-copy p{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--mag-muted)}
+.mag-root .mag-shell-status{min-width:96px;color:var(--mag-muted)}
+.mag-root .mag-shell-status-head{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.mag-root .mag-shell-status progress{display:block;appearance:none;background:var(--mag-line);color:var(--mag-shell-tone);border:none;border-radius:8px;overflow:hidden;width:100%;height:8px;margin-top:5px;accent-color:var(--mag-shell-tone)}
+.mag-root .mag-shell-status progress::-webkit-progress-bar{background:var(--mag-line)}
+.mag-root .mag-shell-status progress::-webkit-progress-value{background:var(--mag-shell-ink,var(--mag-shell-tone))}
+.mag-root .mag-shell-status progress::-moz-progress-bar{background:var(--mag-shell-ink,var(--mag-shell-tone))}
+.mag-root .mag-shell-actions{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:7px;min-width:0}
+.mag-root .mag-shell-actions>button{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 5px;min-width:0;min-height:44px;padding:7px 5px!important;line-height:1.3;overflow-wrap:anywhere}
+.mag-root .mag-shell-actions b{min-width:0;font-size:13px}.mag-root .mag-shell-actions .mag-shell-next{box-shadow:none!important}
+.mag-root .mag-shell-menu{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:7px}
+.mag-root .mag-shell-menu-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px;align-items:center;padding:9px 10px;border:1px solid var(--mag-line);border-radius:10px;background:var(--allo-stem-instrument,var(--mag-ui));color:var(--mag-ink);text-align:start;cursor:pointer}
+.mag-root .mag-shell-menu-item[aria-pressed=true]{border:2px solid var(--mag-menu-tone)}.mag-root .mag-shell-menu-item b,.mag-root .mag-shell-menu-item small{display:block;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+.mag-root .mag-shell-menu-item b{font-size:14px}.mag-root .mag-shell-menu-item small{color:var(--mag-muted);font-size:12px}.mag-root .mag-shell-menu-item i{font-style:normal}
+.mag-root .mag-shell-menu .mag-starter-bar{grid-column:1/-1;margin:2px 0 0;padding:3px 10px}
+.mag-root .mag-starter-bar .mag-starter-label{padding-block:10px;font-size:12px;text-transform:none;letter-spacing:normal;color:var(--mag-ink)}
+.mag-root .mag-station-overview .mag-studio-telemetry{padding-inline:0}.mag-root .mag-station-overview .mag-studio-pill{white-space:normal;color:var(--mag-ink)}
+.mag-root .mag-station-overview .mag-studio-schematic{margin-inline:0;overflow-x:auto}.mag-root .mag-studio-schematic svg{min-width:530px}
+.mag-root .mag-passport.is-shell-passport{margin:0 0 5px;border-radius:11px;box-shadow:none}
+.mag-root .mag-passport.is-shell-passport:before{display:none}
+.mag-root .mag-passport.is-shell-passport .mag-tabs{gap:4px;padding:6px}
+.mag-root .mag-passport.is-shell-passport .mag-station-tab{display:flex;justify-content:center;flex:1 0 auto;min-width:auto;min-height:44px;padding:6px 8px 8px;border-radius:7px;background:transparent;border-color:transparent;box-shadow:none}
+.mag-root .mag-passport.is-shell-passport .mag-station-tab-copy b{font-size:13px}
+.mag-root .mag-passport.is-shell-passport .mag-station-tab[data-selected=true]{color:var(--mag-ink);border-color:currentColor;background:color-mix(in srgb,var(--mag-passport-tone) 15%,var(--mag-ui))}
+.mag-root .mag-passport.is-shell-passport .mag-station-tab-icon,.mag-root .mag-passport.is-shell-passport .mag-station-tab-count{display:none}
+.mag-root .mag-passport.is-shell-passport .mag-station-tab[data-evidence-status=complete] .mag-station-tab-count{display:inline;color:inherit}
+.mag-root .mag-station-picker{display:none;align-items:center;grid-template-columns:auto minmax(0,1fr);gap:9px;padding:4px 6px 4px 10px;color:var(--mag-ink);font-size:13px;font-weight:750}
+.mag-root .mag-station-picker select{width:100%;min-width:0;min-height:44px;max-width:100%;font-size:16px;font-weight:650;border:1px solid var(--mag-line);border-radius:8px;background:var(--mag-ui);color:var(--mag-ink);padding:6px}
+.mag-root .mag-field-station>.mag-mode-rail{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch!important;overflow:visible;padding:5px 6px 6px;margin:0 0 3px!important}
+.mag-root .mag-field-station>.mag-mode-rail button{min-width:0;min-height:44px;padding:6px!important;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.mag-root .mag-mode-short{display:none}
+.mag-root .mag-field-station>.mag-card{background:var(--mag-ui);border-left:1px solid var(--mag-line);box-shadow:none}
+.mag-root .mag-field-station>.mag-card:before,.mag-root .mag-field-station>.mag-card>.mag-card-head:after,.mag-root .mag-field-station .mag-card-signal{display:none}
+.mag-root .mag-field-station .mag-card-title{font-size:17px;line-height:1.3}
+.mag-root .mag-field-station>.mag-card>.mag-card-head{margin-bottom:7px}
+.mag-root .mag-field-workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,1fr);align-items:start;gap:12px 18px;color:var(--mag-ink);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.mag-root .mag-field-left,.mag-root .mag-field-controls{min-width:0}
+.mag-root .mag-field-instrument{overflow:hidden;border-radius:12px;border:1px solid var(--mag-line);background:#091d34}
+.mag-root .mag-field-view{display:block;width:100%;height:auto;cursor:crosshair;touch-action:pan-y;user-select:none}
+.mag-root #mag-field-reading{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 0;align-items:start;padding:11px 0 12px;background:#081930;color:#e6f7ff;border-top:1px solid #294664;line-height:1.3}
+.mag-root #mag-field-reading>div{display:grid;gap:4px;padding:0 15px}.mag-root #mag-field-reading>div+div{border-inline-start:1px solid #426388}
+.mag-root #mag-field-reading>div>span{font-size:13px;color:#c3dff4}
+.mag-root #mag-field-reading b{font-size:21px;font-weight:750;font-variant-numeric:tabular-nums;color:#fff}
+.mag-root #mag-field-reading b>i{font-style:normal;color:#7de3ff;font-variant-emoji:text}
+.mag-root #mag-field-reading .mag-field-components{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 13px 0;border-top:1px solid #294664;font-size:13px}
+.mag-root .mag-field-components strong{display:block;color:#7dd3fc}.mag-root .mag-field-components span+span strong{color:#d8b4fe}
+.mag-root #mag-field-reading .mag-strength-meter i{border-color:#547090}.mag-root #mag-field-reading .mag-strength-meter i.is-on{background:#60e3fa;border-color:#60e3fa;box-shadow:none}
+.mag-root #mag-field-reading .mag-field-comparison{grid-column:1/-1;margin:0;padding:8px 13px 0;border-top:1px solid #294664;color:#ffe79b;font-size:14px;font-weight:700}
+.mag-root .mag-field-workbench p{margin:7px 0 0;font-size:13px;line-height:1.5;color:var(--mag-muted)}
+.mag-root .mag-field-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.mag-root .mag-field-row strong,.mag-root .mag-pair-setups strong{font-size:15px}
+.mag-root .mag-field-group{border-bottom:1px solid var(--mag-line);padding:0 0 13px;margin-bottom:13px}
+.mag-root .mag-direction-buttons,.mag-root .mag-field-pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:9px}
+.mag-root .mag-field-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mag-root .mag-field-controls button{min-width:0;min-height:44px;overflow-wrap:anywhere;padding:7px!important;line-height:1.35}
+.mag-root .mag-direction-buttons button{width:100%!important;font-size:21px!important;line-height:1!important;font-weight:800}
+.mag-root .mag-field-controls .mag-range{margin:13px 0 0}.mag-root .mag-field-controls .mag-range-hint{display:none}
+.mag-root .mag-field-controls .mag-range-scale{font-size:12px}
+.mag-root .mag-pair-setups{margin-top:15px}.mag-root .mag-pair-setups>button{width:100%;margin-top:8px}
+.mag-root .mag-source-choice{display:flex;gap:6px}.mag-root .mag-source-choice button{min-width:44px}
+.mag-root .mag-field-key{grid-column:1/-1;border-top:1px solid var(--mag-line)}
+.mag-root .mag-field-key summary{min-height:44px;padding-top:12px;cursor:pointer;font-weight:700}
+.mag-root .mag-field-key .mag-pole-key,.mag-root .mag-field-key .mag-legend{justify-content:flex-start;font-size:13px;margin:8px 0 0;color:var(--mag-ink)}
+.mag-root :is(.mag-shell-actions,.mag-passport,.mag-active-panel,.mag-shell-menu,.mag-shell-panel-frame) :focus-visible{outline:3px solid var(--mag-ink);outline-offset:2px;scroll-margin-block:70px 15px}
+@media(hover:hover){.mag-root :is(.mag-field-controls,.mag-shell-actions,.mag-passport,.mag-shell-menu,.mag-mode-rail) button:hover{outline:2px solid var(--mag-ink);outline-offset:1px}}
+@media(max-width:820px){.mag-root .mag-shell-main{gap:8px}}
+@media(max-width:560px){.mag-root .mag-shell-main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:350px){.mag-root .mag-shell-actions{gap:4px}}
+@container magnetism (max-width:935px){
+  .mag-root .mag-passport.is-shell-passport{position:relative;top:auto}
+  .mag-root .mag-passport.is-shell-passport .mag-tabs{display:none}
+  .mag-root .mag-station-picker{display:grid}
+  .mag-root .mag-shell-main{grid-template-columns:auto minmax(0,1fr)}
+  .mag-root .mag-shell-status{display:none}
+}
+@container magnetism (max-width:720px){
+  .mag-root .mag-adaptive-shell{grid-template-columns:1fr;padding:6px}
+  .mag-root .mag-shell-main{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .mag-root .mag-field-workbench{grid-template-columns:minmax(0,1fr);gap:10px}
+  .mag-root .mag-field-left{max-width:490px;width:100%;margin-inline:auto}
+  .mag-root .mag-mode-short{display:inline}.mag-root .mag-mode-full{display:none}
+  .mag-root .mag-field-station>.mag-mode-rail{grid-template-columns:1fr 1fr 1.5fr 1fr}
+}
+@container magnetism (max-width:410px){
+  .mag-root .mag-shell-actions>button{padding:6px 3px!important}
+  .mag-root .mag-shell-actions>button>span{display:none}
+  .mag-root .mag-shell-actions b,.mag-root .mag-field-station>.mag-mode-rail button{font-size:12px!important}
+  .mag-root .mag-station-picker{padding-inline:6px;gap:5px}.mag-root .mag-station-picker select{padding-inline:3px}
+  .mag-root .mag-field-station>.mag-card{padding:9px}
+  .mag-root .mag-field-station .mag-card-title{font-size:15px}
+  .mag-root #mag-field-reading>div{padding:0 9px}
+  .mag-root #mag-field-reading b{font-size:17px}
+  .mag-root #mag-field-reading>div>span{font-size:12px}
+  .mag-root #mag-field-reading .mag-strength-meter{gap:2px;margin:0}.mag-root #mag-field-reading .mag-strength-meter i{width:5px}
+}
+@container magnetism (max-width:270px){
+  .mag-root .mag-station-picker{grid-template-columns:minmax(0,1fr)}
+  .mag-root .mag-station-picker>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .mag-root .mag-shell-actions{grid-template-columns:1.5fr 1fr 1.08fr;gap:4px}
+  .mag-root .mag-field-station>.mag-mode-rail{grid-template-columns:1fr 1fr 1.55fr 1.1fr;gap:5px!important}
+  .mag-root .mag-shell-actions>button,.mag-root .mag-field-station>.mag-mode-rail button{padding-inline:2px!important}
+  .mag-root #mag-field-reading .mag-strength-meter{display:none}
+}
+@container magnetism (max-width:225px){
+  .mag-root .mag-field-station>.mag-mode-rail{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mag-root .mag-shell-actions{grid-template-columns:1fr 1fr}.mag-root .mag-shell-next{grid-column:1/-1}
+}
+.theme-contrast .mag-root .mag-field-instrument,.theme-contrast .mag-root #mag-field-reading{background:#000;border-color:#ff0}
+.theme-contrast .mag-root .mag-station-picker select{background-image:none!important;appearance:auto!important}
+.theme-contrast .mag-root :is(.mag-station-picker select,.mag-field-workbench button,.mag-shell-actions button,.mag-mode-rail button){border-color:#ff0!important}
+.theme-contrast .mag-root .mag-station-tab[aria-selected=true],.theme-contrast .mag-root [aria-pressed=true]{outline:2px solid #ff0;outline-offset:1px}
+@media(forced-colors:active){
+  .mag-root .mag-field-view{forced-color-adjust:none}
+  .mag-root .mag-field-instrument,.mag-root #mag-field-reading{border-color:CanvasText}
+  .mag-root #mag-field-reading .mag-strength-meter i.is-on{background:CanvasText}
+  .mag-root :focus-visible{outline-color:Highlight!important}
+}` +
           '@media(forced-colors:active){.mag-root .mag-adaptive-shell,.mag-root .mag-shell-panel-frame{box-shadow:none}.mag-root .mag-adaptive-shell:after,.mag-root .mag-shell-journey span{background:CanvasText}}' +
           '@media(pointer:coarse){.mag-root button{min-height:44px}.mag-root summary{min-height:44px}}' +
           // Light theme: dark-tuned accent inks sit on light panels, so use deeper shades.
@@ -5464,7 +5613,7 @@
           announceToSR(tab.label + ' section');
           if (typeof document !== 'undefined') {
             window.setTimeout(function () {
-              var nextTab = document.getElementById('mag-tab-' + tab.id);
+              var nextTab = visibleStationControl(tab.id);
               if (!nextTab) return;
               if (typeof nextTab.scrollIntoView === 'function') nextTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
               if (moveFocus && typeof nextTab.focus === 'function') nextTab.focus();
@@ -5492,6 +5641,17 @@
             h('div', { className: 'mag-passport-overall' },
               h('span', null, passport.doneCount + '/' + passport.total + ' evidence'),
               h('progress', { value: passport.doneCount, max: passport.total, 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_station_passport_progress_of_evidence_milestone', 'Station passport progress: {value1} of {value2} evidence milestones complete'), { value1: passport.doneCount, value2: passport.total })}))),
+          h('label', { className: 'mag-station-picker' },
+            h('span', null, __alloT('stem.magnetism.choose_station', 'Station')),
+            h('select', { value: d.tab, 'aria-label': __alloT('stem.magnetism.choose_station', 'Station'), 'aria-controls': 'mag-panel-' + d.tab,
+                onChange: function (event) {
+                  var next = TABS.find(function (tab) { return tab.id === event.target.value; });
+                  if (next) activateTab(next, true);
+                } },
+              TABS.map(function (tab, index) {
+                var item = stationById[tab.id];
+                return h('option', { key: tab.id, value: tab.id }, (index + 1) + '. ' + tab.name + ' · ' + item.doneCount + '/' + item.total);
+              }))),
           h('div', { className: 'mag-tabs', role: 'tablist', 'aria-label': __alloT('stem.magnetism.a11y_magnetism_stations_with_evidence_progress', 'Magnetism stations with evidence progress'), 'aria-orientation': 'horizontal' },
             TABS.map(function (t, index) {
               var on = d.tab === t.id;
@@ -5547,12 +5707,40 @@
       }
 
       // ── Field Explorer ────────────────────────────────────────────────
-      function renderFieldSVG() {
+      function fieldDialValue(value) {
+        if (value < 1e-10) return '0';
+        if (value >= 10000 || value < 0.01) return value.toExponential(1);
+        return String(Number(value.toFixed(value < 10 ? 2 : value < 100 ? 1 : 0)));
+      }
+
+      function fieldDial(reading) {
+        var live = reading.magnitude >= 1e-10;
+        var turn = (Math.round(reading.angle * 4 / Math.PI) + 8) % 8;
+        var words = [__alloT('stem.magnetism.tip_right', 'Right'), __alloT('stem.magnetism.tip_down_right', 'Down right'),
+          __alloT('stem.magnetism.tip_down', 'Down'), __alloT('stem.magnetism.tip_down_left', 'Down left'),
+          __alloT('stem.magnetism.tip_left', 'Left'), __alloT('stem.magnetism.tip_up_left', 'Up left'),
+          __alloT('stem.magnetism.tip_up', 'Up'), __alloT('stem.magnetism.tip_up_right', 'Up right')];
+        return {
+          value: fieldDialValue(reading.magnitude),
+          direction: live ? words[turn] : __alloT('stem.magnetism.tip_zero', 'No direction'),
+          glyph: live ? ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][turn] + '\uFE0E' : '–',
+          level: live ? Math.max(0, Math.min(5, Math.floor(Math.log10(reading.magnitude) + 4))) : -1
+        };
+      }
+
+      function renderFieldSVG(reading, pin, sources) {
         var W = 380, HH = 300, cx = W / 2, cy = HH / 2;
         function sx(x) { return cx + x; }
         function sy(y) { return cy + y; }
         var kids = [
           h('defs', { key: 'field-defs' },
+            h('radialGradient', { id: 'mag-field-ground', cx: '.5', cy: '.47', r: '.73' },
+              h('stop', { offset: '0%', stopColor: '#153658' }),
+              h('stop', { offset: '74%', stopColor: '#0a2038' }),
+              h('stop', { offset: '100%', stopColor: '#061426' })),
+            h('pattern', { id: 'mag-field-grid', width: 20, height: 20, x: 10, y: 10, patternUnits: 'userSpaceOnUse' },
+              h('path', { d: 'M20 0H0V20', fill: 'none', stroke: '#6795ba', strokeOpacity: .18, strokeWidth: .8 }),
+              h('circle', { r: 1, fill: '#bfdbfe', opacity: .4 })),
             h('linearGradient', { id: 'mag-north-metal', x1: '0', y1: '0', x2: '0', y2: '1' },
               h('stop', { offset: '0%', stopColor: '#f87171' }),
               h('stop', { offset: '36%', stopColor: '#ef4444' }),
@@ -5577,40 +5765,58 @@
             )
           )
         ];
-        // background + faint coordinate grid: the grid makes compass motion and
-        // distance comparisons visible without pretending to be a measurement scale.
-        kids.push(h('rect', { key: 'bg', x: 0, y: 0, width: W, height: HH, fill: INSTRUMENT, rx: 10 }));
-        for (var gx = 20; gx < W; gx += 40) {
-          kids.push(h('line', { key: 'gx' + gx, x1: gx, y1: 0, x2: gx, y2: HH, stroke: 'rgba(148,163,184,0.07)', strokeWidth: 1 }));
-        }
-        for (var gy = 20; gy < HH; gy += 40) {
-          kids.push(h('line', { key: 'gy' + gy, x1: 0, y1: gy, x2: W, y2: gy, stroke: 'rgba(148,163,184,0.07)', strokeWidth: 1 }));
-        }
+        kids.push(h('rect', { key: 'bg', width: W, height: HH, fill: 'url(#mag-field-ground)' }));
+        kids.push(h('rect', { key: 'grid', width: W, height: HH, fill: 'url(#mag-field-grid)' }));
 
-        // traced field lines (luminous plasma-style flux lines + directional chevrons)
-        var seeds = [];
+        // Start a lone dipole's loops at the midline, so both arms remain
+        // symmetric even when the loop turns back outside the window.
+        var segments = [];
+        function traceAt(x, y, incomingOnly) {
+          var opts = d.magnets.length === 1 ? { step: 3, maxSteps: 340, bound: 800 } : { step: 2, maxSteps: 360, bound: 205 };
+          var back = traceLine(x, y, d.magnets, -1, opts);
+          var end = back[back.length - 1];
+          // A south-pole ray that ended on another magnet already has a
+          // matching outgoing line. Keep just those arriving from offscreen.
+          if (incomingOnly && Math.max(Math.abs(end[0]), Math.abs(end[1])) < opts.bound - opts.step) return;
+          var fwd = traceLine(x, y, d.magnets, 1, opts);
+          var part;
+          back.reverse().concat(fwd.slice(1)).forEach(function (p) {
+            if (Math.abs(p[0]) > cx + 4 || Math.abs(p[1]) > cy + 4) { part = null; return; }
+            if (!part) { part = []; segments.push(part); }
+            part.push(p);
+          });
+        }
         d.magnets.forEach(function (m) {
-          // seed rings around the north end of each magnet
-          var nx = m.x + Math.cos(m.angle) * 16 * m.polarity;
-          var ny = m.y + Math.sin(m.angle) * 16 * m.polarity;
-          for (var a = 0; a < 8; a++) {
-            var ang = (a / 8) * Math.PI * 2;
-            seeds.push([nx + Math.cos(ang) * 10, ny + Math.sin(ang) * 10]);
+          if (d.magnets.length === 1) {
+            [-1, 1].forEach(function (side) {
+              traceAt(m.x + side * 20 * Math.cos(m.angle), m.y + side * 20 * Math.sin(m.angle));
+              [46, 76, 106, 136, 208, 342, 610].forEach(function (r) {
+                traceAt(m.x - side * r * Math.sin(m.angle), m.y + side * r * Math.cos(m.angle));
+              });
+            });
+            return;
           }
+          [-42, -32, -26, -22, -17, 0, 17, 22, 26, 32, 42].forEach(function (offset) {
+            var angle = m.angle + offset * Math.PI / 180;
+            var dx = Math.cos(angle) * 20 * m.polarity, dy = Math.sin(angle) * 20 * m.polarity;
+            traceAt(m.x + dx, m.y + dy);
+            if (Math.abs(offset) <= 22) traceAt(m.x - dx, m.y - dy, true);
+          });
         });
-        seeds.forEach(function (s, i) {
-          var fwd = traceLine(s[0], s[1], d.magnets, 1, { step: 6, maxSteps: 120, bound: 200 });
-          var back = traceLine(s[0], s[1], d.magnets, -1, { step: 6, maxSteps: 120, bound: 200 });
-          var all = back.slice().reverse().concat(fwd.slice(1));
+        segments.forEach(function (all, i) {
           if (all.length < 3) return;
           var dpath = 'M ' + all.map(function (p) { return sx(p[0]).toFixed(1) + ' ' + sy(p[1]).toFixed(1); }).join(' L ');
           if (!d.filings) {
-            kids.push(h('path', { key: 'fl-glow-' + i, d: dpath, fill: 'none', stroke: 'rgba(251,113,133,0.16)', strokeWidth: 4.4, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+            kids.push(h('path', { key: 'fl-glow-' + i, d: dpath, fill: 'none', stroke: 'rgba(34,211,238,0.12)', strokeWidth: 4.4, strokeLinecap: 'round', strokeLinejoin: 'round' }));
           }
-          kids.push(h('path', { key: 'fl' + i, d: dpath, fill: 'none', stroke: d.filings ? 'rgba(148,163,184,0.38)' : 'rgba(244,63,94,0.68)', strokeWidth: d.filings ? 1 : 1.55, strokeLinecap: 'round' }));
-          // A chevron on each line makes the N → S direction readable without
-          // relying on color or on the explanatory paragraph.
-          var mp = all[Math.floor(all.length / 2)];
+          kids.push(h('path', { key: 'fl' + i, d: dpath, fill: 'none', stroke: d.filings ? 'rgba(186,230,253,0.35)' : 'rgba(111,223,255,0.87)', strokeWidth: d.filings ? 1 : 1.45, strokeLinecap: 'round' }));
+          // Place one arrow on each visible arc, away from the pole labels.
+          var visible = all.filter(function (point) {
+            return Math.abs(point[0]) < 183 && Math.abs(point[1]) < 143 &&
+              d.magnets.every(function (magnet) { return Math.hypot(point[0] - magnet.x, point[1] - magnet.y) > 36; });
+          });
+          if (!visible.length) return;
+          var mp = visible[Math.floor(visible.length / 2)];
           var mb = fieldAt(mp[0], mp[1], d.magnets);
           var mm = Math.sqrt(mb.x * mb.x + mb.y * mb.y) || 1;
           var ux = mb.x / mm, uy = mb.y / mm, px = sx(mp[0]), py = sy(mp[1]);
@@ -5628,7 +5834,11 @@
               var fb = fieldAt(fx, fy, d.magnets);
               var fm = Math.sqrt(fb.x * fb.x + fb.y * fb.y);
               if (fm < 1e-10) continue;
-              var blocked = d.magnets.some(function (m) { return Math.abs(fx - m.x) < 38 && Math.abs(fy - m.y) < 18; });
+              var blocked = d.magnets.some(function (m) {
+                var dx = fx - m.x, dy = fy - m.y;
+                return Math.abs(dx * Math.cos(m.angle) + dy * Math.sin(m.angle)) < 38 &&
+                  Math.abs(dy * Math.cos(m.angle) - dx * Math.sin(m.angle)) < 18;
+              });
               if (blocked) continue;
               var fux = fb.x / fm, fuy = fb.y / fm;
               var glint = Math.min(1, 0.48 + Math.log10(1 + fm * 4000) * 0.22);
@@ -5653,58 +5863,81 @@
         d.magnets.forEach(function (m, i) {
           var len = 64, wdt = 22;
           var deg = m.angle * 180 / Math.PI;
-          var g = [];
+          var g = [h('rect', { key: 'touch', x: -40, y: -22, width: 80, height: 44, fill: 'transparent' })];
           g.push(h('rect', { key: 'shadow', x: -len / 2 + 1.5, y: -wdt / 2 + 2.2, width: len, height: wdt, rx: 3, fill: 'rgba(2,6,23,0.42)' }));
           g.push(h('rect', { key: 'n', x: 0, y: -wdt / 2, width: len / 2, height: wdt, fill: m.polarity > 0 ? 'url(#mag-north-metal)' : 'url(#mag-south-metal)' }));
           g.push(h('rect', { key: 's', x: -len / 2, y: -wdt / 2, width: len / 2, height: wdt, fill: m.polarity > 0 ? 'url(#mag-south-metal)' : 'url(#mag-north-metal)' }));
           g.push(h('line', { key: 'bevel-top', x1: -len / 2 + 1, y1: -wdt / 2 + 1.4, x2: len / 2 - 1, y2: -wdt / 2 + 1.4, stroke: 'rgba(255,255,255,0.42)', strokeWidth: 1.2 }));
           g.push(h('line', { key: 'seam', x1: 0, y1: -wdt / 2, x2: 0, y2: wdt / 2, stroke: 'rgba(248,250,252,0.48)', strokeWidth: 1 }));
           g.push(h('rect', { key: 'rim', x: -len / 2, y: -wdt / 2, width: len, height: wdt, rx: 2, fill: 'none', stroke: 'rgba(226,232,240,0.28)', strokeWidth: 0.9 }));
-          g.push(h('text', { key: 'nl', x: len / 2 - 9, y: 4, fill: '#fff', fontSize: 12, fontWeight: 800, textAnchor: 'middle' }, m.polarity > 0 ? 'N' : 'S'));
-          g.push(h('text', { key: 'sl', x: -len / 2 + 9, y: 4, fill: '#fff', fontSize: 12, fontWeight: 800, textAnchor: 'middle' }, m.polarity > 0 ? 'S' : 'N'));
-          if (d.fieldSelected === i) {
+          [-1, 1].forEach(function (end) {
+            var north = end * m.polarity > 0;
+            g.push(h('path', { key: 'mark' + end, d: 'M' + (end * 29) + ' -8v16' + (north ? '' : ' M' + (end * 26) + ' -8v16'),
+              fill: 'none', stroke: '#fff', strokeWidth: 1.3, strokeOpacity: .95 }));
+          });
+          [-1, 1].forEach(function (side) {
+            g.push(h('text', { key: 'pole' + side, transform: 'translate(' + side * 16 + ',0) rotate(' + -deg + ')', y: 4.5,
+              fill: '#fff', fontSize: 13, fontWeight: 900, stroke: '#110f27', strokeWidth: 1.8, paintOrder: 'stroke', textAnchor: 'middle' },
+              side * m.polarity > 0 ? 'N' : 'S'));
+          });
+          if (d.magnets.length > 1) {
+            var badgeY = Math.cos(m.angle) >= 0 ? -28 : 28;
+            if (Math.abs(m.y + badgeY * Math.cos(m.angle)) > 138) badgeY *= -1;
+            g.push(h('g', { key: 'index', transform: 'translate(0,' + badgeY + ') rotate(' + -deg + ')' },
+              h('circle', { r: 10, fill: i === 0 ? '#7dd3fc' : '#d8b4fe', stroke: '#071426', strokeWidth: 1.5 }),
+              h('text', { textAnchor: 'middle', y: 4.5, fill: '#071426', fontSize: 13, fontWeight: 900 }, String(i + 1))));
+          }
+          if (d.magnets.length > 1 && d.fieldSelected === i) {
             g.unshift(h('rect', { key: 'sel', x: -len / 2 - 5, y: -wdt / 2 - 5, width: len + 10, height: wdt + 10, rx: 7, fill: 'none', stroke: '#fbbf24', strokeWidth: 2, strokeDasharray: '4 3' }));
           }
-          kids.push(h('g', { key: 'mag' + i, transform: 'translate(' + sx(m.x) + ',' + sy(m.y) + ') rotate(' + deg.toFixed(1) + ')',
+          kids.push(h('g', { key: 'mag' + i, 'data-mag-source': i, transform: 'translate(' + sx(m.x) + ',' + sy(m.y) + ') rotate(' + deg.toFixed(1) + ')',
             onPointerDown: function (e) {
+              if (e.button !== 0 || e.isPrimary === false) return;
               e.stopPropagation();
-              try { if (e.currentTarget.ownerSVGElement) e.currentTarget.ownerSVGElement.setPointerCapture(e.pointerId); } catch (err) {}
-              upd({ fieldDrag: i, fieldSelected: i });
+              var canvas = e.currentTarget.ownerSVGElement;
+              var p = pointerFieldPoint(e, canvas);
+              if (!p) return;
+              try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+              fieldPointer.current = { id: e.pointerId, index: i, dx: m.x - p.x, dy: m.y - p.y };
+              upd({ fieldSelected: i });
               announceToSR(__alloFill(__alloT('stem.magnetism.sr_moving_magnet', 'Moving magnet {value1}'), { value1: (i + 1) }));
             },
-            style: { cursor: 'grab' } }, g));
+            style: { cursor: 'grab', touchAction: 'none' } }, g));
         });
 
-        // At the probe, show each source vector and their exact vector sum.
-        if (d.fieldVectors && d.magnets.length > 1) {
-          var components = fieldComponentsAt(d.compass.x, d.compass.y, d.magnets);
-          var total = fieldAt(d.compass.x, d.compass.y, d.magnets);
-          var totalMag = Math.sqrt(total.x * total.x + total.y * total.y);
-          var vectorSet = components.concat([{ index: -1, x: total.x, y: total.y, magnitude: totalMag }]);
-          var maxVector = vectorSet.reduce(function (mx, v) { return Math.max(mx, v.magnitude); }, 1e-12);
+        if (pin) {
+          kids.push(h('g', { key: 'pin', 'data-mag-pin': 'true', transform: 'translate(' + sx(pin.x) + ',' + sy(pin.y) + ')', pointerEvents: 'none' },
+            h('circle', { r: 22, stroke: '#ffe598', strokeDasharray: '3 3', fill: 'none', strokeWidth: 1.8 }),
+            h('circle', { r: 13, fill: '#162135', stroke: '#ffe598' }),
+            pin.magnitude >= 1e-10 ? h('path', { d: 'M10 0L-5 -4L-2 0L-5 4Z', fill: '#ffe598', transform: 'rotate(' + pin.angle * 180 / Math.PI + ')' }) : null));
+        }
+
+        // Each vector starts at the dial rim and uses the same scale. Its
+        // values appear below the diagram, where labels cannot collide.
+        if (sources.length) {
+          var vectorSet = sources.concat(reading);
+          var maxVector = Math.max.apply(null, vectorSet.map(function (v) { return v.magnitude; }));
           vectorSet.forEach(function (v, vi) {
-            if (v.magnitude < 1e-12) return;
-            var length = 36 * v.magnitude / maxVector;
-            var ux = v.x / v.magnitude, uy = v.y / v.magnitude;
-            var x2 = sx(d.compass.x) + ux * length, y2 = sy(d.compass.y) + uy * length;
-            var color = v.index < 0 ? '#fbbf24' : (v.index === 0 ? '#38bdf8' : '#a78bfa');
-            var label = v.index < 0 ? 'B total' : 'B' + (v.index + 1);
-            kids.push(h('g', { key: 'vec' + vi },
-              h('line', { x1: sx(d.compass.x), y1: sy(d.compass.y), x2: x2, y2: y2, stroke: color, strokeWidth: v.index < 0 ? 3 : 2 }),
-              h('circle', { cx: x2, cy: y2, r: v.index < 0 ? 3.5 : 2.5, fill: color }),
-              h('text', { x: x2 + 4, y: y2 - 4, fill: color, fontSize: 11, fontWeight: 700 }, label)));
+            if (v.magnitude < 1e-10) return;
+            var sum = vi === sources.length;
+            var length = 34 * v.magnitude / maxVector;
+            var head = Math.min(7, length * .6);
+            var color = sum ? '#fcd34d' : (vi === 0 ? '#7dd3fc' : '#d8b4fe');
+            kids.push(h('g', { key: 'vec' + vi, pointerEvents: 'none', 'data-mag-vector': sum ? 'sum' : vi + 1,
+                transform: 'translate(' + sx(d.compass.x) + ',' + sy(d.compass.y) + ') rotate(' + v.angle * 180 / Math.PI + ') translate(20,0)' },
+              h('line', { x1: 0, y1: 0, x2: length - head / 2, y2: 0, stroke: color, strokeWidth: sum ? 3 : 2 }),
+              h('path', { d: 'M' + length + ' 0l' + -head + ' ' + head / 2 + 'v' + -head + 'Z', fill: color })));
           });
         }
 
         // Precision compass with metallic bezel, faceted needle catchlight, brass jewel & glass crystal glint
-        var b = fieldAt(d.compass.x, d.compass.y, d.magnets);
-        var bang = Math.atan2(b.y, b.x);
+        var bang = reading.angle;
         var cxp = sx(d.compass.x), cyp = sy(d.compass.y);
-        kids.push(h('g', { key: 'compass', transform: 'translate(' + cxp + ',' + cyp + ')' },
+        kids.push(h('g', { key: 'compass', pointerEvents: 'none', transform: 'translate(' + cxp + ',' + cyp + ')' },
           h('circle', { r: 20, fill: 'rgba(2,6,23,0.48)', cy: 1.5 }),
           h('circle', { r: 18.5, fill: 'url(#mag-compass-dial)', stroke: 'url(#mag-compass-bezel)', strokeWidth: 2 }),
           h('circle', { r: 15.2, fill: 'none', stroke: 'rgba(148,163,184,0.28)', strokeWidth: 0.8, strokeDasharray: '1.5 4.4' }),
-          h('g', { transform: 'rotate(' + (bang * 180 / Math.PI).toFixed(1) + ')' },
+          reading.magnitude < 1e-10 ? h('text', { y: 4, fill: '#fff', textAnchor: 'middle', fontSize: 12 }, '0') : h('g', { transform: 'rotate(' + (bang * 180 / Math.PI).toFixed(1) + ')' },
             h('polygon', { points: '15.5,0 -3,-4.2 -3,0', fill: '#f87171' }),
             h('polygon', { points: '15.5,0 -3,0 -3,4.2', fill: '#dc2626' }),
             h('polygon', { points: '-15.5,0 3,-4.2 3,0', fill: '#f8fafc' }),
@@ -5713,36 +5946,38 @@
           h('path', { d: 'M -11 -8 A 14 14 0 0 1 9 -10', fill: 'none', stroke: 'rgba(255,255,255,0.34)', strokeWidth: 1.5, strokeLinecap: 'round' })
         ));
 
-        function pointerFieldPoint(e) {
-          var rect = e.currentTarget.getBoundingClientRect();
+        function pointerFieldPoint(e, canvas) {
+          var rect = (canvas || e.currentTarget).getBoundingClientRect();
           if (!rect.width || !rect.height) return null;
-          return {
-            x: Math.max(-180, Math.min(180, (e.clientX - rect.left) / rect.width * W - W / 2)),
-            y: Math.max(-130, Math.min(130, (e.clientY - rect.top) / rect.height * HH - HH / 2))
-          };
+          return { x: (e.clientX - rect.left) / rect.width * W - cx, y: (e.clientY - rect.top) / rect.height * HH - cy };
         }
-        return h('svg', { role: 'img', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_magnetic_field_lines_around_bar_magnets_draggab', 'Magnetic field lines around {value1} bar magnets, draggable sources, component vectors, and a compass pointing along the resultant field.'), { value1: d.magnets.length }), viewBox: '0 0 ' + W + ' ' + HH, width: '100%', style: { maxWidth: 460, borderRadius: 10, border: '1px solid ' + BORDER, touchAction: 'none', cursor: d.fieldDrag == null ? 'crosshair' : 'grabbing' },
+
+        function endDrag(e) {
+          var drag = fieldPointer.current;
+          if (!drag || drag.done || drag.id !== e.pointerId) return;
+          // The click synthesized after a captured drag belongs to the magnet.
+          drag.done = true;
+          announceToSR(__alloFill(__alloT('stem.magnetism.sr_placed_magnet', 'Placed magnet {value1}'), { value1: (drag.index + 1) }));
+        }
+
+        return h('svg', { role: 'img', className: 'mag-field-view', 'aria-describedby': 'mag-field-reading mag-field-hint',
+          'aria-label': d.magnets.length > 1 ? __alloT('stem.magnetism.field_view_pair', 'Magnetic field around two bar magnets and a compass.')
+            : __alloT('stem.magnetism.field_view', 'Magnetic field around a bar magnet and a compass.'),
+          viewBox: '0 0 ' + W + ' ' + HH, width: '100%',
+          onPointerDown: function (e) { if (e.isPrimary !== false) fieldPointer.current = null; },
           onPointerMove: function (e) {
-            if (d.fieldDrag == null) return;
+            var drag = fieldPointer.current;
+            if (!drag || drag.done || drag.id !== e.pointerId) return;
             var p = pointerFieldPoint(e);
             if (!p) return;
-            var ms = d.magnets.map(function (m, i) { return i === d.fieldDrag ? Object.assign({}, m, p) : m; });
-            upd({ magnets: ms });
+            upd({ magnets: d.magnets.map(function (m, i) { return i === drag.index ?
+              positionedMagnet(m, p.x + drag.dx, p.y + drag.dy) : m; }) });
           },
-          onPointerUp: function (e) {
-            if (d.fieldDrag == null) return;
-            try { e.currentTarget.releasePointerCapture(e.pointerId); } catch (err) {}
-            upd({ fieldDrag: null });
-            announceToSR(__alloFill(__alloT('stem.magnetism.sr_placed_magnet', 'Placed magnet {value1}'), { value1: (d.fieldDrag + 1) }));
-          },
-          onPointerCancel: function () { if (d.fieldDrag != null) upd({ fieldDrag: null }); },
+          onPointerUp: endDrag, onPointerCancel: endDrag, onLostPointerCapture: endDrag,
           onClick: function (e) {
-            if (d.fieldDrag != null) return;
-            try {
-              var p = pointerFieldPoint(e);
-              if (!p) return;
-              upd({ compass: p, compassMoved: true });
-            } catch (err) {}
+            if (fieldPointer.current || e.target.closest('[data-mag-source]')) return;
+            var p = pointerFieldPoint(e);
+            if (p) placeCompass(p.x, p.y);
           }
           }, kids);
       }
@@ -6674,19 +6909,23 @@
           disclosure('The vector lattice samples the field only at selected points; field lines are curves tangent to the local direction, not physical threads. The heat slice uses a relative logarithmic strength scale. The dipole model is reliable for pattern and direction away from each magnet surface, not exact near-contact values.')
         ), '#a78bfa');
       }
+      function placeCompass(x, y) {
+        upd({ compass: { x: Math.max(-167, Math.min(167, x)), y: Math.max(-127, Math.min(127, y)) }, compassMoved: true });
+      }
       function moveCompass(dx, dy) {
-        var nx = Math.max(-180, Math.min(180, d.compass.x + dx));
-        var ny = Math.max(-130, Math.min(130, d.compass.y + dy));
-        upd({ compass: { x: nx, y: ny }, compassMoved: true });
+        placeCompass(d.compass.x + dx, d.compass.y + dy);
       }
 
+      function positionedMagnet(magnet, x, y) {
+        return Object.assign({}, magnet, {
+          x: Math.max(-150, Math.min(150, x)),
+          y: Math.max(-110, Math.min(110, y))
+        });
+      }
       function moveMagnet(dx, dy) {
-        var selected = Math.max(0, Math.min(d.magnets.length - 1, d.fieldSelected || 0));
+        var selected = d.fieldSelected;
         var ms = d.magnets.map(function (m, i) {
-          return i === selected ? Object.assign({}, m, {
-            x: Math.max(-170, Math.min(170, m.x + dx)),
-            y: Math.max(-115, Math.min(115, m.y + dy))
-          }) : m;
+          return i === selected ? positionedMagnet(m, m.x + dx, m.y + dy) : m;
         });
         upd({ magnets: ms, fieldSelected: selected });
         announceToSR(__alloFill(__alloT('stem.magnetism.sr_moved_magnet', 'Moved magnet {value1}'), { value1: (selected + 1) }));
@@ -7290,96 +7529,152 @@
             h('p', { style: { margin: '5px 0 0' } }, 'This is an ideal 2-D dipole and a coarse source fit in relative field units. The field is not a line from probe to source: it bends and its magnitude falls with distance. The violet fit zone is a teaching visualization derived from fit quality and survey spread, not a calibrated statistical interval. Real surveys add sensor calibration, background fields, shielding, multiple sources, and quantified uncertainty.'))),
           '#34d399');
       }
-      function fieldTab() {
+      function fieldMoveKeys(event, move) {
+        if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.keyCode === 229 ||
+            event.nativeEvent && event.nativeEvent.isComposing) return;
+        var offset = { ArrowLeft: [-18, 0], ArrowRight: [18, 0], ArrowUp: [0, -18], ArrowDown: [0, 18] }[event.key];
+        if (!offset) return;
+        event.preventDefault();
+        event.stopPropagation();
+        move(offset[0], offset[1]);
+      }
+
+      function fieldWorkbench() {
         var two = d.magnets.length > 1;
-        var fieldMode = ['2d', '3d', 'map', 'hunt'].indexOf(d.fieldView) >= 0 ? d.fieldView : '2d';
-        return h('div', null,
-          h('div', { className: 'mag-mode-rail', onFocusCapture: revealFocusedMode, role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_field_explorer_dimension', 'Field Explorer dimension'), style: { display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 } },
-            h('span', { style: { color: SOFT, fontSize: 11.5, fontWeight: 700 } }, 'Explore and measure with'),
-            h('button', { type: 'button', 'aria-pressed': fieldMode === '2d' ? 'true' : 'false', onClick: function () { upd({ fieldView: '2d' }); announceToSR(__alloT('stem.magnetism.sr_two_dimensional_field_explorer_selected', 'Two-dimensional field explorer selected.')); }, style: btn(fieldMode === '2d') }, '2D field explorer'),
-            h('button', { type: 'button', 'aria-pressed': fieldMode === '3d' ? 'true' : 'false', onClick: function () { if (fieldMode === '3d') return; upd({ fieldView: '3d', field3dStatus: 'loading', field3dUsed: true }); announceToSR(__alloT('stem.magnetism.sr_three_dimensional_field_studio_selected', 'Three-dimensional field studio selected.')); }, style: btn(fieldMode === '3d') }, '3D field studio'),
-            h('button', { type: 'button', 'aria-pressed': fieldMode === 'map' ? 'true' : 'false', onClick: function () { upd({ fieldView: 'map', fieldMapUsed: true }); announceToSR(__alloT('stem.magnetism.sr_quantitative_hall_probe_field_mapping_lab_selecte', 'Quantitative Hall-probe field mapping lab selected.')); }, style: btn(fieldMode === 'map') }, 'Measurement lab'),
-            h('button', { type: 'button', 'aria-pressed': fieldMode === 'hunt' ? 'true' : 'false', onClick: function () { upd({ fieldView: 'hunt', fieldHuntUsed: true }); announceToSR(__alloT('stem.magnetism.sr_magnetometer_hunt_inverse_investigation_selected', 'Magnetometer Hunt inverse investigation selected.')); }, style: btn(fieldMode === 'hunt') }, 'Magnetometer Hunt')),
-          fieldMode === 'hunt' ? fieldHuntCard() : fieldMode === '3d' ? field3DCard() : fieldMode === 'map' ? fieldMapperCard() : card('Trace the invisible field', h('div', null,
-            h('p', { style: { color: SOFT, fontSize: 13, margin: '0 0 8px', lineHeight: 1.5 } }, 'Field lines leave the ', h('b', { style: { color: TEXT } }, 'north (N/red)'), ' pole and curve back into the ', h('b', { style: { color: TEXT } }, 'south (S/blue)'), ' pole. Click open space to move the compass, or use the labeled controls to rebuild the field. The needle follows the local resultant field.'),
-            poleLegend('North pole — red; N or one bright stripe', 'South pole — blue; S or two bright stripes'),
-            h('div', { style: { display: 'flex', justifyContent: 'center', marginBottom: 8 } }, renderFieldSVG()),
-            h('div', { className: 'mag-legend', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_field_visual_legend', 'Field visual legend') },
-              h('span', { style: { color: TEXT } }, h('i', { className: 'mag-swatch', 'aria-hidden': 'true', style: { background: '#fbbf24' } }), 'arrows show N → S'),
-              h('span', { style: { color: TEXT } }, h('i', { className: 'mag-swatch', 'aria-hidden': 'true', style: { background: '#f43f5e' } }), 'closer lines = stronger field'),
-              d.filings ? h('span', null, 'short grains align like tiny compasses') : null),
-            two ? h('div', { className: 'mag-observe' },
-              h('span', { 'aria-hidden': 'true' }, '+'),
-              h('span', null, h('b', null, 'Superposition at the compass: '), 'blue B1 and violet B2 are the separate source vectors. Their gold vector sum sets the needle direction; equal opposing fields can nearly cancel.')) : null,
-            // compass D-pad (keyboard + touch friendly)
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3,44px)', gap: 4, justifyContent: 'center', marginBottom: 10 } },
-              h('span', null, ''), pad('↑', 0, -18), h('span', null, ''),
-              pad('←', -18, 0), h('span', { style: { textAlign: 'center', color: SOFT, fontSize: 11, alignSelf: 'center' } }, 'compass'), pad('→', 18, 0),
-              h('span', null, ''), pad('↓', 0, 18), h('span', null, '')),
-            h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
-              h('span', { style: { color: SOFT, fontSize: 11 } }, 'Keyboard magnet control:'),
-              d.magnets.map(function (m, i) {
-                return h('button', { type: 'button', key: 'selectMag' + i, 'aria-pressed': d.fieldSelected === i ? 'true' : 'false',
-                  onClick: function () { upd({ fieldSelected: i }); }, style: btn(d.fieldSelected === i) }, 'Magnet ' + (i + 1));
-              }),
-              h('button', { type: 'button', 'aria-label': __alloT('stem.magnetism.a11y_move_selected_magnet_left', 'Move selected magnet left'), onClick: function () { moveMagnet(-18, 0); }, style: btn() }, 'left'),
-              h('button', { type: 'button', 'aria-label': __alloT('stem.magnetism.a11y_move_selected_magnet_up', 'Move selected magnet up'), onClick: function () { moveMagnet(0, -18); }, style: btn() }, 'up'),
-              h('button', { type: 'button', 'aria-label': __alloT('stem.magnetism.a11y_move_selected_magnet_down', 'Move selected magnet down'), onClick: function () { moveMagnet(0, 18); }, style: btn() }, 'down'),
-              h('button', { type: 'button', 'aria-label': __alloT('stem.magnetism.a11y_move_selected_magnet_right', 'Move selected magnet right'), onClick: function () { moveMagnet(18, 0); }, style: btn() }, 'right')),
-            // live field-strength readout at the compass position (log scale:
-            // dipole fields fall off as 1/r³, so linear bars would be useless)
-            (function () {
-              var b = fieldAt(d.compass.x, d.compass.y, d.magnets);
-              var mag = Math.sqrt(b.x * b.x + b.y * b.y);
-              var level = Math.max(0, Math.min(5, Math.floor(Math.log10(mag * 1e7) + 3)));
-              var words = ['barely there', 'faint', 'weak', 'moderate', 'strong', 'very strong'];
-              return h('div', { role: 'status', style: { textAlign: 'center', marginBottom: 10, color: SOFT, fontSize: 12 } },
-                'Field here: ',
-                h('span', { className: 'mag-strength-meter', 'aria-hidden': 'true' },
-                  [0, 1, 2, 3, 4, 5].map(function (bar) { return h('i', { key: bar, className: bar <= level ? 'is-on' : '' }); })),
-                ' ' + words[level] + ' — try moving closer to a pole');
-            })(),
-            h('div', { className: 'mag-observe' },
-              h('span', { 'aria-hidden': 'true' }, '🔎'),
-              h('span', null, h('b', null, 'Notice the pattern: '), 'the compass turns before it touches the magnet. That is evidence that a field acts across empty space. Near a pole, the lines crowd and the strength meter rises.')),
-            slider('First magnet strength', (d.magnets[0] && d.magnets[0].strength) || 1, 0.5, 3, 0.5, function (v) {
-              var ms = d.magnets.map(function (m, i) { return i === 0 ? Object.assign({}, m, { strength: v }) : m; });
-              upd({ magnets: ms });
-            }),
-            h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' } },
-              h('button', { type: 'button', onClick: function () {
-                  var ms = d.magnets.map(function (m, i) { return i === 0 ? Object.assign({}, m, { polarity: -m.polarity }) : m; });
-                  upd({ magnets: ms });
-                  announceToSR(__alloT('stem.magnetism.sr_flipped_the_first_magnet_s_poles', 'Flipped the first magnet’s poles'));
-                }, style: btn() }, '🔄 Flip poles'),
-              h('button', { type: 'button', onClick: function () {
-                  var ms = d.magnets.map(function (m, i) { return i === 0 ? Object.assign({}, m, { angle: (m.angle + Math.PI / 4) % (Math.PI * 2) }) : m; });
-                  upd({ magnets: ms });
-                  announceToSR(__alloT('stem.magnetism.sr_rotated_the_first_magnet_45_degrees_watch_the_who', 'Rotated the first magnet 45 degrees — watch the whole field swing with it'));
-                }, style: btn() }, '↻ Rotate 45°'),
-              h('button', { type: 'button', onClick: function () { upd({ filings: !d.filings }); }, style: btn(d.filings) }, '🧲 Iron filings: ' + (d.filings ? 'on' : 'off')),
-              two ? h('button', { type: 'button', 'aria-pressed': d.fieldVectors ? 'true' : 'false', onClick: function () { upd({ fieldVectors: !d.fieldVectors }); }, style: btn(d.fieldVectors) }, 'Source vectors: ' + (d.fieldVectors ? 'on' : 'off')) : null,
-              h('button', { type: 'button', onClick: function () {
+        var selected = d.fieldSelected;
+        var magnet = d.magnets[selected];
+        var reading = fieldProbeReading(d.compass.x, d.compass.y, d.magnets, 0);
+        var dial = fieldDial(reading), level = dial.level, pin = d.fieldPin;
+        var sources = two && d.fieldVectors ? d.magnets.map(function (item) {
+          return fieldProbeReading(reading.x, reading.y, [item], 0);
+        }) : [];
+        var pinText = '';
+        if (pin) {
+          var then = fieldDial(pin);
+          var relation = dial.value === then.value ? __alloT('stem.magnetism.pin_same', 'Same strength')
+            : reading.magnitude > pin.magnitude ? __alloT('stem.magnetism.pin_stronger', 'Stronger here')
+            : __alloT('stem.magnetism.pin_weaker', 'Weaker here');
+          pinText = __alloFill(__alloT('stem.magnetism.pin_compare', '{change} · Pinned reading {value} · {direction}'),
+            { change: relation, value: then.value, direction: then.direction });
+        }
+        function togglePin() {
+          upd({ fieldPin: pin ? null : {
+            x: reading.x, y: reading.y, magnitude: reading.magnitude, angle: reading.angle,
+            sources: d.magnets.map(function (m) {
+              return { x: m.x, y: m.y, angle: m.angle, polarity: m.polarity, strength: m.strength || 1 };
+            })
+          } });
+        }
+        function adjustMagnet(patch) {
+          upd({ magnets: d.magnets.map(function (m, i) { return i === selected ? Object.assign({}, m, patch) : m; }) });
+        }
+        function setPair(repel) {
+          var sources = [
+            { x: -70, y: 0, angle: 0, polarity: 1, strength: d.magnets[0].strength || 1 },
+            { x: 70, y: 0, angle: repel ? Math.PI : 0, polarity: 1, strength: two ? d.magnets[1].strength || 1 : 1 }
+          ];
+          upd({ magnets: sources, sawAttract: !repel || d.sawAttract, sawRepel: repel || d.sawRepel });
+          announceToSR(repel ? __alloT('stem.magnetism.sr_n_faces_n_the_magnets_repel', 'N faces N — the magnets repel')
+            : __alloT('stem.magnetism.sr_n_faces_s_the_magnets_attract', 'N faces S — the magnets attract'));
+        }
+        function sourceLabel(index) {
+          return __alloFill(__alloT('stem.magnetism.source_name', 'Magnet {number}'), { number: index + 1 });
+        }
+        function nudge(label, glyph, dx, dy) {
+          return h('button', { type: 'button', 'aria-label': label, onClick: function () { moveMagnet(dx, dy); }, style: btn() }, glyph);
+        }
+        return card(__alloT('stem.magnetism.trace_field', 'Trace the invisible field'), h('div', { className: 'mag-field-workbench' },
+          h('div', { className: 'mag-field-left' },
+            h('div', { className: 'mag-field-instrument' },
+              renderFieldSVG(reading, pin, sources),
+              h('div', { id: 'mag-field-reading', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
+                h('div', null, h('span', null, __alloT('stem.magnetism.needle', 'Needle tip')),
+                  h('b', null, h('i', { 'aria-hidden': 'true' }, dial.glyph), ' ', dial.direction)),
+                h('div', null, h('span', null, __alloT('stem.magnetism.relative_strength', 'Relative strength')),
+                  h('b', null, dial.value, ' ',
+                    h('span', { className: 'mag-strength-meter', 'aria-hidden': 'true' },
+                      [0, 1, 2, 3, 4, 5].map(function (bar) { return h('i', { key: bar, className: bar <= level ? 'is-on' : '' }); })))),
+                pin ? h('p', { className: 'mag-field-comparison' }, pinText) : null,
+                sources.length ? h('section', { className: 'mag-field-components', 'aria-label': __alloT('stem.magnetism.show_vectors', 'Source vectors') },
+                  sources.map(function (source, index) {
+                    var part = fieldDial(source);
+                    return h('span', { key: index }, h('strong', null, sourceLabel(index)), part.value + ' · ' + part.direction);
+                  })) : null)),
+            h('p', { id: 'mag-field-hint' }, __alloT('stem.magnetism.field_hint', 'Tap open space to move the compass. Drag a magnet or use the arrows.'))),
+          h('div', { className: 'mag-field-controls' },
+            h('div', { className: 'mag-field-group' },
+              h('div', { className: 'mag-field-row' },
+                h('strong', { id: 'mag-compass-label' }, __alloT('stem.magnetism.move_compass', 'Move compass')),
+                h('button', { type: 'button', className: 'mag-pin-button', 'aria-controls': 'mag-field-reading',
+                    onClick: togglePin, style: btn(!!pin) },
+                  pin ? __alloT('stem.magnetism.clear_pin', 'Clear pin') : __alloT('stem.magnetism.pin_reading', 'Pin reading'))),
+              h('div', { className: 'mag-direction-buttons mag-compass-pad', role: 'group', 'aria-labelledby': 'mag-compass-label',
+                  onKeyDown: function (event) { fieldMoveKeys(event, moveCompass); } },
+                pad('←', -18, 0), pad('↑', 0, -18), pad('↓', 0, 18), pad('→', 18, 0)),
+              h('p', null, pin ? __alloT('stem.magnetism.pin_instruction', 'Move the compass to compare this field with your pinned reading.')
+                : __alloT('stem.magnetism.pin_hint', 'Pin a reading, then move closer to a pole.'))),
+            h('div', { className: 'mag-field-group' },
+              h('div', { className: 'mag-field-row' },
+                h('strong', { id: 'mag-magnet-label' }, __alloT('stem.magnetism.move_magnet', 'Move magnet')),
+                two ? h('div', { className: 'mag-source-choice', role: 'group', 'aria-label': __alloT('stem.magnetism.choose_source', 'Choose a magnet') },
+                  d.magnets.map(function (item, index) {
+                    return h('button', { key: index, type: 'button', 'aria-pressed': index === selected, style: btn(index === selected),
+                        'aria-label': sourceLabel(index), onClick: function () { upd({ fieldSelected: index }); } },
+                      String(index + 1));
+                  })) : null),
+              h('div', { className: 'mag-direction-buttons', role: 'group', 'aria-labelledby': 'mag-magnet-label',
+                  onKeyDown: function (event) { fieldMoveKeys(event, moveMagnet); } },
+                nudge(__alloT('stem.magnetism.a11y_move_selected_magnet_left', 'Move selected magnet left'), '←', -18, 0),
+                nudge(__alloT('stem.magnetism.a11y_move_selected_magnet_up', 'Move selected magnet up'), '↑', 0, -18),
+                nudge(__alloT('stem.magnetism.a11y_move_selected_magnet_down', 'Move selected magnet down'), '↓', 0, 18),
+                nudge(__alloT('stem.magnetism.a11y_move_selected_magnet_right', 'Move selected magnet right'), '→', 18, 0)),
+              h('div', { className: 'mag-field-pair' },
+                h('button', { type: 'button', onClick: function () {
+                    adjustMagnet({ polarity: -magnet.polarity });
+                    announceToSR(__alloFill(__alloT('stem.magnetism.flipped_source', 'Flipped the poles of magnet {number}.'), { number: selected + 1 }));
+                  }, style: btn() }, __alloT('stem.magnetism.flip_poles', 'Flip poles')),
+                h('button', { type: 'button', onClick: function () {
+                    adjustMagnet({ angle: (magnet.angle + Math.PI / 4) % (Math.PI * 2) });
+                    announceToSR(__alloFill(__alloT('stem.magnetism.rotated_source', 'Rotated magnet {number} by 45 degrees.'), { number: selected + 1 }));
+                  }, style: btn() }, __alloT('stem.magnetism.rotate_button', 'Rotate 45°'))),
+              slider(selected === 0 ? __alloT('stem.magnetism.first_strength', 'First magnet strength') : __alloT('stem.magnetism.second_strength', 'Second magnet strength'),
+                magnet.strength || 1, 0.5, 3, 0.5, function (strength) { adjustMagnet({ strength: strength }); })),
+            h('div', { className: 'mag-field-pair' },
+              h('button', { type: 'button', id: 'mag-add-source', style: btn(), onClick: function () {
                   if (two) { upd({ magnets: [d.magnets[0]], fieldSelected: 0 }); return; }
-                  // add a 2nd magnet on the right, opposite orientation (attract)
-                  upd({ magnets: [Object.assign({}, d.magnets[0], { x: -70 }), { x: 70, y: 0, angle: 0, polarity: 1 }], sawAttract: true });
-                  announceToSR(__alloT('stem.magnetism.sr_added_a_second_magnet', 'Added a second magnet'));
-                }, style: btn() }, two ? '➖ One magnet' : '➕ Add magnet')
-            )
-          )),
-          fieldMode === '2d' && two ? card('Attract or repel?', h('div', null,
-            h('p', { style: { color: SOFT, fontSize: 13, margin: '0 0 10px', lineHeight: 1.5 } }, 'The facing ends decide everything. Opposite poles pull together; like poles push apart — you can see it in how the field lines connect or refuse to.'),
-            h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-              h('button', { type: 'button', onClick: function () {
-                  upd({ magnets: [{ x: -70, y: 0, angle: 0, polarity: 1 }, { x: 70, y: 0, angle: 0, polarity: 1 }], sawAttract: true });
-                  announceToSR(__alloT('stem.magnetism.sr_n_faces_s_the_magnets_attract', 'N faces S — the magnets attract'));
-                }, style: btn() }, '🧲 Set up ATTRACT (N–S)'),
-              h('button', { type: 'button', onClick: function () {
-                  upd({ magnets: [{ x: -70, y: 0, angle: 0, polarity: 1 }, { x: 70, y: 0, angle: Math.PI, polarity: 1 }], sawRepel: true });
-                  announceToSR(__alloT('stem.magnetism.sr_n_faces_n_the_magnets_repel', 'N faces N — the magnets repel'));
-                }, style: btn() }, '💥 Set up REPEL (N–N)')),
-            (d.sawAttract && d.sawRepel) ? h('p', { style: { color: '#34d399', fontSize: 12, marginTop: 8 } }, '✓ You have now seen both — notice the lines bridge across for attract, and bulge apart for repel.') : null
-          ), '#3b82f6') : null,
+                  setPair(false);
+                } }, two ? __alloT('stem.magnetism.one_magnet', 'One magnet') : __alloT('stem.magnetism.add_magnet', '+ Add magnet')),
+              h('button', { type: 'button', 'aria-pressed': d.filings, onClick: function () { upd({ filings: !d.filings }); }, style: btn(d.filings) },
+                __alloT('stem.magnetism.iron_filings', 'Iron filings'))),
+            two ? h('div', { className: 'mag-pair-setups' },
+              h('strong', null, __alloT('stem.magnetism.compare_poles', 'Compare poles')),
+              h('div', { className: 'mag-field-pair' },
+                h('button', { type: 'button', onClick: function () { setPair(false); }, style: btn() }, __alloT('stem.magnetism.attract', 'Attract N–S')),
+                h('button', { type: 'button', onClick: function () { setPair(true); }, style: btn() }, __alloT('stem.magnetism.repel', 'Repel N–N'))),
+              h('button', { type: 'button', 'aria-pressed': d.fieldVectors, onClick: function () { upd({ fieldVectors: !d.fieldVectors }); }, style: btn(d.fieldVectors) },
+                __alloT('stem.magnetism.show_vectors', 'Source vectors')),
+              d.sawAttract && d.sawRepel ? h('p', null, __alloT('stem.magnetism.pair_hint', 'Watch the lines bridge opposite poles and bend away from like poles.')) : null) : null),
+          h('details', { className: 'mag-field-key' },
+            h('summary', null, __alloT('stem.magnetism.field_key', 'How to read the field')),
+            h('p', null, __alloT('stem.magnetism.field_line_hint', 'Field lines run from north (N/red) to south (S/blue) outside a magnet. The red needle tip follows the field. Notice how the lines crowd together near a pole as the field gets stronger.')),
+            poleLegend(__alloT('stem.magnetism.north_key', 'North pole · one stripe'), __alloT('stem.magnetism.south_key', 'South pole · two stripes')),
+            h('div', { className: 'mag-legend', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_field_visual_legend', 'Field visual legend') },
+              h('span', null, __alloT('stem.magnetism.field_arrows', 'Gold arrows show the direction of the field.')),
+              d.filings ? h('span', null, __alloT('stem.magnetism.grains', 'The short grains align like tiny compasses.')) : null),
+            h('p', null, __alloT('stem.magnetism.field_units', 'Strength uses the same relative units as the measurement lab. The bars show changes on a logarithmic scale.')),
+            two ? h('p', null, __alloT('stem.magnetism.field_superposition', 'Superposition at the compass means the two fields add as vectors. With Source vectors on, blue shows magnet 1, violet shows magnet 2, and gold shows their sum. Equal and opposite fields cancel.')) : null)));
+      }
+
+      function fieldTab() {
+        var fieldMode = ['2d', '3d', 'map', 'hunt'].indexOf(d.fieldView) >= 0 ? d.fieldView : '2d';
+        return h('div', { className: 'mag-field-station' },
+          h('div', { className: 'mag-mode-rail', onFocusCapture: revealFocusedMode, role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_field_explorer_dimension', 'Field Explorer dimension'), style: { display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 } },
+            h('button', { type: 'button', 'aria-pressed': fieldMode === '2d' ? 'true' : 'false', onClick: function () { upd({ fieldView: '2d' }); announceToSR(__alloT('stem.magnetism.sr_two_dimensional_field_explorer_selected', 'Two-dimensional field explorer selected.')); }, style: btn(fieldMode === '2d') }, h('span', { className: 'mag-mode-full' }, __alloT('stem.magnetism.field_mode', '2D field explorer')), h('span', { className: 'mag-mode-short' }, __alloT('stem.magnetism.field_mode_short', '2D'))),
+            h('button', { type: 'button', 'aria-pressed': fieldMode === '3d' ? 'true' : 'false', onClick: function () { if (fieldMode === '3d') return; upd({ fieldView: '3d', field3dStatus: 'loading', field3dUsed: true }); announceToSR(__alloT('stem.magnetism.sr_three_dimensional_field_studio_selected', 'Three-dimensional field studio selected.')); }, style: btn(fieldMode === '3d') }, h('span', { className: 'mag-mode-full' }, __alloT('stem.magnetism.studio_mode', '3D field studio')), h('span', { className: 'mag-mode-short' }, __alloT('stem.magnetism.studio_mode_short', '3D'))),
+            h('button', { type: 'button', 'aria-pressed': fieldMode === 'map' ? 'true' : 'false', onClick: function () { upd({ fieldView: 'map', fieldMapUsed: true }); announceToSR(__alloT('stem.magnetism.sr_quantitative_hall_probe_field_mapping_lab_selecte', 'Quantitative Hall-probe field mapping lab selected.')); }, style: btn(fieldMode === 'map') }, h('span', { className: 'mag-mode-full' }, __alloT('stem.magnetism.map_mode', 'Measurement lab')), h('span', { className: 'mag-mode-short' }, __alloT('stem.magnetism.map_mode_short', 'Measure'))),
+            h('button', { type: 'button', 'aria-pressed': fieldMode === 'hunt' ? 'true' : 'false', onClick: function () { upd({ fieldView: 'hunt', fieldHuntUsed: true }); announceToSR(__alloT('stem.magnetism.sr_magnetometer_hunt_inverse_investigation_selected', 'Magnetometer Hunt inverse investigation selected.')); }, style: btn(fieldMode === 'hunt') }, h('span', { className: 'mag-mode-full' }, __alloT('stem.magnetism.hunt_mode', 'Magnetometer Hunt')), h('span', { className: 'mag-mode-short' }, __alloT('stem.magnetism.hunt_mode_short', 'Hunt')))),
+          fieldMode === 'hunt' ? fieldHuntCard() : fieldMode === '3d' ? field3DCard() : fieldMode === 'map' ? fieldMapperCard() : fieldWorkbench(),
+          fieldMode === '2d' && (d.magLastChange === 'magnets' || d.magLastChange === 'compass') ? labToolbar('signal') : null,
           fieldMode === '2d' ? forceBenchCard() : null,
           disclosure('The field explorer, 3D studio, and Hall-probe lab share ideal dipole physics. Field lines show topology rather than exact laboratory calibration. The mapper preserves vector superposition and the far-field B ∝ 1/r³ relationship; its relative field-unit scale, deterministic uncertainty, point-dipole source, and near-body limitations are stated inside the investigation.')
         );
@@ -8142,9 +8437,9 @@
                 upd({ windingDir: -d.windingDir, coilTouched: true, directionSeen: true });
                 announceToSR(__alloT('stem.magnetism.sr_coil_winding_reversed_electromagnet_poles_swapped', 'Coil winding reversed. Electromagnet poles swapped.'));
               }, style: btn(d.windingDir < 0) }, '↻ Reverse winding')),
-            h('label', { style: { display: 'flex', alignItems: 'center', gap: 8, color: TEXT, fontSize: 13, margin: '6px 0 10px', cursor: 'pointer' } },
-              h('input', { type: 'checkbox', checked: !!d.core, onChange: function () { upd({ core: !d.core, coilTouched: true }); } }),
-              'Slide in a soft-iron core'))),
+            h('label', { style: { display: 'flex', alignItems: 'center', gap: 8, color: TEXT, fontSize: 14, minHeight: 44, margin: '6px 0 10px', cursor: 'pointer' } },
+              h('input', { type: 'checkbox', 'aria-labelledby': 'mag-core-label', checked: !!d.core, onChange: function () { upd({ core: !d.core, coilTouched: true }); } }),
+              h('span', { id: 'mag-core-label' }, 'Slide in a soft-iron core')))),
             h('div', { className: 'mag-observe' },
               h('span', { 'aria-hidden': 'true' }, '🧪'),
               h('span', null, h('b', null, 'Run a fair test: '), 'lock setup A, change exactly one control, then use the live B comparison to decide what caused the result. Try doubling turns; start a new A and double current next.')),
@@ -13217,17 +13512,44 @@
         })[d.tab] || 'interactive teaching model';
       }
 
+      function visibleStationControl(id) {
+        var picker = document.querySelector('.mag-root .mag-station-picker select');
+        if (picker && picker.getClientRects().length) return picker;
+        return document.getElementById('mag-tab-' + id);
+      }
+
+      function labFocusAfter(id, selector) {
+        if (typeof document === 'undefined') return;
+        window.setTimeout(function () {
+          var target = document.getElementById(id);
+          if (target && selector) target = target.querySelector(selector) || target;
+          if (!target || target.closest('[hidden]')) return;
+          if (typeof target.focus === 'function') target.focus({ preventScroll: true });
+          if (typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }, 0);
+      }
+
+      function closeLabSupport(menuOnly) {
+        if (menuOnly) upd({ labShellMenuOpen: false });
+        else upd({ labShellPanel: '', labShellMenuOpen: false });
+        labFocusAfter(!menuOnly && d.labShellOrigin === 'evidence' ? 'mag-evidence-button' : 'mag-shell-menu-button');
+      }
+
+      function onLabEscape(event) {
+        if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.keyCode === 229 ||
+            event.nativeEvent && event.nativeEvent.isComposing || event.target.tagName === 'SELECT') return;
+        if (!d.labShellMenuOpen && !d.labShellPanel) return;
+        event.preventDefault();
+        event.stopPropagation();
+        closeLabSupport(!!d.labShellMenuOpen);
+      }
+
       function shellPanelFrame(panel, label, icon, children, accent) {
         var active = d.labShellPanel === panel;
         var content = active ? (typeof children === 'function' ? children() : children) : null;
         function closePanel() {
-          upd({ labShellPanel: '', labShellMenuOpen: false });
-          announceToSR(label + ' panel closed. The active experiment is ready.');
-          if (typeof document !== 'undefined') window.setTimeout(function () {
-            var trigger = document.getElementById('mag-shell-menu-button');
-            if (trigger && typeof trigger.scrollIntoView === 'function') trigger.scrollIntoView({ block: 'nearest' });
-            if (trigger && typeof trigger.focus === 'function') trigger.focus();
-          }, 0);
+          closeLabSupport(false);
+          announceToSR(__alloFill(__alloT('stem.magnetism.panel_closed', '{label} closed.'), { label: label }));
         }
         return h('section', {
           id: 'mag-shell-panel-' + panel,
@@ -13244,112 +13566,11 @@
           content);
       }
 
-      function adaptiveLabShell() {
-        var passport = stationPassportState(d, d.tab);
+      function stationOverview() {
         var story = magneticStoryState(d, d.tab);
         var expedition = journeyExpeditionState(d);
-        var studio = evidenceStudioState(d, d.tab);
-        var station = passport.activeStation;
-        var guide = STATION_GUIDES[d.tab] || STATION_GUIDES.field;
-        if (d.tab === 'field' && d.fieldView === 'hunt') {
-          guide = { phase: 'Infer a hidden source', icon: '🧭', goal: 'Use well-spread vector readings to infer an unseen dipole.' };
-        }
-        var nextQuest = station.nextQuest || expedition.nextQuest;
-        var menuOpen = !!d.labShellMenuOpen;
-        var evidenceAvailable = d.tab !== 'quiz';
-        var menuItems = [
-          { id: 'overview', icon: '✦', label: 'Story', detail: 'Learning arc', hidden: !!d.labFocus },
-          { id: 'mission', icon: '🎯', label: 'Mission', detail: 'Design target', hidden: !!d.labFocus },
-          { id: 'guide', icon: '🧭', label: 'Guide', detail: 'Predict, test, explain', hidden: !!d.labFocus },
-          { id: 'evidence', icon: '📓', label: 'Evidence', detail: studio.statusLabel, hidden: !evidenceAvailable },
-          { id: 'journey', icon: '🗺️', label: 'Journey', detail: expedition.doneCount + '/' + expedition.total + ' complete', hidden: !!d.labFocus },
-          { id: 'notes', icon: '💡', label: 'Field notes', detail: 'Connect the idea' },
-          { id: 'coach', icon: '💬', label: 'Question lab', detail: 'Ask and investigate', hidden: !evidenceAvailable },
-          { id: 'settings', icon: '⚙️', label: 'Lab settings', detail: d.learningMode === 'challenge' ? 'Challenge mode' : 'Guided mode' }
-        ].filter(function (item) { return !item.hidden; });
-
-        function focusPanel(panel) {
-          if (typeof document === 'undefined') return;
-          window.setTimeout(function () {
-            var target = document.getElementById('mag-shell-panel-' + panel);
-            if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'start', behavior: _motionPreference.current.reduced ? 'auto' : 'smooth' });
-            var close = target && target.querySelector('button');
-            if (close && typeof close.focus === 'function') close.focus();
-          }, 0);
-        }
-
-        function selectPanel(panel, label) {
-          var closing = d.labShellPanel === panel;
-          var patch = { labShellPanel: closing ? '' : panel, labShellMenuOpen: false };
-          if (!closing && panel === 'evidence') patch.notebookOpen = true;
-          upd(patch);
-          announceToSR(closing ? label + ' panel closed.' : label + ' panel opened.');
-          if (!closing) focusPanel(panel);
-        }
-
-        function openQuest(quest) {
-          if (!quest) {
-            selectPanel(evidenceAvailable ? 'evidence' : 'notes', evidenceAvailable ? 'Evidence Studio' : 'Field notes');
-            return;
-          }
-          var patch = { tab: quest.tab, labShellPanel: '', labShellMenuOpen: false };
-          if (quest.id === 'mag_lorentz') patch.motorMode = 'particle';
-          if (quest.id === 'mag_analyzer') patch.motorMode = 'analyzer';
-          if (quest.id === 'mag_motor' || quest.id === 'mag_motor_direction') patch.motorMode = 'forces';
-          if (quest.id === 'mag_induce') patch.induceMode = 'hand';
-          if (quest.id === 'mag_generator_phase') patch.induceMode = 'coil';
-          if (quest.tab === 'earth') patch.earthSeen = true;
-          upd(patch);
-          announceToSR(__alloFill(__alloT('stem.magnetism.sr_next_evidence_opened', 'Next evidence opened: {value1}.'), { value1: quest.label }));
-          if (typeof document !== 'undefined') window.setTimeout(function () {
-            var panel = document.getElementById('mag-panel-' + quest.tab);
-            if (panel && typeof panel.scrollIntoView === 'function') panel.scrollIntoView({ block: 'start', behavior: _motionPreference.current.reduced ? 'auto' : 'smooth' });
-          }, 0);
-        }
-
-        function toggleMenu() {
-          upd({ labShellMenuOpen: !menuOpen });
-          announceToSR(!menuOpen ? 'Lab menu opened.' : 'Lab menu closed.');
-        }
-
-        return h('header', {
-          className: 'mag-adaptive-shell',
-          'data-magnetism-adaptive-shell': 'true',
-          'data-panel': d.labShellPanel || 'experiment',
-          'data-menu-open': menuOpen ? 'true' : 'false',
-          style: { '--mag-shell-tone': station.chapter.accent, '--mag-shell-ink': ({ '#38bdf8': '#075985', '#f43f5e': '#9f1239', '#fbbf24': '#92400e', '#a78bfa': '#5b21b6', '#34d399': '#065f46' })[station.chapter.accent], '--mag-shell-ink-dark': ({ '#f43f5e': '#fda4af', '#a78bfa': '#c4b5fd' })[station.chapter.accent] }
-        },
-          h('div', { className: 'mag-shell-main' },
-            h('span', { className: 'mag-shell-emblem', 'aria-hidden': 'true' },
-              h('svg', { viewBox: '0 0 64 64', focusable: 'false' },
-                h('path', { className: 'mag-shell-orbit orbit-a', d: 'M13 32c7-20 31-20 38 0-7 20-31 20-38 0Z' }),
-                h('path', { className: 'mag-shell-orbit orbit-b', d: 'M32 13c20 7 20 31 0 38-20-7-20-31 0-38Z' }),
-                h('rect', { className: 'mag-shell-pole n', x: 21, y: 24, width: 12, height: 16, rx: 3 }),
-                h('rect', { className: 'mag-shell-pole s', x: 32, y: 24, width: 12, height: 16, rx: 3 }),
-                h('circle', { className: 'mag-shell-spark', cx: 51, cy: 32, r: 2.2 }))),
-            h('div', { className: 'mag-shell-copy' },
-              h('span', { className: 'mag-subject-badge' }, __alloT('stem.magnetism.badge_subject', 'Physics · Electromagnetism & Fields')),
-              h('small', null, 'Magnetism & Electromagnetism Lab · Chapter ' + story.chapterNumber + '/' + story.chapterCount),
-              h('h2', { id: 'mag-shell-title' }, station.icon + ' ' + station.label),
-              h('p', null, h('b', null, guide.phase + '. '), guide.goal)),
-            h('div', { className: 'mag-shell-status', role: 'group', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_progress_of_station_milestones_of_journey_milestones', '{label} progress: {doneCount} of {total} station milestones; {doneCount2} of {total2} journey milestones complete.'), { label: station.label, doneCount: station.doneCount, total: station.total, doneCount2: expedition.doneCount, total2: expedition.total }) },
-              h('div', { className: 'mag-shell-status-head' },
-                h('span', null, station.complete ? 'Station evidence complete' : station.doneCount ? 'Evidence in progress' : 'Ready to investigate'),
-                h('b', null, station.doneCount + '/' + station.total)),
-              h('progress', { value: station.doneCount, max: station.total || 1, 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_evidence_progress', '{label} evidence progress'), { label: station.label }) }),
-              h('small', null, 'Expedition ' + expedition.doneCount + '/' + expedition.total + ' · ' + activeModelLabel()))),
-          h('div', { className: 'mag-shell-actions', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_primary_lab_actions', 'Primary lab actions') },
-            h('button', { type: 'button', className: 'mag-shell-next', onClick: function () { openQuest(nextQuest); }, style: btn(true) },
-              h('span', { 'aria-hidden': 'true' }, nextQuest ? nextQuest.icon : '✓'),
-              h('span', null, h('small', null, nextQuest ? 'Next evidence' : 'Journey complete'), h('b', null, nextQuest ? nextQuest.label : (evidenceAvailable ? 'Review your evidence' : 'Review field notes')))),
-            h('button', { type: 'button', className: 'mag-shell-evidence', 'aria-pressed': d.labShellPanel === (evidenceAvailable ? 'evidence' : 'notes') ? 'true' : 'false',
-                onClick: function () { selectPanel(evidenceAvailable ? 'evidence' : 'notes', evidenceAvailable ? 'Evidence Studio' : 'Field notes'); }, style: btn(d.labShellPanel === 'evidence') },
-              h('span', { 'aria-hidden': 'true' }, evidenceAvailable ? '📓' : '💡'),
-              h('span', null, h('small', null, evidenceAvailable ? studio.statusLabel : 'Concept connections'), h('b', null, evidenceAvailable ? studio.trialCount + ' saved trial' + (studio.trialCount === 1 ? '' : 's') : 'Open field notes'))),
-            h('button', { id: 'mag-shell-menu-button', type: 'button', className: 'mag-shell-menu-button',
-                'aria-expanded': menuOpen ? 'true' : 'false', 'aria-controls': 'mag-shell-menu', onClick: toggleMenu, style: btn(menuOpen) },
-              h('span', { 'aria-hidden': 'true' }, '☰'),
-              h('span', null, h('small', null, d.labShellPanel ? 'Open panel · ' + d.labShellPanel : 'Story, guide, settings'), h('b', null, menuOpen ? 'Close lab menu' : 'Lab menu')))),
+        return h('div', { className: 'mag-station-overview' },
+          h('span', { className: 'mag-subject-badge' }, __alloT('stem.magnetism.badge_subject', 'Physics · Electromagnetism & Fields')),
           h('div', { className: 'mag-studio-telemetry' },
             h('span', { className: 'mag-studio-pill' }, '\uD83E\uDDF2 ' + __alloT('stem.magnetism.telemetry_station', 'Station ') + story.stationNumber + '/' + story.stationCount),
             h('span', { className: 'mag-studio-pill' }, '\u26A1 ' + activeModelLabel()),
@@ -13374,9 +13595,112 @@
               h('text', { x: 489, y: 25, textAnchor: 'middle', fill: '#f8fafc', fontSize: 11.5, fontWeight: 800 }, '3. Induction & Shield'),
               h('text', { x: 489, y: 41, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5 }, 'Faraday · Grid · Earth')
             )
-          ),
-          h('div', { className: 'mag-shell-journey', 'aria-hidden': 'true' },
-            h('span', { style: { width: expedition.percent + '%' } })),
+          ));
+      }
+
+      function adaptiveLabShell() {
+        var passport = stationPassportState(d, d.tab);
+        var expedition = journeyExpeditionState(d);
+        var studio = evidenceStudioState(d, d.tab);
+        var station = passport.activeStation;
+        var guidance = (STATION_GUIDES[d.tab] || STATION_GUIDES.field).goal;
+        if (d.tab === 'field' && d.fieldView === 'hunt') guidance = __alloT('stem.magnetism.predict_hunt', 'Infer a hidden source from your measurements.');
+        if (d.tab === 'field' && d.fieldView === '2d') guidance = __alloT('stem.magnetism.predict_needle', 'Which way will the needle point?');
+        var nextQuest = station.nextQuest || expedition.nextQuest;
+        var menuOpen = !!d.labShellMenuOpen;
+        var evidenceAvailable = d.tab !== 'quiz';
+        var menuItems = [
+          { id: 'overview', icon: '✦', label: 'Story', detail: 'Learning arc', hidden: !!d.labFocus },
+          { id: 'mission', icon: '🎯', label: 'Mission', detail: 'Design target', hidden: !!d.labFocus },
+          { id: 'guide', icon: '🧭', label: 'Guide', detail: 'Predict, test, explain', hidden: !!d.labFocus },
+          { id: 'evidence', icon: '📓', label: 'Evidence', detail: studio.statusLabel, hidden: !evidenceAvailable },
+          { id: 'journey', icon: '🗺️', label: 'Journey', detail: expedition.doneCount + '/' + expedition.total + ' complete', hidden: !!d.labFocus },
+          { id: 'notes', icon: '💡', label: 'Field notes', detail: 'Connect the idea' },
+          { id: 'coach', icon: '💬', label: 'Question lab', detail: 'Ask and investigate', hidden: !evidenceAvailable },
+          { id: 'settings', icon: '⚙️', label: 'Lab settings', detail: d.learningMode === 'challenge' ? 'Challenge mode' : 'Guided mode' }
+        ].filter(function (item) { return !item.hidden; });
+
+        var nextLabel = !nextQuest ? __alloT('stem.magnetism.review', 'Review')
+          : nextQuest.id === 'mag_field' ? __alloT('stem.magnetism.move_compass', 'Move compass')
+          : nextQuest.id === 'mag_pair' ? __alloT('stem.magnetism.compare_poles', 'Compare poles')
+          : nextQuest.id === 'mag_force_bench' ? __alloT('stem.magnetism.test_distance', 'Test distance')
+          : __alloT('stem.magnetism.next_step', 'Next step');
+        var evidenceId = evidenceAvailable ? 'evidence' : 'notes';
+        var evidenceOpen = d.labShellPanel === evidenceId;
+
+        function selectPanel(panel, label, origin) {
+          if (d.labShellPanel === panel) { closeLabSupport(false); return; }
+          var patch = { labShellPanel: panel, labShellMenuOpen: false, labShellOrigin: origin || 'menu' };
+          if (panel === 'evidence') patch.notebookOpen = true;
+          upd(patch);
+          announceToSR(__alloFill(__alloT('stem.magnetism.panel_opened', '{label} opened.'), { label: label }));
+          labFocusAfter('mag-shell-panel-' + panel, '.mag-shell-panel-head button');
+        }
+
+        function openQuest(quest) {
+          if (!quest) {
+            selectPanel(evidenceAvailable ? 'evidence' : 'notes', evidenceAvailable ? 'Evidence Studio' : 'Field notes', 'evidence');
+            return;
+          }
+          var patch = { tab: quest.tab, labShellPanel: '', labShellMenuOpen: false };
+          if (quest.id === 'mag_lorentz') patch.motorMode = 'particle';
+          if (quest.id === 'mag_analyzer') patch.motorMode = 'analyzer';
+          if (quest.id === 'mag_motor' || quest.id === 'mag_motor_direction') patch.motorMode = 'forces';
+          if (quest.id === 'mag_induce') patch.induceMode = 'hand';
+          if (quest.id === 'mag_generator_phase') patch.induceMode = 'coil';
+          if (quest.tab === 'earth') patch.earthSeen = true;
+          var target;
+          if (quest.tab === 'field') {
+            patch.fieldView = '2d';
+            patch.fieldCapture = quest.id === 'mag_force_bench' ? 'force' : 'compass';
+            target = quest.id === 'mag_field' ? '.mag-compass-pad button' : quest.id === 'mag_pair'
+              ? (d.magnets.length > 1 ? '.mag-pair-setups button' : '#mag-add-source')
+              : '.mag-force-shell button:not(:disabled),.mag-force-shell input:not(:disabled)';
+          }
+          upd(patch);
+          announceToSR(__alloFill(__alloT('stem.magnetism.sr_next_evidence_opened', 'Next evidence opened: {value1}.'), { value1: quest.label }));
+          labFocusAfter('mag-panel-' + quest.tab, target || '.mag-mode-rail [aria-pressed="true"]');
+        }
+
+        function toggleMenu() {
+          upd({ labShellMenuOpen: !menuOpen });
+          if (!menuOpen) labFocusAfter('mag-shell-menu', '.mag-shell-menu-item');
+        }
+
+        return h('div', {
+          className: 'mag-adaptive-shell',
+          'data-magnetism-adaptive-shell': 'true',
+          'data-panel': d.labShellPanel || 'experiment',
+          'data-menu-open': menuOpen ? 'true' : 'false',
+          style: { '--mag-shell-tone': station.chapter.accent, '--mag-shell-ink': ({ '#38bdf8': '#075985', '#f43f5e': '#9f1239', '#fbbf24': '#92400e', '#a78bfa': '#5b21b6', '#34d399': '#065f46' })[station.chapter.accent], '--mag-shell-ink-dark': ({ '#f43f5e': '#fda4af', '#a78bfa': '#c4b5fd' })[station.chapter.accent] }
+        },
+          h('div', { className: 'mag-shell-main' },
+            h('span', { className: 'mag-shell-emblem', 'aria-hidden': 'true' },
+              h('svg', { viewBox: '0 0 64 64', focusable: 'false' },
+                h('path', { className: 'mag-shell-orbit orbit-a', d: 'M13 32c7-20 31-20 38 0-7 20-31 20-38 0Z' }),
+                h('path', { className: 'mag-shell-orbit orbit-b', d: 'M32 13c20 7 20 31 0 38-20-7-20-31 0-38Z' }),
+                h('rect', { className: 'mag-shell-pole n', x: 21, y: 24, width: 12, height: 16, rx: 3 }),
+                h('rect', { className: 'mag-shell-pole s', x: 32, y: 24, width: 12, height: 16, rx: 3 }),
+                h('circle', { className: 'mag-shell-spark', cx: 51, cy: 32, r: 2.2 }))),
+            h('div', { className: 'mag-shell-copy' },
+              h('h2', { id: 'mag-shell-title' }, station.label),
+              h('p', null, guidance)),
+            h('div', { className: 'mag-shell-status', role: 'group', 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_progress_of_station_milestones_of_journey_milestones', '{label} progress: {doneCount} of {total} station milestones; {doneCount2} of {total2} journey milestones complete.'), { label: station.label, doneCount: station.doneCount, total: station.total, doneCount2: expedition.doneCount, total2: expedition.total }) },
+              h('div', { className: 'mag-shell-status-head' },
+                h('span', null, __alloT('stem.magnetism.progress', 'Progress')),
+                h('b', null, station.doneCount + '/' + station.total)),
+              h('progress', { value: station.doneCount, max: station.total || 1, 'aria-label': __alloFill(__alloT('stem.magnetism.a11y_evidence_progress', '{label} evidence progress'), { label: station.label }) }))),
+          h('div', { className: 'mag-shell-actions', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_primary_lab_actions', 'Primary lab actions') },
+            h('button', { type: 'button', className: 'mag-shell-next', onClick: function () { openQuest(nextQuest); }, style: btn(true),
+                'aria-label': nextQuest ? nextLabel + ' · ' + nextQuest.label : nextLabel, title: nextQuest ? nextQuest.label : undefined },
+              h('b', null, nextLabel), h('span', { 'aria-hidden': 'true' }, '→')),
+            h('button', { type: 'button', id: 'mag-evidence-button', className: 'mag-shell-evidence', 'aria-expanded': evidenceOpen, 'aria-controls': 'mag-shell-panel-' + evidenceId,
+                onClick: function () { selectPanel(evidenceId, evidenceAvailable ? 'Evidence Studio' : 'Field notes', 'evidence'); }, style: btn(evidenceOpen) },
+              h('b', null, evidenceAvailable ? __alloT('stem.magnetism.evidence_button', 'Evidence') : __alloT('stem.magnetism.notes_button', 'Notes')),
+              evidenceAvailable && studio.trialCount ? h('span', null, ' (' + studio.trialCount + ')') : null),
+            h('button', { id: 'mag-shell-menu-button', type: 'button', className: 'mag-shell-menu-button',
+                'aria-expanded': menuOpen, 'aria-controls': menuOpen ? 'mag-shell-menu' : undefined, onClick: toggleMenu, style: btn(menuOpen) },
+              h('span', { 'aria-hidden': 'true' }, menuOpen ? '×' : '☰'), h('b', null, __alloT('stem.magnetism.lab_menu', 'Lab menu')))),
           menuOpen ? h('div', { id: 'mag-shell-menu', className: 'mag-shell-menu', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_choose_a_lab_support_panel', 'Choose a lab support panel') },
             menuItems.map(function (item) {
               var active = d.labShellPanel === item.id;
@@ -13385,7 +13709,28 @@
                 h('span', { 'aria-hidden': 'true' }, item.icon),
                 h('span', null, h('b', null, item.label), h('small', null, item.detail)),
                 h('i', { 'aria-hidden': 'true' }, active ? '✓' : '→'));
-            })) : null);
+            }),
+          (d.tab !== 'quiz' && d.learningMode !== 'challenge' && !d.labFocus && !(ctx && (ctx.teacherLock || ctx.lockMode || ctx.locked))) && h('div', { className: 'mag-starter-bar', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_quick_station_starters', 'Quick electromagnetism lab starters') },
+            h('details', { 'data-mag-quick-stations': 'true', style: { width: '100%' } },
+              h('summary', { className: 'mag-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.magnetism.quick_launch', 'Quick stations:') + ' (6)'),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 8 } },
+                [
+                  { id: 'field', icon: '🧭', label: __alloT('stem.magnetism.starter_field', 'Field Lines') },
+                  { id: 'electro', icon: '🔋', label: __alloT('stem.magnetism.starter_electro', 'Electromagnet') },
+                  { id: 'motor', icon: '⚙️', label: __alloT('stem.magnetism.starter_motor', 'DC Motor') },
+                  { id: 'induce', icon: '⚡', label: __alloT('stem.magnetism.starter_induce', 'Faraday Generator') },
+                  { id: 'transformer', icon: '🔌', label: __alloT('stem.magnetism.starter_grid', 'Power Grid') },
+                  { id: 'earth', icon: '🌍', label: __alloT('stem.magnetism.starter_earth', "Earth's Shield") }
+                ].map(function (st) {
+                  return h('button', {
+                    key: 'mag-st-' + st.id, type: 'button', className: 'mag-starter-chip',
+                    'data-active': d.tab === st.id ? 'true' : 'false',
+                    onClick: function () { upd(Object.assign({ tab: st.id, labShellPanel: '', labShellMenuOpen: false }, st.id === 'earth' ? { earthSeen: true } : {})); labFocusAfter('mag-panel-' + st.id); }
+                  }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
+                })
+              )
+            )
+          )) : null);
       }
 
       function magneticStoryHero() {
@@ -13493,6 +13838,15 @@
         );
       }
 
+      function compassSourceSummary(magnets) {
+        return magnets.map(function (m, index) {
+          var north = fieldDial({ angle: m.angle + (m.polarity < 0 ? Math.PI : 0), magnitude: 1 });
+          return __alloFill(__alloT('stem.magnetism.compass_source', 'Magnet {number} at ({x}, {y}) · North pole {direction} · Strength {strength}'), {
+            number: index + 1, x: Math.round(m.x), y: Math.round(m.y), direction: north.direction, strength: m.strength || 1
+          });
+        }).join(' · ');
+      }
+
       function notebookSnapshot() {
         var station = (STATION_GUIDES[d.tab] || STATION_GUIDES.field).phase;
         var motorLoadTrial = d.tab === 'motor' ? motorLoadTrialState(d.motorLoadSamples, d.motorLoadPrediction) : null;
@@ -13523,6 +13877,23 @@
           var b3 = fieldAt3D(p3.x, p3.y, p3.z, d.field3dMagnets || []);
           return { station: '3D field studio', setup: (d.field3dMagnets || []).length + ' magnets; probe (' + p3.x.toFixed(2) + ', ' + p3.y.toFixed(2) + ', ' + p3.z.toFixed(2) + ')',
             result: 'B = (' + b3.x.toFixed(3) + ', ' + b3.y.toFixed(3) + ', ' + b3.z.toFixed(3) + '), magnitude ' + Math.hypot(b3.x, b3.y, b3.z).toFixed(3) };
+        }
+        if (d.tab === 'field' && d.fieldCapture === 'compass') {
+          var live = fieldDial(fieldProbeReading(d.compass.x, d.compass.y, d.magnets, 0));
+          var setup = __alloFill(__alloT('stem.magnetism.compass_setup', 'Compass at ({x}, {y})'), { x: Math.round(d.compass.x), y: Math.round(d.compass.y) });
+          var result = __alloFill(__alloT('stem.magnetism.compass_result', 'Field strength {value} relative units · Needle {direction}'), live);
+          var layout = compassSourceSummary(d.magnets);
+          setup += ' · ' + layout;
+          if (d.fieldPin) {
+            result += ' · ' + __alloFill(__alloT('stem.magnetism.pin_result', 'Pinned at ({x}, {y}) · Strength {value} · Needle {direction}'),
+              Object.assign({ x: Math.round(d.fieldPin.x), y: Math.round(d.fieldPin.y) }, fieldDial(d.fieldPin)));
+            var pinned = d.fieldPin.sources;
+            if (Array.isArray(pinned) && pinned.length && pinned.length <= 2 && pinned.every(validBarMagnet)) {
+              var previousLayout = compassSourceSummary(pinned);
+              if (previousLayout !== layout) result += ' · ' + previousLayout;
+            }
+          }
+          return { station: __alloT('stem.magnetism.field_mode', '2D field explorer'), setup: setup, result: result };
         }
         if (d.tab === 'field') {
           var forceEvidence = forceBenchEvidenceState(d.pairStrength1, d.pairStrength2, d.pairDistance, d.pairAttract, d.forceBenchBaseline, d.forceBenchPrediction, d.forceBenchResultSeen);
@@ -14292,7 +14663,7 @@
           upd(patch);
           announceToSR(__alloFill(__alloT('stem.magnetism.sr_connection_opened_station', 'Connection opened: {value1} station.'), { value1: deck.targetStation.label }));
           if (typeof document !== 'undefined') window.setTimeout(function () {
-            var target = document.getElementById('mag-tab-' + note.targetTab);
+            var target = visibleStationControl(note.targetTab);
             if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             if (target && typeof target.focus === 'function') target.focus();
           }, 0);
@@ -14341,47 +14712,30 @@
         : d.tab === 'earth' ? earthTab()
         : quizTab();
 
-      return h('div', { className: 'mag-root' + (d.labFocus ? ' is-focus' : ''), 'data-learning-mode': d.learningMode,
+      return h('div', { onKeyDown: onLabEscape, className: 'mag-root' + (d.labFocus ? ' is-focus' : ''), 'data-learning-mode': d.learningMode,
+          role: 'region', 'aria-label': __alloT('stem.magnetism.a11y_lab_title', 'Magnetism & Electromagnetism'),
           'data-shell-panel': d.labShellPanel || 'experiment', style: { maxWidth: d.labFocus ? 1180 : 1080, margin: '0 auto', color: TEXT,
         // Own the ground (2026-08-23): every ink here is themed through the
         // --allo-stem tokens, but the root painted nothing, so dark-resolved
         // inks floated on the host's white content card. The same token that
         // themes the panels themes the ground, in every theme.
-        background: 'var(--allo-stem-deeper, var(--allo-stem-panel, transparent))', borderRadius: 12, padding: 12 } },
+        background: 'var(--allo-stem-deeper, var(--allo-stem-panel, transparent))', borderRadius: 12, padding: 6 } },
         wcagStyles(),
         h('div', { className: 'mag-sronly', role: 'status', 'aria-live': 'polite' }, ''),
         d.labFocus ? h('h2', { className: 'mag-sronly' }, 'Magnetism & Electromagnetism · Focus Lab')
-          : shellPanelFrame('overview', 'Magnetism story', '✦', function () { return h('div', { className: 'mag-hero' }, magneticStoryHero()); }, '#38bdf8'),
+          : shellPanelFrame('overview', 'Magnetism story', '✦', function () { return h('div', { className: 'mag-hero' }, stationOverview(), magneticStoryHero()); }, '#38bdf8'),
         d.labFocus ? null : shellPanelFrame('mission', 'Design mission', '🎯', function () { return missionControl(); }, '#fbbf24'),
         adaptiveLabShell(),
         tabBar(true),
         d.labFocus ? null : shellPanelFrame('guide', 'Investigation guide', '🧭', function () { return stationGuide(); }, '#38bdf8'),
         d.tab !== 'quiz' ? shellPanelFrame('evidence', 'Evidence Studio', '📓', function () { return investigationNotebook(); }, '#34d399') : null,
-        labToolbar('signal'),
+        d.tab === 'field' && d.fieldView === '2d' ? null : labToolbar('signal'),
         shellPanelFrame('settings', 'Lab settings', '⚙️', function () { return labToolbar('settings'); }, '#a78bfa'),
-        h('div', { id: 'mag-panel-' + d.tab, className: 'mag-active-panel', role: 'tabpanel', 'aria-labelledby': 'mag-tab-' + d.tab },
-          (d.tab !== 'quiz' && d.learningMode !== 'challenge' && !d.labFocus && !(ctx && (ctx.teacherLock || ctx.lockMode || ctx.locked))) && h('div', { className: 'mag-starter-bar', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_quick_station_starters', 'Quick electromagnetism lab starters') },
-            h('details', { 'data-mag-quick-stations': 'true', style: { width: '100%' } },
-              h('summary', { className: 'mag-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.magnetism.quick_launch', 'Quick stations:') + ' (6)'),
-              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 8 } },
-                [
-                  { id: 'field', icon: '🧭', label: __alloT('stem.magnetism.starter_field', 'Field Lines') },
-                  { id: 'electro', icon: '🔋', label: __alloT('stem.magnetism.starter_electro', 'Electromagnet') },
-                  { id: 'motor', icon: '⚙️', label: __alloT('stem.magnetism.starter_motor', 'DC Motor') },
-                  { id: 'induce', icon: '⚡', label: __alloT('stem.magnetism.starter_induce', 'Faraday Generator') },
-                  { id: 'transformer', icon: '🔌', label: __alloT('stem.magnetism.starter_grid', 'Power Grid') },
-                  { id: 'earth', icon: '🌍', label: __alloT('stem.magnetism.starter_earth', "Earth's Shield") }
-                ].map(function (st) {
-                  return h('button', {
-                    key: 'mag-st-' + st.id, type: 'button', className: 'mag-starter-chip',
-                    'data-active': d.tab === st.id ? 'true' : 'false',
-                    onClick: function () { upd(Object.assign({ tab: st.id, labShellPanel: '', labShellMenuOpen: false }, st.id === 'earth' ? { earthSeen: true } : {})); }
-                  }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
-                })
-              )
-            )
-          ),
+        h('div', { id: 'mag-panel-' + d.tab, className: 'mag-active-panel', tabIndex: -1, role: 'tabpanel', 'aria-labelledby': 'mag-tab-' + d.tab },
           body),
+        TABS.filter(function (tab) { return tab.id !== d.tab; }).map(function (tab) {
+          return h('div', { key: tab.id, id: 'mag-panel-' + tab.id, role: 'tabpanel', 'aria-labelledby': 'mag-tab-' + tab.id, hidden: true });
+        }),
         d.tab !== 'quiz' ? shellPanelFrame('coach', 'Question Lab', '💬', function () { return askBox(); }, '#a78bfa') : null,
         d.labFocus ? null : shellPanelFrame('journey', 'Magnetism Expedition', '🗺️', function () { return journeyStrip(); }, '#34d399'),
         shellPanelFrame('notes', 'Field notes', '💡', function () { return factStrip(); }, '#fbbf24')

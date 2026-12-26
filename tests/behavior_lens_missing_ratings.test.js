@@ -13,9 +13,19 @@ const label=name=>host.querySelector('[aria-label="'+name+'"]');
 const textButton=text=>[...host.querySelectorAll('button')].find(button=>button.textContent.includes(text));
 describe('Missing ratings in import and sharing paths',()=>{
  it('preserves absent and invalid AI-parsed ratings, while keeping valid ratings',async()=>{
-  await mount('NaturalLanguageABC',{callGemini:async()=>JSON.stringify([{}, {intensity:9},{intensity:2}].map(item=>({antecedent:'Task',behavior:'Asked for help',consequence:'Help offered',...item})))});
-  await React.act(async()=>Simulate.change(label('Raw behavior observation text'),{target:{value:'Three observations'}}));await click(textButton('Parse'));
-  expect(host.textContent).toContain('Not rated');await click(textButton('Add All'));expect(entries.map(entry=>entry.intensity)).toEqual([null,null,2]);
+  const callGemini = vi.fn().mockResolvedValue(JSON.stringify(
+    [{}, {intensity:9}, {intensity:2}].map(item=>({
+      antecedent:'Task', behavior:'Asked for help', consequence:'Help offered', ...item
+    }))
+  ));
+  await mount('NaturalLanguageABC', {callGemini});
+  await React.act(async()=>Simulate.change(label('Raw behavior observation text'),{target:{value:'Three observations'}}));
+  await click(textButton('Parse with AI'));
+  expect(callGemini).toHaveBeenCalledTimes(1);
+  expect(host.textContent).toContain('Not rated');
+  expect(entries).toHaveLength(0);
+  await click(label('Add All to ABC Log'));
+  expect(entries.map(entry=>entry.intensity)).toEqual([null,null,2]);
  });
  it('preserves an unrated voice observation through review and saving',async()=>{
   let speech;window.SpeechRecognition=class{constructor(){speech=this;}start(){}stop(){}};

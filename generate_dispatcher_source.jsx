@@ -11901,7 +11901,8 @@ Return ONLY JSON:
           metaInfo = `${effectiveGrade} - ${resolvedChartType}${usesLocalTextBackend ? ' - Local' : ''}`;
       }
       if (!_blankStart && !hasMinimumContent(type, content)) throw emptyGenerationError(emptyResultMessage(t, getDefaultTitle, type));
-      let itemTitle = getDefaultTitle(type);
+      // Use the same noun in the new resource, browser tab and blank confirmation.
+      let itemTitle = _blankStart && type === 'quiz' ? tr('quiz.ui.assessment', 'Assessment') : getDefaultTitle(type);
       if (type === 'simplified') {
           itemTitle = `Adapted Text (${effectiveGrade})`;
       }
@@ -11989,7 +11990,7 @@ Return ONLY JSON:
           // If the audit on screen is the one this run replaced, show the new one.
           setGeneratedContent(prev => prev && prev.type === type && isSameLessonAudit(prev, _auditResourceIds(newItem), generationHistory) ? newItem : prev);
       }
-      const toastTitle = type === 'simplified' ? "Adapted Text" : getDefaultTitle(type);
+      const toastTitle = type === 'simplified' ? "Adapted Text" : itemTitle;
       if (type === 'analysis' && content.analysisIncomplete) {
           addToast(t(content.analysisCoverage ? 'analysis.partial' : 'analysis.incomplete_reason'), content.analysisCoverage ? 'info' : 'warning');
       } else if (_blankStart) {

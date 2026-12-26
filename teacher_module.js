@@ -1388,7 +1388,7 @@ const alloCancelTeacherRosterUpdate = (preview) => {
 };
 const ALLO_TEACHER_CLASSROOM_IMPORT_URL = (() => {
   try {
-    const scriptUrl = typeof document !== "undefined" ? document.currentScript?.src : "";
+    const scriptUrl = typeof document !== "undefined" ? document.currentScript?.alloAssetUrl || document.currentScript?.src : "";
     if (scriptUrl && /^https?:/i.test(scriptUrl)) return new URL("classroom-import.html", scriptUrl).href;
   } catch (_) {
   }
@@ -9895,8 +9895,8 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
       return `Memory Aid Studio \xB7 Drafted ${a.draftedCount}/${a.cardCount} \xB7 ${a.alignedCount} aligned${maFlag}`;
     }
     if (["glossary", "flashcards"].includes(item.type)) {
-      const a = _tdAuditGlossaryFallback(item, responses);
-      return `${a.termCount} terms` + (a.masteredCount > 0 ? ` \xB7 ${a.masteredCount} mastered (${a.masteryPct}%)` : "");
+      const a = _tdAuditGlossaryFallback(item, responses, hist);
+      return `${a.termCount} terms \xB7 ${_tdGlossaryProgressText(a)}`;
     }
     if (item.type === "simplified") {
       const a = _tdAuditAdaptedReadingFallback(item, responses);
@@ -10416,38 +10416,143 @@ const _tdAuditNotebookFallback = (item) => {
     capsApplied
   };
 };
-const _tdAuditGlossaryFallback = (item, studentResponses) => {
+const _tdAuditGlossaryFallback = (item, studentResponses, history) => {
   const raw = item && item.data;
   const list = Array.isArray(raw) ? raw : raw && Array.isArray(raw.terms) ? raw.terms : raw && Array.isArray(raw.cards) ? raw.cards : raw && Array.isArray(raw.items) ? raw.items : [];
   const respObj = studentResponses && typeof studentResponses === "object" ? studentResponses : {};
-  const itemResp = item && item.id && respObj[item.id] && typeof respObj[item.id] === "object" ? respObj[item.id] : {};
-  const gm = itemResp.glossaryMastery && typeof itemResp.glossaryMastery === "object" ? itemResp.glossaryMastery : null;
-  const masteredSet = new Set(
-    (raw && Array.isArray(raw.masteredTerms) ? raw.masteredTerms : []).concat(gm && Array.isArray(gm.masteredTerms) ? gm.masteredTerms : []).map((v) => String(v || "").trim().toLowerCase()).filter(Boolean)
-  );
-  const langSet = /* @__PURE__ */ new Set();
-  const entries = list.filter((e) => e && typeof e === "object").map((e, idx) => {
-    const term = String(e.term || e.word || e.front || `Term ${idx + 1}`).trim();
+  const itemResp = item && item.id != null && respObj[item.id] && typeof respObj[item.id] === "object" ? respObj[item.id] : {};
+  const root = itemResp.glossaryMastery && typeof itemResp.glossaryMastery === "object" ? itemResp.glossaryMastery : null;
+  const instance = typeof item?._artifactInstanceId === "string" ? item._artifactInstanceId : "";
+  const copies = Array.isArray(root?.copies) ? root.copies : [];
+  const duplicate = !!root && (!instance || !root.instanceId) && Array.isArray(history) && history.some((row) => row && row.type === "glossary" && String(row.id) === String(item?.id) && (row._artifactInstanceId || "") !== instance);
+  let gm = root;
+  if (!instance && (duplicate || copies.length)) gm = null;
+  if (instance && root?.instanceId !== instance && (root?.instanceId || copies.length || duplicate)) {
+    gm = copies.find((copy) => copy?.instanceId === instance) || null;
+  }
+  const modern = gm?.version === 2;
+  const legacy = modern ? gm.legacy : gm;
+  const earlierTerms = new Set([
+    ...Array.isArray(raw?.masteredTerms) ? raw.masteredTerms : [],
+    ...Array.isArray(legacy?.masteredTerms) ? legacy.masteredTerms : []
+  ].map((v) => String(v || "").trim().toLowerCase()).filter(Boolean));
+  const olderReview = new Set((Array.isArray(legacy?.reviewTerms) ? legacy.reviewTerms : []).map((v) => String(v || "").trim().toLowerCase()));
+  const byKey = new Map((modern && Array.isArray(gm.entries) ? gm.entries : []).filter((r) => r && typeof r.key === "string").map((r) => [r.key, r]));
+  const langSet = /* @__PURE__ */ new Set(), wordCounts = /* @__PURE__ */ new Map();
+  const nameFor = (e) => String(e?.term || e?.word || e?.front || "").trim();
+  list.forEach((e) => {
+    const name = nameFor(e).toLowerCase();
+    if (name) wordCounts.set(name, (wordCounts.get(name) || 0) + 1);
+  });
+  const fingerprint = (term, definition) => {
+    const text = String(term || "").trim() + "\n" + String(definition || "").trim();
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return "fp-" + text.length.toString(36) + "-" + h.toString(36);
+  };
+  const entries = list.map((e, idx) => {
+    if (!e || typeof e !== "object") return null;
+    const term = nameFor(e) || `Term ${idx + 1}`;
     const definition = String(e.def || e.definition || e.meaning || e.back || "").trim();
     const example = String(e.example || e.context || e.sentence || "").trim();
     const translations = e.translations && typeof e.translations === "object" ? e.translations : {};
     Object.keys(translations).forEach((l) => {
       if (l && translations[l]) langSet.add(l);
     });
-    const mastered = !!(e.mastered || e.known || e.isMastered || masteredSet.has(term.toLowerCase()));
-    return { term, definition, example, mastered, translationCount: Object.keys(translations).filter((k) => translations[k]).length };
-  });
+    const id = [e.entryId, e.glossaryEntryId].find((v) => v != null && String(v).trim());
+    const prefix = id != null ? "entry:" + id + ":" : e.id != null && String(e.id).trim() ? "id:" + e.id + ":" : "";
+    const record = byKey.get(prefix + fingerprint(e.term, e.def));
+    const cards = /* @__PURE__ */ new Map();
+    if (Array.isArray(record?.cards)) record.cards.forEach((c) => {
+      if (!c || typeof c.language !== "string") return;
+      const language = c.language;
+      if (language && (!Object.prototype.hasOwnProperty.call(translations, language) || !translations[language])) return;
+      const target = language ? fingerprint(language, JSON.stringify(translations[language])) : "definition";
+      if (c.target !== target) return;
+      const rating = ["known", "learning"].includes(c.rating) ? c.rating : "";
+      const checked = typeof c.correct === "boolean" && typeof c.firstCorrect === "boolean";
+      if (rating || checked) cards.set(language, { language, rating, checked, correct: checked && c.correct, firstCorrect: checked && c.firstCorrect });
+    });
+    const contexts = Array.from(cards.values());
+    const checks2 = contexts.filter((c) => c.checked);
+    const name = term.toLowerCase(), unambiguous = wordCounts.get(name) === 1;
+    const legacyMarked = !!(e.mastered || e.known || e.isMastered || unambiguous && earlierTerms.has(name));
+    const priorReview = unambiguous && olderReview.has(name);
+    const study = ["got-it", "review"].includes(record?.study) ? record.study : "";
+    const confident = study === "got-it" || contexts.some((c) => c.rating === "known");
+    const wantsReview = study === "review" || contexts.some((c) => c.rating === "learning");
+    const missed = checks2.some((c) => !c.correct);
+    const mastered = modern ? checks2.length > 0 && !missed : legacyMarked;
+    return {
+      term,
+      definition,
+      example,
+      mastered,
+      legacyMarked,
+      priorReview,
+      study,
+      confident,
+      wantsReview,
+      missed,
+      contexts,
+      translationCount: Object.keys(translations).filter((k) => translations[k]).length
+    };
+  }).filter(Boolean);
+  const checks = entries.flatMap((e) => e.contexts.filter((c) => c.checked));
   const masteredCount = entries.filter((e) => e.mastered).length;
-  const exampleCount = entries.filter((e) => e.example).length;
-  const masteryPct = entries.length > 0 ? Math.round(masteredCount / entries.length * 100) : 0;
+  const checkedCount = checks.length, correctCount = checks.filter((c) => c.correct).length;
+  const accuracyPct = checkedCount ? Math.round(100 * correctCount / checkedCount) : null;
   return {
     termCount: entries.length,
-    masteredCount,
-    masteryPct,
-    exampleCount,
+    entries,
     languages: Array.from(langSet),
-    entries
+    exampleCount: entries.filter((e) => e.example).length,
+    checkedCount,
+    correctCount,
+    accuracyPct,
+    firstCorrectCount: checks.filter((c) => c.firstCorrect).length,
+    correctedCount: checks.filter((c) => !c.firstCorrect && c.correct).length,
+    checkedTermCount: entries.filter((e) => e.contexts.some((c) => c.checked)).length,
+    confidentCount: entries.filter((e) => e.confident).length,
+    reviewCount: entries.filter((e) => e.wantsReview || e.missed).length,
+    legacyCount: entries.filter((e) => e.legacyMarked).length,
+    // Keep old reader fields for historical, unambiguous summaries. New reports use accuracyPct and coverage.
+    masteredCount,
+    masteryPct: entries.length ? Math.round(100 * masteredCount / entries.length) : 0
   };
+};
+const _tdGlossaryProgressText = (audit, text = (_, fallback) => fallback) => {
+  const parts = [text("glossary_coverage", "Terms checked") + " " + audit.checkedTermCount + "/" + audit.termCount];
+  if (audit.checkedCount) {
+    parts.push(text("glossary_first", "Correct on first check") + " " + audit.firstCorrectCount + "/" + audit.checkedCount);
+    parts.push(text("glossary_latest", "Correct on latest check") + " " + audit.correctCount + "/" + audit.checkedCount + " (" + audit.accuracyPct + "%)");
+    if (audit.correctedCount) parts.push(text("glossary_corrected", "Corrected") + " " + audit.correctedCount);
+  }
+  if (audit.confidentCount) parts.push(text("glossary_confidence", "Marked familiar") + " " + audit.confidentCount);
+  if (audit.reviewCount) parts.push(text("glossary_review", "Review next") + " " + audit.reviewCount);
+  if (audit.legacyCount) {
+    const pct = Math.round(audit.legacyCount / audit.termCount * 100);
+    parts.push(text("glossary_legacy", "Older marks") + " \xB7 " + audit.legacyCount + " " + text("glossary_legacy_label", "mastered") + " (" + pct + "%)");
+  }
+  return parts.join(" \xB7 ");
+};
+const _tdGlossaryEntryText = (entry, text) => {
+  const labels = [];
+  const familiar = text("glossary_confidence", "Marked familiar");
+  const review = text("glossary_request", "Asked to review");
+  if (entry.study) labels.push(entry.study === "got-it" ? familiar : review);
+  entry.contexts.forEach((card) => {
+    const summary = [];
+    if (card.rating) summary.push(card.rating === "known" ? familiar : review);
+    if (card.checked) summary.push(!card.correct ? text("glossary_missed", "Missed on latest check") : card.firstCorrect ? text("glossary_right", "Correct on first and latest check") : text("glossary_corrected", "Corrected"));
+    labels.push((card.language || text("glossary_definition", "Definition")) + " \u2014 " + summary.join(" \xB7 "));
+  });
+  if (!labels.length && (entry.legacyMarked || entry.priorReview)) labels.push(text("glossary_legacy", "Older marks") + " \xB7 " + (entry.priorReview ? review : familiar));
+  if (!entry.contexts.some((card) => card.checked)) labels.push(text("glossary_unchecked", "No quiz check yet"));
+  return labels.join(" \xB7 ");
 };
 const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || "");
@@ -10700,7 +10805,7 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
     }
   )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white", "data-testid": "teacher-memory-aid-override-save" }, gradeText("save", "Save Grade")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700" }, gradeText("common.cancel", "Cancel")), (teacherOverride?.score || teacherOverride?.note) && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto" }, gradeText("clear", "Clear Override")))), (audit.verbatimCopyCount > 0 || audit.needsCheckCount > 0) && /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1", "data-testid": "teacher-memory-aid-integrity-callout" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold uppercase tracking-wider text-amber-900" }, "Deterministic Rigor & Originality Flags"), audit.verbatimCopyCount > 0 && /* @__PURE__ */ React.createElement("p", null, audit.verbatimCopyCount, " memory target", audit.verbatimCopyCount === 1 ? "" : "s", " flagged for unquoted verbatim copy-paste instead of an own-words retrieval cue (status downgraded to needs-check)."), audit.needsCheckCount > 0 && /* @__PURE__ */ React.createElement("p", null, audit.needsCheckCount, " memory target", audit.needsCheckCount === 1 ? "" : "s", " currently marked needs-check for factual alignment review.")), /* @__PURE__ */ React.createElement("div", { className: "space-y-2.5" }, audit.cards.length > 0 ? audit.cards.map((card, idx) => /* @__PURE__ */ React.createElement("div", { key: card.id, className: "p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-800" }, idx + 1, ". ", card.target), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200" }, card.type), card.status && /* @__PURE__ */ React.createElement("span", { className: `text-xs font-bold uppercase px-2 py-0.5 rounded-full border ${card.status === "aligned" ? "bg-emerald-50 text-emerald-800 border-emerald-200" : card.status === "needs-check" ? "bg-amber-100 text-amber-900 border-amber-300" : "bg-slate-100 text-slate-700 border-slate-200"}` }, card.status), card.verbatimCopyWarning && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300", "data-testid": `teacher-memory-aid-card-verbatim-${idx}` }, "\u26A0\uFE0F Verbatim copy"))), card.essentialFacts.length > 0 && /* @__PURE__ */ React.createElement("p", { className: "text-slate-600" }, /* @__PURE__ */ React.createElement("strong", null, "Required Facts:"), " ", card.essentialFacts.join(" \xB7 ")), /* @__PURE__ */ React.createElement("div", { "data-td-rounded-e": "sm", className: "whitespace-pre-wrap text-slate-800 bg-teal-50/50 border-s-2 border-teal-500 px-2.5 py-1.5 rounded-e" }, /* @__PURE__ */ React.createElement("strong", null, "Student Cue:"), " ", card.studentDraft || (card.hasVisual ? "(Visual cue supplied)" : "(No cue drafted yet.)")), card.studentReasoning && /* @__PURE__ */ React.createElement("div", { "data-td-rounded-e": "sm", className: "whitespace-pre-wrap text-slate-800 bg-sky-50/50 border-s-2 border-sky-400 px-2.5 py-1.5 rounded-e" }, /* @__PURE__ */ React.createElement("strong", null, "Reasoning:"), " ", card.studentReasoning), card.accuracyCheck && /* @__PURE__ */ React.createElement("p", { className: "text-slate-700 bg-emerald-50/60 border border-emerald-200 rounded px-2.5 py-1.5" }, /* @__PURE__ */ React.createElement("strong", null, "AI Accuracy Check:"), " ", card.accuracyCheck))) : /* @__PURE__ */ React.createElement("p", { className: "text-xs italic text-slate-600" }, "No memory aid targets recorded yet.")));
 });
-const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
+const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentResponses, history, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || "");
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || "");
   const gradeText = useTeacherGradeText();
@@ -10710,8 +10815,11 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
     setOverrideNote(teacherOverride?.note || "");
   }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
   if (!item || !["glossary", "flashcards"].includes(item.type)) return null;
-  const audit = _tdAuditGlossaryFallback(item, studentResponses);
+  const audit = _tdAuditGlossaryFallback(item, studentResponses, history);
   if (audit.termCount === 0) return null;
+  const progressText = _tdGlossaryProgressText(audit, gradeText);
+  const priority = (entry) => entry.missed || entry.wantsReview ? 0 : entry.contexts.length || entry.study ? 1 : 2;
+  const visibleEntries = audit.entries.slice().sort((a, b) => priority(a) - priority(b));
   const handleSave = (e) => {
     if (e) e.preventDefault();
     if (!onSaveOverride) return;
@@ -10727,8 +10835,8 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
   const handleExportHtml = () => {
     const esc = _tdEscapeHtml;
     const title = item.title || "Vocabulary Study Sheet";
-    const rowsHtml = audit.entries.map((e) => `<tr><td><strong>${esc(e.term)}</strong>${e.mastered ? ' <span class="ok">&#10003;</span>' : ""}</td><td>${esc(e.definition || "\u2014")}</td><td>${esc(e.example || "\u2014")}</td></tr>`).join("");
-    const html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Glossary: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:840px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.5}h1{font-size:20px;color:#0c4a6e;border-bottom:2px solid #0284c7;padding-bottom:8px}.meta{font-size:12px;color:#475569;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:start;vertical-align:top}th{background:#f0f9ff;color:#075985}.ok{color:#059669;font-weight:700}</style></head><body><h1>${esc(title)}</h1><div class="meta"><strong>Student:</strong> ${esc(studentName || "Student")} &bull; <strong>Terms:</strong> ${audit.termCount} &bull; <strong>Mastered:</strong> ${audit.masteredCount}/${audit.termCount} (${audit.masteryPct}%)${audit.languages.length ? " &bull; <strong>Languages:</strong> " + esc(audit.languages.join(", ")) : ""}</div>${teacherOverride?.score || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score || "Reviewed")}${teacherOverride.note ? " &mdash; " + esc(teacherOverride.note) : ""}</p>` : ""}<table><thead><tr><th scope="col">Term</th><th scope="col">Definition</th><th scope="col">Context / Example</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
+    const rowsHtml = audit.entries.map((e) => `<tr><td><strong>${esc(e.term)}</strong></td><td>${esc(e.definition || "\u2014")}</td><td>${esc(e.example || "\u2014")}</td><td>${esc(_tdGlossaryEntryText(e, gradeText))}</td></tr>`).join("");
+    const html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Glossary: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:840px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.5}h1{font-size:20px;color:#0c4a6e;border-bottom:2px solid #0284c7;padding-bottom:8px}.meta{font-size:12px;color:#475569;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:start;vertical-align:top}th{background:#f0f9ff;color:#075985}.ok{color:#059669;font-weight:700}</style></head><body><h1>${esc(title)}</h1><div class="meta"><strong>Student:</strong> ${esc(studentName || "Student")} &bull; <strong>Terms:</strong> ${audit.termCount} &bull; ${esc(progressText)}${audit.languages.length ? " &bull; <strong>Languages:</strong> " + esc(audit.languages.join(", ")) : ""}</div>${teacherOverride?.score || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score || "Reviewed")}${teacherOverride.note ? " &mdash; " + esc(teacherOverride.note) : ""}</p>` : ""}<table><thead><tr><th scope="col">Term</th><th scope="col">Definition</th><th scope="col">Context / Example</th><th scope="col">${esc(gradeText("glossary_practice", "Practice"))}</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
     const slug = String(studentName || "student").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "student";
     try {
       const blob = new Blob([html], { type: "text/html;charset=utf-8" });
@@ -10749,7 +10857,7 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
     } catch (_) {
     }
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-testid": "teacher-glossary-review", "data-help-key": "review_card_overview" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-sky-100 text-sky-900 border-sky-300" }, "Glossary (", audit.termCount, " terms)"), audit.masteredCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200" }, "Mastered: ", audit.masteredCount, "/", audit.termCount, " (", audit.masteryPct, "%)"), audit.languages.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200" }, "Bilingual: ", audit.languages.join(", "))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-testid": "teacher-glossary-review", "data-help-key": "review_card_overview" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-sky-100 text-sky-900 border-sky-300" }, "Glossary (", audit.termCount, " terms)"), /* @__PURE__ */ React.createElement("p", { "data-glossary-review-summary": true, className: "text-sm font-bold leading-relaxed text-slate-800" }, progressText), audit.checkedCount > audit.checkedTermCount && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, gradeText("glossary_contexts", "A definition and each translation count as separate checks of the same term.")), audit.languages.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200" }, "Bilingual: ", audit.languages.join(", "))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -10794,7 +10902,7 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
       className: "flex-[2] min-w-[180px] text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800",
       "data-testid": "teacher-glossary-override-note"
     }
-  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white", "data-testid": "teacher-glossary-override-save" }, gradeText("save", "Save Grade")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700" }, gradeText("common.cancel", "Cancel")), (teacherOverride?.score || teacherOverride?.note) && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto" }, gradeText("clear", "Clear Override")))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2" }, audit.entries.slice(0, 12).map((entry, idx) => /* @__PURE__ */ React.createElement("div", { key: idx, className: "p-2.5 rounded-lg bg-white border border-slate-200 text-xs" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-900 flex items-center justify-between gap-1" }, /* @__PURE__ */ React.createElement("span", null, entry.term), entry.mastered && /* @__PURE__ */ React.createElement("span", { className: "text-emerald-700 text-xs font-bold" }, "\u2713 Mastered")), entry.definition && /* @__PURE__ */ React.createElement("p", { className: "text-slate-700 mt-0.5" }, entry.definition)))));
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white", "data-testid": "teacher-glossary-override-save" }, gradeText("save", "Save Grade")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700" }, gradeText("common.cancel", "Cancel")), (teacherOverride?.score || teacherOverride?.note) && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto" }, gradeText("clear", "Clear Override")))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2" }, visibleEntries.map((entry, idx) => /* @__PURE__ */ React.createElement("div", { key: idx, "data-glossary-review-entry": true, className: "p-2.5 rounded-lg bg-white border border-slate-200 text-sm break-words" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-900 flex flex-wrap items-center justify-between gap-1" }, /* @__PURE__ */ React.createElement("span", null, entry.term), (entry.missed || entry.wantsReview) && /* @__PURE__ */ React.createElement("span", { className: "text-amber-900 text-xs font-bold" }, gradeText("glossary_review", "Review next"))), entry.definition && /* @__PURE__ */ React.createElement("p", { className: "text-slate-700 mt-0.5" }, entry.definition), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-semibold text-slate-800" }, _tdGlossaryEntryText(entry, gradeText))))));
 });
 const _tdAuditAdaptedReadingFallback = (item, studentResponses) => {
   const d = item && item.data && typeof item.data === "object" ? item.data : {};
@@ -11218,10 +11326,11 @@ const _tdAggregateClassCrossToolMastery = (students) => {
       nbCount += 1;
     }
     const gls = hist.filter((h) => h && ["glossary", "flashcards"].includes(h.type));
-    const scoredGls = gls.map((g) => _tdAuditGlossaryFallback(g, student.responses)).filter((a) => a.termCount > 0);
+    const scoredGls = gls.map((g) => _tdAuditGlossaryFallback(g, student.responses, gls)).filter((a) => a.checkedCount > 0);
     if (scoredGls.length > 0) {
-      const avgGl = Math.round(scoredGls.reduce((acc, a) => acc + a.masteryPct, 0) / scoredGls.length);
-      glSum += avgGl;
+      const correct = scoredGls.reduce((acc, a) => acc + a.correctCount, 0);
+      const checked = scoredGls.reduce((acc, a) => acc + a.checkedCount, 0);
+      glSum += 100 * correct / checked;
       glCount += 1;
     }
     const soc = _tdSummarizeSocraticDeliverables(hist, student.socraticChatMeta || student.socraticChatHistory);
@@ -11295,6 +11404,7 @@ const _tdAggregateClassCrossToolMastery = (students) => {
     scaffoldStudentCount: scafCount,
     avgNotebookPct: nbCount > 0 ? Math.round(nbSum / nbCount) : null,
     notebookStudentCount: nbCount,
+    avgGlossaryCheckAccuracyPct: glCount > 0 ? Math.round(glSum / glCount) : null,
     avgGlossaryMasteryPct: glCount > 0 ? Math.round(glSum / glCount) : null,
     glossaryStudentCount: glCount,
     avgSocraticPct: socCount > 0 ? Math.round(socSum / socCount) : null,
@@ -12049,7 +12159,7 @@ const LearnerProgressView = React.memo(({
     return dayStreak >= 2 ? /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1 ms-auto" }, /* @__PURE__ */ React.createElement("span", { className: "text-lg" }, "\u{1F4C5}"), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-sm font-black text-red-700" }, dayStreak, " ", _alloW2DT("teacher.ui.days", "Days")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-red-700 font-bold uppercase" }, progressText("learner.daily_streak", "Daily Streak")))) : null;
   })()), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs font-bold text-slate-600 uppercase" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.level", "Level"), " ", globalLevel), /* @__PURE__ */ React.createElement("span", null, Math.round(globalProgress), "%")), /* @__PURE__ */ React.createElement("div", { className: "w-full bg-slate-100 rounded-full h-3 overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-gradient-to-r from-yellow-400 to-orange-500 transition-all motion-reduce:transition-none duration-1000 rounded-full", style: { width: `${Math.max(5, globalProgress)}%` } })), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs font-mono text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, currentLevelXP, " XP"), /* @__PURE__ */ React.createElement("span", null, globalXPNext, " ", _alloW2DT("teacher.ui.xp_to_next", "XP to next"))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-2xl border border-slate-400 shadow-sm p-5 hover:shadow-md transition-shadow motion-reduce:transition-none", "data-help-key": "learner_progress_activities_card" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Activity, { size: 14 }), " ", _alloW2DT("teacher.ui.activities_completed", "Activities Completed")), /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-black text-slate-800 mb-4" }, stats.totalActivities), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2", "data-testid": "learner-progress-activity-breakdown" }, [
     { label: _alloW2DT("teacher.ui.quizzes", "Quizzes"), value: stats.quizCount, icon: "\u{1F4DD}", color: "bg-blue-50 text-blue-800" },
-    { label: _alloW2DT("teacher.ui.words_practiced", "Words Practiced"), value: stats.wsTotal, icon: "\u{1F524}", color: "bg-purple-50 text-purple-800" },
+    { label: _alloW2DT("word_sounds.session_items_practiced", "Items practiced"), value: stats.wsTotal, icon: "\u{1F524}", color: "bg-purple-50 text-purple-800" },
     { label: _alloW2DT("teacher.ui.games", "Games"), value: stats.gamesPlayed, icon: "\u{1F3AE}", color: "bg-green-50 text-green-800" },
     { label: _alloW2DT("teacher.ui.fluency_tests", "Fluency Tests"), value: stats.fluencyTests, icon: "\u23F1\uFE0F", color: "bg-orange-50 text-orange-800" },
     ...stats.studioBreakdown.slice(0, 6)
@@ -12067,7 +12177,7 @@ const LearnerProgressView = React.memo(({
     const milestones = [
       { name: "First Steps", earned: globalPoints >= 10, icon: "\u{1F463}", desc: _alloW2DT("teacher.ui.earned_your_first_xp", "Earned your first XP") },
       { name: "Quiz Whiz", earned: stats.quizCount >= 3, icon: "\u{1F9E0}", desc: _alloW2DT("teacher.ui.completed_3_quizzes", "Completed 3 quizzes") },
-      { name: "Word Explorer", earned: stats.wsTotal >= 20, icon: "\u{1F50D}", desc: _alloW2DT("teacher.ui.practiced_20_words", "Practiced 20 words") },
+      { name: "Word Explorer", earned: stats.wsTotal >= 20, icon: "\u{1F50D}", desc: _alloW2DT("word_sounds.session_items_badge", "Practiced 20 items") },
       { name: "Game Champion", earned: stats.gamesPlayed >= 5, icon: "\u{1F3C6}", desc: _alloW2DT("teacher.ui.played_5_games", "Played 5 games") },
       { name: "Level Up!", earned: globalLevel >= 2, icon: "\u2B50", desc: _alloW2DT("teacher.ui.reached_level_2", "Reached Level 2") },
       { name: "Super Scholar", earned: globalLevel >= 5, icon: "\u{1F31F}", desc: _alloW2DT("teacher.ui.reached_level_5", "Reached Level 5") },
@@ -12111,7 +12221,7 @@ const LearnerProgressView = React.memo(({
         return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><span style="font-size:13px;font-weight:600;color:#334155">${escapePrintText(icon)} ${escapePrintText(label)}</span><span style="font-size:14px;font-weight:800;color:${barColor}">${escapePrintText(value)}${escapePrintText(unit)}</span></div><div style="background:#f1f5f9;border-radius:6px;height:10px;overflow:hidden"><div style="background:${barColor};height:100%;border-radius:6px;width:${pct}%"></div></div></div>`;
       };
       const masteredCount = stats.masteredPhonemes.length;
-      return `<!DOCTYPE html><html lang="${String(document.documentElement.lang || "en").replace(/[^\w-]/g, "")}"${document.documentElement.dir === "rtl" ? ' dir="rtl"' : ""}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${escapePrintText(progressText("learner.progress_report", "Learning Progress Report"))}</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1e293b;background:#f8fafc;padding:32px;line-height:1.5}.report{max-width:700px;margin:0 auto;background:white;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.08);overflow:hidden}.header{padding:28px 32px;background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);color:white}.header h1{font-size:22px;font-weight:800;margin-bottom:4px}.header p{font-size:13px;opacity:.85}.content{padding:28px 32px}.section-title{font-size:15px;font-weight:800;color:#334155;margin:20px 0 12px;padding-bottom:6px;border-bottom:2px solid #e2e8f0}.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.badge{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#fef9c3;border:1px solid #fcd34d;border-radius:10px;font-size:12px;font-weight:700;color:#92400e}.footer{padding:16px 32px;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:center;font-size:11px;color:#94a3b8}@media print{body{padding:0;background:white}.report{box-shadow:none;border-radius:0}.header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="report"><div class="header"><h1>\u{1F31F} ${isParentMode ? "Your Child's" : "My"} Learning Progress Report</h1><p>${isParentMode ? "Family Progress Overview" : "Personal Progress Overview"} &bull; ${escapePrintText(date)}</p></div><div class="content"><div style="display:flex;align-items:center;gap:16px;padding:16px;background:linear-gradient(135deg,#fef3c7,#fef9c3);border:2px solid #fcd34d;border-radius:12px;margin-bottom:20px"><div style="width:56px;height:56px;background:#eab308;border-radius:50%;display:flex;align-items:center;justify-content:center;border:4px solid #1e1b4b;font-size:24px;font-weight:900;color:#1e1b4b">Lv${escapePrintText(globalLevel)}</div><div><div style="font-size:20px;font-weight:800;color:#1e1b4b">${escapePrintText(globalPoints.toLocaleString())} Total XP</div><div style="font-size:12px;color:#92400e;font-weight:600">Level ${escapePrintText(globalLevel)} Learner &bull; ${Math.round(globalProgress)}% to next level</div></div></div><div class="section-title">\u{1F4CA} Performance Summary</div>${stats.wsGradedTotal > 0 ? metricBar("Word Sounds Accuracy", stats.wsAccuracy, 100, "%", "\u{1F50A}") : ""}${stats.wsFirstTryTotal > 0 ? metricBar("Right First Try", stats.wsFirstTryAccuracy, 100, "%", "\u{1F3AF}") : ""}${stats.quizCount > 0 || stats.studioBreakdown.length === 0 ? metricBar("Quizzes Completed", stats.quizCount, 10, "", "\u{1F4DD}") : ""}${stats.wsTotal > 0 ? metricBar("Words Practiced", stats.wsTotal, 50, "", "\u{1F524}") : ""}${stats.gamesPlayed > 0 ? metricBar("Games Played", stats.gamesPlayed, 10, "", "\u{1F3AE}") : ""}${stats.fluencyTests > 0 ? metricBar("Fluency Tests", stats.fluencyTests, 5, "", "\u23F1\uFE0F") : ""}${stats.studioBreakdown.map((sb) => metricBar(sb.label, sb.value, 10, "", sb.icon)).join("")}${metricBar("Total Activities", stats.totalActivities, 20, "", "\u{1F4CA}")}${stats.wsTotal > 0 || soundRecords.length > 0 ? `<div class="section-title">\u{1F3AF} Skills Mastered</div><div style="font-size:13px;color:#475569;margin-bottom:8px"><strong>${masteredCount}</strong> phoneme sounds mastered${masteredCount > 0 ? ":" : ""}</div>${masteredCount > 0 ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">' + stats.masteredPhonemes.map(([p]) => '<span style="padding:4px 12px;background:#dcfce7;color:#16a34a;border:1px solid #86efac;border-radius:20px;font-size:12px;font-weight:700">/' + escapePrintText(p) + "/</span>").join("") + "</div>" : '<p style="font-size:13px;color:#94a3b8;font-style:italic">Keep practicing to master sounds!</p>'}` : ""}<div class="section-title">\u{1F3C5} Achievements Earned</div><div class="badge-row">${globalPoints >= 10 ? '<div class="badge">\u{1F463} First Steps</div>' : ""}${stats.quizCount >= 3 ? '<div class="badge">\u{1F9E0} Quiz Whiz</div>' : ""}${stats.wsTotal >= 20 ? '<div class="badge">\u{1F50D} Word Explorer</div>' : ""}${stats.gamesPlayed >= 5 ? '<div class="badge">\u{1F3C6} Game Champion</div>' : ""}${globalLevel >= 2 ? '<div class="badge">\u2B50 Level Up!</div>' : ""}${globalLevel >= 5 ? '<div class="badge">\u{1F31F} Super Scholar</div>' : ""}${stats.masteredPhonemes.length >= 5 ? '<div class="badge">\u{1F3B5} Sound Master</div>' : ""}${stats.sessionCount >= 3 ? '<div class="badge">\u{1F4C5} Consistent</div>' : ""}</div></div><div class="footer">Generated ${escapePrintText(date)} &bull; Created with AlloFlow &bull; Offline-safe CSP Learning Progress Report</div></div></body></html>`;
+      return `<!DOCTYPE html><html lang="${String(document.documentElement.lang || "en").replace(/[^\w-]/g, "")}"${document.documentElement.dir === "rtl" ? ' dir="rtl"' : ""}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${escapePrintText(progressText("learner.progress_report", "Learning Progress Report"))}</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1e293b;background:#f8fafc;padding:32px;line-height:1.5}.report{max-width:700px;margin:0 auto;background:white;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.08);overflow:hidden}.header{padding:28px 32px;background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);color:white}.header h1{font-size:22px;font-weight:800;margin-bottom:4px}.header p{font-size:13px;opacity:.85}.content{padding:28px 32px}.section-title{font-size:15px;font-weight:800;color:#334155;margin:20px 0 12px;padding-bottom:6px;border-bottom:2px solid #e2e8f0}.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.badge{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#fef9c3;border:1px solid #fcd34d;border-radius:10px;font-size:12px;font-weight:700;color:#92400e}.footer{padding:16px 32px;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:center;font-size:11px;color:#94a3b8}@media print{body{padding:0;background:white}.report{box-shadow:none;border-radius:0}.header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="report"><div class="header"><h1>\u{1F31F} ${isParentMode ? "Your Child's" : "My"} Learning Progress Report</h1><p>${isParentMode ? "Family Progress Overview" : "Personal Progress Overview"} &bull; ${escapePrintText(date)}</p></div><div class="content"><div style="display:flex;align-items:center;gap:16px;padding:16px;background:linear-gradient(135deg,#fef3c7,#fef9c3);border:2px solid #fcd34d;border-radius:12px;margin-bottom:20px"><div style="width:56px;height:56px;background:#eab308;border-radius:50%;display:flex;align-items:center;justify-content:center;border:4px solid #1e1b4b;font-size:24px;font-weight:900;color:#1e1b4b">Lv${escapePrintText(globalLevel)}</div><div><div style="font-size:20px;font-weight:800;color:#1e1b4b">${escapePrintText(globalPoints.toLocaleString())} Total XP</div><div style="font-size:12px;color:#92400e;font-weight:600">Level ${escapePrintText(globalLevel)} Learner &bull; ${Math.round(globalProgress)}% to next level</div></div></div><div class="section-title">\u{1F4CA} Performance Summary</div>${stats.wsGradedTotal > 0 ? metricBar("Word Sounds Accuracy", stats.wsAccuracy, 100, "%", "\u{1F50A}") : ""}${stats.wsFirstTryTotal > 0 ? metricBar("Right First Try", stats.wsFirstTryAccuracy, 100, "%", "\u{1F3AF}") : ""}${stats.quizCount > 0 || stats.studioBreakdown.length === 0 ? metricBar("Quizzes Completed", stats.quizCount, 10, "", "\u{1F4DD}") : ""}${stats.wsTotal > 0 ? `<div style="margin-bottom:14px;display:flex;justify-content:space-between;color:#334155;font-size:13px"><strong>\u{1F524} ${escapePrintText(_alloW2DT("word_sounds.session_items_practiced", "Items practiced"))}</strong><strong>${escapePrintText(stats.wsTotal)}</strong></div>` : ""}${stats.gamesPlayed > 0 ? metricBar("Games Played", stats.gamesPlayed, 10, "", "\u{1F3AE}") : ""}${stats.fluencyTests > 0 ? metricBar("Fluency Tests", stats.fluencyTests, 5, "", "\u23F1\uFE0F") : ""}${stats.studioBreakdown.map((sb) => metricBar(sb.label, sb.value, 10, "", sb.icon)).join("")}${metricBar("Total Activities", stats.totalActivities, 20, "", "\u{1F4CA}")}${stats.wsTotal > 0 || soundRecords.length > 0 ? `<div class="section-title">\u{1F3AF} Skills Mastered</div><div style="font-size:13px;color:#475569;margin-bottom:8px"><strong>${masteredCount}</strong> phoneme sounds mastered${masteredCount > 0 ? ":" : ""}</div>${masteredCount > 0 ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">' + stats.masteredPhonemes.map(([p]) => '<span style="padding:4px 12px;background:#dcfce7;color:#16a34a;border:1px solid #86efac;border-radius:20px;font-size:12px;font-weight:700">/' + escapePrintText(p) + "/</span>").join("") + "</div>" : '<p style="font-size:13px;color:#94a3b8;font-style:italic">Keep practicing to master sounds!</p>'}` : ""}<div class="section-title">\u{1F3C5} Achievements Earned</div><div class="badge-row">${globalPoints >= 10 ? '<div class="badge">\u{1F463} First Steps</div>' : ""}${stats.quizCount >= 3 ? '<div class="badge">\u{1F9E0} Quiz Whiz</div>' : ""}${stats.wsTotal >= 20 ? '<div class="badge">\u{1F50D} Word Explorer</div>' : ""}${stats.gamesPlayed >= 5 ? '<div class="badge">\u{1F3C6} Game Champion</div>' : ""}${globalLevel >= 2 ? '<div class="badge">\u2B50 Level Up!</div>' : ""}${globalLevel >= 5 ? '<div class="badge">\u{1F31F} Super Scholar</div>' : ""}${stats.masteredPhonemes.length >= 5 ? '<div class="badge">\u{1F3B5} Sound Master</div>' : ""}${stats.sessionCount >= 3 ? '<div class="badge">\u{1F4C5} Consistent</div>' : ""}</div></div><div class="footer">Generated ${escapePrintText(date)} &bull; Created with AlloFlow &bull; Offline-safe CSP Learning Progress Report</div></div></body></html>`;
     };
     const canDownloadReport = typeof document !== "undefined" && typeof document.createElement === "function" && typeof Blob === "function" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function";
     return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
@@ -14084,6 +14194,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       GlossaryReviewCard,
       {
         item,
+        history: selectedStudent.history,
         studentName: selectedStudent.studentNickname,
         studentId: _notesStudentId(selectedStudent),
         studentResponses: selectedStudent.responses || {},

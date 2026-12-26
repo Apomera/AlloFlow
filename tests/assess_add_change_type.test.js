@@ -144,6 +144,53 @@ describe('blank items', () => {
   });
 });
 
+describe('writing a multiple-choice question', () => {
+  it('goes straight from a new prompt to its choices, then the key and item management', async () => {
+    const props = quizBase({ generatedContent: quizOf([internals.blank('mcq'), mcq(2)]) });
+    await render(React.createElement(QuizView, props));
+    const item = host.querySelector('#assessment-question-0');
+    const controls = [...item.querySelectorAll('button,textarea,input,select')];
+    const prompt = item.querySelector('[data-assess-mcq-prompt]');
+    const choices = [...item.querySelectorAll('[data-assess-mcq-choice]')];
+    expect(prompt.placeholder).toBe('Write your question');
+    expect(choices).toHaveLength(4);
+    expect(choices.every(field => field.placeholder === 'Enter a choice')).toBe(true);
+    expect(controls[controls.indexOf(prompt) + 1]).toBe(choices[0]);
+    const allFields = [...host.querySelectorAll('[data-assess-mcq-prompt],[data-assess-mcq-choice]')];
+    expect(new Set(allFields.map(field => field.getAttribute('aria-label'))).size).toBe(10);
+    const key = item.querySelector('[data-assess-mcq-key] select');
+    expect(controls.indexOf(key)).toBeGreaterThan(controls.indexOf(choices[3]));
+    expect([...key.options].slice(1).every(option => option.disabled)).toBe(true);
+    for (const selector of ['[aria-label="Fact Check"]', '[data-assess-change-type]', '[data-assess-add-toggle]', '[data-assess-regenerate]']) {
+      expect(controls.indexOf(item.querySelector(selector)), selector).toBeGreaterThan(controls.indexOf(key));
+    }
+  });
+
+  it('updates both the answer and its index when changing or clearing an imported key', async () => {
+    const props = quizBase({ generatedContent: quizOf([mcq(1, { options: ['Leaf', 'Root', 'Stem'], correctAnswer: 'Root', correctIndex: 1 })]) });
+    await render(React.createElement(QuizView, props));
+    const select = host.querySelector('[data-assess-mcq-key] select');
+    await setSelect(select, 'Stem');
+    expect(props.handleQuizQuestionAction).toHaveBeenLastCalledWith(0, 'patch', { correctAnswer: 'Stem', correctIndex: 2 });
+    await setSelect(select, '');
+    expect(props.handleQuizQuestionAction).toHaveBeenLastCalledWith(0, 'patch', { correctAnswer: '', correctIndex: null });
+  });
+
+  it('shows choice letters in the key, keeps answer text as the value and preserves verification in preview', async () => {
+    const props = quizBase({ generatedContent: quizOf([mcq(1, { options: ['Leaf', 'Root', '', '  '], correctAnswer: 'Root' })]) });
+    await render(React.createElement(QuizView, props));
+    const select = host.querySelector('[data-assess-mcq-key] select');
+    expect(select.selectedOptions[0].textContent).toBe('B. Root');
+    expect([...select.options].map(option => option.disabled)).toEqual([false, false, false, true, true]);
+    await setSelect(select, 'Leaf');
+    expect(props.handleQuizQuestionAction).toHaveBeenCalledWith(0, 'patch', { correctAnswer: 'Leaf' });
+    await render(React.createElement(QuizView, { ...props, isEditingQuiz: false }));
+    const item = host.querySelector('#assessment-question-0');
+    expect(item.querySelector('[data-assess-item-actions],[data-assess-mcq-prompt],[data-assess-mcq-choice]')).toBeNull();
+    expect(item.querySelectorAll('[aria-label="Fact Check"]')).toHaveLength(1);
+  });
+});
+
 describe('edit bar: add item below', () => {
   it('Start blank inserts an empty item of the chosen type after that item', async () => {
     const props = quizBase({ generatedContent: quizOf([mcq(1), mcq(2)]) });
@@ -204,8 +251,136 @@ describe('edit bar: add item below', () => {
     await render(React.createElement(QuizView, props));
     const panel = host.querySelector('[data-assess-empty-add]');
     expect(panel).toBeTruthy();
+    const settings = host.querySelector('[data-assessment-settings-drawer]');
+    expect(panel.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await click([...panel.querySelectorAll('button')].find(b => b.textContent === 'Start blank'));
     expect(props.handleQuizQuestionAction).toHaveBeenCalledWith(-1, 'insert', { question: expect.objectContaining({ type: 'mcq' }) });
+  });
+
+  it('does not offer the first item over a live class', async () => {
+    const props = quizBase({ generatedContent: quizOf([]), activeSessionCode: 'TEST', sessionData: { quizState: { isActive: true } } });
+    await render(React.createElement(QuizView, props));
+    expect(host.querySelector('[data-assess-empty-add]')).toBeNull();
+  });
+
+  it('keeps the focused field above a phone keyboard without recentering a visible field', async () => {
+    const original = Object.getOwnPropertyDescriptor(window, 'visualViewport');
+    const viewport = Object.assign(new window.EventTarget(), { offsetTop: 0, height: 844 });
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
+    const editor = isEditingQuiz => React.createElement('main', { id: 'allo-resource' },
+      React.createElement(QuizView, quizBase({ generatedContent: quizOf([mcq(1)]), isEditingQuiz })));
+    try {
+      await render(editor(true));
+      const pane = host.querySelector('#allo-resource');
+      const field = pane.querySelector('[data-assess-mcq-prompt]');
+      pane.style.scrollPaddingBlockStart = '64px';
+      pane.getBoundingClientRect = () => ({ top: 120, bottom: 778 });
+      field.getBoundingClientRect = () => ({ top: 322 - pane.scrollTop, bottom: 409 - pane.scrollTop, height: 87 });
+      field.focus();
+      window.dispatchEvent(new Event('resize'));
+      expect(pane.scrollTop).toBe(0);
+      viewport.height = 406;
+      viewport.dispatchEvent(new Event('resize'));
+      expect(pane.scrollTop).toBe(11);
+      expect(document.activeElement).toBe(field);
+      viewport.height = 844;
+      viewport.dispatchEvent(new Event('resize'));
+      expect(pane.scrollTop).toBe(11);
+      pane.scrollTop = 155;
+      window.dispatchEvent(new Event('resize'));
+      expect(pane.scrollTop).toBe(130);
+      field.blur();
+      pane.scrollTop = 0;
+      viewport.height = 406;
+      viewport.dispatchEvent(new Event('resize'));
+      expect(pane.scrollTop).toBe(0);
+      const remove = vi.spyOn(viewport, 'removeEventListener');
+      await render(editor(false));
+      expect(remove).toHaveBeenCalledWith('resize', expect.any(Function));
+    } finally {
+      if (original) Object.defineProperty(window, 'visualViewport', original);
+      else delete window.visualViewport;
+    }
+  });
+
+  it('keeps the active question steady when the first or last speakable text changes the audio toolbar', async () => {
+    const kr = window.AlloModules.KaraokeResourceReadAloud;
+    try {
+      window.AlloModules.KaraokeResourceReadAloud = {
+        collectParts: item => item.data.questions.filter(q => q.question.trim()),
+        buildEntries: entries => ({ entries, firstIndexByGroup: {}, entriesByGroup: {} }),
+        useKaraokeResourceAudio: ({ entries }) => ({ totalCount: entries.length }),
+        KaraokeAudioControls: () => React.createElement('button', null, 'Listen')
+      };
+      const base = quizBase({});
+      function Editor() {
+        const [question, setQuestion] = React.useState('');
+        return React.createElement('main', { id: 'allo-resource' }, React.createElement(QuizView, {
+          ...base, generatedContent: quizOf([mcq(1, { question })]),
+          handleQuizChange: (i, k, text) => setQuestion(text)
+        }));
+      }
+      await render(React.createElement(Editor));
+      const pane = host.querySelector('#allo-resource');
+      const field = pane.querySelector('#assessment-question-0 textarea');
+      const bar = () => pane.querySelector('[data-quiz-karaoke-bar]');
+      const type = text => act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(field, text);
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      pane.scrollTop = 800;
+      field.getBoundingClientRect = vi.fn(() => ({ top: 1173 + (bar() ? 120 : 0) - pane.scrollTop }));
+      field.focus();
+      expect(bar()).toBeNull();
+      await type('H');
+      expect(bar()).toBeTruthy();
+      expect(pane.scrollTop).toBe(920);
+      field.getBoundingClientRect.mockClear();
+      await type('How does a river change?');
+      expect(field.getBoundingClientRect).not.toHaveBeenCalled();
+      expect(pane.scrollTop).toBe(920);
+      await type('');
+      expect(bar()).toBeNull();
+      expect(pane.scrollTop).toBe(800);
+      expect(document.activeElement).toBe(field);
+    } finally {
+      if (kr) window.AlloModules.KaraokeResourceReadAloud = kr;
+      else delete window.AlloModules.KaraokeResourceReadAloud;
+    }
+  });
+
+  it('keeps setup optional and reveals the new prompt even when the edit card is taller than the screen', async () => {
+    const quiz = quizOf([]);
+    const { handlers, state } = hostWith(quiz);
+    const props = quizBase({ generatedContent: quiz, handleQuizQuestionAction: handlers.handleQuizQuestionAction, callGemini: vi.fn() });
+    const scrolls = [];
+    const prev = HTMLElement.prototype.scrollIntoView;
+    const door = window.__alloAiSetupDoorway;
+    const notice = window.AlloAiSetupNotice;
+    try {
+      HTMLElement.prototype.scrollIntoView = function (opts) { scrolls.push({ el: this, opts }); };
+      window.__alloAiSetupDoorway = () => ({ disabled: true, onDoorway: vi.fn() });
+      window.AlloAiSetupNotice = () => React.createElement('button', { 'data-ai-setup-doorway': '' }, 'Connect');
+      await render(React.createElement(QuizView, props));
+      const setup = host.querySelector('[data-assess-first-ai-setup]');
+      expect(setup.open).toBe(false);
+      expect(setup.querySelector('[data-ai-setup-doorway]')).toBeTruthy();
+      await click(host.querySelector('[data-assess-first-blank]'));
+      await render(React.createElement(QuizView, { ...props, generatedContent: state.content }));
+      const prompt = host.querySelector('#assessment-question-0 textarea');
+      expect(prompt).toBeTruthy();
+      expect(document.activeElement).toBe(prompt);
+      expect(scrolls.some(({ el, opts }) => el === prompt && opts?.block === 'center')).toBe(true);
+      expect(props.callGemini).not.toHaveBeenCalled();
+      scrolls.length = 0;
+      await render(React.createElement(QuizView, { ...props, generatedContent: quizOf([mcq(1)]) }));
+      expect(scrolls.some(({ el }) => el === prompt)).toBe(false);
+    } finally {
+      if (prev) HTMLElement.prototype.scrollIntoView = prev;
+      else delete HTMLElement.prototype.scrollIntoView;
+      window.__alloAiSetupDoorway = door;
+      window.AlloAiSetupNotice = notice;
+    }
   });
 });
 

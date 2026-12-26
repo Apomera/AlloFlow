@@ -2844,6 +2844,34 @@
       : position === 'middle' ? index > 0 && index < length - 1 : true;
   }
 
+  // A teacher can try dozens of sounds and levels on the same list. Share
+  // only the dictionary analysis, never a selection, a block decision, the
+  // available recordings or a teacher's exclusions. Custom, mutable inputs
+  // and fallback pronunciations are evaluated afresh.
+  var pickerCaches = new WeakMap();
+  function pickerCache(core, wordlist, dictionary) {
+    if (wordlist.version !== 2 || !Object.isFrozen(wordlist) ||
+        !dictionary || dictionary.version !== 1 || !Object.isFrozen(dictionary) ||
+        typeof dictionary.lookup !== 'function') return null;
+    var cache = pickerCaches.get(core);
+    if (!cache || cache.wordlist !== wordlist || cache.dictionary !== dictionary ||
+        cache.lookup !== dictionary.lookup || cache.analyse !== core.soundAnalysis) {
+      cache = { wordlist: wordlist, dictionary: dictionary, lookup: dictionary.lookup,
+        analyse: core.soundAnalysis, rows: new WeakMap(), units: Object.create(null) };
+      pickerCaches.set(core, cache);
+    }
+    return cache;
+  }
+  // Reuse common letter/sound units across rows instead of retaining a full
+  // set of objects for every word. The picker only reads them after alignment.
+  function sharePickerUnits(units, pool) {
+    for (var i = 0; i < units.length; ++i) {
+      var u = units[i], key = u.key + '|' + u.pattern + '|' + Number(u.silentE);
+      if (pool[key]) units[i] = pool[key];
+      else pool[key] = u;
+    }
+  }
+
   function pickWords(criteria, context) {
     var c = criteria || {}, ctx = context || {};
     var filterStarts = c.filterWordStarts !== false && wordStartActivities(c.activities).length > 0;
@@ -2915,11 +2943,29 @@
     var position = c.position || 'any';
     var exclude = Object.create(null);
     (c.exclude || []).forEach(function (w) { exclude[String(w).trim().toLowerCase()] = true; });
-    var soundsOf = function (word) {
-      var found = dictionary && typeof dictionary.lookup === 'function' ? dictionary.lookup(word)[0] : null;
-      if (found && found.length) return Array.prototype.slice.call(found);
-      var entry = core.dictionarySounds(word);
-      return entry ? entry.sounds : null;
+    var cache = pickerCache(core, wordlist, dictionary);
+    var soundMatch = function (row, needUnits) {
+      var match = cache && cache.rows.get(row);
+      if (!match) {
+        var found = dictionary && typeof dictionary.lookup === 'function' ? dictionary.lookup(row.word)[0] : null;
+        if (found && found.length) {
+          match = { sounds: Array.prototype.slice.call(found) };
+          if (cache && Object.isFrozen(row) && Object.isFrozen(found)) cache.rows.set(row, match);
+        } else {
+          var entry = core.dictionarySounds(row.word);
+          if (!entry || !entry.sounds) return null;
+          match = { sounds: entry.sounds };
+        }
+      }
+      var sounds = match.sounds;
+      if (target && !sounds.some(function (s, i) { return s === target && atPosition(i, sounds.length, position); })) return null;
+      if (needUnits && match.units === undefined) {
+        var units = wordUnits(core, row.word, sounds);
+        if (units && suspectSplit(units)) units = null;
+        if (units && cache && cache.rows.has(row)) sharePickerUnits(units, cache.units);
+        match.units = units;
+      }
+      return needUnits && !match.units ? null : match;
     };
     if (isMulti) {
       var hasWider = stagesList.some(function (e) { return e.kind === 'level'; });
@@ -2965,20 +3011,15 @@
         if (shapesList.length && shapesList.indexOf(row.shape) < 0) return;
         if (syllables && row.shape.split('V').length - 1 !== syllables) return;
         var needUnits = hasStage || !!spelling;
-        var sounds = target || needUnits ? soundsOf(row.word) : null;
-        if ((target || needUnits) && !sounds) return;
-        if (target && !sounds.some(function (s, i) { return s === target && atPosition(i, sounds.length, position); })) return;
-        var units = null;
-        if (needUnits) {
-          units = wordUnits(core, row.word, sounds);
-          if (!units || suspectSplit(units)) return;
-          if (spelling) {
-            var hit = units.some(function (u, i) {
-              if (!atPosition(i, units.length, position)) return false;
-              return spellingSplit ? u.letters === spellingSplit[1] && u.pattern === 'silent_e' : u.letters === spelling;
-            });
-            if (!hit) return;
-          }
+        var match = target || needUnits ? soundMatch(row, needUnits) : null;
+        if ((target || needUnits) && !match) return;
+        var units = match && match.units;
+        if (spelling) {
+          var hit = units.some(function (u, i) {
+            if (!atPosition(i, units.length, position)) return false;
+            return spellingSplit ? u.letters === spellingSplit[1] && u.pattern === 'silent_e' : u.letters === spelling;
+          });
+          if (!hit) return;
         }
         var structural = stageSpecs.filter(function (sp) {
           if (sp.kind === 'level') return row.word.length <= MAX_LETTERS;
@@ -3110,12 +3151,10 @@
       if (shape && row.shape !== shape) return;
       if (syllables && row.shape.split('V').length - 1 !== syllables) return;
       var needUnits = !!stage || !!spelling;
-      var sounds = target || needUnits ? soundsOf(row.word) : null;
-      if ((target || needUnits) && !sounds) return;
-      if (target && !sounds.some(function (s, i) { return s === target && atPosition(i, sounds.length, position); })) return;
+      var match = target || needUnits ? soundMatch(row, needUnits) : null;
+      if ((target || needUnits) && !match) return;
       if (needUnits) {
-        var units = wordUnits(core, row.word, sounds);
-        if (!units || suspectSplit(units)) return;
+        var units = match.units;
         if (stage && !fitsStage(stage, units)) return;
         if (spelling) {
           var split = /^([a-z])_e$/.exec(spelling);

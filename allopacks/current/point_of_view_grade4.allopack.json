@@ -727,7 +727,14 @@
               "First person, because the sentences are short"
             ],
             "correctAnswer": "First person, because the narrator uses I and my",
-            "conceptLabel": "pronoun clue"
+            "conceptLabel": "pronoun clue",
+            "optionFeedback": [
+              "A storyteller can describe a door from either side. Find the word that names the person pressing an ear to it.",
+              "The words “I” and “my” tell us that the person speaking pressed an ear to the door and felt a pounding heart.",
+              "A storyteller can leave out a name. Which words show that the speaker was there?",
+              "Try making the sentences longer. Would that change whose ear and heart they are? Circle the words that show who is speaking."
+            ],
+            "transferPrompt": "Read “My boots sank into the mud. I pulled one foot free.” Who is telling the story? Rewrite it so a narrator tells us about Jo."
           },
           {
             "type": "mcq",
@@ -739,7 +746,14 @@
               "Everyone knows, because the story explains it"
             ],
             "correctAnswer": "Leo, who cannot see inside the new kid's head",
-            "conceptLabel": "what the narrator cannot know"
+            "conceptLabel": "what the narrator cannot know",
+            "optionFeedback": [
+              "The narrator tells you about the glasses. Could a person watching only the wave tell you that detail?",
+              "The story tells us why the new kid missed the wave. Who knows about leaving the glasses behind?",
+              "Leo sees a wave go unanswered. Only the reader gets the extra detail about the forgotten glasses.",
+              "Try covering the last sentence. When the narrator uncovers that detail for you, which character still has only a guess?"
+            ],
+            "transferPrompt": "Noor sees Kai walk past without saying hello. The narrator says Kai is worried about a lost key. What can Noor see, and what does only the reader learn?"
           },
           {
             "type": "mcq",
@@ -751,7 +765,14 @@
               "Make the story feel exciting and full of action"
             ],
             "correctAnswer": "Tell what two different characters are secretly thinking",
-            "conceptLabel": "what the narrator cannot know"
+            "conceptLabel": "what the narrator cannot know",
+            "optionFeedback": [
+              "Any character might say “I” inside quotation marks. What could the narrator tell you about two people who stay silent?",
+              "Anyone looking out a window can describe the weather. Look for a detail no one could see or hear.",
+              "A narrator with access to both minds can share two private thoughts, even when no one speaks.",
+              "A chase can be exciting from many points of view. Which choice would require knowing what is happening inside two minds?"
+            ],
+            "transferPrompt": "Write two sentences about silent teammates before a game. Show a private thought that belongs to each teammate."
           },
           {
             "type": "mcq",
@@ -763,7 +784,14 @@
               "Both can be honest, because each saw the event from a different spot"
             ],
             "correctAnswer": "Both can be honest, because each saw the event from a different spot",
-            "conceptLabel": "two tellings"
+            "conceptLabel": "two tellings",
+            "optionFeedback": [
+              "Think about what Maya saw and heard. Does being the main character let her hear Dev’s thoughts?",
+              "Dev explains why he laughed. Which part of the scene could Maya describe honestly from her seat?",
+              "Picture a laugh that reminds Dev of yesterday but sounds hurtful to Maya. What part could each person know?",
+              "Maya knows how the laugh felt. Dev knows what made him laugh. They can describe the same moment differently and both be honest."
+            ],
+            "transferPrompt": "Ava thinks Ben ignored her wave. Ben says the sun was in his eyes. Write one line from each child’s point of view."
           },
           {
             "type": "mcq",
@@ -775,7 +803,14 @@
               "Third person, because it uses the characters' names"
             ],
             "correctAnswer": "First person, so the reader is inside one character's head",
-            "conceptLabel": "choosing a point of view"
+            "conceptLabel": "choosing a point of view",
+            "optionFeedback": [
+              "A character can use “I” to tell what happened and how it felt. Readers learn what that character knows.",
+              "A narrator using names can follow just one person or several. Which word does the writer want the storyteller to use?",
+              "Read a page of talk aloud. Who will tell the reader what happened between the spoken lines?",
+              "Try writing the first line twice, once with a name and once with “I.” Which sounds like the character telling their own story?"
+            ],
+            "transferPrompt": "Tell the first two lines of a story about missing the bus as if it happened to you. Which words show that you are the storyteller?"
           },
           {
             "type": "shortAnswer",

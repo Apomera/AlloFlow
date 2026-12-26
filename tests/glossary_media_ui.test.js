@@ -174,9 +174,10 @@ describe('glossary definition speech', () => {
     await act(async () => container.querySelector('[data-glossary-audio-review-toggle]').click());
     const requests = window.__alloInspectGlossaryAudio.mock.calls.map(([request]) => request);
     expect(requests).toContainEqual(expect.objectContaining({ field: 'definition', spokenText: 'Leaf: A plant part that captures sunlight.' }));
-    const definitionGroup = [...container.querySelectorAll('#glossary-edit-audio-review [role="group"]')].find(el => el.getAttribute('aria-label').includes('flashcards.back_label_def'));
+    // The missing-translation fixture must still expose a real, term-specific control name.
+    const definitionGroup = container.querySelector('#glossary-edit-audio-review [role="group"][aria-label="Listen: Definition Leaf"]');
     expect(definitionGroup).toBeTruthy();
-    await act(async () => definitionGroup.querySelectorAll('button')[1].click());
+    await act(async () => definitionGroup.querySelector('[data-glossary-audio-btn="generate"]').click());
     expect(window.__alloRegenerateGlossaryAudio).toHaveBeenCalledWith(expect.objectContaining({ field: 'definition', spokenText: 'Leaf: A plant part that captures sunlight.' }), expect.any(Object));
   });
   it.each([

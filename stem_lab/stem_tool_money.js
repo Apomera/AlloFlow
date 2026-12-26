@@ -5648,8 +5648,8 @@ window.StemLab = window.StemLab || {
                         React.createElement("span", {
                           className: "px-2 py-0.5 rounded-full text-[0.625rem] font-black uppercase tracking-wider",
                           style: {
-                            background: ctx.isContrast ? '#000000' : 'rgba(255,255,255,0.16)',
-                            color: ctx.isContrast ? '#ffff00' : '#ecfdf5',
+                            background: ctx.isContrast ? '#000000' : 'rgba(0,0,0,0.28)',
+                            color: ctx.isContrast ? '#ffff00' : '#ffffff',
                             border: '1px solid ' + (ctx.isContrast ? '#ffff00' : 'rgba(255,255,255,0.28)')
                           }
                         }, __alloT('stem.money.subject_badge', 'Math · Financial Literacy'))

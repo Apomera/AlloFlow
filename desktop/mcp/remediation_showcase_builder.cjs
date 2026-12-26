@@ -2,8 +2,7 @@
 
 /**
  * Reusable Organization Showcase Portal Builder for AlloFlow MCP.
- * Given an organization's metadata and list of verified remediated documents,
- * generates a turnkey, WCAG 2.1/2.2 AA static pilot portal:
+ * Given an organization's metadata and draft documents, generate a review portal:
  *   - index.html (searchable KPI hub with before/after badges, category filter & format pills)
  *   - BEFORE_AFTER_DEMO.html (universal Side-by-Side + full live NVDA/VoiceOver transcript viewer)
  *   - REQUEST_ACCESSIBLE_COPY.html (28 CFR § 35.160 accessible format request template)
@@ -137,8 +136,17 @@ function escapeJsonForHtmlScript(value) {
 
 function sanitizeResultEntry(r) {
   const item = r && typeof r === 'object' ? r : {};
+  const humanReviewed = item.humanReviewed === true || item.signoff?.signed === true;
+  const facts = item.sourceFidelity;
+  const needsReview = !humanReviewed || item.humanReviewRequired === true || item.needsReview === true
+    || parseOptionalNonNeg(item.newFailedChecks) !== 0 || !(parseOptionalNonNeg(item.newPassedChecks) > 0)
+    || [item.axeViolations, item.axeMobile320Violations, item.overflow320Px, item.stage1Fails, item.stage2Fails]
+      .some(value => value != null && parseOptionalNonNeg(value) !== 0)
+    || (facts != null && (facts.htmlMatched !== true || facts.pdfMatched !== true));
   return {
     ...item,
+    humanReviewed,
+    needsReview,
     relHtml: sanitizePortalHref(item.relHtml),
     relPdf: sanitizePortalHref(item.relPdf),
     relLargePrint: sanitizePortalHref(item.relLargePrint),
@@ -231,7 +239,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
   const orgName = String(opts.orgName || 'Organization');
   const tagline = String(
     opts.tagline ||
-      'Verified PDF/UA-2, Semantic HTML, UEB Braille (.brf), EPUB 3, and Live Side-by-Side Accessibility Pilot.'
+      'Compare draft formats with their sources. Automated results cover specific checks. Human review and publication approval are separate decisions.'
   );
   const accentColor = sanitizeAccentColor(opts.accentColor);
   const writeIndexHtml = opts.writeIndexHtml !== false;
@@ -248,8 +256,8 @@ function buildOrganizationShowcasePortal(opts = {}) {
   const totalPassed = results.reduce((s, r) => s + finiteNonNeg(r.newPassedChecks), 0);
   const totalFailed = results.reduce((s, r) => s + finiteNonNeg(r.newFailedChecks), 0);
   const totalOrigFailed = results.reduce((s, r) => s + finiteNonNeg(r.origFailedChecks), 0);
-  const verifiedAfterCount = results.filter((r) => parseOptionalNonNeg(r.newFailedChecks) !== null).length;
-  const unverifiedAfterCount = results.length - verifiedAfterCount;
+  const validatorResultsCount = results.filter((r) => parseOptionalNonNeg(r.newFailedChecks) !== null).length;
+  const unverifiedAfterCount = results.length - validatorResultsCount;
   const hasAnyOrigChecks = results.some((r) => parseOptionalNonNeg(r.origFailedChecks) !== null);
   const categories = Array.from(new Set(results.map((r) => String(r.category || '').trim()).filter(Boolean))).sort();
   const indexResults = results.slice().sort(compareImpactResults);
@@ -259,8 +267,13 @@ function buildOrganizationShowcasePortal(opts = {}) {
     generatedAt: new Date().toISOString(),
     orgName,
     totalDocs: results.length,
-    verifiedAfterCount,
+    // Retain the v1 presence counter for consumers of existing summaries.
+    verifiedAfterCount: validatorResultsCount,
     unverifiedAfterCount,
+    validatorResultsCount,
+    zeroFailureCount: results.filter((r) => parseOptionalNonNeg(r.newFailedChecks) === 0).length,
+    humanReviewedCount: results.filter((r) => r.humanReviewed).length,
+    needsReviewCount: results.filter((r) => r.needsReview).length,
     totalOrigFailed,
     totalPassed,
     totalFailed,
@@ -333,9 +346,10 @@ function buildOrganizationShowcasePortal(opts = {}) {
 </div></header>
 <main id="main-content">
   <section class="kpis" aria-label="Pilot metrics">
-    <div class="kpi"><strong>${results.length}</strong><span>${unverifiedAfterCount === results.length && results.length > 0 ? 'Documents cataloged (validation pending)' : (unverifiedAfterCount > 0 ? `Documents (${unverifiedAfterCount} unverified)` : (totalFailed > 0 ? 'Public documents audited (review flagged items)' : 'Automated checks complete (human review required)'))}</span></div>
-    <div class="kpi"><strong>${unverifiedAfterCount === results.length && results.length > 0 ? 'N/A' : (unverifiedAfterCount > 0 ? `${totalFailed} Known Failed` : `${totalFailed} Failed`)}</strong><span>${unverifiedAfterCount === results.length && results.length > 0 ? 'Validator results unavailable' : (unverifiedAfterCount > 0 ? `veraPDF PDF/UA-2 (${verifiedAfterCount}/${results.length} checked, ${totalPassed.toLocaleString()} passed)` : `veraPDF PDF/UA-2 checks (${totalPassed.toLocaleString()} passed)`)}</span></div>
-    ${hasAnyOrigChecks && totalOrigFailed > 0 ? `<div class="kpi"><strong>${totalOrigFailed.toLocaleString()} &rarr; ${unverifiedAfterCount === results.length ? 'N/A' : totalFailed}</strong><span>Baseline PDF/UA failures ${unverifiedAfterCount > 0 ? '(partial results)' : 'resolved'}</span></div>` : ''}
+    <div class="kpi"><strong>${results.length}</strong><span>${unverifiedAfterCount === results.length && results.length > 0 ? 'Documents cataloged (validation pending)' : (unverifiedAfterCount > 0 ? `Documents (${unverifiedAfterCount} unverified)` : (totalFailed > 0 ? 'Public documents audited (review flagged items)' : 'Documents with no reported PDF failures'))}</span></div>
+    <div class="kpi"><strong>${unverifiedAfterCount === results.length && results.length > 0 ? 'N/A' : (unverifiedAfterCount > 0 ? `${totalFailed} Known Failed` : `${totalFailed} Failed`)}</strong><span>${unverifiedAfterCount === results.length && results.length > 0 ? 'Validator results unavailable' : (unverifiedAfterCount > 0 ? `veraPDF PDF/UA-2 (${validatorResultsCount}/${results.length} checked, ${totalPassed.toLocaleString()} passed)` : `veraPDF PDF/UA-2 checks (${totalPassed.toLocaleString()} passed)`)}</span></div>
+    ${hasAnyOrigChecks && totalOrigFailed > 0 ? `<div class="kpi"><strong>${totalOrigFailed.toLocaleString()} &rarr; ${unverifiedAfterCount === results.length ? 'N/A' : totalFailed}</strong><span>Recorded PDF/UA failures before and after${unverifiedAfterCount > 0 ? ' (partial results)' : ''}</span></div>` : ''}
+    <div class="kpi"><strong>${summary.humanReviewedCount} of ${results.length}</strong><span>Human reviews recorded · ${summary.needsReviewCount} drafts need review</span></div>
   </section>
   <div class="filter-bar">
     <label for="docFilter"><strong>Filter documents:</strong></label>
@@ -376,7 +390,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
             const pagesNum = parseOptionalNonNeg(r.pages);
             const impactScore = computeImpactScore(r);
             const featureScore = computeFeatureScore(r);
-            const needsReviewFlag = (!hasAfterFail || afterFailNum > 0 || r.needsReview === true) ? '1' : '0';
+            const needsReviewFlag = r.needsReview ? '1' : '0';
             const afterCls = !hasAfterFail ? 'unverified' : (afterFailNum > 0 ? 'fail' : 'pass');
             const afterText = !hasAfterFail
               ? (hasAfterPass ? `Unverified fails / ${afterPassNum.toLocaleString()} passed` : 'Validator result unavailable')
@@ -385,7 +399,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
             return `<tr data-q="${escHtml(`${r.title || r.id} ${r.category || ''}`.toLowerCase())}" data-cat="${escHtml(String(r.category || '').toLowerCase())}" data-title="${escHtml(String(r.title || r.id || '').toLowerCase())}" data-orig-fails="${hasOrigFail ? origFailNum : ''}" data-after-fails="${hasAfterFail ? afterFailNum : ''}" data-after-passed="${hasAfterPass ? afterPassNum : ''}" data-pages="${pagesNum !== null ? pagesNum : ''}" data-impact="${impactScore}" data-features="${featureScore}" data-needs-review="${needsReviewFlag}">
         <th scope="row"><strong>${docLabel}</strong>${r.category ? `<br><span style="color:#475569;font-size:0.82rem">${escHtml(r.category)}</span>` : ''}</th>
         <td><span class="pill ${hasOrigFail ? 'fail' : 'unverified'}">${hasOrigFail ? `${origFailNum.toLocaleString()} fails` : 'Baseline unavailable'}</span></td>
-        <td><span class="pill ${afterCls}">${afterText}</span></td>
+        <td><span class="pill ${afterCls}">${afterText}</span><br>${r.humanReviewed ? 'Human review recorded' : 'Human review pending'}${r.humanReviewed && r.needsReview ? ' · Further review needed' : ''}</td>
         <td class="links">
           ${r.relHtml ? `<a href="${escHtml(r.relHtml)}">HTML${srSuffix}</a>` : ''}
           ${r.relPdf ? `<a href="${escHtml(r.relPdf)}">PDF/UA-2${srSuffix}</a>` : ''}
@@ -1016,7 +1030,9 @@ loadShowcaseSummary().then(function (d) {
       badge.hidden = false;
       badge.textContent = (cur.origFailedChecks != null ? (cur.origFailedChecks + ' baseline fails -> ') : '')
         + (hasFailNum ? cur.newFailedChecks + ' failed' : 'unverified failed count')
-        + (hasPassNum ? ' / ' + cur.newPassedChecks + ' passed' : '');
+        + (hasPassNum ? ' / ' + cur.newPassedChecks + ' passed' : '')
+        + (cur.humanReviewed === true ? ' · Human review recorded' : ' · Human review pending')
+        + (cur.humanReviewed === true && cur.needsReview ? ' · Further review needed' : '');
     } else {
       badge.hidden = true;
     }

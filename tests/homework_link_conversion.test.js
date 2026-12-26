@@ -17,7 +17,7 @@ let shared;
 beforeAll(() => { window.React = require('../desktop/web-app/node_modules/react'); loadAlloModule('shared_activity_module.js'); shared = window.AlloModules.SharedActivity; });
 function harness({ connected = true, oversize = false, currentPolicy = 'student-byok', activity = true, deferConnections = false } = {}) {
   const effects = [], sent = [], opened = [], toasts = [], states = [], connections = [];
-  const connectedConfig = () => ({url:'https://mailbox.example.invalid',admin:'fixture-admin',v:13});
+  const connectedConfig = () => ({url:'https://mailbox.example.invalid',admin:'fixture-admin',v:36,driveVerified:true});
   const flush = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
   const resource = { id: 'selected', type: 'quiz', title: 'Saved reading check', data: [{question:'Original prepared question'}] };
   const deps = {
@@ -176,6 +176,21 @@ describe('actual homework format conversion',()=>{
     const connecting=h.connect();await h.flush();h.unmount();
     h.connections[0].resolve();await connecting;await h.flush();
     expect(h.sent).toHaveLength(0);expect(h.opened).toHaveLength(0);
+  });
+  it.each([
+    ['legacy Full', {admin:'fixture-admin',v:13}],
+    ['unverified Full', {admin:'fixture-admin',v:36,driveVerified:false}],
+    ['Lite', {admin:'lite1_fixture',v:36,driveVerified:true}],
+  ])('keeps prepared homework private after a %s connection',async(_label,config)=>{
+    const h=harness({connected:false,deferConnections:true});
+    await h.callbacks.host(['selected'],{includeSharedActivity:false});
+    const pending=h.pending;
+    expect(pending).not.toBeNull();
+    const attempt=h.connect();await h.flush();
+    h.connections[0].resolve({url:'https://mailbox.example.invalid',...config});await attempt;
+    expect(h.sent).toHaveLength(0);expect(h.opened).toHaveLength(0);expect(h.pending).toBe(pending);
+    const retry=h.connect();await h.flush();h.connections[1].resolve();await retry;
+    expect(h.sent).toHaveLength(1);expect(h.build).toHaveBeenCalledTimes(1);expect(h.pending).toBeNull();
   });
   it('retains pending recovery when mailbox verification fails and publishes only after a later success',async()=>{
     const h=harness({connected:false,deferConnections:true});

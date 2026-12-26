@@ -44,7 +44,7 @@
       <li>The file you choose is read in this browser. It is not uploaded.</li>
       <li>The file runs in a closed frame on this page. It cannot read or change anything else this site keeps in this browser.</li>
       <li>To keep a student's place, this page keeps it in this browser's storage for this site, on this device only. If you turn on Keep this file on this device or Keep my scores on this device, those files and score summaries stay in this browser on this device only and are never sent anywhere. Forget everything on this device removes all of them.</li>
-      <li>A file made in the AlloFlow app with a class mailbox can send its results to that mailbox (script.google.com) when the student presses Send. Files made on this site have no mailbox. Nothing else here connects anywhere.</li>
+      <li>A practice file with a Class Mailbox can send results when you press Send. A teacher’s Mailbox Lite room link turns on automatic delivery of finished results to that room through Google Apps Script. The room number appears above the file picker. Keep your saved copy until the teacher confirms receipt.</li>
       <li>This page loads ten files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-open.css</code>), six scripts (<code>packets-page.js</code>, <code>packets_studio_helpers.js</code>, <code>packets_verify_core.js</code>, <code>packets_handoff.js</code>, <code>packets_mailbox_lite_turnin.js</code>, <code>packets-open.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
       <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
     </ul>
@@ -62,7 +62,7 @@
     <p id="offline-net-banner" class="open-offline-banner" role="status" hidden>Offline right now &mdash; this launcher works without Wi-Fi. Choose any saved practice file from this device.</p>
     <div id="lite-turnin-banner" class="note" role="status" hidden>
       <p id="lite-turnin-text"></p>
-      <p><button type="button" class="btn btn-small" id="lite-turnin-retry" hidden>Send finished work to teacher</button></p>
+      <p><button type="button" class="btn btn-small" id="lite-turnin-retry" hidden>Retry turn-in</button></p>
     </div>
     <noscript><p class="note note-problem">This page needs JavaScript to open the file.</p></noscript>
     <p id="said" class="sr-only" role="status" aria-live="polite"></p>
@@ -156,6 +156,7 @@
     <p class="run-title" id="run-title"></p>
     <p class="run-said" id="run-said" role="status"></p>
     <button type="button" class="btn btn-small run-again" id="run-again" hidden>Save it again</button>
+    <button type="button" class="btn btn-small" id="run-retry-turnin" hidden>Retry turn-in</button>
     <button type="button" class="btn btn-small run-share" id="run-share" hidden>Share results file</button>
     <button type="button" class="btn btn-small run-close" id="run-close">Close</button>
   </div>

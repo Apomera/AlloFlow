@@ -12,6 +12,7 @@
     "test": "node --test test/*.test.cjs"
   },
   "dependencies": {
+    "parse5": "8.1.1",
     "playwright": "1.60.0"
   }
 }

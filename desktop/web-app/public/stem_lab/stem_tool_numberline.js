@@ -738,6 +738,118 @@ window.StemLab = window.StemLab || {
     var st = document.createElement('style');
     st.id = 'allo-numberline-workbench-css';
     st.textContent = [
+      `
+      .nl-desk{max-width:70rem;container:nl-desk / inline-size;overflow-wrap:anywhere}
+      .nl-desk .nl-path-header,.nl-desk>.nl-steps{border:1px solid #b8cfe8;border-radius:16px;background:linear-gradient(105deg,#f1f8ff,#f4fbfa);padding:10px 12px;color:#163652}
+      .nl-path-header .nl-hero-row{align-items:center}
+      .nl-steps{flex:1 1 18rem;min-width:0;display:grid;gap:10px;font-size:.875rem}
+      .nl-steps[data-compact=true]{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}
+      .nl-steps[data-compact=true]:has(ol[hidden]){grid-template-columns:minmax(0,1fr) auto}
+      .nl-progress{display:grid;gap:4px;line-height:1.3;font-size:.8125rem;font-weight:600}
+      .nl-progress h3{font-size:.9375rem;font-weight:800}
+      .nl-progress-ticks{display:flex;gap:4px;max-width:9rem}
+      .nl-progress-ticks i{flex:1;height:6px;border-radius:3px;background:#c3d4e6}
+      .nl-progress-ticks i.is-next{background:#235cad}
+      .nl-progress-ticks i.is-done{background:#047857}
+      .nl-steps [data-nl-path-step]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px}
+      .nl-steps [data-nl-path-step]>button{display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.4;min-width:0}
+      .nl-steps [data-nl-path-step]>button::after{content:'';width:8px;height:8px;flex:none;border-right:2px solid;border-top:2px solid;transform:rotate(45deg)}
+      .nl-steps [data-nl-path-step]>button:hover{text-decoration:underline;text-underline-offset:3px}
+      .nl-toggle-steps,.nl-path-header .nl-hero-pills>button{border-radius:10px;color:#173f71!important;background:#fff!important;border:1px solid #7092b5!important;padding:6px 12px;font-weight:700}
+      .nl-toggle-steps:hover,.nl-path-header .nl-hero-pills>button:hover{background:#e1edff!important}
+      .nl-path-header .nl-telemetry-pill{background:#153757;font-size:.8125rem}
+      .nl-workspace{display:grid;align-items:start;grid-template-columns:minmax(0,1fr);gap:14px}
+      .nl-workspace>*{min-width:0}
+      .nl-navigation{background:#f6f9fd;padding:10px;border:1px solid #c7d6e7;border-radius:16px;display:grid;gap:6px}
+      .nl-navigation p{font-size:.75rem;letter-spacing:.05em;padding:4px 8px;color:#3c5574}
+      .nl-nav-group{display:grid;gap:4px}
+      .nl-navigation [role=tab]{display:grid;grid-template-columns:1.5rem 1fr;align-items:center;gap:6px;font-size:.875rem;line-height:1.35;text-align:start;color:#233f61;border:1px solid transparent}
+      .nl-navigation [role=tab]>span{font-size:1rem;text-align:center}
+      .nl-navigation [role=tab]:hover{background:#e3edfa}
+      .nl-navigation [role=tab][aria-selected=true]{background:#dbeafe;color:#132f53;border-color:#2563ab;box-shadow:inset 4px 0 #125399;text-decoration:underline;text-underline-offset:3px}
+      .nl-navigation [data-nl-tab-group=core]{border-bottom:1px solid #c7d6e7;padding-bottom:8px}
+      .nl-activity-picker{display:block;width:100%;min-height:46px;background-color:#f3f8ff;border:1px solid #6186ad;border-radius:10px;font-weight:700;color:#113866;padding:8px 2rem 8px 12px}
+      .nl-invite{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;padding:12px 16px;border-radius:12px;background:linear-gradient(110deg,var(--nl-tone),#fff);border-inline-start:4px solid var(--nl-accent);color:#263f59}
+      .nl-invite h3{font-size:1.125rem;font-weight:800;line-height:1.3}
+      .nl-invite p{font-size:.9375rem;line-height:1.5}
+      .nl-desk .nl-invite .math-learning-note{grid-column:2;grid-row:1/3;margin:0;font-size:.875rem}
+      .nl-invite summary{cursor:pointer;min-height:44px;padding:10px 4px;font-weight:700;color:#164b88}
+      .nl-invite>h3,.nl-invite>p{grid-column:1;min-width:0;overflow-wrap:anywhere}
+      .nl-invite[data-theme="dark"]{background:var(--allo-stem-canvas,#0f172a);color:var(--allo-stem-text,#e2e8f0)}
+.nl-invite[data-theme="dark"] .math-learning-note,.nl-invite[data-theme="dark"] .math-learning-note p{background:var(--allo-stem-canvas,#0f172a);color:var(--allo-stem-text,#e2e8f0)}
+      .nl-invite[data-theme="dark"] summary{color:#bfdbfe}
+      .nl-invite[data-theme="contrast"] summary{color:#ff0}
+      .nl-desk .nl-invite .math-learning-note[open]{grid-column:1/-1;grid-row:auto}
+      .nl-desk .nl-stage-telemetry{font-size:.875rem}
+      .nl-desk .nl-limits{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .nl-limits>div{min-width:0}
+      .nl-limits input,.nl-desk .nl-preset-bar summary{min-height:44px}
+      .nl-desk .nl-preset-bar{padding-block:0}
+      .nl-desk .nl-preset-bar summary{padding:11px 2px;font-size:.875rem}
+      .nl-desk .nl-preset-bar details[open]{padding-bottom:10px}
+      .nl-ic-question{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+      .nl-ic-question>div:first-child{flex:1 1 18rem}
+      .nl-ic-question>div[role=group]{flex:0 1 auto;min-width:0}
+      .nl-ic-question p:first-child{font-size:.8125rem;font-weight:750;color:#145381}
+      .nl-ic-practice{display:grid;gap:12px;align-items:start}
+      .nl-ic-practice>*{min-width:0}
+      .nl-ic-reading{display:grid;gap:12px}
+      .nl-ic-reading>p{font-size:.875rem;line-height:1.5}
+      .nl-ic-reading .nl-keys{font-size:.875rem;line-height:1.5}
+      .nl-keys summary{cursor:pointer;min-height:44px;padding-block:11px;color:#164b88;font-weight:700}
+      @container (max-width:520px){
+        .nl-desk [data-study-stage=numberline]>[role=group]{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.15fr)!important}
+        .nl-desk [data-study-stage=numberline]>[role=group] button{min-height:44px!important;padding:4px 2px!important;overflow-wrap:anywhere!important;word-break:normal!important}
+        .nl-desk [data-study-stage=numberline] [aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
+      }
+      @container (max-width:360px){
+        .nl-desk [data-study-stage=numberline] [data-study-view]>svg{display:none}
+      }
+      @container nl-desk (min-width:57rem){
+        .nl-workspace{--nl-picker:0}
+        .nl-workspace:has(.nl-navigation){grid-template-columns:14rem minmax(0,1fr);gap:20px}
+        .nl-workspace .nl-nav-group{grid-template-columns:1fr}
+      }
+      @container nl-desk (min-width:42rem){
+        [data-nl-dir=vertical] .nl-ic-practice{grid-template-columns:minmax(16rem,45%) 1fr;gap:18px}
+      }
+      @container nl-desk (max-width:56.99rem){
+        .nl-workspace{--nl-picker:1}
+        .nl-nav-group{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
+        .nl-steps[data-compact=true]{grid-template-columns:minmax(0,1fr) minmax(min-content,auto);gap:8px}
+        .nl-steps[data-compact=true] ol{grid-row:2;grid-column:1/-1}
+        .nl-steps[data-compact=true] .nl-toggle-steps{grid-column:2;grid-row:1}
+      }
+      @container nl-desk (max-width:38rem){
+        .nl-desk .nl-path-header{padding:8px}
+        .nl-desk .allo-nl-bg-explore{padding:0}
+        .nl-desk .nl-stage-card{padding:8px}
+        .nl-path-header .nl-hero-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+        .nl-path-header .nl-hero-pills{flex-direction:column;align-items:end;max-width:5.5rem}
+        .nl-path-header .nl-hero-pills:has(.nl-telemetry-pill){grid-column:1/-1;flex-direction:row;align-items:center;max-width:none}
+        .nl-path-header .nl-hero-row:has(.nl-telemetry-pill) .nl-steps{grid-column:1/-1}
+        .nl-path-header .nl-hero-pills>button{order:-1;padding:6px}
+        .nl-steps [data-nl-path-step]{grid-template-columns:auto minmax(0,1fr);gap:5px}
+        .nl-steps [data-nl-path-step]>span:last-child{grid-column:2}
+        .nl-steps[data-compact=true] .nl-toggle-steps{font-size:.8125rem;padding:6px;max-width:8rem}
+        .nl-steps[data-compact=true] .nl-progress h3,.nl-activity .nl-invite h3{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+        .nl-ic-question>div[role=group]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+        .nl-ic-question>div[role=group] button{min-width:0;overflow-wrap:anywhere;padding-inline:4px}
+        .nl-invite{display:block;padding:8px 12px 0}
+        .nl-invite h3{font-size:1rem;margin-bottom:4px}
+        .nl-invite .math-learning-note[open]{padding-bottom:10px}
+        .nl-steps [data-nl-path-step]>button{padding:8px;font-size:.875rem}
+      }
+      .theme-contrast .nl-desk :is(.nl-steps,.nl-navigation,.nl-path-header,.nl-toggle-steps,.nl-invite,.nl-activity-picker,.nl-hero-pills>button){background:#000!important;color:#fff!important;border-color:#fff!important}
+      .theme-contrast .nl-desk .nl-activity-picker{appearance:auto!important;color-scheme:dark}
+      .theme-contrast .nl-desk [role=tab][aria-selected=true]{border:2px solid #ff0!important;text-decoration:underline}
+      @media(forced-colors:active){
+        .nl-desk [role=tab][aria-selected=true]{border:2px solid Highlight!important;text-decoration:underline}
+        .nl-progress-ticks i{border:1px solid CanvasText}
+        .nl-progress-ticks i.is-done{background:CanvasText!important}
+        .nl-progress-ticks i.is-next{border-width:2px}
+      }
+      `,
       '.nl-hero-deck{position:relative;overflow:hidden;border-radius:18px;padding:12px 15px;border:1px solid rgba(56,189,248,.42);background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 56%,#0f766e 100%);box-shadow:0 14px 30px rgba(15,23,42,.22);color:#ffffff}',
       '.nl-hero-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}',
       '.nl-hero-id{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 220px}',
@@ -3461,17 +3573,49 @@ window.StemLab = window.StemLab || {
           var spokeRef = React.useRef(false);
           React.useEffect(function() { return function() { try { if (spokeRef.current && window.speechSynthesis && window.speechSynthesis.cancel) window.speechSynthesis.cancel(); } catch (e) {} }; }, []);
           // Phone-width layout: lines use a narrower drawing so labels stay >= 14 px.
-          var narrowQuery = '(max-width: 560px)';
-          var narrowState = React.useState(function() { try { return !!(window.matchMedia && window.matchMedia(narrowQuery).matches); } catch (e) { return false; } });
-          var narrow = narrowState[0], setNarrow = narrowState[1];
+          function useLineQuery(query) {
+            var match = React.useState(function() { try { return !!(window.matchMedia && window.matchMedia(query).matches); } catch (e) { return false; } });
+            React.useEffect(function() {
+              var mq;
+              try { mq = window.matchMedia && window.matchMedia(query); } catch (e) {}
+              if (!mq) return;
+              var onChange = function() { match[1](!!mq.matches); };
+              onChange();
+              if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+              return function() { if (mq.removeEventListener) mq.removeEventListener('change', onChange); else if (mq.removeListener) mq.removeListener(onChange); };
+            }, [query]);
+            return match[0];
+          }
+          var narrow = useLineQuery('(max-width: 560px)');
+          // A large text setting or a split screen can leave far less room
+          // than the viewport suggests. Follow the same breakpoint as the grid.
+          var spaceRef = React.useRef(null);
+          var navFocus = React.useRef(false);
+          var smallWindow = useLineQuery('(max-width: 62rem)');
+          var pickerLayout = React.useState(null);
+          var compactPicker = pickerLayout[0] == null ? smallWindow : pickerLayout[0];
           React.useEffect(function() {
-            var mq = null;
-            try { mq = window.matchMedia ? window.matchMedia(narrowQuery) : null; } catch (e) { mq = null; }
-            if (!mq) return;
-            var onChange = function() { setNarrow(!!mq.matches); };
-            if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
-            return function() { if (mq.removeEventListener) mq.removeEventListener('change', onChange); else if (mq.removeListener) mq.removeListener(onChange); };
+            var space = spaceRef.current;
+            if (!space || typeof ResizeObserver === 'undefined') return;
+            function measure() {
+              var mode = getComputedStyle(space).getPropertyValue('--nl-picker').trim();
+              if (mode !== '0' && mode !== '1') return;
+              var picker = mode === '1';
+              var nav = space.querySelector('.nl-navigation,.nl-activity-picker');
+              if (nav && nav.matches('select') !== picker) navFocus.current = nav.contains(document.activeElement);
+              pickerLayout[1](picker);
+            }
+            var observer = new ResizeObserver(measure);
+            observer.observe(space);
+            measure();
+            return function() { observer.disconnect(); };
           }, []);
+          React.useEffect(function() {
+            if (!navFocus.current) return;
+            navFocus.current = false;
+            var active = spaceRef.current && spaceRef.current.querySelector('.nl-activity-picker,.nl-navigation [aria-selected=true]');
+            if (active && document.activeElement === document.body) active.focus();
+          }, [compactPicker]);
           var allowedTypes = Array.isArray(teacher.types) && teacher.types.length ? teacher.types.filter(function(x) { return NLE.ALL_TYPES.indexOf(x) !== -1; }) : null;
           if (allowedTypes && !allowedTypes.length) allowedTypes = null;
           var allowReveal = teacher.allowReveal !== false;
@@ -4110,7 +4254,7 @@ window.StemLab = window.StemLab || {
             var rMax = rangeObj.max;
             var rL = rMax - rMin;
             if (rL <= 0) rL = 1;
-            // Phone width: a narrower drawing keeps labels >= 14 px (no sideways scroll).
+            // Phone width: a narrower drawing leaves room for larger labels (no sideways scroll).
             var W = narrow ? 360 : 700, PAD = narrow ? 30 : 40;
             var X = function(v) { return PAD + (v - rMin) / rL * (W - 2 * PAD); };
             // Ticks sit on VALUES (1/2/5 x 10^k steps); ranges under 20 units used
@@ -4124,7 +4268,7 @@ window.StemLab = window.StemLab || {
               var longest = 0;
               tk.majors.forEach(function(m) { longest = Math.max(longest, fmtTick(m.v).length); });
               var gap = (W - 2 * PAD) / Math.max(1, (rMax - rMin) / tk.major);
-              [1, 2, 5, 10].some(function(k) { labelEvery = k; return gap * k >= longest * 10.5 + 8; });
+              [1, 2, 5, 10].some(function(k) { labelEvery = k; return gap * k >= longest * 12 + 6; });
             }
             var labelThis = function(m) {
               if (labelEvery === 1 || m.end) return m.label;
@@ -4139,9 +4283,9 @@ window.StemLab = window.StemLab || {
               ticks.push(h('g', { key: 'major-' + i },
                 h('line', { x1: x, y1: 38, x2: x, y2: 82, stroke: P.tick, strokeWidth: 2.5 }),
                 labelThis(m) && h('text', {
-                  x: x, y: 102, textAnchor: tilt ? 'end' : 'middle',
+                  x: narrow ? Math.max(valStr.length * 6 + 2, Math.min(W - valStr.length * 6 - 2, x)) : x, y: narrow ? 106 : 102, textAnchor: tilt ? 'end' : 'middle',
                   transform: transformAttr,
-                  fill: P.label, fontSize: narrow ? '17' : valStr.length > 4 ? '13' : '16',
+                  fill: P.label, fontSize: narrow ? '20' : valStr.length > 4 ? '13' : '16',
                   fontWeight: 'bold', fontFamily: 'monospace'
                 }, valStr)
               ));
@@ -4342,7 +4486,12 @@ window.StemLab = window.StemLab || {
               el.addEventListener('lostpointercapture', end);
             };
           };
+          // Integer practice and its explanation can draw separate lines in
+          // the same render. SVG paint references are scoped to the document.
+          var lineSequence = 0;
           var lineSvg = function(o) {
+            var paintId = 'ln' + (++lineSequence);
+            function paint(name) { return 'url(#nl-' + name + '-' + paintId + ')'; }
             // Phone width: a narrower drawing (and bigger type) keeps labels >= 14 px.
             var LW = narrow ? 380 : 700, LP = 44, LH = o.height || 150, AY = o.axisY || 96;
             var fsz = function(n) { return narrow ? n + 3 : n; };
@@ -4350,11 +4499,11 @@ window.StemLab = window.StemLab || {
             var X = function(v) { return LP + (v - o.min) / span * (LW - 2 * LP); };
             var kids = [];
             kids.push(h('rect', { key: 'bg', x: 0, y: 0, width: '100%', height: LH, rx: 12, fill: P.bg }));
-            if (nlRich) kids.push(nlDefs('ln'));
-            if (nlRich) kids.push(nlStage('ln', LW, LH, 12));
+            if (nlRich) kids.push(nlDefs(paintId));
+            if (nlRich) kids.push(nlStage(paintId, LW, LH, 12));
             if (o.mirror) kids.push(h('line', { key: 'mirror', className: nlRich ? 'nl-hop-dash' : undefined, x1: X(0), y1: 12, x2: X(0), y2: LH - 12, stroke: P.muted, strokeWidth: 2, strokeDasharray: '6 5' }));
             if (nlRich) {
-              kids.push(h('rect', { key: 'rail', x: LP - 16, y: AY - 3, width: LW - 2 * LP + 32, height: 6, rx: 3, fill: 'url(#nl-rail-ln)', filter: 'url(#nl-sh-ln)' }));
+              kids.push(h('rect', { key: 'rail', x: LP - 16, y: AY - 3, width: LW - 2 * LP + 32, height: 6, rx: 3, fill: paint('rail'), filter: paint('sh') }));
               kids.push(h('path', { key: 'rail-flow', className: 'nl-ray-flow', 'aria-hidden': 'true', d: 'M ' + (LP - 10) + ' ' + AY + ' H ' + (LW - LP + 10), fill: 'none', stroke: '#ffffff', strokeWidth: 1.5, strokeOpacity: isDark ? 0.26 : 0.34, strokeDasharray: '6 18', strokeLinecap: 'round', style: { pointerEvents: 'none' } }));
               if (o.min < 0 && o.max > 0) kids.push(h('circle', { key: 'z-glow', className: 'nl-zero-glint', cx: X(0), cy: AY, r: 9.5, fill: '#f59e0b', fillOpacity: isDark ? 0.26 : 0.2 }));
             } else {
@@ -4377,18 +4526,20 @@ window.StemLab = window.StemLab || {
             } else {
               [o.min, o.max].forEach(function(v, i) { kids.push(h('line', { key: 'end' + i, x1: X(v), y1: AY - 16, x2: X(v), y2: AY + 16, stroke: P.tick, strokeWidth: 2.5 })); });
             }
-            if (nlRich && o.min < 0 && o.max > 0) kids.push(h('circle', { key: 'z-dot', className: 'nl-zero-core', cx: X(0), cy: AY, r: 4, fill: 'url(#nl-bead-zero-ln)', stroke: P.bg, strokeWidth: 1.3 }));
+            if (nlRich && o.min < 0 && o.max > 0) kids.push(h('circle', { key: 'z-dot', className: 'nl-zero-core', cx: X(0), cy: AY, r: 4, fill: paint('bead-zero'), stroke: P.bg, strokeWidth: 1.3 }));
             (o.labels || []).forEach(function(v, i) {
               var lt = o.labelFmt ? o.labelFmt(v) : dispNum(v);
-              kids.push(h('text', { key: 'lb' + i, x: X(v), y: AY + 38, textAnchor: 'middle', fill: P.label, fontSize: fsz(o.labelSize || 17), fontWeight: 'bold', fontFamily: 'monospace' },
+              var labelY = AY + 38 + (o.stagger && i % 2 ? 24 : 0);
+              if (o.stagger && i % 2) kids.push(h('line', { key: 'guide' + i, x1: X(v), x2: X(v), y1: AY + 18, y2: labelY - 20, stroke: P.tick, strokeWidth: 1.5, strokeOpacity: 0.65 }));
+              kids.push(h('text', { key: 'lb' + i, x: X(v), y: labelY, textAnchor: 'middle', fill: P.label, fontSize: fsz(o.labelSize || 17), fontWeight: 'bold', fontFamily: 'monospace' },
                 o.accentLast && lt.length > 1 ? [h('tspan', { key: 'a' }, lt.slice(0, -1)), h('tspan', { key: 'b', fill: P.hop, fontSize: fsz(o.labelSize || 17) + 2 }, lt.slice(-1))] : lt));
             });
             (o.bars || []).forEach(function(b, i) {
               var x1 = X(Math.min(b.from, b.to)), x2 = X(Math.max(b.from, b.to)), by = AY - 30 - i * 18;
               var bxFrom = X(b.from), bxTo = X(b.to);
               kids.push(h('g', { key: 'bar' + i },
-                h('rect', { x: x1, y: by, width: Math.max(2, x2 - x1), height: 8, rx: 4, fill: b.color || (nlRich ? 'url(#nl-bar-ln)' : P.bar), filter: nlRich ? 'url(#nl-sh-ln)' : undefined }),
-                nlRich && h('rect', { className: 'nl-bar-energy', x: x1, y: by, width: Math.max(2, x2 - x1), height: 4, rx: 2, fill: 'url(#nl-sheen-ln)' }),
+                h('rect', { x: x1, y: by, width: Math.max(2, x2 - x1), height: 8, rx: 4, fill: b.color || (nlRich ? paint('bar') : P.bar), filter: nlRich ? paint('sh') : undefined }),
+                nlRich && h('rect', { className: 'nl-bar-energy', x: x1, y: by, width: Math.max(2, x2 - x1), height: 4, rx: 2, fill: paint('sheen') }),
                 nlRich && Math.abs(bxTo - bxFrom) > 10 && h('path', { className: 'nl-ray-flow', 'aria-hidden': 'true', d: 'M ' + bxFrom + ' ' + (by + 4) + ' L ' + bxTo + ' ' + (by + 4), fill: 'none', stroke: '#ffffff', strokeWidth: 1.8, strokeOpacity: 0.65, strokeDasharray: '6 10', strokeLinecap: 'round', style: { pointerEvents: 'none' } }),
                 b.label && h('text', { x: (x1 + x2) / 2, y: by - 5, textAnchor: 'middle', fill: b.color || P.bar, fontSize: fsz(14), fontWeight: 'bold' }, b.label)));
             });
@@ -4407,7 +4558,7 @@ window.StemLab = window.StemLab || {
               var pc = pt.color || P.point;
               kids.push(h('g', { key: 'pt' + i },
                 nlRich && h('circle', { className: 'nl-landing-ripple', cx: X(pt.v), cy: AY, r: 11, fill: pc, fillOpacity: isDark ? 0.24 : 0.16, style: { animationDelay: ((i % 4) * 0.35) + 's' } }),
-                h('circle', { cx: X(pt.v), cy: AY, r: 7, fill: pt.color ? pt.color : (nlRich ? 'url(#nl-bead-pt-ln)' : P.point), stroke: P.bg, strokeWidth: 2, filter: nlRich ? 'url(#nl-sh-ln)' : undefined }),
+                h('circle', { cx: X(pt.v), cy: AY, r: 7, fill: pt.color ? pt.color : (nlRich ? paint('bead-pt') : P.point), stroke: P.bg, strokeWidth: 2, filter: nlRich ? paint('sh') : undefined }),
                 pt.label && h('text', { x: X(pt.v), y: AY - 16 - (pt.level || 0) * 16, textAnchor: 'middle', fill: pc, fontSize: fsz(13), fontWeight: 'bold' }, pt.label)));
             });
             if (o.arrow != null) {
@@ -4430,7 +4581,7 @@ window.StemLab = window.StemLab || {
                 h('line', { x1: mx, y1: 14, x2: mx, y2: AY, stroke: P.student, strokeWidth: 3 }),
                 h('polygon', { points: (mx - 10) + ',12 ' + (mx + 10) + ',12 ' + mx + ',28', fill: P.student }),
                 nlRich && h('circle', { className: 'nl-landing-ripple', cx: mx, cy: AY, r: coarsePointer && o.slider ? 18 : 12.5, fill: P.student, fillOpacity: isDark ? 0.26 : 0.18 }),
-                h('circle', { cx: mx, cy: AY, r: coarsePointer && o.slider ? 13 : 8, fill: nlRich ? 'url(#nl-bead-stu-ln)' : P.student, stroke: P.bg, strokeWidth: 2, filter: nlRich ? 'url(#nl-sh-ln)' : undefined })));
+                h('circle', { cx: mx, cy: AY, r: coarsePointer && o.slider ? 13 : 8, fill: nlRich ? paint('bead-stu') : P.student, stroke: P.bg, strokeWidth: 2, filter: nlRich ? paint('sh') : undefined })));
             }
             var props = { viewBox: '0 0 ' + LW + ' ' + LH, width: '100%', focusable: 'false', style: { display: 'block', maxWidth: '100%', height: 'auto' } };
             var s = o.slider;
@@ -4500,11 +4651,39 @@ window.StemLab = window.StemLab || {
             var exploreProbe = typeof _n.exploreProbe === 'number' && isFinite(_n.exploreProbe) && _n.exploreProbe >= range.min && _n.exploreProbe <= range.max ? _n.exploreProbe : null;
             var sortedMk = markers.slice().map(function(m, i) { return { m: m, i: i }; }).sort(function(a, b) { return a.m.value - b.m.value; });
             return h('div', { className: 'space-y-4 allo-nl-bg-explore' },
+              // Number line stage
+              h('div', { className: 'nl-stage-card bg-white rounded-xl border-2 border-blue-200 p-3 flex flex-col items-center' },
+                renderNumberLine(range, null, null, { value: exploreProbe, onSet: function(v, how) { upd({ exploreProbe: v }); if (how === 'pointer') sfxClick(); if (how === 'key') announceToSR(NLE.fill(t('stem.numberline.explore_slider_value', 'Marker at {v}'), { v: dispNum(v) })); } }),
+                h('div', { className: 'nl-stage-telemetry', 'aria-label': t('stem.numberline.stage_telemetry_aria', 'Number line scale summary') },
+                  h('span', null, t('stem.numberline.scale_span', 'Span:'), ' ', h('strong', null, dispNum(range.max - range.min))),
+                  h('span', null, t('stem.numberline.scale_mid', 'Midpoint:'), ' ', h('strong', null, dispNum((range.min + range.max) / 2))),
+                  h('span', null, t('stem.numberline.scale_markers', 'Markers:'), ' ', h('strong', null, String(markers.length))),
+                  exploreProbe != null && h('span', null, t('stem.numberline.scale_probe', 'Pointer:'), ' ', h('strong', null, dispNum(exploreProbe)))
+                ),
+                h('button', { type: 'button', disabled: exploreProbe == null, 'data-nl-probe-add': 'true',
+                  onClick: function() {
+                    if (exploreProbe == null) return;
+                    var labelEl = document.getElementById('nlMarkerLabel');
+                    var colorEl = document.getElementById('nlMarkerColor');
+                    sfxClick();
+                    upd({ markers: markers.concat([{ value: exploreProbe, label: labelEl ? labelEl.value : '', color: colorEl ? colorEl.value : '#ef4444' }]) });
+                    announceToSR(NLE.fill(t('stem.numberline.marker_added', 'Marker added at {v}.'), { v: exploreProbe }));
+                    if (labelEl) labelEl.value = '';
+                  },
+                  style: { minHeight: 44 },
+                  className: 'mt-2 px-4 py-2 bg-blue-700 text-white font-bold rounded-lg text-sm hover:bg-blue-800 disabled:opacity-50' },
+                  exploreProbe == null ? t('stem.numberline.add_marker_here_empty', 'Keep this marker') : NLE.fill(t('stem.numberline.add_marker_here', 'Keep a marker at {v}'), { v: dispNum(exploreProbe) })),
+                h('button', { type: 'button', onClick: function() { var probe = sortedMk.length ? sortedMk[sortedMk.length - 1].m.value : null; if (probe != null) sonify(range.min, range.max, probe); },
+                  disabled: !markers.length, style: { minHeight: 44 },
+                  className: 'mt-2 px-3 py-1 rounded-lg text-xs font-bold border border-blue-600 text-blue-700 bg-blue-50 disabled:opacity-50' },
+                  t('stem.numberline.hear_last_marker', 'Hear where the last marker is (low = left end, high = right end)'))
+              ),
               // Range controls
-              h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
+              h('div', { className: 'nl-limits' },
                 h('div', { className: 'bg-blue-50 rounded-lg p-3 border border-blue-100' },
-                  h('label', { className: 'block text-xs text-blue-700 mb-1 font-bold' }, t('stem.numberline.min_value', 'Min Value')),
+                  h('label', { htmlFor: 'nl-range-min', className: 'block text-xs text-blue-700 mb-1 font-bold' }, t('stem.numberline.min_value', 'Min Value')),
                   h('input', {
+                    id: 'nl-range-min',
                     type: 'text', inputMode: 'decimal', value: rangeDrafts.min,
                     onChange: function(e) { updateExploreRangeBound('min', e.target.value); },
                     onBlur: commitExploreRangeDraft,
@@ -4517,8 +4696,9 @@ window.StemLab = window.StemLab || {
                   })
                 ),
                 h('div', { className: 'bg-blue-50 rounded-lg p-3 border border-blue-100' },
-                  h('label', { className: 'block text-xs text-blue-700 mb-1 font-bold' }, t('stem.numberline.max_value', 'Max Value')),
+                  h('label', { htmlFor: 'nl-range-max', className: 'block text-xs text-blue-700 mb-1 font-bold' }, t('stem.numberline.max_value', 'Max Value')),
                   h('input', {
+                    id: 'nl-range-max',
                     type: 'text', inputMode: 'decimal', value: rangeDrafts.max,
                     onChange: function(e) { updateExploreRangeBound('max', e.target.value); },
                     onBlur: commitExploreRangeDraft,
@@ -4553,33 +4733,6 @@ window.StemLab = window.StemLab || {
                     })
                   )
                 )
-              ),
-              // Number line stage
-              h('div', { className: 'nl-stage-card bg-white rounded-xl border-2 border-blue-200 p-3 flex flex-col items-center' },
-                renderNumberLine(range, null, null, { value: exploreProbe, onSet: function(v, how) { upd({ exploreProbe: v }); if (how === 'pointer') sfxClick(); if (how === 'key') announceToSR(NLE.fill(t('stem.numberline.explore_slider_value', 'Marker at {v}'), { v: dispNum(v) })); } }),
-                h('div', { className: 'nl-stage-telemetry', 'aria-label': t('stem.numberline.stage_telemetry_aria', 'Number line scale summary') },
-                  h('span', null, t('stem.numberline.scale_span', 'Span:'), ' ', h('strong', null, dispNum(range.max - range.min))),
-                  h('span', null, t('stem.numberline.scale_mid', 'Midpoint:'), ' ', h('strong', null, dispNum((range.min + range.max) / 2))),
-                  h('span', null, t('stem.numberline.scale_markers', 'Markers:'), ' ', h('strong', null, String(markers.length))),
-                  exploreProbe != null && h('span', null, t('stem.numberline.scale_probe', 'Pointer:'), ' ', h('strong', null, dispNum(exploreProbe)))
-                ),
-                h('button', { type: 'button', disabled: exploreProbe == null, 'data-nl-probe-add': 'true',
-                  onClick: function() {
-                    if (exploreProbe == null) return;
-                    var labelEl = document.getElementById('nlMarkerLabel');
-                    var colorEl = document.getElementById('nlMarkerColor');
-                    sfxClick();
-                    upd({ markers: markers.concat([{ value: exploreProbe, label: labelEl ? labelEl.value : '', color: colorEl ? colorEl.value : '#ef4444' }]) });
-                    announceToSR(NLE.fill(t('stem.numberline.marker_added', 'Marker added at {v}.'), { v: exploreProbe }));
-                    if (labelEl) labelEl.value = '';
-                  },
-                  style: { minHeight: 44 },
-                  className: 'mt-2 px-4 py-2 bg-blue-700 text-white font-bold rounded-lg text-sm hover:bg-blue-800 disabled:opacity-50' },
-                  exploreProbe == null ? t('stem.numberline.add_marker_here_empty', 'Keep this marker') : NLE.fill(t('stem.numberline.add_marker_here', 'Keep a marker at {v}'), { v: dispNum(exploreProbe) })),
-                h('button', { type: 'button', onClick: function() { var probe = sortedMk.length ? sortedMk[sortedMk.length - 1].m.value : null; if (probe != null) sonify(range.min, range.max, probe); },
-                  disabled: !markers.length, style: { minHeight: 36 },
-                  className: 'mt-2 px-3 py-1 rounded-lg text-xs font-bold border border-blue-600 text-blue-700 bg-blue-50 disabled:opacity-50' },
-                  t('stem.numberline.hear_last_marker', 'Hear where the last marker is (low = left end, high = right end)'))
               ),
               // Add marker: labels stay visible after a value is entered.
               h('div', { className: 'flex flex-col sm:flex-row flex-wrap gap-2 sm:items-end' },
@@ -6943,6 +7096,30 @@ window.StemLab = window.StemLab || {
             var span = (o.max - o.min) || 1;
             var Y = function(v) { return VH - TP - (v - o.min) / span * (VH - 2 * TP); };
             var kids = [h('rect', { key: 'bg', x: 0, y: 0, width: VW, height: VH, rx: 12, fill: P.bg }), nlDefs('vl'), nlStage('vl', VW, VH, 12)];
+            // Keep the illustration in the margin. Its level follows the learner's marker, never the answer.
+            if (nlRich && o.scene === 'temp') {
+              var mercury = o.marker == null ? null : Y(o.marker);
+              var tube = isDark ? '#94b6d5' : '#427198', fluid = isDark ? '#fdba74' : '#c2410c';
+              kids.push(h('g', { key: 'thermometer', 'aria-hidden': true, pointerEvents: 'none' },
+                h('path', { d: 'M25 42a9 9 0 0 1 18 0V' + (VH - 35) + 'a15 15 0 1 1 -18 0Z', stroke: tube, strokeWidth: 2, fill: P.bg }),
+                h('path', { d: 'M34 44V' + (VH - 22), stroke: tube, strokeWidth: 10, strokeOpacity: .16, strokeLinecap: 'round' }),
+                mercury != null && h('path', { d: 'M34 ' + (VH - 22) + 'V' + mercury, stroke: fluid, strokeWidth: 9, strokeLinecap: 'round' }),
+                h('circle', { cx: 34, cy: VH - 23, r: 10, fill: mercury == null ? P.soft : fluid, stroke: tube }),
+                h('circle', { cx: 31, cy: VH - 26, r: 3, fill: '#fff', fillOpacity: .72 }),
+                (o.labels || []).map(function(v, i) { return h('path', { key: i, d: 'M48 ' + Y(v) + 'h9', stroke: tube, strokeWidth: 2, strokeLinecap: 'round' }); })
+              ));
+            } else if (nlRich && o.scene === 'elev') {
+              var waterline = Y(0);
+              kids.push(h('g', { key: 'elevation', 'aria-hidden': true, pointerEvents: 'none', transform: 'translate(0 ' + waterline + ')' },
+                h('path', { d: 'M7 0V-87L30 -155L66 0Z', fill: isDark ? '#548daa' : '#90bfce' }),
+                h('path', { d: 'M7 -85L30 -155L44 -97L30 -116L22 -102L17 -111Z', fill: '#f8fafc' }),
+                h('path', { d: 'M7 0V-46L19 -68L28 -48L44 -79L63 0Z', fill: isDark ? '#248078' : '#32877a' }),
+                h('path', { d: 'M7 0H62V116L46 164L7 180Z', fill: isDark ? '#155e91' : '#8ed4f2' }),
+                h('path', { d: 'M7 53L22 64L31 121L48 141L60 180H7Z', fill: isDark ? '#234364' : '#437c99' }),
+                h('path', { d: 'M7 0H66M12 8q6 -4 12 0t12 0t12 0M28 18q5 -4 10 0t10 0', fill: 'none', stroke: P.bar, strokeWidth: 2 }),
+                o.marker != null && h('path', { d: 'M7 ' + (Y(o.marker) - waterline) + 'H62', stroke: P.student, strokeWidth: 3, strokeLinecap: 'round' })
+              ));
+            }
             if (nlRich && o.min < 0 && o.max > 0) {
               var zy = Y(0);
               kids.push(h('rect', { key: 'pos-z', x: AX - 14, y: TP - 8, width: 28, height: Math.max(2, zy - (TP - 8)), rx: 6, fill: isDark ? '#fbbf24' : '#f59e0b', fillOpacity: 0.08 }));
@@ -8021,15 +8198,24 @@ window.StemLab = window.StemLab || {
               desc: NLE.fill(t('stem.numberline.ic_line_desc', '{title}: a number line from {min} to {max}, with a tick every {s} and labels every {L}.'), { title: ctxTitle, min: dispNum(item.line.min), max: dispNum(item.line.max), s: item.line.step, L: item.line.labels[1] - item.line.labels[0] }) + (points.length ? ' ' + NLE.fill(t('stem.numberline.ic_points_desc', 'Marked: {list}.'), { list: points.map(function(p) { return p.label; }).join(', ') }) : ''),
               slider: isPos ? { name: item.ctx === 'temp' ? NLE.fill(t('stem.numberline.ic_slider_temp', 'Your marker on the temperature line (°{u})'), { u: item.unit }) : item.ctx === 'elev' ? t('stem.numberline.ic_slider_elev', 'Your marker on the elevation line') : t('stem.numberline.ic_slider_money', 'Your marker on the bank balance line'), valuetext: NLB.icSpot(item.line, icS.pos, vertical, t), snap: item.line.snap, bigStep: item.line.labels[1] - item.line.labels[0], describedBy: 'nl-ic-prompt nl-ic-desc', disabled: !!done,
                 onSet: function(v, how) { setIc({ pos: v, fb: fb && fb.kind === 'invalid' ? null : fb }); if (how === 'pointer') sfxClick(); } } : null };
-            var lineEl = vertical ? vlineSvg(lineO) : lineSvg(Object.assign({}, lineO, { height: 170, axisY: 100 }));
+            var stagger = narrow && item.line.labels.length > 8;
+            var lineEl = vertical ? vlineSvg(Object.assign({}, lineO, { scene: item.ctx, height: narrow ? 368 : 390 })) :
+              lineSvg(Object.assign({}, lineO, { height: stagger ? 196 : 170, axisY: 100, stagger: stagger }));
             var choices = isChoice ? NLB.icChoices(item, t) : [];
             return h('div', { className: 'space-y-3 rounded-xl border border-sky-200 bg-white p-3 text-slate-900', 'data-nl-intctx': item.kind, 'data-nl-dir': dirOf },
-              dirBar,
-              h('p', { className: 'text-xs font-bold uppercase tracking-wide text-sky-800' }, ctxTitle),
-              h('p', { id: 'nl-ic-prompt', className: 'text-base font-bold' }, prompt),
+              h('div', { className: 'nl-ic-question' },
+                h('div', null, h('p', null, ctxTitle),
+                  h('p', { id: 'nl-ic-prompt', className: 'text-base font-bold' }, prompt)),
+                dirBar),
+              h('div', { className: 'nl-ic-practice' },
               h('div', { className: 'rounded-xl border-2 border-sky-200 p-2', style: { background: P.bg } }, lineEl),
-              h('p', { id: 'nl-ic-desc', className: 'text-xs' }, lineO.desc),
-              isPos && h('p', { className: 'text-xs' }, vertical ? t('stem.numberline.ic_keys_v', 'Tap or drag on the line, or focus it and use the Up and Down arrow keys (Page Up and Page Down jump between labels).') : t('stem.numberline.pp_keys', 'Tap or drag on the line, or focus it and use the arrow keys (Page Up and Page Down jump a whole space; Home and End go to the ends).')),
+              h('div', { className: 'nl-ic-reading' },
+              h('p', { id: 'nl-ic-desc', className: isPos ? 'sr-only' : 'text-xs' }, lineO.desc),
+              // Keep the same relative position available to sighted learners
+              // and screen reader users, without supplying the unlabelled value.
+              isPos && h('p', { 'aria-hidden': true },
+                h('strong', null, NLE.fill(t('stem.numberline.nl_desc_minor', 'Small ticks every {minor}.'), { minor: dispNum(item.line.step) })),
+                ' ', lineO.slider.valuetext),
               isChoice && h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': t('stem.numberline.ic_choose', 'Choose your answer') },
                 choices.map(function(c, i) { return h('button', { key: i, type: 'button', 'data-nl-start': i === 0 ? 'true' : undefined, 'aria-pressed': icS.choice === i, disabled: !!done, style: B44, className: pressCls(icS.choice === i) + ' font-mono disabled:opacity-70', onClick: function() { setIc({ choice: i, fb: fb && fb.kind === 'invalid' ? null : fb }); } }, c); })),
               item.answer === 'number' && h('div', { className: 'flex flex-wrap gap-2 items-center' },
@@ -8044,11 +8230,14 @@ window.StemLab = window.StemLab || {
                 !done && tries >= 2 && allowReveal && h('button', { type: 'button', style: B44, className: btnReveal, onClick: function() { setIc({ status: 'revealed' }); announceToSR(NLB.icSteps(item, t).join(' ')); } }, t('stem.numberline.pp_reveal', 'Show the answer')),
                 (done || tries >= 2) && h('button', { type: 'button', style: B44, className: btnNext, onClick: newIc }, done ? t('stem.numberline.pp_next', 'Next item') : t('stem.numberline.pp_skip', 'Skip to the next item'))),
               hintsEl(iHints, hints),
+              isPos && !done && h('details', { className: 'nl-keys' },
+                h('summary', null, t('stem.numberline.pp_keys_summary', 'Keyboard keys')),
+                h('p', { className: 'text-xs' }, vertical ? t('stem.numberline.ic_keys_v', 'Tap or drag on the line, or focus it and use the Up and Down arrow keys (Page Up and Page Down jump between labels).') : t('stem.numberline.pp_keys', 'Tap or drag on the line, or focus it and use the arrow keys (Page Up and Page Down jump a whole space; Home and End go to the ends).'))),
               h('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
                 nlbFeedback(fb, { item: item, steps: fb && fb.kind === 'correct' ? NLB.icSteps(item, t) : null, note: fb && fb.kind === 'wrong' && !done ? reviewNote(tries, isChoice) : null }),
                 (icS.status === 'revealed' || icS.status === 'missed') && h('div', { className: 'rounded-lg p-3 border-2 bg-white', style: { borderColor: '#047857' } },
                   h('p', { className: 'text-sm font-bold' }, NLE.fill(t('stem.numberline.pp_answer_is', 'The answer is {a}. Here is how to find it:'), { a: NLB.icAnswerText(item, t) })), stepsList(NLB.icSteps(item, t), 'rv'))),
-              renderVectorFlipDrawer('intctx'));
+              renderVectorFlipDrawer('intctx'))));
           };
 
           // ═══ CER INVESTIGATION: "Is a fraction with a bigger denominator always smaller?" ═══
@@ -8234,14 +8423,18 @@ window.StemLab = window.StemLab || {
             var doneCount = steps.filter(function(s) { return s.n >= s.need; }).length;
             var nextIdx = -1;
             steps.forEach(function(s, i) { if (nextIdx < 0 && s.n < s.need) nextIdx = i; });
-            // Phone width: only the next step shows until the student asks for all of them.
-            var compact = narrow && !pathAll && nextIdx >= 0;
-            return h('section', { className: 'rounded-2xl border-2 border-blue-300 bg-white p-3 space-y-2 text-slate-900', 'aria-labelledby': 'nl-path-title', 'data-nl-path': band },
-              h('div', { className: 'flex flex-wrap items-baseline justify-between gap-2' },
-                h('h3', { id: 'nl-path-title', className: 'text-sm font-black text-blue-900' }, t('stem.numberline.path_title', 'Start here')),
-                h('p', { className: 'text-xs font-bold' }, NLE.fill(t('stem.numberline.path_count', '{n} of {total} steps done'), { n: doneCount, total: steps.length }))),
+            var foldPath = ctx.hostOwnsBack || (compactPicker && nextIdx >= 0);
+            var compact = foldPath && !pathAll;
+            var summaryOnly = ctx.hostOwnsBack && (compactPicker || nextIdx < 0);
+            return h('section', { className: 'nl-steps', 'aria-labelledby': 'nl-path-title', 'data-nl-path': band, 'data-compact': compact ? 'true' : 'false' },
+              h('div', { className: 'nl-progress' },
+                h('h3', { id: 'nl-path-title' }, t('stem.numberline.path_title', 'Start here')),
+                h('span', { className: 'nl-progress-ticks', 'aria-hidden': true }, steps.map(function(s, i) {
+                  return h('i', { key: s.id, className: s.n >= s.need ? 'is-done' : i === nextIdx ? 'is-next' : '' });
+                })),
+                h('p', null, NLE.fill(t('stem.numberline.path_count', '{n} of {total} steps done'), { n: doneCount, total: steps.length }))),
               !compact && h('p', { className: 'text-xs' }, bandName(band)),
-              h('ol', { id: 'nl-path-list', className: 'space-y-1', style: { listStyle: 'none', padding: 0, margin: 0 } }, steps.map(function(s, i) {
+              h('ol', { id: 'nl-path-list', hidden: compact && summaryOnly, className: 'space-y-1', style: { listStyle: 'none', padding: 0, margin: 0 } }, steps.map(function(s, i) {
                 var ok = s.n >= s.need, isNext = i === nextIdx;
                 if (compact && !isNext) return null;
                 return h('li', { key: s.id, 'data-nl-path-step': s.id, 'data-done': ok ? 'true' : 'false', className: 'flex flex-wrap items-center gap-2' },
@@ -8251,9 +8444,9 @@ window.StemLab = window.StemLab || {
                     className: 'px-3 py-2 rounded-lg text-sm font-bold border text-left ' + (isNext ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-blue-900 border-blue-600') }, s.label),
                   h('span', { id: 'nl-path-st-' + s.id, className: 'text-xs font-bold' }, ok ? t('stem.numberline.path_done', 'Done') : NLE.fill(t('stem.numberline.path_progress', '{n} of {need} done'), { n: Math.min(s.n, s.need), need: s.need })));
               })),
-              narrow && nextIdx >= 0 && h('button', { type: 'button', 'aria-expanded': !compact, 'aria-controls': 'nl-path-list', style: { minHeight: 44 }, onClick: function() { setPathAll(!pathAll); },
-                className: 'px-3 py-2 rounded-lg text-sm font-bold border border-slate-500 bg-white text-slate-800' },
-                compact ? NLE.fill(t('stem.numberline.path_show_all', 'Show all {n} steps'), { n: steps.length }) : t('stem.numberline.path_show_next', 'Show only the next step')),
+              foldPath && h('button', { type: 'button', 'aria-expanded': !compact, 'aria-controls': 'nl-path-list', style: { minHeight: 44 }, onClick: function() { setPathAll(!pathAll); },
+                className: 'nl-toggle-steps' },
+                compact ? NLE.fill(t('stem.numberline.path_show_all', 'Show all {n} steps'), { n: steps.length }) : summaryOnly ? t('stem.numberline.hide', 'hide') : t('stem.numberline.path_show_next', 'Show only the next step')),
               doneCount === steps.length && h('p', { className: 'text-xs font-bold' }, t('stem.numberline.path_all_done', 'Every step is done. Try the other activities in the tabs below.')));
           };
           var pathAllState = React.useState(false);
@@ -8489,25 +8682,14 @@ window.StemLab = window.StemLab || {
               intctx: t('stem.numberline.start_intctx', 'Read the situation, then place, compare or calculate on a vertical or horizontal number line.')
             };
             var meta = (_isSafeKey(tab) && _hasOwn(TAB_META, tab)) ? TAB_META[tab] : TAB_META.explore;
-            // White host card in light AND dark: accent at 55% clears 4.5:1 on its tint.
-            var heroInk = isContrast ? '#ffff00' : ('rgb(' + [1, 3, 5].map(function(i) { return Math.round(parseInt(meta.accent.substr(i, 2), 16) * 0.55); }).join(',') + ')');
-            return h('div', {
-              style: {
-                padding: '12px 14px', borderRadius: 12,
-                background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(255,255,255,0) 100%)',
-                border: '1px solid ' + meta.accent + '55', borderLeft: '4px solid ' + meta.accent,
-                display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
-              }
-            },
-              h('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-              h('div', { style: { flex: 1, minWidth: 220 } },
-                h('h3', { style: { color: heroInk, fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-                h('p', { className: 'mt-2 text-sm leading-relaxed' }, (_isSafeKey(tab) && _hasOwn(START, tab)) ? START[tab] : START.explore),
-                h('details', { className: 'math-learning-note' },
-                  h('summary', null, t('stem.numberline.about_model', 'About this activity')),
-                  h('p', { style: { margin: '3px 0 0', color: '#475569', fontSize: 11, lineHeight: 1.45, fontStyle: 'italic' } }, meta.hint))
-              )
-            );
+            var heroInk = isContrast ? '#ffff00' : isDark ? 'var(--allo-stem-text, #e2e8f0)'
+              : ('rgb(' + [1, 3, 5].map(function(i) { return Math.round(parseInt(meta.accent.substr(i, 2), 16) * 0.55); }).join(',') + ')');
+            return h('div', { className: 'nl-invite', 'data-theme': isContrast ? 'contrast' : isDark ? 'dark' : 'light', style: { '--nl-tone': meta.soft, '--nl-accent': meta.accent } },
+              h('h3', { style: { color: heroInk } }, meta.title),
+              h('p', null, (_isSafeKey(tab) && _hasOwn(START, tab)) ? START[tab] : START.explore),
+              h('details', { className: 'math-learning-note' },
+                h('summary', null, t('stem.numberline.about_model', 'About this activity')),
+                h('p', null, meta.hint)));
           };
 
           var renderMagCompare = function() {
@@ -8603,11 +8785,14 @@ window.StemLab = window.StemLab || {
 
           var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast');
           var isDark = !isContrast && !!(ctx.isDark || ctx.theme === 'dark');
-          return h('div', { className: 'space-y-4 max-w-3xl mx-auto animate-in fade-in duration-200', 'data-numberline-root': 'true', 'data-numberline-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'), 'data-reduce-motion': ctx.reduceMotion ? 'true' : undefined },
-            // Header — Bespoke Number Line Studio Hero Deck
-            h('div', { className: 'nl-hero-deck mb-2' },
+          var selectedActivity = tabs.filter(function(a) { return a.id === tab; })[0] || tabs[0];
+          function pickerGroup(label, choices) {
+            return h('optgroup', { label: label }, choices.map(function(a) { return h('option', { key: a.id, value: a.id }, a.label); }));
+          }
+          return h('div', { className: 'nl-desk space-y-4 mx-auto animate-in fade-in duration-200', 'data-numberline-root': 'true', 'data-numberline-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'), 'data-reduce-motion': ctx.reduceMotion ? 'true' : undefined },
+            h('div', { className: ctx.hostOwnsBack ? 'nl-path-header' : 'nl-hero-deck' },
               h('div', { className: 'nl-hero-row' },
-                h('div', { className: 'nl-hero-id' },
+                ctx.hostOwnsBack ? renderPath() : h('div', { className: 'nl-hero-id' },
                   !(ctx.embedded || ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'p-2 rounded-lg transition-colors', 'aria-label': t('stem.numberline.back', 'Back'), style: { minWidth: 40, minHeight: 40, background: ctx.isContrast ? '#000000' : 'rgba(255,255,255,0.12)', border: ctx.isContrast ? '2px solid #00ff00' : '1px solid rgba(255,255,255,0.22)', color: '#ffffff' } },
                     h(ArrowLeft, { size: 18 })),
                   h('svg', { width: 42, height: 42, viewBox: '0 0 64 64', className: 'shrink-0', 'aria-hidden': 'true', focusable: 'false' },
@@ -8635,7 +8820,7 @@ window.StemLab = window.StemLab || {
                 h('div', { className: 'nl-hero-pills' },
                   streak > 0 && h('span', { className: 'nl-telemetry-pill' }, '🔥 ', h('strong', null, NLE.fill(t('stem.numberline.streak_n', 'Streak {n}'), { n: streak }))),
                   bestStreak > 0 && h('span', { className: 'nl-telemetry-pill' }, NLE.fill(t('stem.numberline.best_n', 'Best: {n}'), { n: bestStreak })),
-                  h('span', { className: 'nl-telemetry-pill', 'aria-label': NLE.fill(t('stem.numberline.score_label', 'Score: {c} correct out of {n} checks'), { c: score.correct, n: score.total }) }, t('stem.numberline.pill_score', 'Score'), ' ', h('strong', null, score.correct + '/' + score.total)),
+                  score.total > 0 && h('span', { className: 'nl-telemetry-pill', 'aria-label': NLE.fill(t('stem.numberline.score_label', 'Score: {c} correct out of {n} checks'), { c: score.correct, n: score.total }) }, t('stem.numberline.pill_score', 'Score'), ' ', h('strong', null, score.correct + '/' + score.total)),
                   h('button', { type: 'button',
                     onClick: function() {
                       var next = !muted;
@@ -8644,7 +8829,7 @@ window.StemLab = window.StemLab || {
                       announceToSR(next ? t('stem.numberline.sound_muted', 'Sound muted') : t('stem.numberline.sound_on', 'Sound on'));
                     },
                     'aria-label': muted ? t('stem.numberline.unmute', 'Unmute sound effects') : t('stem.numberline.mute', 'Mute sound effects'),
-                    'aria-pressed': muted, style: { minWidth: 40, minHeight: 40, background: ctx.isContrast ? '#000000' : 'rgba(255,255,255,0.12)', border: ctx.isContrast ? '2px solid #ffff00' : '1px solid rgba(255,255,255,0.22)', color: '#ffffff' },
+                    'aria-pressed': muted, style: { minWidth: 44, minHeight: 44, background: ctx.isContrast ? '#000000' : 'rgba(255,255,255,0.12)', border: ctx.isContrast ? '2px solid #ffff00' : '1px solid rgba(255,255,255,0.22)', color: '#ffffff' },
                     className: 'p-1.5 rounded-lg text-base transition-colors'
                   }, h('span', { 'aria-hidden': 'true' }, muted ? '🔇' : '🔊'))
                 )
@@ -8652,14 +8837,17 @@ window.StemLab = window.StemLab || {
             ),
 
             renderTeacherPanel(),
-            renderPath(),
-            renderNumberLineFocus(),
-
-            // Tab bar: the band's core activities, then the rest (one tablist, two rows).
-            h('div', { role: 'tablist', 'aria-label': t('stem.numberline.number_line_sections', 'Number Line sections'), className: 'space-y-1 bg-blue-50 rounded-xl p-1 border border-blue-200', 'data-nl-tab-order': band },
+            !ctx.hostOwnsBack && renderPath(),
+            h('div', { ref: spaceRef, className: 'nl-workspace' },
+            compactPicker ? h('select', { className: 'nl-activity-picker', 'aria-label': t('stem.numberline.number_line_sections', 'Number Line sections'),
+              value: tab, 'aria-controls': 'numberline-panel-' + tab,
+              onChange: function(e) { sfxClick(); upd({ tab: e.target.value }); } },
+              pickerGroup(t('stem.numberline.tabs_core', 'For your level'), tabs.slice(0, tabOrder.core.length)),
+              moreTabIds.length > 0 && pickerGroup(t('stem.numberline.tabs_more', 'More activities'), tabs.slice(tabOrder.core.length))
+            ) : h('div', { role: 'tablist', 'aria-label': t('stem.numberline.number_line_sections', 'Number Line sections'), 'aria-orientation': 'vertical', className: 'nl-navigation', 'data-nl-tab-order': band },
               (function(btns) {
                 var nCore = tabOrder.core.length;
-                var rowCls = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-1';
+                var rowCls = 'nl-nav-group';
                 var lab = function(txt) { return h('p', { 'aria-hidden': 'true', className: 'text-[0.6875rem] font-black uppercase tracking-wide text-blue-900 px-1' }, txt); };
                 return [
                   h('div', { key: 'core-l' }, lab(t('stem.numberline.tabs_core', 'For your level'))),
@@ -8680,8 +8868,11 @@ window.StemLab = window.StemLab || {
             ),
 
             // The tabpanel wraps the hero AND the tab's real content.
-            h('div', { role: 'tabpanel', id: 'numberline-panel-' + tab, 'aria-labelledby': 'numberline-tab-' + tab, tabIndex: 0, className: 'space-y-4' },
-              renderHero(),
+            h('div', Object.assign({ role: 'tabpanel', id: 'numberline-panel-' + tab, 'aria-labelledby': 'numberline-tab-' + tab, tabIndex: 0, className: 'nl-activity space-y-4' },
+              compactPicker ? { role: 'group', 'aria-labelledby': undefined, 'aria-label': selectedActivity.label } : {}),
+              // The integer prompt already gives the first instruction. On a
+              // phone, keep the full scale with it and put the overview below.
+              !(narrow && tab === 'intctx') && renderHero(),
               tab === 'magCompare' && renderMagCompare(),
               tab === 'magCompare' && renderCer(),
               tab === 'decimals' && renderDecimals(),
@@ -8691,8 +8882,14 @@ window.StemLab = window.StemLab || {
               tab === 'explore' && renderExplore(),
               tab === 'challenges' && renderChallenges(),
               tab === 'skipcount' && renderSkipCount(),
-              tab === 'fracdec' && renderFracDec()
+              tab === 'fracdec' && renderFracDec(),
+              narrow && tab === 'intctx' && renderHero()
             ),
+            !compactPicker && tabs.filter(function(item) { return item.id !== tab; }).map(function(item) {
+              return h('div', { key: item.id, hidden: true, role: 'tabpanel',
+                id: 'numberline-panel-' + item.id, 'aria-labelledby': 'numberline-tab-' + item.id });
+            })),
+            renderNumberLineFocus(),
 
             // Badges
             renderBadges(),

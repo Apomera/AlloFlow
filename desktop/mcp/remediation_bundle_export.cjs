@@ -15,6 +15,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const BeforeAfter = require('./remediation_before_after.cjs');
+const Verification = require('./remediation_verification.cjs');
+const { imageReview, layoutReview } = require('./remediation_image_review.cjs');
 const ReviewCopySbs = require('./review_copy_side_by_side.cjs');
 let UdlReaderBar = null;
 try { UdlReaderBar = require('./remediation_udl_reader_bar.cjs'); } catch (_) { UdlReaderBar = null; }
@@ -41,29 +43,36 @@ function readBoundedTextNoFollow(filePath, maxBytes = MAX_BUNDLE_HTML_BYTES) {
   }
 }
 
+// Publish without replacing a path that appeared while a renderer was running.
+// A same-directory hard link exposes complete bytes atomically on NTFS and POSIX.
+function publishNewFile(source, target) {
+  try {
+    fs.linkSync(source, target);
+  } catch (error) {
+    if (!['ENOTSUP', 'EOPNOTSUPP', 'ENOSYS', 'EPERM', 'EXDEV'].includes(error.code)) throw error;
+    fs.copyFileSync(source, target, fs.constants.COPYFILE_EXCL);
+  }
+}
+
 function writeFileAtomic(destPath, data, encoding) {
   const abs = path.resolve(destPath);
   fs.mkdirSync(path.dirname(abs), { recursive: true });
-  if (fs.existsSync(abs)) {
-    const existing = fs.lstatSync(abs);
-    if (existing.isSymbolicLink() || !existing.isFile()) {
-      throw new Error('Refusing to overwrite symlink or non-regular file: ' + path.basename(abs));
-    }
-  }
   const tmp = `${abs}.${process.pid}-${crypto.randomBytes(6).toString('hex')}.tmp`;
-  let renamed = false;
+  const fd = fs.openSync(tmp, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
   try {
-    if (Buffer.isBuffer(data)) {
-      fs.writeFileSync(tmp, data, { flag: 'wx', mode: 0o600 });
-    } else {
-      fs.writeFileSync(tmp, String(data), { encoding: encoding || 'utf8', flag: 'wx', mode: 0o600 });
+    try {
+      if (Buffer.isBuffer(data)) {
+        fs.writeFileSync(fd, data);
+      } else {
+        fs.writeFileSync(fd, String(data), encoding || 'utf8');
+      }
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
     }
-    fs.renameSync(tmp, abs);
-    renamed = true;
+    publishNewFile(tmp, abs);
   } finally {
-    if (!renamed) {
-      try { fs.unlinkSync(tmp); } catch (_) {}
-    }
+    try { fs.unlinkSync(tmp); } catch (_) {}
   }
 }
 
@@ -134,9 +143,9 @@ function htmlToPlainTextForBraille(html) {
     if (cp < 0x20 && cp !== 0x09 && cp !== 0x0a) return '';
     return String.fromCodePoint(cp);
   };
-  return stripAlloChromeBlocks(
+  return stripAlloChromeBlocks(BeforeAfter.stripHiddenElements(
     String(html || '').replace(/<(script|style|head|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
-  )
+  ))
     // Preserve spoken math descriptions and informative image alt text before stripping tags
     .replace(/<math\b([^>]*)>[\s\S]*?<\/math>/gi, (_m, attrs) => {
       const spokenM = /\b(?:alttext|aria-label)\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs || '');
@@ -381,22 +390,127 @@ function injectLowVisionToolbar(html) {
   return out;
 }
 
+function brailleEvidence(out, dryRun = false) {
+  const summary = out.omissionSummary || null;
+  const droppedCharacters = Number(out.droppedCharacters ?? summary?.droppedCount) || 0;
+  const diacriticsSimplified = Number(summary?.diacriticsSimplified ?? out.diacriticsSimplified) || 0;
+  const warnings = new Set(Array.isArray(out.warnings) ? out.warnings : []);
+  if (summary?.warningText) warnings.add(summary.warningText);
+  if (diacriticsSimplified) warnings.add(summary?.diacriticsNote ||
+    'Check accented words with a Braille transcriber. ' + diacriticsSimplified + ' diacritic marks were simplified.');
+  const reviewRequired = Boolean(out.reviewRequired || droppedCharacters || diacriticsSimplified ||
+    summary?.hasOmissions || summary?.hasNonLatinOmissions || out.nonLatinOmitted);
+  if (reviewRequired && !warnings.size) warnings.add('Check the Braille edition with a transcriber before use.');
+  return {
+    grade: out.grade, code: out.code, droppedCharacters, sourceCharacters: out.sourceCharacters, humanReviewRequired: true,
+    diacriticsSimplified, droppedScripts: out.droppedScripts || summary?.scripts || [],
+    nonLatinOmitted: Boolean(out.nonLatinOmitted || summary?.hasNonLatinOmissions), omissionSummary: summary,
+    recommendedAlternatives: out.recommendedAlternatives || summary?.recommendedAlternatives || [],
+    reviewRequired, deliveryStatus: reviewRequired ? 'review_required' : (dryRun ? 'preview' : (out.deliveryStatus || 'generated')),
+    warnings: [...warnings],
+  };
+}
+
+function describeFile(file) {
+  return { path: file, bytes: fs.statSync(file).size, sha256: sha256File(file) };
+}
+
+function propagateCancellation(error, signal) {
+  if (signal?.aborted || error?.name === 'AbortError' || error?.code === 'ALLOFLOW_VALIDATION_CANCELLED' ||
+      error?.code === 'ALLOFLOW_EPUB_ARCHIVE_UNSAFE' || error?.rpcCode) throw error;
+}
+
+async function epubEvidence(dest, out, validate, signal) {
+  let verification;
+  try {
+    verification = await validate?.(dest);
+  } catch (error) {
+    propagateCancellation(error, signal);
+    verification = { error: String(error.message || error).slice(0, 400) };
+  }
+  const { sha256, bytes } = describeFile(dest);
+  const warnings = new Set(Array.isArray(out.warnings) ? out.warnings : []);
+  if (!verification || verification.inputSha256 !== sha256 || verification.inputBytes !== bytes) {
+    const error = verification?.error || (verification ? 'EPUB evidence does not match the exported bytes.' : 'Independent EPUB validation was unavailable.');
+    verification = { status: 'review-required', reviewRequired: true, humanReviewRequired: true, files: {}, error };
+    warnings.add(error);
+  } else {
+    for (const name of ['archive', 'epubcheck', 'ace']) {
+      const check = verification.checks?.[name];
+      if (check?.status !== 'passed') {
+        const detail = check?.error || check?.reason;
+        warnings.add('EPUB ' + name + ' ' + (check?.status || 'unavailable') + (detail ? '. ' + detail : '.'));
+      }
+    }
+  }
+  if (out.valid === false) warnings.add('The EPUB structural self-check found errors.');
+  const reviewRequired = out.valid === false || verification.reviewRequired !== false ||
+    verification.status !== 'complete-for-tested-scope' ||
+    ['archive', 'epubcheck', 'ace'].some((name) => verification.checks?.[name]?.status !== 'passed');
+  if (reviewRequired && !warnings.size) warnings.add('Independent EPUB checks require review.');
+  return {
+    sha256, bytes, epubValidation: verification, verificationFiles: verification.files, humanReviewRequired: true,
+    warnings: [...warnings], reviewRequired, deliveryStatus: reviewRequired ? 'review-required' : verification.status,
+  };
+}
+
+// Keep sibling links working. Reserve a common stem across processes and
+// publish each output exclusively, including the final manifest.
 async function exportAccessibleBundle(opts = {}) {
   const htmlPath = opts.htmlPath;
-  if (!htmlPath || !fs.existsSync(htmlPath)) {
-    throw new Error('exportAccessibleBundle requires an existing htmlPath.');
-  }
+  if (!htmlPath || !fs.existsSync(htmlPath)) throw new Error('exportAccessibleBundle requires an existing htmlPath.');
   const html = readBoundedTextNoFollow(htmlPath);
-  const outputDir = opts.outputDir || path.dirname(htmlPath);
-  fs.mkdirSync(outputDir, { recursive: true });
-  const rawStem = path.basename(String(opts.stem || path.basename(htmlPath, path.extname(htmlPath))));
-  let stem = rawStem.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^\.+/, '') || 'accessible_document';
-  if (/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(stem)) {
-    stem = '_' + stem;
-  }
+  const outputDir = path.resolve(opts.outputDir || path.dirname(htmlPath));
+  const check = (file) => { if (opts.checkPath) opts.checkPath(file, 'bundle output'); return file; };
+  fs.mkdirSync(check(outputDir), { recursive: true });
+  const dir = fs.lstatSync(check(outputDir));
+  if (!dir.isDirectory() || dir.isSymbolicLink()) throw new Error('A regular output directory is required.');
+  const raw = path.basename(String(opts.stem || path.basename(htmlPath, path.extname(htmlPath))));
+  let base = raw.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^\.+/, '').slice(0, 120) || 'accessible_document';
+  if (/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(base)) base = '_' + base;
   const requested = Array.isArray(opts.formats) && opts.formats.length
     ? opts.formats.map((f) => String(f).toLowerCase())
     : ['html', 'pdfua2', 'brf', 'epub', 'before_after'];
+  const wantReviewCopy = requested.includes('review_copy') || opts.includeReviewCopy === true;
+
+  for (let run = 1; run <= 1000; run++) {
+    const suffix = run === 1 ? '' : '-' + run;
+    const stem = base + suffix;
+    const lock = check(path.join(outputDir, '.' + stem + '-bundle-run'));
+    try { fs.mkdirSync(lock, { mode: 0o700 }); } catch (error) {
+      if (error.code === 'EEXIST') continue;
+      throw error;
+    }
+    try {
+      const names = { manifest: stem + '_bundle_manifest.json' };
+      if (requested.includes('html')) names.html = stem + '.html';
+      if (wantReviewCopy) names.reviewCopy = opts.reviewCopyFilename || (run === 1 ? '04_HUMAN_REVIEW_COPY_UNSIGNED.html' : stem + '_review_copy_unsigned.html');
+      if (requested.includes('large_print')) names.largePrint = stem + '_large_print.html';
+      if (requested.includes('brf')) names.brf = stem + '.brf';
+      if (requested.includes('epub')) names.epub = stem + '.epub';
+      if (requested.includes('before_after')) names.comparison = stem + '_before_after.html';
+      if (requested.includes('pdfua2')) {
+        names.pdf = stem + '_UA2.pdf';
+        names.pdfReview = stem + '_UA2-review-required.pdf';
+      }
+      const paths = Object.fromEntries(Object.entries(names).map(([k, n]) => [k, path.join(outputDir, n)]));
+      if (Object.values(paths).some((p) => fs.lstatSync(p, { throwIfNoEntry: false }))) continue;
+      Object.values(paths).forEach(check);
+      return await renderBundle(opts, html, requested, outputDir, paths, base, wantReviewCopy);
+    } finally {
+      fs.rmdirSync(lock);
+    }
+  }
+  throw new Error('Could not reserve a free bundle name.');
+}
+
+async function renderBundle(opts, html, requested, outputDir, paths, stem, wantReviewCopy) {
+  const imageHold = imageReview(html);
+  const layoutHold = layoutReview(html);
+  const write = (dest, data) => {
+    if (opts.checkPath) opts.checkPath(dest, 'bundle output');
+    writeFileAtomic(dest, data, 'utf8');
+  };
   const title = opts.title || stem;
   const lang = opts.lang || 'en';
   const canUseNodeExporters = Boolean(
@@ -410,19 +524,12 @@ async function exportAccessibleBundle(opts = {}) {
   const skippedFormats = [];
 
   if (requested.includes('html')) {
-    const dest = path.join(outputDir, `${stem}.html`);
+    const dest = paths.html;
     const useUdlBar = Boolean(opts.includeUdlReaderBar && UdlReaderBar && typeof UdlReaderBar.injectUdlReaderToolbar === 'function');
     const outHtml = useUdlBar
       ? UdlReaderBar.injectUdlReaderToolbar(html)
       : (opts.includeLowVisionToolbar ? injectLowVisionToolbar(html) : html);
-    const resolvedDest = path.resolve(dest);
-    const resolvedSrc = path.resolve(htmlPath);
-    const isSamePath = process.platform === 'win32'
-      ? resolvedDest.toLowerCase() === resolvedSrc.toLowerCase()
-      : resolvedDest === resolvedSrc;
-    if (useUdlBar || opts.includeLowVisionToolbar || !isSamePath) {
-      writeFileAtomic(dest, outHtml, 'utf8');
-    }
+    write(dest, outHtml);
     artifacts.html = {
       path: dest,
       bytes: fs.statSync(dest).size,
@@ -432,8 +539,8 @@ async function exportAccessibleBundle(opts = {}) {
     };
   }
 
-  if (requested.includes('review_copy') || opts.includeReviewCopy === true) {
-    const dest = path.join(outputDir, opts.reviewCopyFilename || '04_HUMAN_REVIEW_COPY_UNSIGNED.html');
+  if (wantReviewCopy) {
+    const dest = paths.reviewCopy;
     const sourcePdfHref = opts.originalPdfHref
       || (opts.sourcePdfPath ? path.relative(outputDir, opts.sourcePdfPath).replace(/\\/g, '/') : '');
     const upgraded = ReviewCopySbs.upgradeUnsignedReviewCopyHtml(html, {
@@ -441,7 +548,7 @@ async function exportAccessibleBundle(opts = {}) {
       baseName: stem,
       origTitle: title,
     });
-    writeFileAtomic(dest, upgraded.html, 'utf8');
+    write(dest, upgraded.html);
     artifacts.review_copy = {
       path: dest,
       bytes: fs.statSync(dest).size,
@@ -452,7 +559,7 @@ async function exportAccessibleBundle(opts = {}) {
   }
 
   if (requested.includes('large_print')) {
-    const dest = path.join(outputDir, `${stem}_large_print.html`);
+    const dest = paths.largePrint;
     const fontSizePt = Math.max(16, Math.min(28, Number(opts.largePrintFontPt) || 18));
     const useUdlBar = Boolean(opts.includeUdlReaderBar && UdlReaderBar && typeof UdlReaderBar.injectUdlReaderToolbar === 'function');
     const lpHtml = buildLargePrintHtml(html, {
@@ -460,7 +567,7 @@ async function exportAccessibleBundle(opts = {}) {
       includeUdlReaderBar: useUdlBar,
       includeLowVisionToolbar: !useUdlBar && Boolean(opts.includeLowVisionToolbar),
     });
-    writeFileAtomic(dest, lpHtml, 'utf8');
+    write(dest, lpHtml);
     artifacts.large_print = {
       path: dest,
       bytes: fs.statSync(dest).size,
@@ -473,141 +580,136 @@ async function exportAccessibleBundle(opts = {}) {
   }
 
   if (requested.includes('brf')) {
-    const dest = path.join(outputDir, `${stem}.brf`);
-    let brfMeta = { standard: 'UEB-Grade-1', engine: 'fallback-nabcc', droppedCharacters: 0, reviewRequired: true };
+    const dest = paths.brf;
+    let brfMeta;
+    const fast = !opts.brfEncoder && canUseNodeExporters
+      ? await NodeExporters.exportAltFormatNode({ html, title, format: 'brf', assetsRoot: opts.assetsRoot })
+      : null;
     if (typeof opts.brfEncoder === 'function') {
-      const brfText = await opts.brfEncoder(html, { title, lang });
-      writeFileAtomic(dest, brfText, 'utf8');
-      brfMeta.engine = 'custom';
-    } else if (canUseNodeExporters) {
-      const fast = await NodeExporters.exportAltFormatNode({ html, title, format: 'brf', assetsRoot: opts.assetsRoot });
-      if (fast && fast.supported && fast.b64) {
-        writeFileAtomic(dest, Buffer.from(fast.b64, 'base64'));
-        brfMeta = {
-          standard: 'UEB-Grade-1',
-          engine: 'alloflow-node-exporters',
-          droppedCharacters: Number(fast.droppedCharacters) || 0,
-          reviewRequired: Boolean(fast.reviewRequired || (Number(fast.droppedCharacters) || 0) > 0),
-          warnings: Array.isArray(fast.warnings) ? fast.warnings : [],
-        };
-      } else {
-        const fb = fallbackTextToBrfWithStats(htmlToPlainTextForBraille(html));
-        writeFileAtomic(dest, fb.brf, 'utf8');
-        brfMeta.droppedCharacters = fb.droppedCharacters;
-        brfMeta.droppedSample = fb.droppedSample;
-        brfMeta.diacriticsSimplified = fb.diacriticsSimplified;
-        brfMeta.warnings = [];
-        if (fb.droppedCharacters > 0) {
-          brfMeta.reviewRequired = true;
-          brfMeta.warnings.push('Fallback Grade 1 NABCC Braille dropped ' + fb.droppedCharacters + ' unsupported character(s) (sample: ' + fb.droppedSample.join(' ') + '). Human braille review required.');
-        }
-        if (fb.diacriticsSimplified > 0) {
-          brfMeta.reviewRequired = true;
-          brfMeta.warnings.push('Fallback Grade 1 ASCII BRF simplified ' + fb.diacriticsSimplified + ' Latin diacritic mark(s) to base letters; verify accented words with a braille transcriber.');
-        }
-        brfMeta.warnings.push('Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required.');
-      }
+      write(dest, await opts.brfEncoder(html, { title, lang }));
+      brfMeta = { engine: 'custom', reviewRequired: true, warnings: ['Review the custom Braille output with a transcriber.'] };
+    } else if (fast?.supported && fast.b64) {
+      write(dest, Buffer.from(fast.b64, 'base64'));
+      brfMeta = { engine: 'alloflow-node-exporters', ...brailleEvidence(fast) };
     } else {
       const fb = fallbackTextToBrfWithStats(htmlToPlainTextForBraille(html));
-      writeFileAtomic(dest, fb.brf, 'utf8');
-      brfMeta.droppedCharacters = fb.droppedCharacters;
-      brfMeta.droppedSample = fb.droppedSample;
-      brfMeta.diacriticsSimplified = fb.diacriticsSimplified;
-      brfMeta.warnings = [];
+      write(dest, fb.brf);
+      brfMeta = { engine: 'fallback-nabcc', droppedCharacters: fb.droppedCharacters, droppedSample: fb.droppedSample,
+        diacriticsSimplified: fb.diacriticsSimplified, warnings: [], reviewRequired: true };
       if (fb.droppedCharacters > 0) {
-        brfMeta.reviewRequired = true;
         brfMeta.warnings.push('Fallback Grade 1 NABCC Braille dropped ' + fb.droppedCharacters + ' unsupported character(s) (sample: ' + fb.droppedSample.join(' ') + '). Human braille review required.');
       }
       if (fb.diacriticsSimplified > 0) {
-        brfMeta.reviewRequired = true;
-        brfMeta.warnings.push('Fallback Grade 1 ASCII BRF simplified ' + fb.diacriticsSimplified + ' Latin diacritic mark(s) to base letters; verify accented words with a braille transcriber.');
+        brfMeta.warnings.push('Fallback Grade 1 ASCII BRF simplified ' + fb.diacriticsSimplified + ' Latin diacritic mark(s) to base letters. Verify accented words with a Braille transcriber.');
       }
-      brfMeta.warnings.push('Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required.');
+      brfMeta.warnings.push('The fallback NABCC encoder produces uncontracted UEB Grade 1. Review the Braille manually.');
     }
-    artifacts.brf = Object.assign({ path: dest, bytes: fs.statSync(dest).size, sha256: sha256File(dest) }, brfMeta);
+    artifacts.brf = { ...describeFile(dest), standard: 'UEB-Grade-1', deliveryStatus: 'review_required', ...brfMeta };
   }
 
   if (requested.includes('epub')) {
-    const dest = path.join(outputDir, `${stem}.epub`);
+    const dest = paths.epub;
+    let fast;
     if (typeof opts.epubBuilder === 'function') {
-      const epubBytes = await opts.epubBuilder(html, { title, lang, dest });
-      if (Buffer.isBuffer(epubBytes)) writeFileAtomic(dest, epubBytes);
-      if (fs.existsSync(dest)) {
-        artifacts.epub = { path: dest, bytes: fs.statSync(dest).size, sha256: sha256File(dest) };
-      }
+      const bytes = await opts.epubBuilder(html, { title, lang, dest });
+      if (Buffer.isBuffer(bytes)) write(dest, bytes);
     } else if (canUseNodeExporters) {
-      const fast = await NodeExporters.exportAltFormatNode({ html, title, format: 'epub', assetsRoot: opts.assetsRoot });
-      if (fast && fast.supported && fast.b64) {
-        writeFileAtomic(dest, Buffer.from(fast.b64, 'base64'));
-        artifacts.epub = {
-          path: dest,
-          bytes: fs.statSync(dest).size,
-          sha256: sha256File(dest),
-          valid: fast.valid,
-          selfChecked: fast.selfChecked,
-        };
-      } else {
-        skippedFormats.push({ format: 'epub', reason: 'epubBuilder_unavailable' });
-      }
+      fast = await NodeExporters.exportAltFormatNode({ html, title, format: 'epub', assetsRoot: opts.assetsRoot });
+      if (fast?.supported && fast.b64) write(dest, Buffer.from(fast.b64, 'base64'));
+    }
+    if (fs.existsSync(dest)) {
+      artifacts.epub = {
+        path: dest, valid: fast?.valid, selfChecked: fast?.selfChecked, structuralErrors: fast?.structuralErrors,
+        ...await epubEvidence(dest, fast || {}, opts.epubValidator, opts.signal),
+      };
     } else {
       skippedFormats.push({ format: 'epub', reason: 'epubBuilder_unavailable' });
     }
   }
 
   if (requested.includes('pdfua2')) {
-    if (typeof opts.pdfRenderer === 'function') {
-      const dest = path.join(outputDir, `${stem}_UA2.pdf`);
-      const pdfRes = await opts.pdfRenderer(html, { title, lang, dest });
-      if (pdfRes && Buffer.isBuffer(pdfRes.bytes)) writeFileAtomic(dest, pdfRes.bytes);
-      if (fs.existsSync(dest)) {
-        artifacts.pdfua2 = {
-          path: dest,
-          bytes: fs.statSync(dest).size,
-          sha256: sha256File(dest),
-          verification: pdfRes && pdfRes.verification ? pdfRes.verification : null,
-        };
-      }
-    } else {
+    if (typeof opts.pdfRenderer !== 'function') {
       skippedFormats.push({ format: 'pdfua2', reason: 'pdfRenderer_unavailable' });
+    } else {
+      // First write to a review-labelled path. Only byte-bound UA-2 evidence
+      // can promote the document to the normal filename.
+      const dest = paths.pdfReview;
+      const rendered = await opts.pdfRenderer(html, { title, lang, dest });
+      if (Buffer.isBuffer(rendered?.bytes)) write(dest, rendered.bytes);
+      if (!fs.existsSync(dest)) throw new Error('PDF renderer did not produce a file.');
+      let raw = rendered?.verification;
+      let failure = rendered?.verificationError;
+      if (opts.pdfValidator) {
+        try { raw = await opts.pdfValidator(dest); } catch (error) {
+          propagateCancellation(error, opts.signal);
+          failure = String(error.message || error).slice(0, 400);
+        }
+      }
+      const artifact = describeFile(dest);
+      const evidence = Verification.pdfUaEvidence(failure ? { error: failure } : raw, {
+        profile: 'ua2', requested: true, hasPdf: true, sha256: artifact.sha256, bytes: artifact.bytes,
+      });
+      const reviewRequired = evidence.status !== 'passed' || Boolean(imageHold || layoutHold);
+      const warnings = [];
+      if (evidence.status === 'unavailable') {
+        failure = evidence.error || evidence.reason;
+        warnings.push('PDF/UA-2 verification unavailable. ' + failure);
+      } else if (evidence.status !== 'passed') {
+        warnings.push('The PDF failed independent PDF/UA-2 validation. Check the reported rules before distributing.');
+      } else if (!imageHold && !layoutHold) {
+        if (opts.checkPath) opts.checkPath(paths.pdf, 'verified PDF');
+        publishNewFile(dest, paths.pdf);
+        fs.unlinkSync(dest);
+        artifact.path = paths.pdf;
+      }
+      artifacts.pdfua2 = {
+        ...artifact, verification: evidence, ...(failure ? { verificationError: failure } : {}),
+        reviewRequired, warnings, deliveryStatus: reviewRequired ? 'review-required' : 'complete-for-tested-scope',
+      };
     }
   }
 
   if (requested.includes('before_after')) {
-    const dest = path.join(outputDir, `${stem}_before_after.html`);
-    const v = artifacts.pdfua2 && artifacts.pdfua2.verification;
-    const hasFailNum = Boolean(v && typeof v.failedChecks === 'number' && Number.isFinite(v.failedChecks) && v.failedChecks >= 0);
-    const hasPassNum = Boolean(v && typeof v.passedChecks === 'number' && Number.isFinite(v.passedChecks) && v.passedChecks >= 0);
-    let ua2Summary = null;
-    let badgeStatus = 'unverified';
-    if (hasFailNum) {
-      ua2Summary = `${v.failedChecks} failed / ${hasPassNum ? v.passedChecks : 'unknown'} passed`;
-      badgeStatus = v.failedChecks > 0 ? 'fail' : (hasPassNum && v.passedChecks > 0 ? 'pass' : 'unverified');
-    } else if (v) {
-      ua2Summary = 'PDF/UA-2 check unavailable — manual review required';
-    }
+    const dest = paths.comparison;
+    const v = artifacts.pdfua2?.verification;
+    const ua2Summary = v && (v.status === 'unavailable'
+      ? 'Independent verification unavailable. Review required.'
+      : v.failedChecks + ' failed / ' + (v.passedChecks ?? 'unknown') + ' passed');
     const reportHtml = BeforeAfter.generateBeforeAfterHtml({
-      title,
-      originalText: opts.originalText || '',
-      originalFindings: opts.originalFindings || [],
-      remediatedHtml: html,
-      ua2Summary,
-      badgeStatus,
+      title, originalText: opts.originalText, originalStatus: opts.originalStatus,
+      originalFindings: opts.originalFindings, remediatedHtml: html,
+      ua2Summary, badgeStatus: v?.status === 'passed' ? 'pass' : (v?.status === 'failed' ? 'fail' : 'unverified'),
     });
-    writeFileAtomic(dest, reportHtml, 'utf8');
-    artifacts.before_after = { path: dest, bytes: fs.statSync(dest).size, sha256: sha256File(dest) };
+    write(dest, reportHtml);
+    artifacts.before_after = { ...describeFile(dest), ...BeforeAfter.previewEvidence(opts) };
   }
 
+  const outputs = Object.values(artifacts);
+  for (const output of outputs) {
+    output.deliveryStatus ||= 'generated';
+    output.humanReviewRequired = true;
+    if (imageHold || layoutHold) {
+      output.reviewRequired = true;
+      output.deliveryStatus = 'review-required';
+      output.warnings = [...(output.warnings || []), ...[imageHold, layoutHold].filter(Boolean).map(hold => hold.message)];
+    }
+  }
+  const warnings = [...new Set(outputs.flatMap((a) => a.warnings || []))];
+  for (const skipped of skippedFormats) warnings.push('Skipped ' + skipped.format + ' (' + skipped.reason + ').');
+  const reviewRequired = Boolean(skippedFormats.length || outputs.some((a) => a.reviewRequired));
   const manifest = {
     schema: 'alloflow.accessible_bundle.v1',
+    sourceHtmlSha256: crypto.createHash('sha256').update(html).digest('hex'),
     generatedAt: new Date().toISOString(),
-    title,
-    lang,
-    requestedFormats: requested,
-    artifacts,
+    title, lang, requestedFormats: requested, artifacts,
+    ...(imageHold ? { imageReview: imageHold } : {}),
+    ...(layoutHold ? { layoutReview: layoutHold } : {}),
+    warnings, reviewRequired, humanReviewRequired: true,
+    deliveryStatus: reviewRequired ? 'review-required' : 'generated',
     ...(skippedFormats.length ? { skippedFormats } : {}),
   };
-  const manifestPath = path.join(outputDir, `${stem}_bundle_manifest.json`);
-  writeFileAtomic(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
+  const manifestPath = paths.manifest;
+  write(manifestPath, JSON.stringify(manifest, null, 2));
   return { manifestPath, manifest };
 }
 
@@ -617,5 +719,7 @@ module.exports = {
   fallbackTextToBrfWithStats,
   injectLowVisionToolbar,
   buildLargePrintHtml,
+  brailleEvidence,
+  epubEvidence,
   exportAccessibleBundle,
 };

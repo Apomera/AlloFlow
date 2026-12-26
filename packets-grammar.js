@@ -42,6 +42,7 @@
 
   var step = 1;
   var built = null;
+  var buildRequest = 0;
   var previewSession = null;
   var lastWritingAnalysis = null;
 
@@ -401,10 +402,26 @@
     if (_gramShardPromises[z]) return _gramShardPromises[z];
     _gramShardPromises[z] = new Promise(function (resolve) {
       var s = doc.createElement('script');
-      s.src = 'packets_gram_audio_shards/' + z + '.js';
+      s.src = {
+        bridge: 'packets_gram_audio_shards/bridge.js',
+        builder: 'packets_gram_audio_shards/builder.js',
+        advanced: 'packets_gram_audio_shards/advanced.js',
+      }[z];
       s.async = true;
-      s.onload = function () { resolve(true); };
-      s.onerror = function () { resolve(false); };
+      var done = false;
+      var timer = window.setTimeout(function () { finish(false); }, 15000);
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        window.clearTimeout(timer);
+        if (!ok) {
+          delete _gramShardPromises[z];
+          s.remove();
+        }
+        resolve(ok);
+      }
+      s.onload = function () { finish(hasGramZoneAudio(z)); };
+      s.onerror = function () { finish(false); };
       (doc.head || doc.documentElement).appendChild(s);
     });
     return _gramShardPromises[z];
@@ -441,7 +458,11 @@
   }
 
   function buildPacket() {
+    var request = ++buildRequest;
     built = null;
+    if ($('batch-make')) $('batch-make').disabled = true;
+    show('gram-audio-status', false);
+    show('gram-retry-audio', false);
     show('build-problem', false);
     show('summary', false);
     show('save', false);
@@ -449,7 +470,17 @@
     if (!usingCustom() && state.mode !== 'probe' && state.readAloud !== false) {
       var needZone = unitZoneOf(state.unitId);
       if (needZone && !hasGramZoneAudio(needZone)) {
-        ensureGramZoneAudio(needZone).then(function () { buildPacketNow(); });
+        setText('gram-audio-status', 'Loading recordings for this unit…');
+        show('gram-audio-status', true);
+        ensureGramZoneAudio(needZone).then(function (ok) {
+          if (step !== 3 || request !== buildRequest) return;
+          if (ok) show('gram-audio-status', false);
+          else {
+            setText('gram-audio-status', 'Recordings did not load. Files made now use the device voice where available. Retry to include recordings.');
+            show('gram-retry-audio', true);
+          }
+          buildPacketNow();
+        });
         return;
       }
     }
@@ -460,6 +491,11 @@
     try {
       var res = builder.buildHtml(currentBuildOptions());
       built = { html: res.html, fileName: res.fileName, itemCount: res.itemCount };
+      if ($('batch-make')) $('batch-make').disabled = false;
+      if (res.lesson.audio && Object.keys(res.lesson.audio).length) {
+        setText('gram-audio-status', 'This unit includes ' + Object.keys(res.lesson.audio).length + ' recordings. They play offline.');
+        show('gram-audio-status', true);
+      }
       if ($('f-title') && !$('f-title').value.trim()) $('f-title').value = res.lesson.title;
       var bytes = new Blob([res.html], { type: 'text/html' }).size;
       setText('summary-facts', res.itemCount + ' items \u00b7 ' + (state.mode === 'probe' ? 'Check mode' : 'Practice mode (Rule Cards on)') + ' \u00b7 ' + fileSize(bytes));
@@ -632,6 +668,7 @@
     });
     if ($('back-3')) $('back-3').addEventListener('click', function () { goStep(2); });
     if ($('retry')) $('retry').addEventListener('click', function () { buildPacket(); });
+    if ($('gram-retry-audio')) $('gram-retry-audio').addEventListener('click', buildPacket);
 
     if ($('save')) $('save').addEventListener('click', function () {
       if (!built) return;
@@ -661,7 +698,7 @@
 
     if ($('batch-make')) $('batch-make').addEventListener('click', function () {
       var names = batchList();
-      if (names.length < 2 || !window.AlloPacketZip) return;
+      if (!built || names.length < 2 || !window.AlloPacketZip) return;
       try {
         var zip = window.AlloPacketZip.create();
         names.forEach(function (learner) {

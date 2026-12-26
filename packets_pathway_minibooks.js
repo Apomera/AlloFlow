@@ -219,7 +219,7 @@
     return MINI_BOOKS[s] || MINI_BOOKS[1];
   }
 
-  // ==================== 3. TACTILE MODE #8: 30 AUDIO-DICTATION ORTHOGRAPHIC MAPPING ITEMS (STEPS 2-10) ====================
+  // ==================== 3. TACTILE MODE #8: 68 AUDIO-DICTATION ORTHOGRAPHIC MAPPING ITEMS (STEPS 2-16) ====================
   function makeDictation(id, step, word, graphemes, distractors, sentence, cue, ruleTitle, ruleBody) {
     var tilePool = shuffle(graphemes.concat(distractors), id + ':dict');
     return {
@@ -227,7 +227,7 @@
       source: 'dictation_orthographic',
       itemType: 'audio_dictation_spell',
       step: step,
-      strand: 'phonics',
+      strand: step >= 11 ? 'structural' : 'phonics',
       skillCode: 'dictation_s' + step + '_' + word,
       skillName: 'Hear & Spell (' + word + ')',
       targetWord: word,
@@ -290,12 +290,61 @@
     makeDictation('dict_s9_1', 9, 'sunset', ['sun', 'set'], ['sat', 'sit'], 'Colors glowed at ___.', '[sun] + [set]', 'Compound Syllable Mapping', 'Spell each syllable chunk completely: sun + set.'),
     makeDictation('dict_s9_2', 9, 'basket', ['bas', 'ket'], ['kat', 'bes'], 'Carry berries in a woven ___.', '[bas] + [ket]', 'Two-Syllable Closed Chunks', 'Map closed syllable bas- then -ket.'),
     makeDictation('dict_s9_3', 9, 'table', ['ta', 'ble'], ['bel', 'te'], 'Place the map on the ___.', '[ta] (open) + [ble] (C+le)', 'Open + Consonant-le', 'Open syllable ta- plus final stable syllable -ble.'),
-    // Step 10 (2)
+    // Step 10 (2 existing + 5 expanded = 7)
     makeDictation('dict_s10_1', 10, 'replay', ['re', 'play'], ['un', 'plai'], 'Press ___ to hear the song again.', '[re-] + [play]', 'Prefix + Base Word', 'Attach prefix re- (again) cleanly onto base play.'),
     makeDictation('dict_s10_2', 10, 'helpful', ['help', 'ful'], ['full', 'less'], 'A ___ neighbor shoveled the steps.', '[help] + [-ful]', 'Suffix -ful Has One L', 'Suffix -ful always ends with a single l.'),
+    // Expanded Steps 7-16 Dictation Depth (+38 items -> 68 total!)
+    // Step 7 additions (vowel teams)
+    makeDictation('dict_s7_5', 7, 'steam', ['s', 't', 'ea', 'm'], ['ee', 'ai'], 'Warm ___ rose from the soup pot.', 's - t - [ea] - m', 'Vowel Team ea', 'Team ea spells long /e/ inside steam and leaf.'),
+    makeDictation('dict_s7_6', 7, 'coast', ['c', 'oa', 's', 't'], ['ow', 'ai'], 'Fog rolled steadily along the rocky ___.', 'c - [oa] - s - t', 'Vowel Team oa + Final Blend', 'Pair vowel team oa with the ending blend st.'),
+    makeDictation('dict_s7_7', 7, 'tray', ['t', 'r', 'ay'], ['ai', 'ee'], 'Carry both bowls on a wooden ___.', 't - r - [ay]', 'Final Long /a/ with ay', 'Spell long /a/ at the end of a base syllable with ay.'),
+    // Step 8 additions (r-controlled & diphthongs)
+    makeDictation('dict_s8_4', 8, 'storm', ['s', 't', 'or', 'm'], ['ar', 'er'], 'Harbor crews moored boats before the ___.', 's - t - [or] - m', 'Blend + R-Controlled or', 'Map s-t blend smoothly into r-controlled or + m.'),
+    makeDictation('dict_s8_5', 8, 'chart', ['ch', 'ar', 't'], ['sh', 'or'], 'Plot every tide height on the wall ___.', '[ch] - [ar] - t', 'Digraph ch + R-Controlled ar', 'Keep digraph ch and r-controlled ar each in one tile.'),
+    makeDictation('dict_s8_6', 8, 'cloud', ['c', 'l', 'ou', 'd'], ['ow', 'oi'], 'A gray ___ drifted over the lighthouse.', 'c - l - [ou] - d', 'Diphthong ou Inside a Syllable', 'Use ou in the middle of a syllable before d or n.'),
+    makeDictation('dict_s8_7', 8, 'fern', ['f', 'er', 'n'], ['ar', 'or'], 'A green ___ uncurled beside the mossy log.', 'f - [er] - n', 'R-Controlled er', 'er is the most common spelling for /er/ inside words.'),
+    // Step 9 additions (2-syllable division & C+le)
+    makeDictation('dict_s9_4', 9, 'lantern', ['lan', 'tern'], ['ten', 'lin'], 'Switch on the trail ___ before dusk.', '[lan] + [tern]', 'VC/CV Two-Syllable Mapping', 'Map closed syllable lan- plus r-controlled -tern.'),
+    makeDictation('dict_s9_5', 9, 'garden', ['gar', 'den'], ['dan', 'ger'], 'Native bees visited the rooftop ___.', '[gar] + [den]', 'R-Controlled + Closed Syllable', 'Spell r-controlled gar- then closed syllable -den.'),
+    makeDictation('dict_s9_6', 9, 'maple', ['ma', 'ple'], ['pel', 'me'], 'A red ___ shaded the sidewalk bench.', '[ma] (open) + [ple] (C+le)', 'Open Syllable + Consonant-le', 'Open syllable ma- keeps long /a/ before final stable -ple.'),
+    makeDictation('dict_s9_7', 9, 'harbor', ['har', 'bor'], ['ber', 'hor'], 'Small ferries docked inside the calm ___.', '[har] + [bor]', 'Two R-Controlled Syllables', 'Pair har- with -bor to spell harbor cleanly.'),
+    // Step 10 additions (prefixes & suffixes)
+    makeDictation('dict_s10_3', 10, 'preview', ['pre', 'view'], ['pro', 'vew'], 'Let us ___ the chapter headings before reading.', '[pre-] + [view]', 'Prefix pre- (Before)', 'Attach prefix pre- (before) directly to base word view.'),
+    makeDictation('dict_s10_4', 10, 'unfair', ['un', 'fair'], ['in', 'fare'], 'Students asked why the rule seemed ___.', '[un-] + [fair]', 'Prefix un- (Not)', 'Prefix un- flips base fair cleanly without changing spelling.'),
+    makeDictation('dict_s10_5', 10, 'careless', ['care', 'less'], ['car', 'ful'], 'A ___ shortcut left two bolts loose.', '[care] + [-less]', 'Suffix -less (Without)', 'Keep silent e in care before consonant suffix -less.'),
+    makeDictation('dict_s10_6', 10, 'rebuild', ['re', 'build'], ['un', 'bild'], 'Volunteers worked together to ___ the footbridge.', '[re-] + [build]', 'Prefix re- + Base Word', 'Attach re- (again) directly onto build.'),
+    makeDictation('dict_s10_7', 10, 'thankful', ['thank', 'ful'], ['full', 'less'], 'Hikers felt ___ for clear trail signs.', '[thank] + [-ful]', 'Single-L Suffix -ful', 'Add -ful (one l) directly to base word thank.'),
+    // Step 11 (PowerUp Bridge I — Latin Prefixes & Roots)
+    makeDictation('dict_s11_1', 11, 'reconstruct', ['re', 'con', 'struct'], ['dis', 'tract'], 'Crews will ___ the weathered stone seawall.', '[re-] + [con-] + [struct]', 'Stacking Prefixes + Latin Root STRUCT', 'Build reconstruct from re- (again) + con- (together) + struct (build).'),
+    makeDictation('dict_s11_2', 11, 'disrupt', ['dis', 'rupt'], ['mis', 'port'], 'Ice storms can ___ morning commuter trains.', '[dis-] + [rupt]', 'Prefix dis- + Latin Root RUPT', 'Combine dis- (apart) with rupt (break).'),
+    makeDictation('dict_s11_3', 11, 'transport', ['trans', 'port'], ['ex', 'duct'], 'Electric ferries ___ commuters across the bay.', '[trans-] + [port]', 'Prefix trans- + Latin Root PORT', 'Trans- (across) + port (carry) means carry across.'),
+    makeDictation('dict_s11_4', 11, 'predict', ['pre', 'dict'], ['pro', 'spect'], 'Meteorologists ___ high tides three days ahead.', '[pre-] + [dict]', 'Prefix pre- + Latin Root DICT', 'Pre- (before) + dict (say) means tell beforehand.'),
+    // Step 12 (PowerUp Bridge II — Assimilated Prefixes & Latin Roots)
+    makeDictation('dict_s12_1', 12, 'extract', ['ex', 'tract'], ['in', 'struct'], 'Lab technicians ___ clear mineral cores from bedrock.', '[ex-] + [tract]', 'Prefix ex- + Latin Root TRACT', 'Ex- (out) + tract (pull) maps directly by morpheme.'),
+    makeDictation('dict_s12_2', 12, 'illegible', ['il', 'leg', 'ible'], ['in', 'able'], 'Rainwater smeared the ink until the label became ___.', '[il-] + [leg] + [-ible]', 'Assimilated Prefix il- Before L', 'Use il- before root leg (read), creating double l in illegible.'),
+    makeDictation('dict_s12_3', 12, 'inscribe', ['in', 'scribe'], ['ex', 'script'], 'Artisans ___ historic dates along the granite arch.', '[in-] + [scribe]', 'Prefix in- + Latin Root SCRIBE', 'In- (into/on) + scribe (write) keeps final silent e.'),
+    makeDictation('dict_s12_4', 12, 'transmit', ['trans', 'mit'], ['sub', 'miss'], 'Offshore buoys ___ live wave data every hour.', '[trans-] + [mit]', 'Prefix trans- + Latin Root MIT', 'Trans- (across) + mit (send) ends with a single t.'),
+    // Step 13 (PowerUp Builder I — Greek Combining Forms)
+    makeDictation('dict_s13_1', 13, 'biography', ['bio', 'graph', 'y'], ['geo', 'logy'], 'She read a ___ of an early marine cartographer.', '[bio] + [graph] + [-y]', 'Greek BIO (Life) + GRAPH (Write)', 'Combine Greek bio + graph + noun ending -y.'),
+    makeDictation('dict_s13_2', 13, 'geology', ['geo', 'log', 'y'], ['bio', 'graph'], 'Coastal cliffs offer a living textbook of ___.', '[geo] + [log] + [-y]', 'Greek GEO (Earth) + LOGY (Study)', 'Map geo (earth) + log (study) + -y.'),
+    makeDictation('dict_s13_3', 13, 'chronicle', ['chron', 'i', 'cle'], ['phon', 'cal'], 'Ship journals ___ winter ice cover across two centuries.', '[chron] + [i] + [cle]', 'Greek Root CHRON (Time)', 'Spell Greek /k/ with ch in chron- (time).'),
+    makeDictation('dict_s13_4', 13, 'thermometer', ['thermo', 'met', 'er'], ['hydro', 'graph'], 'Check the lab ___ before logging pond temperature.', '[thermo] + [met] + [-er]', 'Greek THERMO (Heat) + METER (Measure)', 'Link combining form thermo- cleanly to met-er.'),
+    // Step 14 (PowerUp Builder II — Greek STEM & Civics Morphemes)
+    makeDictation('dict_s14_1', 14, 'hydrology', ['hydro', 'log', 'y'], ['thermo', 'graph'], 'Watershed ___ guides how towns manage stormwater.', '[hydro] + [log] + [-y]', 'Greek HYDRO (Water) + LOGY', 'Combine hydro (water) + log + -y.'),
+    makeDictation('dict_s14_2', 14, 'autograph', ['auto', 'graph'], ['tele', 'gram'], 'The guest author signed an ___ inside the library copy.', '[auto] + [graph]', 'Greek AUTO (Self) + GRAPH (Write)', 'Auto (self) + graph (write) spells autograph.'),
+    makeDictation('dict_s14_3', 14, 'democracy', ['demo', 'cra', 'cy'], ['auto', 'sy'], 'Town meetings showcase local ___ in action.', '[demo] + [cra] + [-cy]', 'Greek DEMO (People) + CRACY (Rule)', 'Map demo + cra + -cy for government by the people.'),
+    makeDictation('dict_s14_4', 14, 'telescope', ['tele', 'scope'], ['micro', 'graph'], 'Students aimed the rooftop ___ toward Jupiter.', '[tele] + [scope]', 'Greek TELE (Far) + SCOPE (Look)', 'Tele (far) + scope (view) forms telescope.'),
+    // Step 15 (PowerUp Stretch I — Multi-Morpheme Disciplinary Words)
+    makeDictation('dict_s15_1', 15, 'contradict', ['contra', 'dict'], ['sub', 'duct'], 'New water samples ___ the earlier press release.', '[contra-] + [dict]', 'Prefix contra- + Root DICT', 'Contra- (against) + dict (speak) spells contradict.'),
+    makeDictation('dict_s15_2', 15, 'microscope', ['micro', 'scope'], ['macro', 'graph'], 'The ___ revealed tiny diatoms inside one pond drop.', '[micro] + [scope]', 'Greek MICRO (Small) + SCOPE (View)', 'Combine micro (tiny) + scope (look).'),
+    makeDictation('dict_s15_3', 15, 'collaborate', ['col', 'labor', 'ate'], ['con', 'tion'], 'Biologists and fishers ___ to map healthy eelgrass.', '[col-] + [labor] + [-ate]', 'Assimilated Prefix col- + LABOR', 'com- assimilates to col- before labor (double l).'),
+    // Step 16 (PowerUp Stretch II — Synthesis & Evidence Morphemes)
+    makeDictation('dict_s16_1', 16, 'synthesis', ['syn', 'the', 'sis'], ['sym', 'tis'], 'Her essay offered a clear ___ of both transit studies.', '[syn-] + [the] + [-sis]', 'Greek SYN- (Together) + THESIS (Put)', 'Map syn- (together) + the-sis cleanly.'),
+    makeDictation('dict_s16_2', 16, 'implication', ['im', 'plic', 'ation'], ['in', 'sion'], 'Planners weighed each long-term ___ of the zoning shift.', '[im-] + [plic] + [-ation]', 'Assimilated im- + Root PLIC + -ATION', 'in- shifts to im- before p in plic (fold) + -ation.'),
+    makeDictation('dict_s16_3', 16, 'corroborate', ['cor', 'robor', 'ate'], ['con', 'tion'], 'Ice cores ___ climate shifts recorded in old ship logs.', '[cor-] + [robor] + [-ate]', 'Assimilated cor- + ROBOR (Strength)', 'com- assimilates to cor- before r in robor (double r).'),
   ];
 
-  // ==================== 4. TACTILE MODE #9: 18 SECONDARY POWERUP CLAUSE-ASSEMBLY ITEMS (STEPS 11-16) ====================
+  // ==================== 4. TACTILE MODE #9: 42 SECONDARY POWERUP CLAUSE-ASSEMBLY ITEMS (STEPS 11-16) ====================
   function makeClauseItem(id, step, prompt, chunks, cue, ruleTitle, ruleBody) {
     var shuffled = shuffle(chunks.slice(), id + ':cl');
     if (shuffled.join('|') === chunks.join('|') && chunks.length > 1) {
@@ -395,6 +444,85 @@
     makeClauseItem('cl16_3', 16, 'Build a calibrated academic takeaway from a pilot study.',
       ['First-semester pilot data suggest that', 'brief daily structured practice', 'strengthened accuracy across participating rooms.'],
       '[Calibrated subject + suggest] + [Intervention] + [Bounded scope].', 'Calibrated Scientific Claims', 'Match claim strength and scope strictly to observed evidence.'),
+    // Expanded PowerUp Clause Assembly Depth (+24 items across Steps 11-16 -> 42 total, 7 per step!)
+    // Step 11 additions (Latin roots & opening clause architecture)
+    makeClauseItem('cl11_4', 11, 'Assemble a sentence showing how prefix assimilation works in context.',
+      ['Because saltwater blurred the ink,', 'the faded harbor logbook became', 'nearly illegible to archive volunteers.'],
+      '[Because cause clause], + [Subject + verb] + [Complement].', 'Opening Cause Clauses', 'Separate an opening Because-clause from the main subject with a comma.'),
+    makeClauseItem('cl11_5', 11, 'Build a complete sentence describing how students collaborate on field work.',
+      ['Before winter freeze sealed the cove,', 'biology students collaborated with surveyors', 'to inspect three shoreline culverts.'],
+      '[Before time clause], + [Subject + verb] + [Purpose phrase].', 'Introductory Time Clauses', 'Place the comma right after the opening time clause.'),
+    makeClauseItem('cl11_6', 11, 'Assemble a concise sentence joining two verbs under one clear subject.',
+      ['Coastal monitoring stations collect hourly', 'salinity readings and transmit alerts', 'to regional watershed offices.'],
+      '[Subject] + [Verb 1] and [Verb 2] + [Destination].', 'Compound Predicate Fluency', 'Keep two verbs sharing one subject connected without an unnecessary comma.'),
+    makeClauseItem('cl11_7', 11, 'Build a clean cause-effect sentence explaining permeable concrete.',
+      ['While solid asphalt traps muddy puddles,', 'permeable concrete lets rainwater drain', 'steadily into gravel layers below.'],
+      '[While contrast clause], + [Subject + verb] + [Effect].', 'Opening Contrast with While', 'Use While + comma to frame a sharp opening comparison.'),
+    // Step 12 additions (Greek roots, SVA across phrases & transitions)
+    makeClauseItem('cl12_4', 12, 'Assemble a sentence keeping subject-verb agreement accurate across a phrase.',
+      ['Each of the offshore weather buoys', 'transmits barometric telemetry', 'ahead of approaching Atlantic storms.'],
+      '[Each (singular)] + [transmits (singular)] + [Detail].', 'Agreement with Indefinite Subject Each', 'Ignore the plural noun inside the prepositional phrase so Each matches transmits.'),
+    makeClauseItem('cl12_5', 12, 'Join a geothermal observation and its result with a semicolon transition.',
+      ['Underground loops tap steady earth heat;', 'therefore, participating schools cut', 'winter natural-gas bills sharply.'],
+      '[Clause 1]; + [therefore, Clause 2].', 'Causal Semicolon Transition', 'Use semicolon + therefore + comma to connect two independent clauses.'),
+    makeClauseItem('cl12_6', 12, 'Build an evidence sentence showing how willow roots mitigate erosion.',
+      ['Dense willow roots anchor riverbank soil', 'during spring snowmelt', 'and mitigate muddy downstream runoff.'],
+      '[Subject + verb + object] + [Time phrase] + [Second action].', 'Linking Action to Evidence', 'Present the concrete mechanism first, then its measurable ecological effect.'),
+    makeClauseItem('cl12_7', 12, 'Assemble a balanced contrast sentence using Greek STEM vocabulary.',
+      ['Whereas rooftop solar peaks at midday,', 'autonomous tidal turbines follow', 'predictable lunar current cycles.'],
+      '[Whereas Clause 1], + [Contrasting Subject + verb] + [Object].', 'Side-by-Side Technical Contrast', 'Open with Whereas to set up a direct comparison between two systems.'),
+    // Step 13 additions (Appositives, participial phrases, relative clauses & conditionals)
+    makeClauseItem('cl13_4', 13, 'Build a sentence with a properly punctuated nonessential appositive.',
+      ['Dr. Morales, a watershed hydrologist,', 'mapped seasonal aquifer levels', 'across four neighboring towns.'],
+      '[Name, appositive,] + [Main verb + object] + [Scope].', 'Paired Commas Around Appositives', 'Enclose the renaming appositive phrase with commas on both sides.'),
+    makeClauseItem('cl13_5', 13, 'Assemble a sentence that avoids a dangling participial modifier.',
+      ['Comparing nineteenth-century harbor charts,', 'coastal cartographers tracked', 'gradual sandbar migration over decades.'],
+      '[Opening -ing phrase], + [True Actor + verb] + [Object].', 'Place the True Actor After Opening Modifiers', 'Put the human researchers right after the comma so the opening action has a clear actor.'),
+    makeClauseItem('cl13_6', 13, 'Build a sentence punctuating a nonessential relative clause accurately.',
+      ['The timber footbridge, which opened in 2012,', 'links both halves of the marsh', 'without disturbing nesting ospreys.'],
+      '[Subject, which clause,] + [Main verb] + [Modifier].', 'Nonessential WHICH Clauses', 'Frame bonus information introduced by which with paired commas.'),
+    makeClauseItem('cl13_7', 13, 'Assemble a policy sentence using the academic conditional "provided that".',
+      ['The robotics studio stays open after school', 'provided that a faculty mentor', 'supervises tool-bench stations.'],
+      '[Main policy clause] + [provided that + condition].', 'Academic Conditionals', 'Attach the necessary condition smoothly using provided that.'),
+    // Step 14 additions (Claims, counterclaims, rebuttals & credibility)
+    makeClauseItem('cl14_4', 14, 'Assemble a respectful counterclaim-and-rebuttal sentence.',
+      ['Although LED retrofits require upfront funding,', 'five-year utility audits substantiate', 'rapid payback through lower energy bills.'],
+      '[Although counterclaim], + [Evidence subject + verb] + [Rebuttal].', 'Counterclaim + Evidence Rebuttal', 'Concede the real concern first, then answer it with measured records.'),
+    makeClauseItem('cl14_5', 14, 'Build a parallel sentence outlining media-literacy verification steps.',
+      ['Careful researchers check author credentials,', 'verify cited measurements,', 'and compare independent public reports.'],
+      '[Verb 1 ...], + [Verb 2 ...], + [and Verb 3 ...].', 'Parallel Analytical Series', 'Keep every action in a checklist in the exact same verb form.'),
+    makeClauseItem('cl14_6', 14, 'Connect two opposing viewpoints using a formal pivot transition.',
+      ['Longer bus loops serve rural cul-de-sacs;', 'conversely, main-street commuters', 'experience slower morning schedules.'],
+      '[Viewpoint A]; + [conversely, Viewpoint B].', 'Pivoting with Conversely', 'Use semicolon + conversely + comma between contrasting independent clauses.'),
+    makeClauseItem('cl14_7', 14, 'Assemble a clean evidence-attribution sentence without redundancy.',
+      ['According to the 2025 Watershed Audit,', 'native buffer strips reduced', 'nitrogen runoff by twenty-seven percent.'],
+      '[According to Source], + [Subject + verb] + [Measured outcome].', 'Clean Evidence Attribution', 'Follow According to [Source], directly with the finding subject and verb.'),
+    // Step 15 additions (Tone, rhetoric, juxtaposition & active analytical prose)
+    makeClauseItem('cl15_4', 15, 'Build an analytical sentence explaining how an author creates contrast.',
+      ['The documentary juxtaposes quiet library scenes', 'with bustling repair benches', 'to underscore shared civic purpose.'],
+      '[Subject + active verb] + [Contrast pair] + [Analytical purpose].', 'Active Analytical Syntax', 'Lead with an active analytical verb (juxtaposes) and finish with its rhetorical purpose.'),
+    makeClauseItem('cl15_5', 15, 'Assemble a sentence using paired em-dashes for rhetorical emphasis.',
+      ['Only one harbor beacon —', 'flickering steadily above the seawall —', 'guided the late ferry home.'],
+      '[Subject —] + [vivid aside —] + [Main verb + object].', 'Paired Dashes for Emphasis', 'Close an em-dash interruption with a matching em-dash before the main verb.'),
+    makeClauseItem('cl15_6', 15, 'Connect two reinforcing literary observations with a formal transition.',
+      ['The narrator chooses spare, measured verbs;', 'moreover, her calm understatement', 'signals poise during the storm.'],
+      '[Observation 1]; + [moreover, Observation 2].', 'Reinforcing Analysis with Moreover', 'Use semicolon + moreover + comma to build a second analytical layer.'),
+    makeClauseItem('cl15_7', 15, 'Build a crisp sentence distinguishing connotation from denotation.',
+      ['Describing the organizer as frugal rather than stingy', 'conveys admirable resourcefulness', 'instead of selfish hesitation.'],
+      '[Word-choice contrast subject] + [conveys positive nuance] + [instead of negative nuance].', 'Explaining Connotation Shifts', 'Pair the exact word choice directly with the attitude it conveys.'),
+    // Step 16 additions (Cross-text synthesis, qualification & policy integration)
+    makeClauseItem('cl16_4', 16, 'Assemble a cross-text synthesis sentence using the verb "qualifies".',
+      ['Source A documents rapid rooftop solar growth;', 'however, Source B qualifies that trend', 'by highlighting limited access for renters.'],
+      '[Source A finding]; + [however, Source B qualifies] + [Scope limit].', 'Synthesizing Qualification Across Texts', 'Show how a second source refines scope without erasing the first finding.'),
+    makeClauseItem('cl16_5', 16, 'Build a synthesis sentence pairing immediate and long-term strategies.',
+      ['Taken together, both urban heat studies suggest', 'pairing reflective roofs for quick relief', 'with street trees for lasting sidewalk shade.'],
+      '[Synthesis opener] + [Immediate strategy] + [Long-term complement].', 'Integrating Complementary Solutions', 'Combine short-term and long-term evidence into one unified recommendation.'),
+    makeClauseItem('cl16_6', 16, 'Use a colon accurately to introduce a synthesized principle.',
+      ['Both dark-sky reports converge on one insight:', 'downward-shielded warm lamps illuminate sidewalks', 'while protecting migrating nocturnal birds.'],
+      '[Complete independent clause]: + [Shared principle] + [Dual benefit].', 'Colon Synthesis Framing', 'Complete an independent clause before the colon to highlight a central takeaway.'),
+    makeClauseItem('cl16_7', 16, 'Assemble a balanced comparison explaining why two studies differ in scope.',
+      ['Whereas the lab study tracked verbatim typing speed,', 'the classroom trial measured conceptual recall', 'one week after active summarizing.'],
+      '[Whereas Study A scope], + [Study B scope] + [Timing detail].', 'Parallel Cross-Text Scope Contrast', 'Mirror subject-verb order across both halves of a Whereas comparison.'),
   ];
 
   function getDictationItemsForStep(step) {

@@ -79,7 +79,7 @@ function assertVerapdfCliIntegrity(assetsRoot) {
 
 // zip_writer.cjs is required by the driver at load time — omitting it makes the packaged server
 // fail to start, not merely lose a feature.
-const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'mcp_tool_catalog.cjs', 'mcp_artifact_resources.cjs', 'mcp_evidence_sanitizers.cjs', 'mcp_day2_tool_handlers.cjs', 'mcp_document_tool_handlers.cjs', 'agent_core_stdio_security.cjs', 'remediation_headless_driver.cjs', 'driver_checkpoint_schema.cjs', 'driver_runtime_assets.cjs', 'driver_provider_transport.cjs', 'driver_html_transforms.cjs', 'remediation_node_exporters.cjs', 'offline_export_shims.cjs', 'remediation_pdf_core.cjs', 'remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'remediation_fillable_form.cjs', 'xlsx_ooxml_extractor.cjs', 'remediation_visual_fidelity.cjs', 'remediation_batch_index.cjs', 'remediation_comprehensive_qa.cjs', 'remediation_compliance_exports.cjs', 'compliance_evidence_binder.cjs', 'multilingual_translation_kit.cjs', 'messy_pdf_heuristics.cjs', 'messy_pdf_auto_rescue.cjs', 'ocr_routing_policy.cjs', 'ocr_tessdata_manager.cjs', 'day2_intake_queue.cjs', 'review_workbench_builder.cjs', 'review_copy_side_by_side.cjs', 'review_telemetry_aggregator.cjs', 'review_hotspot_analyzer.cjs', 'decision_model_adapter.cjs', 'cms_adapters.cjs', 'cms_discovery_scanners.cjs', 'site_pdf_monitor.cjs', 'accessibility_tree_speech_dryrun.cjs', 'remediation_before_after.cjs', 'remediation_bundle_export.cjs', 'remediation_showcase_builder.cjs', 'remediation_google_intake.cjs', 'remediation_gemini_tts.cjs', 'remediation_active_content_sanitizer.cjs', 'zip_writer.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'remediation_udl_reader_bar.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_worker.cjs', 'remediation_ace_browser.cjs', 'remediation_ace_playwright_runner.cjs', 'source_masthead_extractor.cjs', 'connector_version.cjs', 'README_REMEDIATION.md'];
+const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'mcp_tool_catalog.cjs', 'mcp_artifact_resources.cjs', 'mcp_evidence_sanitizers.cjs', 'mcp_day2_tool_handlers.cjs', 'mcp_document_tool_handlers.cjs', 'agent_core_stdio_security.cjs', 'remediation_headless_driver.cjs', 'driver_checkpoint_schema.cjs', 'driver_runtime_assets.cjs', 'driver_provider_transport.cjs', 'driver_html_transforms.cjs', 'remediation_node_exporters.cjs', 'offline_export_shims.cjs', 'remediation_pdf_core.cjs', 'remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'remediation_fillable_form.cjs', 'xlsx_ooxml_extractor.cjs', 'remediation_visual_fidelity.cjs', 'remediation_batch_index.cjs', 'remediation_freshness.cjs', 'remediation_freshness.html', 'remediation_image_review.cjs', 'remediation_website_kit.cjs', 'remediation_website_kit.html', 'remediation_comprehensive_qa.cjs', 'remediation_compliance_exports.cjs', 'compliance_evidence_binder.cjs', 'multilingual_translation_kit.cjs', 'messy_pdf_heuristics.cjs', 'messy_pdf_auto_rescue.cjs', 'ocr_routing_policy.cjs', 'ocr_tessdata_manager.cjs', 'day2_intake_queue.cjs', 'review_workbench_builder.cjs', 'review_copy_side_by_side.cjs', 'review_telemetry_aggregator.cjs', 'review_hotspot_analyzer.cjs', 'decision_model_adapter.cjs', 'cms_adapters.cjs', 'cms_discovery_scanners.cjs', 'site_pdf_monitor.cjs', 'accessibility_tree_speech_dryrun.cjs', 'remediation_before_after.cjs', 'remediation_bundle_export.cjs', 'remediation_showcase_builder.cjs', 'remediation_google_intake.cjs', 'remediation_gemini_tts.cjs', 'remediation_active_content_sanitizer.cjs', 'zip_writer.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'remediation_udl_reader_bar.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_worker.cjs', 'remediation_ace_browser.cjs', 'remediation_ace_playwright_runner.cjs', 'source_masthead_extractor.cjs', 'connector_version.cjs', 'README_REMEDIATION.md'];
 // Standalone dev-tools companions shipped inside server/ so bundled review server and
 // Title II evidence binder run cleanly outside a full repository checkout.
 const DEV_TOOLS_SERVER_FILES = ['day2_review_server.cjs', 'validate_showcase_package.cjs'];
@@ -89,7 +89,7 @@ const SERVER_DIRS = ['vendor'];
 // document_exporters_module.js is the React-free ~245 KB bundle carrying AccessibleOfficeExport
 // (DOCX/ODT), AltFormatExports (EPUB/DAISY/BRF), and DocumentNarrationExports. The ~2.1 MB
 // browser UI module view_pdf_audit_module.js is intentionally excluded from packaged .mcpb assets.
-const ASSET_FILES = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js', 'view_pdf_validator_module.js', 'doc_pipeline_module.js', 'ai_backend_module.js', 'document_exporters_module.js', 'audio_helpers_module.js', 'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'document_narration_text_module.js', 'lame.min.js', 'sre_loader.js', 'engine_runtime_integrity.json'];
+const ASSET_FILES = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js', 'view_pdf_validator_module.js', 'doc_pipeline_module.js', 'remediation_review_helpers.js', 'ai_backend_module.js', 'document_exporters_module.js', 'audio_helpers_module.js', 'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'document_narration_text_module.js', 'lame.min.js', 'sre_loader.js', 'engine_runtime_integrity.json'];
 const ASSET_DIRS = ['verapdf'];
 // Vendored Stage 7 substitute TTF fonts (LiberationSans, Tinos, DejaVuSerif, DejaVuSansMono)
 // and offline SRE 4.1.5 + locale mathmaps (sre-assets/). Optional so narrow sparse checkouts
@@ -571,12 +571,21 @@ async function main() {
   const mb = (fs.statSync(BUNDLE).size / 1024 / 1024).toFixed(1);
   log((packed ? 'VALIDATED' : 'UNVALIDATED DIAGNOSTIC') + ' → ' + BUNDLE + ' (' + mb + ' MB)');
   log('extracting and boot-checking the emitted artifact...');
-  const verifyArgs = [path.join(MCP_DIR, 'verify_mcpb_artifact.cjs'), BUNDLE];
-  if (!LEAN && !CORE_PDF) verifyArgs.push('--require-playwright');
-  else if (CORE_PDF) verifyArgs.push('--core-pdf');
-  execFileSync(process.execPath, verifyArgs, { stdio: ['ignore', 'inherit', 'inherit'], windowsHide: true });
+  // Inventory the same archive the verifier inspects, before it starts the
+  // connector. Publish only after the transport and runtime checks succeed.
+  let inventory;
+  const profile = CORE_PDF ? 'core-pdf' : 'full-offline';
+  const verified = await require('./verify_mcpb_artifact.cjs').verifyArtifact(BUNDLE, {
+    requirePlaywright: !LEAN && !CORE_PDF,
+    corePdf: CORE_PDF,
+    onVerifiedFiles(extraction) {
+      inventory = generateCycloneDxSbom({ extraction, profile });
+    },
+  });
+  log('MCPB ARTIFACT: PASS (v' + verified.version + ', ' + verified.tools + ' tools, ' + verified.vendorFiles + ' verified vendor files)');
   const sums = writeSha256Sums(BUNDLE);
-  const sbomOut = writeCycloneDxSbom(SBOM_PATH, { mcpDir: MCP_DIR, repoRoot: REPO_ROOT, profile: CORE_PDF ? 'core-pdf' : 'full-offline' });
+  inventory.metadata.component.hashes = [{ alg: 'SHA-256', content: sums.sha256 }];
+  const sbomOut = writeCycloneDxSbom(SBOM_PATH, { inventory });
   log('SHA256SUMS.txt → ' + sums.path + ' (' + sums.sha256 + ')');
   log('SBOM.cdx.json → ' + sbomOut.path + ' (' + sbomOut.components + ' components)');
   if (!KEEP_STAGING) {
@@ -665,92 +674,23 @@ function getBundleSourceFiles({ includeRuntime = true, corePdf = false } = {}) {
   return files;
 }
 function generateCycloneDxSbom(opts = {}) {
-  const mcpDir = opts.mcpDir ? path.resolve(opts.mcpDir) : MCP_DIR;
   const profile = opts.profile || 'full-offline';
-  const safeParse = (raw) => JSON.parse(raw, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
-  const version = opts.version || require('./connector_version.cjs');
-  const components = [];
-  const seen = new Set();
-  const pushComp = (comp) => {
-    const key = `${comp.type}|${comp.name}|${comp.version || ''}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    components.push(comp);
-  };
-
-  const runtimePkgPath = path.join(mcpDir, 'runtime', 'package.json');
-  const runtimeLockPath = path.join(mcpDir, 'runtime', 'package-lock.json');
-  const vendorManifestPath = path.join(mcpDir, 'vendor', 'manifest.json');
-  let runtimeLicense = 'AGPL-3.0-or-later';
-  if (fs.existsSync(runtimePkgPath)) {
-    const pkg = safeParse(fs.readFileSync(runtimePkgPath, 'utf8'));
-    if (pkg && typeof pkg.license === 'string') runtimeLicense = pkg.license;
-  }
-  if (fs.existsSync(runtimeLockPath)) {
-    const lock = safeParse(fs.readFileSync(runtimeLockPath, 'utf8'));
-    const packages = (lock && lock.packages && typeof lock.packages === 'object') ? lock.packages : {};
-    for (const [pkgPath, meta] of Object.entries(packages)) {
-      if (!pkgPath || !meta || typeof meta !== 'object') continue;
-      if (profile === 'core-pdf' && /epubcheck/i.test(pkgPath)) continue;
-      const name = meta.name || pkgPath.replace(/^.*node_modules\//, '');
-      const ver = typeof meta.version === 'string' ? meta.version : 'unknown';
-      const entry = {
-        type: 'library',
-        name,
-        version: ver,
-        purl: `pkg:npm/${name.startsWith('@') ? encodeURIComponent(name.split('/')[0]) + '/' + name.split('/')[1] : encodeURIComponent(name)}@${encodeURIComponent(ver)}`,
-      };
-      if (typeof meta.license === 'string' && meta.license.trim()) {
-        entry.licenses = [{ license: { id: meta.license.trim() } }];
-      }
-      if (typeof meta.integrity === 'string' && /^sha512-/.test(meta.integrity)) {
-        entry.hashes = [{ alg: 'SHA-512', content: Buffer.from(meta.integrity.slice(7), 'base64').toString('hex') }];
-      }
-      pushComp(entry);
-    }
-  }
-  if (fs.existsSync(vendorManifestPath)) {
-    const vm = safeParse(fs.readFileSync(vendorManifestPath, 'utf8'));
-    const files = (vm && Array.isArray(vm.files)) ? vm.files : [];
-    for (const f of files) {
-      if (!f || typeof f.path !== 'string') continue;
-      if (profile === 'core-pdf' && /epubcheck/i.test(f.path)) continue;
-      const comp = {
-        type: 'file',
-        name: `vendor/${f.path}`,
-        version: typeof f.version === 'string' ? f.version : String(version),
-      };
-      if (typeof f.sha256 === 'string' && /^[a-f0-9]{64}$/i.test(f.sha256)) {
-        comp.hashes = [{ alg: 'SHA-256', content: f.sha256.toLowerCase() }];
-      }
-      if (typeof f.license === 'string' && f.license.trim()) {
-        comp.licenses = [{ license: { id: f.license.trim() } }];
-      }
-      pushComp(comp);
-    }
-  }
-  components.sort((a, b) => a.name.localeCompare(b.name) || String(a.version).localeCompare(String(b.version)));
-  return {
-    bomFormat: 'CycloneDX',
-    specVersion: '1.5',
-    version: 1,
-    metadata: {
-      timestamp: opts.timestamp || new Date().toISOString(),
-      tools: [{ vendor: 'AlloFlow', name: 'build_mcpb.cjs', version: String(version) }],
-      component: {
-        type: 'application',
-        name: profile === 'core-pdf' ? 'alloflow-remediation-core-pdf' : 'alloflow-remediation-mcpb',
-        version: String(version),
-        licenses: [{ license: { id: runtimeLicense } }],
-      },
-      properties: [{ name: 'alloflow:bundleProfile', value: profile }],
-    },
-    components,
-  };
+  if (profile !== 'full-offline' && profile !== 'core-pdf') throw new Error('Unknown MCPB profile: ' + profile);
+  const mcpDir = opts.mcpDir ? path.resolve(opts.mcpDir) : MCP_DIR;
+  const repoRoot = opts.repoRoot ? path.resolve(opts.repoRoot) : REPO_ROOT;
+  return require('./mcpb_inventory.cjs').inventory({
+    profile,
+    extraction: opts.extraction,
+    timestamp: opts.timestamp,
+    version: opts.version || require('./connector_version.cjs'),
+    sourceFiles: opts.extraction ? null : getBundleSourceFiles({ includeRuntime: !opts.lean, corePdf: profile === 'core-pdf' }),
+    vendorManifest: path.join(mcpDir, 'vendor', 'manifest.json'),
+    noticeFile: path.join(repoRoot, 'verapdf', 'THIRD_PARTY_NOTICES.md'),
+  });
 }
 
 function writeCycloneDxSbom(outPath = SBOM_PATH, opts = {}) {
-  const sbom = generateCycloneDxSbom(opts);
+  const sbom = opts.inventory || generateCycloneDxSbom(opts);
   writeFileAtomicNoFollow(outPath, JSON.stringify(sbom, null, 2) + '\n');
   return { path: outPath, components: sbom.components.length, sbom };
 }

@@ -31,11 +31,18 @@ const {
 } = require(runnerServerPath);
 const baseSourceFiles = [
   'desktop/mcp/remediation_headless_driver.cjs',
+  'desktop/mcp/driver_checkpoint_schema.cjs',
+  'desktop/mcp/driver_runtime_assets.cjs',
+  'desktop/mcp/driver_provider_transport.cjs',
+  'desktop/mcp/driver_html_transforms.cjs',
+  'desktop/mcp/connector_version.cjs',
   'desktop/mcp/source_masthead_extractor.cjs',
   'desktop/mcp/remediation_verification.cjs',
   'desktop/mcp/remediation_narration_plan.cjs',
   'desktop/mcp/remediation_udl_reader_bar.cjs',
   'desktop/mcp/compliance_evidence_binder.cjs',
+  'desktop/mcp/remediation_compliance_exports.cjs',
+  'desktop/mcp/remediation_google_intake.cjs',
   'desktop/mcp/zip_writer.cjs',
   'desktop/mcp/accessible_html_edit.cjs',
   'desktop/mcp/scan_reading_corrections.cjs',
@@ -44,6 +51,7 @@ const baseSourceFiles = [
   'desktop/mcp/remediation_node_exporters.cjs',
   'desktop/mcp/offline_export_shims.cjs',
   'desktop/mcp/remediation_comprehensive_qa.cjs',
+  'desktop/mcp/remediation_image_review.cjs',
   'desktop/mcp/remediation_epub_validation.cjs',
   'desktop/mcp/remediation_acroform_overlay.cjs',
   'desktop/mcp/multilingual_translation_kit.cjs',
@@ -57,6 +65,7 @@ const baseSourceFiles = [
   'desktop/mcp/review_hotspot_analyzer.cjs',
   'desktop/mcp/decision_model_adapter.cjs',
   'desktop/mcp/cms_adapters.cjs',
+  'desktop/mcp/cms_discovery_scanners.cjs',
   'desktop/mcp/accessibility_tree_speech_dryrun.cjs',
   'desktop/mcp/remediation_epub_archive.cjs',
   'desktop/mcp/xlsx_ooxml_extractor.cjs',
@@ -65,6 +74,7 @@ const baseSourceFiles = [
   'doc_builder_renderer_module.js',
   'view_pdf_validator_module.js',
   'doc_pipeline_module.js',
+  'remediation_review_helpers.js',
 ];
 const validatorSourceFiles = [
   'verapdf/verapdf-cli.jar',

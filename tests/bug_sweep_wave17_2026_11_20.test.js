@@ -307,7 +307,8 @@ describe('Wave 17 Bug Audit & Regression Suite (18 files)', () => {
       const src = read('stem_lab/stem_tool_logiclab.js');
       expect(src).toMatch(/React\.useState\s*\(\s*false\s*\)/);
       expect(src).toMatch(/parsed\.pos !== tokens\.length/);
-      expect(src).toMatch(/parsed\.pos !== toks\.length/);
+      // The words view now uses the engine's complete-formula parser.
+      expect(src).toContain('nodeToEng(LOGICLAB_ENGINE.parseFormula(expr).node)');
       expect(src).toMatch(/challengeIdx % FALLACIES\.length/);
       expect(src).toMatch(/_ttInit/);
     });

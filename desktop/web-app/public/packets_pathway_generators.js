@@ -543,8 +543,11 @@
     var s = Math.round(Number(step) || 10);
     if (!morphBank || typeof morphBank.allWords !== 'function' || (s !== 9 && s !== 10)) return [];
     var all = morphBank.allWords();
+    var byWord = Object.create(null);
+    all.forEach(function (entry) { byWord[entry.word] = entry; });
     var filtered = all.filter(function (entry) {
       var syls = Array.isArray(entry.syllables) ? entry.syllables : [];
+      if (opts.zone) return entry.zone === opts.zone && syls.length >= 2;
       if (s === 9) return syls.length === 2;
       return syls.length >= 3;
     });
@@ -557,6 +560,22 @@
       var syls = Array.isArray(entry.syllables) ? entry.syllables : [];
       if (!word || syls.length < 2) return;
       var tip = entry.ruleTip || ('Break ' + word + ' into clear chunks: ' + syls.join(' · ') + '.');
+      // The morphology bank pairs each entry with a transfer word.
+      var partner = byWord[entry.transferWord];
+      if (!partner || partner.word === word || (opts.zone && partner.zone !== opts.zone)) {
+        partner = filtered.find(function (w) { return w.word !== word && w.setId === entry.setId; }) ||
+          filtered.find(function (w) { return w.word !== word; });
+      }
+      var fresh = partner || entry;
+      var parts = fresh.syllables.slice();
+      var foil = parts.slice();
+      var splitAt = parts.findIndex(function (p) { return /^[^aeiouy].+/i.test(p); });
+      if (splitAt >= 0 && splitAt < parts.length - 1) {
+        foil[splitAt + 1] = parts[splitAt].slice(1) + parts[splitAt + 1];
+        foil[splitAt] = parts[splitAt].slice(0, 1);
+      } else {
+        foil.splice(0, 2, parts[0] + parts[1]);
+      }
 
       // Alternate between tactile syllable_tap_split and academic meaning MC items!
       if (idx % 2 === 0 && syls.join('').toLowerCase() === word.toLowerCase()) {
@@ -573,9 +592,10 @@
             ruleTitle: 'Break Long Words by Syllable Clues',
             ruleBody: tip,
             workedExamples: [{ word: word, breakdown: syls.join(' | '), cue: syls.length + ' parts.' }],
-            checkPrompt: 'Which split matches ' + word.toUpperCase() + '?',
-            checkStimulus: word,
-            checkChoices: [syls.join(' · '), word.slice(0, 1) + ' · ' + word.slice(1)],
+            checkPrompt: 'Which split matches the spoken syllables in this new word?',
+            checkStimulus: fresh.word,
+            checkAudioWord: fresh.word,
+            checkChoices: [parts.join(' · '), foil.join(' · ')],
             checkAnswer: 0,
           },
         }));
@@ -605,9 +625,9 @@
             ruleTitle: 'Use Word Parts + Sentence Clues',
             ruleBody: tip,
             workedExamples: [{ word: word, breakdown: syls.join(' + '), cue: entry.meaning }],
-            checkPrompt: 'Which meaning fits ' + word.toUpperCase() + '?',
-            checkStimulus: entry.sentence || word,
-            checkChoices: [entry.meaning, entry.distractors[1] || alt],
+            checkPrompt: 'Use the word parts and context. What does ' + fresh.word.toUpperCase() + ' mean?',
+            checkStimulus: fresh.sentence || fresh.word,
+            checkChoices: [fresh.meaning, (fresh.distractors && fresh.distractors[0]) || entry.meaning],
             checkAnswer: 0,
           },
         });
@@ -654,11 +674,11 @@
       exp.getExpandedTactileForStep(s).forEach(function (it) { base.push(it); });
     }
     var mb = getMiniBooks();
-    if (mb && typeof mb.getDictationItemsForStep === 'function') {
-      mb.getDictationItemsForStep(s).forEach(function (it) { base.push(it); });
-    }
     if (mb && typeof mb.getClauseItemsForStep === 'function') {
       mb.getClauseItemsForStep(s).forEach(function (it) { base.push(it); });
+    }
+    if (mb && typeof mb.getDictationItemsForStep === 'function') {
+      mb.getDictationItemsForStep(s).forEach(function (it) { base.push(it); });
     }
     return base;
   }
@@ -671,6 +691,57 @@
     return null;
   }
 
+  var LISTENING_STORIES = {
+    1: {
+      step: 1, form: 'B', audioFirst: true, title: 'A Bell for Nell',
+      sentences: ['Nell had a bell on her red sled.', 'The bell fell off in the snow.', 'Her pup dug it out.'],
+      questions: [
+        { prompt: 'Who found the bell?', choices: ['Her pup', 'Nell', 'A bird'], answer: 0 },
+        { kind: 'evidence_click', prompt: 'Which sentence tells where the bell fell?', evidenceIndex: 1 }
+      ]
+    },
+    2: {
+      step: 2, form: 'B', audioFirst: true, title: 'The Wet Cap',
+      sentences: ['Max set his cap on the deck.', 'A big drop hit the cap.', 'Max hung the wet cap on a peg.'],
+      questions: [
+        { prompt: 'What did Max do last?', choices: ['He hung up his cap.', 'He set his cap on the deck.', 'He put on his cap.'], answer: 0 },
+        { kind: 'evidence_click', prompt: 'Which sentence tells how the cap got wet?', evidenceIndex: 1 }
+      ]
+    }
+  };
+
+  // Keep passage order intact for evidence questions. The other choices
+  // have a stable order per story. A repeated tap on the same button
+  // cannot pass a two-question check, even on a redraw or offline.
+  function prepareStory(cap) {
+    var form = cap.form || 'A';
+    var avoid = cap.questions.find(function (q) { return q.kind === 'evidence_click'; });
+    var prior = avoid ? avoid.evidenceIndex : -1;
+    var questions = cap.questions.map(function (q, index) {
+      if (!Array.isArray(q.choices) || q.choices.length < 2) return q;
+      var seed = cap.step + '/' + form + '/' + index + '/' + cap.title;
+      var slots = q.choices.map(function (_, n) { return n; }).filter(function (n) { return n !== prior; });
+      var key = slots[hashSeed(seed) % slots.length];
+      if (!avoid && q.choices.length === 4 && cap.questions.length === 2) {
+        // Consecutive pairs of four-way stories use every position once.
+        var number = cap.step - 1;
+        var order = deterministicShuffle([0, 1, 2, 3], 'story/' + Math.floor(number / 2));
+        key = order[(number % 2) * 2 + index];
+      }
+      var choices = q.choices.slice();
+      var correct = choices.splice(q.answer, 1)[0];
+      choices = deterministicShuffle(choices, seed);
+      choices.splice(key, 0, correct);
+      prior = key;
+      return Object.assign({}, q, { choices: choices, answer: key });
+    });
+    return Object.assign({}, cap, {
+      form: form, passage: cap.passage || cap.sentences.join(' '),
+      sentences: cap.sentences || cap.passage.match(/[^.!?]+[.!?]+|[^.!?]+$/g).map(function (line) { return line.trim(); }),
+      questions: questions
+    });
+  }
+
   function getCapstonesForStep(step) {
     var s = Math.round(Number(step) || 1);
     var out = [];
@@ -679,17 +750,20 @@
     if (deep && typeof deep.getExtraCapstonesForStep === 'function') {
       deep.getExtraCapstonesForStep(s).forEach(function (c) { out.push(c); });
     }
+    if (LISTENING_STORIES[s]) out.push(LISTENING_STORIES[s]);
     var exp = getExpandedModes();
     if (exp && typeof exp.getFormCCapstone === 'function') {
       var fc = exp.getFormCCapstone(s);
       if (fc) out.push(fc);
     }
     var pu = getPowerUp();
-    if (pu && typeof pu.getPowerUpCapstone === 'function') {
+    if (pu && typeof pu.getPowerUpCapstones === 'function') {
+      out = out.concat(pu.getPowerUpCapstones(s));
+    } else if (pu && typeof pu.getPowerUpCapstone === 'function') {
       var pc = pu.getPowerUpCapstone(s);
       if (pc) out.push(pc);
     }
-    return out;
+    return out.map(prepareStory);
   }
 
   function getCapstoneForStep(step, formIndex) {

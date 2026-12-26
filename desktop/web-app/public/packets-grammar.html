@@ -292,7 +292,7 @@
 
       <div class="block">
         <div class="field">
-          <label class="radio"><input type="checkbox" id="f-read-aloud" checked> <span>Allow students to hear sentences read aloud with their local device voice</span></label>
+          <label class="radio"><input type="checkbox" id="f-read-aloud" checked> <span>Allow read-aloud. Practice files include available recordings for the selected unit and can use the device voice.</span></label>
         </div>
       </div>
 
@@ -332,6 +332,8 @@
     <section id="step-3" class="sheet" aria-labelledby="step-3-title" hidden>
       <p class="kicker">Step 3 of 3</p>
       <h2 id="step-3-title" tabindex="-1">Make the file</h2>
+      <p id="gram-audio-status" class="hint" role="status" hidden></p>
+      <button type="button" class="btn btn-small" id="gram-retry-audio" hidden>Retry recordings</button>
 
       <div id="build-problem" class="note note-problem" hidden>
         <p id="build-problem-text"></p>

@@ -594,7 +594,7 @@ describe('Wave 33 · NotebookLM Markdown & Builder/Audit ePub Packaging', () => 
     exportPreviewSrc.indexOf('function ExportPreviewView')
   );
   const previewHelpers = new Function(
-    builderSlice + '\nreturn { finalize: _builderFinalizeDocumentForExport, studentOnly: _shouldExportStudentOnlyHtml, rmTeacher: _removeStudentPackageTeacherSections, stripBreaks: _builderStripEditorBreakMetadata, cleanMdRoot: _builderCleanMarkdownRoot, mdFromRoot: _builderMarkdownFromRoot, kwlLines: _kwlMarkdownLines, safeJsonReviver: _epSafeJsonReviver, readingHistory: _builderReadingHistory };'
+    builderSlice + '\nreturn { pruneDescriptions: _builderPruneMissingDescriptions, finalize: _builderFinalizeDocumentForExport, studentOnly: _shouldExportStudentOnlyHtml, rmTeacher: _removeStudentPackageTeacherSections, stripBreaks: _builderStripEditorBreakMetadata, cleanMdRoot: _builderCleanMarkdownRoot, mdFromRoot: _builderMarkdownFromRoot, kwlLines: _kwlMarkdownLines, safeJsonReviver: _epSafeJsonReviver, readingHistory: _builderReadingHistory };'
   )();
 
   const pdfAuditSrc = readFileSync(resolve(ROOT, 'view_pdf_audit_source.jsx'), 'utf8');
@@ -803,7 +803,7 @@ describe('Wave 33 · NotebookLM Markdown & Builder/Audit ePub Packaging', () => 
     const downloaded = [];
     const fn = new Function(
       'runBuilderPreflight', 'exportPreviewRef', 'exportConfig', 'builderViewFilter', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
-      '_builderFinalizeDocumentForExport', '_shouldExportStudentOnlyHtml', '_removeStudentPackageTeacherSections', '_builderStripEditorBreakMetadata',
+      '_builderPruneMissingDescriptions', '_builderFinalizeDocumentForExport', '_shouldExportStudentOnlyHtml', '_removeStudentPackageTeacherSections', '_builderStripEditorBreakMetadata',
       '_builderFetchExportImage', 'downloadBuilderBlob', 'addToast', 'window', 'XMLSerializer', 'URL', 'Blob', 't',
       builderTextScopeFrom(exportPreviewSrc) + 'return (' + epubCb.code + ');'
     )(
@@ -814,6 +814,7 @@ describe('Wave 33 · NotebookLM Markdown & Builder/Audit ePub Packaging', () => 
       null,
       () => true,
       () => {},
+      previewHelpers.pruneDescriptions,
       previewHelpers.finalize,
       previewHelpers.studentOnly,
       previewHelpers.rmTeacher,

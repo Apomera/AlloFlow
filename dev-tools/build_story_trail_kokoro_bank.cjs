@@ -814,12 +814,24 @@ function makeBundles(payload, primary, support) {
       listeningQuestions: payload.listeningQuestions, listeningQuestionsAt: payload.listeningQuestionsAt },
     books: { books: payload.books, booksAt: payload.booksAt,
       questions: payload.questions, questionsAt: payload.questionsAt },
+    harbor: { harbor: payload.harbor, harborAt: payload.harborAt },
     readback: { readback: payload.readback, readbackAt: payload.readbackAt },
     sounds: { guides: payload.guides, syllables: payload.syllables },
     examples: { wordSentences: payload.wordSentences, vocabDefs: payload.vocabDefs,
       vocabExamples: payload.vocabExamples, morphExplains: payload.morphExplains,
       moments: payload.moments, momentsAt: payload.momentsAt }
   };
+  const trail = require(ENGINE_FILE);
+  for (const {id} of trail.villageMenu()) {
+    const byLine = trail.villageVoiceMap(id);
+    for (const [line,audio] of Object.entries(payload[id])) {
+      const group = byLine[line];
+      if (!group) throw new Error('Missing Story Trail recording group for ' + line);
+      if (!extra[group]) extra[group] = { [group]:{}, [group + 'At']:{} };
+      extra[group][group][line] = audio;
+      extra[group][group + 'At'][line] = payload[id + 'At'][line];
+    }
+  }
   for (const obj of Object.values(extra)) for (const key of Object.keys(obj)) delete initial[key];
   const later = [];
   const packs = Array.from({ length: PACK_COUNT }, () => ({}));

@@ -15,6 +15,7 @@
     "verify:mcpb-ci": "vitest run tests/desktop_mcp_durable_jobs.test.js tests/desktop_mcp_residual_hardening.test.js tests/desktop_mcp_runtime_build_drift.test.js tests/desktop_mcp_completion_manifest_race.test.js tests/batch_checkpoint_boundary_commit.test.js tests/doc_pipeline_build_parity.test.js tests/mcp_verifier_packaging_hardening.test.js tests/mcp_call_cli.test.js tests/mcpb_release_workflow.test.js --maxWorkers=1 --testTimeout=70000",
     "verify:mcp-calibration": "node dev-tools/mcp_calibration_validation.cjs",
     "verify:mcpb-artifact": "node desktop/mcp/verify_mcpb_artifact.cjs --require-playwright",
+    "verify:mcpb-documents": "node dev-tools/verify_mcpb_documents.cjs",
     "build:mcp-registry-metadata": "node desktop/mcp/build_registry_metadata.cjs",
     "build:ap-psychology-500": "node dev-tools/build_ap_psychology_500_bank.cjs",
     "qa:ap-psychology-pilot": "node dev-tools/qa_ap_psychology_pilot.cjs",

@@ -83,6 +83,239 @@ function setInputValue(el, value) {
   el.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
+describe('Private practice after released quiz feedback', () => {
+  const makeQuestion = () => ({
+    type: 'mcq', question: 'Which fraction is greater?', options: ['3/8', '2/3'], correctAnswer: '2/3',
+    conceptLabel: 'fraction comparison', transferPrompt: 'Compare 3/4 and 4/10. What helped you decide?',
+    transferCriteria: ['Explain using the halfway point.'], optionFeedback: ['Look at one half.', 'Well reasoned.'],
+  });
+  const response = '3/4 is above half and 4/10 is below half.';
+  const prefix = 'alloflow_assess_practice_v1:';
+  const practiceKeys = () => Object.keys(sessionStorage).filter(k => k.startsWith(prefix));
+  let host, root, content, props;
+  // Closed attempts remain locked in the loaded module beyond storage cleanup.
+  let resourceNumber = 0;
+  const find = selector => host.querySelector(selector);
+  const field = () => find('[data-assessment-review-practice="0"] textarea');
+  const button = (pattern, scope = 'button') => [...host.querySelectorAll(scope)].find(b => pattern.test(b.textContent));
+  const click = async el => { expect(el).toBeTruthy(); await act(async () => { el.click(); }); };
+  const write = async (el, value) => act(async () => { setInputValue(el, value); });
+  const open = async (extra = {}) => {
+    if (!root) {
+      host = document.createElement('div');
+      document.body.appendChild(host);
+      root = ReactDOMClient.createRoot(host);
+    } else await act(async () => { root.render(null); });
+    await act(async () => { root.render(React.createElement(window.AlloModules.QuizView, { ...props, ...extra })); });
+  };
+  const submit = async index => {
+    await click(host.querySelectorAll('#assessment-question-0 [role="button"]')[index]);
+    if (content.data.deliverySettings.feedbackTiming !== 'immediate') {
+      const { optionFeedback, transferPrompt, transferCriteria } = makeQuestion();
+      expect(host.textContent).not.toContain(optionFeedback[index]);
+      expect(host.textContent).not.toContain(transferPrompt);
+      expect(host.textContent).not.toContain(transferCriteria[0]);
+      expect(find('[data-assessment-transfer]')).toBeNull();
+    }
+    const confidence = find('#assessment-question-0 select');
+    if (confidence) await act(async () => { confidence.value = 'knew'; confidence.dispatchEvent(new Event('change', { bubbles: true })); });
+    await click(button(/Review & submit/i));
+    await click(button(/Submit assessment/i, '[role="dialog"] button'));
+  };
+  const begin = async (feedbackTiming = 'after-submit', overrides = {}) => {
+    content = { id: 'private-practice-' + (++resourceNumber), type: 'quiz', data: {
+      mode: 'formative', deliverySettings: { feedbackTiming, allowRetakes: true }, questions: [makeQuestion()]
+    } };
+    props = baseQuizProps({ generatedContent: content, ...overrides });
+    await open();
+  };
+  afterEach(async () => {
+    if (root) await act(async () => { root.unmount(); });
+    root = null;
+    host?.remove();
+    practiceKeys().forEach(key => sessionStorage.removeItem(key));
+  });
+
+  it('restores a labeled draft and criteria only for the same learner, tab and attempt, preserving the receipt byte for byte', async () => {
+    await begin();
+    await submit(0);
+    const receiptKey = Object.keys(localStorage).find(k => k.startsWith('alloflow_assess_attempt_v1:'));
+    const receipt = localStorage.getItem(receiptKey);
+    expect(receipt).toBeTruthy();
+    await click(find('[data-assessment-review-practice] summary'));
+    expect(field().labels[0].textContent).toContain('Practice example for question 1');
+    expect(find('[data-review-practice-criteria]').textContent).toContain('halfway point');
+    const checkbox = () => find('[data-review-practice-criteria] input[type="checkbox"]');
+    expect(checkbox().labels[0].textContent).toBe('Explain using the halfway point.');
+    await click(find('[data-assessment-review-practice] [aria-label="Listen to the checklist"]'));
+    expect(props.callTTS).toHaveBeenCalledWith(makeQuestion().transferCriteria[0]);
+    // A learner can point to a part of an oral or drawn example before typing.
+    await click(checkbox());
+    expect(checkbox().checked).toBe(true);
+    expect(practiceKeys()).toHaveLength(0);
+    await click(find('[data-assessment-review-practice] [aria-label="Listen to the new example"]'));
+    expect(props.callTTS).toHaveBeenCalledWith(makeQuestion().transferPrompt);
+    await write(field(), response);
+    expect(find('[data-review-practice-status="saved"]')).toBeTruthy();
+    expect(checkbox().checked).toBe(false);
+    const privateDraft = sessionStorage.getItem(practiceKeys()[0]);
+    await click(checkbox());
+    expect(find('[data-review-practice-criteria] [role="status"]').textContent).toBe('1 of 1 checked');
+    expect(sessionStorage.getItem(practiceKeys()[0])).toBe(privateDraft);
+    expect(localStorage.getItem(receiptKey)).toBe(receipt);
+    expect(JSON.stringify(localStorage)).not.toContain(response);
+    expect(practiceKeys()).toHaveLength(1);
+    await open();
+    expect(field().value).toBe(response);
+    expect(checkbox().checked).toBe(false);
+    await open({ user: { uid: 'different-learner' } });
+    expect(field()).toBeNull();
+    expect(host.textContent).not.toContain(response);
+    await open();
+    expect(field().value).toBe(response);
+    await click(find('[data-assessment-start-another]'));
+    await click(find('[data-assessment-restart-yes]'));
+    expect(practiceKeys()).toHaveLength(0);
+    await submit(0);
+    expect(field().value).toBe('');
+  });
+
+  it('appends dictation to current typing and ignores interim, superseded and post-retake text', async () => {
+    const sessions = [];
+    const oldVoice = window.AlloFlowVoice;
+    window.AlloFlowVoice = {
+      isDictationSupported: () => true,
+      createDictationController(opts) {
+        const controller = {
+          start: () => { opts.onStateChange({ state: 'listening' }); return true; },
+          isActive: () => false,
+          abort: vi.fn(() => opts.onTranscript('discard me during abort', true))
+        };
+        sessions.push({ ...opts, controller });
+        return controller;
+      }
+    };
+    try {
+      await begin();
+      await submit(0);
+      await click(find('[data-assessment-review-practice] summary'));
+      const receiptKey = Object.keys(localStorage).find(k => k.startsWith('alloflow_assess_attempt_v1:'));
+      const submitted = localStorage.getItem(receiptKey);
+      const speak = () => click(button(/Dictate new example/i, '[data-assessment-review-practice] button'));
+      await write(field(), 'I used');
+      await speak();
+      await write(field(), 'I used equal strips.\n');
+      await click(find('[data-review-practice-criteria] input'));
+      await act(async () => {
+        sessions[0].onTranscript('interim', false);
+        sessions[0].onTranscript(' Three fourths', true);
+        sessions[0].onTranscript('is above half.', true);
+        sessions[0].onStateChange({ state: 'idle', reason: 'completed' });
+      });
+      const result = 'I used equal strips.\nThree fourths is above half.';
+      expect(field().value).toBe(result);
+      expect(find('[data-review-practice-criteria] input').checked).toBe(false);
+      expect(JSON.parse(sessionStorage.getItem(practiceKeys()[0])).text).toBe(result);
+      expect(localStorage.getItem(receiptKey)).toBe(submitted);
+      await speak();
+      await act(async () => {
+        sessions[0].onTranscript('a late duplicate', true);
+        sessions[0].onStateChange({ state: 'idle' });
+      });
+      expect(field().value).toBe(result);
+      expect(button(/Stop dictation/i, '[data-assessment-review-practice] button')).toBeTruthy();
+      await click(find('[data-assessment-start-another]'));
+      await click(find('[data-assessment-restart-yes]'));
+      expect(sessions[1].controller.abort).toHaveBeenCalled();
+      await act(async () => sessions[1].onTranscript('late retake response', true));
+      expect(practiceKeys()).toHaveLength(0);
+      await submit(0);
+      expect(field().value).toBe('');
+    } finally { window.AlloFlowVoice = oldVoice; }
+  });
+
+  it('uses the current text with a legacy dictation button and cannot revive an abandoned example', async () => {
+    const oldVoice = window.AlloFlowVoice;
+    const previous = window.AlloModules.DictationButton;
+    window.AlloFlowVoice = undefined;
+    const calls = [];
+    window.AlloModules.DictationButton = p => React.createElement('button', {
+      type: 'button', onClick: () => calls.push(p.onTranscript)
+    }, p.label);
+    try {
+      await begin();
+      await submit(0);
+      await click(find('[data-assessment-review-practice] summary'));
+      await write(field(), 'I used');
+      await click(button(/Dictate new example/i, '[data-assessment-review-practice] button'));
+      await write(field(), 'I used two strips');
+      await act(async () => calls[0]('of equal length.'));
+      expect(field().value).toBe('I used two strips of equal length.');
+      await open({ user: { uid: 'another-learner' } });
+      await act(async () => calls[0]('do not save'));
+      await open();
+      expect(field().value).toBe('I used two strips of equal length.');
+    } finally {
+      window.AlloFlowVoice = oldVoice;
+      window.AlloModules.DictationButton = previous;
+    }
+  });
+
+  it('keeps practice editable and gives accurate status when tab storage fails', async () => {
+    await begin('after-submit', { studentProjectSettings: { allowDictation: false } });
+    await submit(0);
+    expect(find('[data-assessment-review-practice] [aria-label*="Dictate"]')).toBeNull();
+    const writeOriginal = window.Storage.prototype.setItem;
+    const denied = vi.spyOn(window.Storage.prototype, 'setItem').mockImplementation(function (key, value) {
+      if (key.startsWith(prefix)) throw new Error('No storage');
+      return writeOriginal.call(this, key, value);
+    });
+    await write(field(), response);
+    expect(field().value).toBe(response);
+    expect(find('[data-review-practice-status="error"]').textContent).toContain('Copy your example');
+    expect(practiceKeys()).toHaveLength(0);
+    denied.mockRestore();
+    await write(field(), response + ' Revised.');
+    expect(find('[data-review-practice-status="saved"]')).toBeTruthy();
+    await write(field(), '');
+    expect(practiceKeys()).toHaveLength(0);
+    await open();
+    expect(field().value).toBe('');
+  });
+
+  it.each(['after-submission', ' AFTER-SUBMIT ', 'custom-delay', false, null])('defers feedback through submission for imported timing %s', async timing => {
+    await begin(timing);
+    await submit(0);
+    expect(host.textContent).toContain(makeQuestion().optionFeedback[0]);
+    expect(host.textContent).toContain(makeQuestion().transferPrompt);
+    expect(field()).toBeTruthy();
+  });
+
+  it.each(['teacher-release', ' Teacher-Release '])('honors a withheld %s and creates no practice record', async timing => {
+    await begin(timing);
+    await submit(0);
+    expect(find('[data-assessment-feedback-waiting]')).toBeTruthy();
+    expect(field()).toBeNull();
+    expect(host.textContent).not.toContain(makeQuestion().transferPrompt);
+    expect(host.textContent).not.toContain(makeQuestion().transferCriteria[0]);
+    expect(find('[data-review-practice-criteria]')).toBeNull();
+    expect(find('[aria-label="Listen to the checklist"]')).toBeNull();
+    expect(practiceKeys()).toHaveLength(0);
+  });
+
+  it('shows the unscored example from before submission as a read-only response', async () => {
+    await begin('immediate');
+    await click(host.querySelectorAll('#assessment-question-0 [role="button"]')[1]);
+    await click(find('[data-assessment-transfer] summary'));
+    await write(find('[data-assessment-transfer] textarea'), response);
+    await click(button(/Review & submit/i));
+    await click(button(/Submit assessment/i, '[role="dialog"] button'));
+    expect(find('[data-assessment-prior-example]')?.textContent).toContain(response);
+    expect(find('[data-assessment-prior-example] textarea')).toBeNull();
+    expect(practiceKeys()).toHaveLength(0);
+  });
+});
+
 describe('Phase 2 Assessment Enhancements, Poll Mode & Puzzle Challenge Polish', () => {
   it('renders post-submission summary strip, filter pills, confidence calibration, MCQ highlight, and AI refresher', async () => {
     const QuizView = window.AlloModules.QuizView;
@@ -91,7 +324,7 @@ describe('Phase 2 Assessment Enhancements, Poll Mode & Puzzle Challenge Polish',
       type: 'quiz',
       data: {
         mode: 'formative',
-        deliverySettings: { feedbackTiming: 'after-submission' },
+        deliverySettings: { feedbackTiming: 'after-submit' },
         questions: [
           {
             type: 'mcq',

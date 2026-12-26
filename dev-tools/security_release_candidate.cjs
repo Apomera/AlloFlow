@@ -16,11 +16,14 @@ const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const HOSTING = Object.freeze({ provider: 'cloudflare-pages', project: 'alloflow-cdn', branch: 'main', public: 'site' });
 const REQUIRED = Object.freeze({
   'verify.yml': [
-    'Documentation + promotion integrity', 'Remediation preservation (source + browser + export)',
-    'Static gate (crash + load classes)', 'Adventure journey (choice + free response + debate)',
+    'Documentation + promotion integrity', 'Packets delivery, standalone plan & security checks',
+    'Remediation preservation (source + browser + export)', 'Static gate (crash + load classes)',
+    'Security scanners (secrets + CORS + XSS + eval + audit + Firebase + shells)',
+    'Adventure journey (choice + free response + debate)',
     'Native Node regressions', ...Array.from({ length: 8 }, (_, i) => `Unit tests (shard ${i + 1}/8)`),
     'Research integration contracts + accessibility', 'STEM plugin failure recovery (BLOCKING)',
     'Tagged-PDF goldens (BLOCKING)', 'veraPDF ISO 14289-1 ground-truth gate (independent validator)',
+    'AlloFlow verification',
   ],
   'security-safeguards.yml': ['Security safeguards', 'Root and Firebase dependency compatibility (Node 22)'],
   [PRODUCER]: ['Build and test exact candidate', 'Attest exact candidate'],

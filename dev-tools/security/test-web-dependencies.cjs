@@ -48,6 +48,22 @@ test('Tailwind variants, nesting, CSS transforms and minification preserve style
   if (process.env.SECURITY_CSS_RESULT) fs.writeFileSync(process.env.SECURITY_CSS_RESULT, result.css);
 });
 
+test('the webpack error renderer and both SVG optimizers can use the installed selector stack', () => {
+  // Exercise the actual consumers. Incompatible DOM adapters can load fine
+  // and then fail while formatting the first build error.
+  const fromHtmlPlugin = createRequire(requireWeb.resolve('html-webpack-plugin'));
+  const PrettyError = fromHtmlPlugin('pretty-error');
+  const message = new PrettyError().render(new Error('missing lesson asset'));
+  assert.match(message, /missing lesson asset/);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg"><style>.ink {fill: #123456}</style>' +
+    '<path class="ink" d="M0 0h5v3z"/></svg>';
+  for (const plugin of ['@svgr/plugin-svgo', 'postcss-svgo']) {
+    const fromPlugin = createRequire(requireWeb.resolve(plugin));
+    const result = fromPlugin('svgo').optimize(svg);
+    assert.match(result.data, /<path\b[^>]*fill(?:="|:\s*)#123456/, plugin);
+  }
+});
+
 test('selector parsing preserves escapes and flat selectors while rejecting excessive nesting', () => {
   const parser = requireWeb('postcss-selector-parser');
   const flat = '.a#b'.repeat(10000);

@@ -3389,7 +3389,7 @@ var _alloLooseBox = function (img) {
 // save/restore and form XObjects; on a page that flips its y axis first (the MSAD 52 newsletter)
 // the banner cropped from y=408 instead of 89 and later crops were paired one slot off.
 // pdf.js applies `transform` as current x M; an image fills the unit square of the current matrix.
-var _alloImageRectsFromOpList = function (fnArray, argsArray, OPS, viewportTransform) {
+var _alloImageRectsFromOpList = function (fnArray, argsArray, OPS, viewportTransform, includeInline) {
   var mul = function (m, n) {
     return [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3],
       m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
@@ -3404,7 +3404,8 @@ var _alloImageRectsFromOpList = function (fnArray, argsArray, OPS, viewportTrans
     else if (fn === OPS.transform) { var t = six(args); if (t) ctm = mul(ctm, t); }
     else if (OPS.paintFormXObjectBegin !== undefined && fn === OPS.paintFormXObjectBegin) { stack.push(ctm); var fm = six(args && args[0]); if (fm) ctm = mul(ctm, fm); }
     else if (OPS.paintFormXObjectEnd !== undefined && fn === OPS.paintFormXObjectEnd) { if (stack.length) ctm = stack.pop(); }
-    else if (fn === OPS.paintImageXObject || (OPS.paintJpegXObject !== undefined && fn === OPS.paintJpegXObject)) {
+    else if (fn === OPS.paintImageXObject || (OPS.paintJpegXObject !== undefined && fn === OPS.paintJpegXObject) ||
+          (includeInline && OPS.paintInlineImageXObject !== undefined && fn === OPS.paintInlineImageXObject)) {
       var m = mul(vt, ctm);
       var xs = [m[4], m[0] + m[4], m[2] + m[4], m[0] + m[2] + m[4]];
       var ys = [m[5], m[1] + m[5], m[3] + m[5], m[1] + m[3] + m[5]];
@@ -10522,10 +10523,125 @@ function _detectRefusalText(html) {
   return pm ? pm[0] : null;
 }
 
+// Retain geometry independently of the model's inventory. A paint is not
+// evidence of a meaningful figure. Masks, tiny marks and page-sized scans
+// do not become missing-picture findings. No raw PDF stream is exported.
+function _alloPdfVisualPage(list, ops, view, page) {
+  var out = { page: page, paints: 0, regions: [], limited: false };
+  if (!list || !Array.isArray(list.fnArray) || !view || !(view[2] > view[0]) || !(view[3] > view[1])) return null;
+  var width = view[2] - view[0], height = view[3] - view[1];
+  var images = [ops.paintImageXObject, ops.paintJpegXObject, ops.paintInlineImageXObject].filter(Number.isFinite);
+  var batched = [ops.paintImageXObjectRepeat, ops.paintInlineImageXObjectGroup].filter(Number.isFinite);
+  for (var i = 0; i < list.fnArray.length; i++) {
+    if (images.indexOf(list.fnArray[i]) >= 0) out.paints++;
+    if (batched.indexOf(list.fnArray[i]) >= 0) out.limited = true;
+  }
+  if (!out.paints) return out;
+  if (out.paints > 1000) { out.limited = true; return out; }
+  var rects = _alloImageRectsFromOpList(list.fnArray, list.argsArray, ops, null, true);
+  var seen = new Set();
+  for (var j = 0; j < rects.length; j++) {
+    var r = rects[j], left = Math.max(view[0], r.x), right = Math.min(view[2], r.x + r.w);
+    var top = Math.min(view[3], r.y + r.h), bottom = Math.max(view[1], r.y);
+    var w = right - left, h = top - bottom;
+    if (!(w >= 18 && h >= 18 && w * h >= 1400 && w * h < width * height * 0.8)) continue;
+    var id = [left, bottom, right, top].map(Math.round).join(',');
+    if (seen.has(id)) continue;
+    seen.add(id);
+    if (out.regions.length >= 100) { out.limited = true; break; }
+    out.regions.push({
+      box: [(left - view[0]) / width, (view[3] - top) / height, (right - view[0]) / width, (view[3] - bottom) / height],
+      bounds: [left, bottom, right, top]
+    });
+  }
+  return out;
+}
+
+// Use tags or a fully ruled rectangular grid. A single full-width
+// footer may follow the rows. Keep the original reading for sideways
+// text, other columns alongside the table or unaccounted source content.
+function _alloPdfTableReading(entry, data, items, visual, joinLines, marked) {
+  if (!entry || !data || data.caption || !Array.isArray(data.rows)) return null;
+  var xs = entry.geometry?.x, ys = entry.geometry?.y, rows = data.rows;
+  if (rows.length !== entry.rows || entry.cells > 5000 || rows.length < 3 ||
+      rows.some(function (row, i) {
+        if (i === rows.length - 1 && row.cells.length === 1 && row.cells[0].colspan === entry.cols) return false;
+        return row.cells.length !== entry.cols || row.cells.some(function (c) { return c.colspan > 1; });
+      })) return null;
+  var high = -Infinity, low = Infinity, tagged = null;
+  if (xs && ys) { high = ys[entry.rows]; low = ys[0]; }
+  else {
+    if (!entry.markedIds?.size || !Array.isArray(marked)) return null;
+    tagged = new Set();
+    var open = [];
+    for (var token of marked) {
+      if (!token) continue;
+      if (token.type === 'beginMarkedContentProps' || token.type === 'beginMarkedContent') open.push(token.id || null);
+      else if (token.type === 'endMarkedContent') open.pop();
+      else if (token.str && token.str.trim() && token.transform && open.some(id => id && entry.markedIds.has(id))) {
+        var v = token.transform[5] + (token.height || 0) / 3;
+        high = Math.max(high, v); low = Math.min(low, v);
+        tagged.add(token);
+      }
+    }
+    if (!tagged.size || high <= low) return null;
+  }
+  var before = [], inside = [], after = [];
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i], m = it && it.transform;
+    if (!it || !String(it.str || '').trim()) continue;
+    if (!m || !Number.isFinite(m[5]) || !Number.isFinite(m[4]) || it.dir === 'rtl' || Math.abs(m[1]) + Math.abs(m[2]) > 0.01) return null;
+    var y = m[5] + (it.height || 0) / 3;
+    if (y > high) before.push(it);
+    else if (y < low) after.push(it);
+    else if (tagged ? !tagged.has(it) : m[4] < xs[0] - 3 || m[4] + (it.width || 0) > xs[entry.cols] + 3) return null;
+    else inside.push(it.str);
+  }
+  var lines = rows.map(function (row) {
+    return row.cells.map(function (c) { return c.text; }).join('\t');
+  });
+  var chars = function (text) { return text.replace(/\s/g, '').split('').sort().join(''); };
+  var measured = inside.join('');
+  if (!measured || measured.length > 60000 || chars(measured) !== chars(lines.join(''))) return null;
+  var head = joinLines(before, false), tail = joinLines(after, false);
+  if (visual && xs && ys) visual.regions.forEach(function (r) {
+    var b = r.bounds;
+    for (var y = 0; y < entry.rows; y++) {
+      if (b[1] < ys[y] - 1 || b[3] > ys[y + 1] + 1) continue;
+      for (var x = 0; x < entry.cols; x++) {
+        if (b[0] < xs[x] - 1 || b[2] > xs[x + 1] + 1) continue;
+        var row = entry.rows - y, cell = rows[row - 1].cells[x];
+        // The last line can be a single spanning footer. A picture there
+        // has no unambiguous column and must not invalidate earlier rows.
+        if (!cell || cell.colspan > 1) return;
+        r.cell = { page: visual.page, row: row, column: x + 1, rows: entry.rows, columns: entry.cols, onlyImage: !cell.text.trim() };
+        return;
+      }
+    }
+  });
+  return [head, lines.join('\n'), tail].filter(Boolean).join('\n\n');
+}
+
+function _alloVisualSummary(records, first, last) {
+  var pages = [], cells = [], candidates = 0, paints = 0, measured = 0, limited = false;
+  for (var rec of records || []) {
+    if (!rec || !(rec.page >= first && rec.page <= last) || !Array.isArray(rec.regions)) continue;
+    measured++;
+    paints += rec.paints || 0;
+    limited = limited || rec.limited;
+    if (rec.regions.length) pages.push(rec.page);
+    candidates += rec.regions.length;
+    for (var r of rec.regions) {
+      if (r.cell && cells.length < 100) cells.push(Object.assign({}, r.cell));
+    }
+  }
+  return { pages: pages, cells: cells, candidates: candidates, paints: paints, measured: measured, limited: !!limited };
+}
+
 // (2026-11-06, keyless complaint4 + childfind5) The born-digital table baseline: the author's tags, else ruled grids with text in them.
 // Tables a PDF page really shows, measured from its drawing and text. Returns [{ rows, cols, cells }].
 // With wantGrid each also carries `grid` (its cell text, for the table rebuild) or null when the geometry cannot place the text.
-function _alloRuledTablesOnPage(fnArray, argsArray, OPS, textItems, pageWidth, wantGrid) {
+function _alloRuledTablesOnPage(fnArray, argsArray, OPS, textItems, pageWidth, wantGrid, wantGeometry) {
   var segs = [], pending = [], ctm = [1, 0, 0, 1, 0, 0], stack = [];
   var mul = function (a, b) { return [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]; };
   var pt = function (x, y) { return [ctm[0] * x + ctm[2] * y + ctm[4], ctm[1] * x + ctm[3] * y + ctm[5]]; };
@@ -10627,6 +10743,7 @@ function _alloRuledTablesOnPage(fnArray, argsArray, OPS, textItems, pageWidth, w
         grid.push({ cells: cellsOut });
       }
       entry.grid = sure ? grid : null;
+      if (sure && wantGeometry) entry.geometry = { x: xs, y: ys };
     }
     out.push(entry);
   });
@@ -10826,17 +10943,18 @@ function _alloTextByMarkedId(items) {
   return out;
 }
 // Tables the author tagged on this page: a Table with 2+ rows and 2+ cells in a row. With textById each carries `grid`.
-function _alloTaggedTablesOnPage(tree, textById) {
-  var out = [];
+function _alloTaggedTablesOnPage(tree, textById, wantIds) {
+  var out = [], ids;
   var cellText = function (n) {
     var s = '';
-    var read = function (m) { if (!m) return; if (m.type === 'content') { s += (textById[m.id] || '') + ' '; return; } (m.children || []).forEach(read); };
+    var read = function (m) { if (!m) return; if (m.type === 'content') { if (ids && m.id) ids.add(m.id); s += (textById[m.id] || '') + ' '; return; } (m.children || []).forEach(read); };
     read(n);
     return s.replace(/\s+/g, ' ').trim();
   };
   var walk = function (n) {
     if (!n || typeof n !== 'object') return;
     if (n.role === 'Table') {
+      ids = wantIds ? new Set() : null;
       var rows = 0, cells = 0, widest = 0, grid = [];
       var inTable = function (m) {
         if (!m || typeof m !== 'object') return;
@@ -10851,7 +10969,7 @@ function _alloTaggedTablesOnPage(tree, textById) {
         (m.children || []).forEach(inTable);
       };
       (n.children || []).forEach(inTable);
-      if (rows >= 2 && widest >= 2) { var entry = { rows: rows, cols: widest, cells: cells }; if (textById) entry.grid = grid; out.push(entry); }
+      if (rows >= 2 && widest >= 2) { var entry = { rows: rows, cols: widest, cells: cells }; if (textById) entry.grid = grid; if (ids) entry.markedIds = ids; out.push(entry); }
       return;
     }
     (n.children || []).forEach(walk);
@@ -11039,7 +11157,34 @@ var _alloSourceRelationships = (function () {
     }
     return '';
   }
-  function capture(win, source, range, digest) {
+  function capture(win, source, range, digest, workbookTables) {
+    // A workbook provides cell addresses, values and link destinations together.
+    // Keep the measured rows local to this run. Markdown remains the fallback on reload.
+    if (Array.isArray(workbookTables) && workbookTables.length) {
+      const grids = [], pairs = [];
+      let cells = 0, limited = false;
+      for (const grid of workbookTables) {
+        const rows = [];
+        for (const row of grid.rows) {
+          cells += row.cells.length;
+          if (cells > MAX_CELLS || grids.length >= 500) { limited = true; break; }
+          const values = [];
+          for (const cell of row.cells) {
+            if (cell.href) pairs.push({ text: cell.text, url: cell.href });
+            if (pairs.length > MAX_LINKS) { limited = true; break; }
+            if (cell.colspan > 1 || cell.rowspan > 1) return null; // use the preserved rectangular Markdown
+            values.push(String(cell.text ?? ''));
+          }
+          if (limited) break;
+          rows.push(values);
+        }
+        if (limited) break;
+        grids.push({ rows });
+      }
+      const scope = Object.freeze({ version: 1, links: new Set(pairs.map(l => target(l.url))).size, tables: grids.length });
+      measured.set(scope, { source, digest, pairs, grids, limited, workbook: true, counts: { links: scope.links } });
+      return scope;
+    }
     if (!win) return null;
     const first = Math.max(1, Number(range && range[0]) || 1);
     const last = Number(range && range[1]) || Infinity;
@@ -11071,9 +11216,11 @@ var _alloSourceRelationships = (function () {
         grids.push({ page: t.page, rows: rows.map(r => r.cells.map(c => String(c.text ?? ''))) });
       }
     }
-    if (!pairs.length && !grids.length && !limited) return null;
+    const visuals = Array.isArray(win.__alloSourceVisuals) ? _alloVisualSummary(win.__alloSourceVisuals, first, last) : null;
+    if (!pairs.length && !grids.length && !limited && !visuals?.candidates && (slice || !win.__alloSourceTables)) return null;
     const scope = Object.freeze({ version: 1, links: new Set(pairs.map(l => target(l.url))).size, tables: grids.length });
     const counts = { links: scope.links };
+    if (visuals?.candidates) counts.visuals = visuals;
     if (!slice && win.__alloSourceTables) {
       const { tables, cells, pages } = win.__alloSourceTables;
       counts.tables = { tables, cells, pages: Array.isArray(pages) ? pages.slice() : [] };
@@ -11130,7 +11277,7 @@ var _alloSourceRelationships = (function () {
       for (const l of snapshot.pairs) link(l.text, l.url, l.page);
       for (const t of snapshot.grids) table(t.rows, t.page);
     }
-    if (src.includes('](') || src.includes('|')) {
+    if (!snapshot?.workbook && (src.includes('](') || src.includes('|'))) {
       const row = line => line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '')
         .split(/(?<!\\)\|/).map(c => title(c.trim().replace(/\\\|/g, '|')));
       const lines = src.split(/\r?\n/);
@@ -11526,11 +11673,21 @@ function _computeStructuralFidelityNotes(srcText, outHtml, srcCounts) {
   const notes = [];
   const _src = String(srcText || '');
   const _out = String(outHtml || '');
+  // The import notice also survives older projects and re-fix rounds that only retain source text.
+  if (srcCounts?.workbookPartial || _src.trimEnd().endsWith('> This workbook was only partially extracted. Review the missing content in the original before sharing.')) {
+    notes.push({ kind: 'sourceCheckIncomplete', msg: 'This workbook was only partially extracted. Review the missing content in the original before sharing.' });
+  }
   const _counts = typeof _alloSourceRelationships === 'undefined' ? (srcCounts || {})
     : _alloSourceRelationships.countsFor(_src, srcCounts || {});
   if (typeof _alloSourceRelationships !== 'undefined') {
     notes.push(..._alloSourceRelationships.check(_src, _out, _counts));
   }
+    // Inert parsing keeps off-site resources and scripts out of the comparison.
+    const _review = typeof window !== 'undefined' && window.AlloModules?.RemediationReview;
+    if (_review?.inspectReadingLayout && typeof DOMParser !== 'undefined') {
+      const _parsed = new DOMParser().parseFromString(_out, 'text/html');
+      notes.push(..._review.inspectReadingLayout(_parsed.body || _parsed, _counts.visuals).notes);
+    }
   // (#4) Links — source links vs output <a href>. Preference order: a measured structural count,
   // then markdown source links [text](url) (excluding ![images]).
   const _measuredLinks = Number(_counts.links);
@@ -11717,21 +11874,23 @@ function _alloLayoutCheckSummary(axeAudit) {
   var num = function (v) { return (typeof v === 'number' && isFinite(v) && v > 0) ? Math.round(v) : 0; };
   var state = function (o) { return (o && o.passed === true) ? true : (o && o.passed === false) ? false : null; };
   var over = num(w.reflow320 && w.reflow320.overflowPx);
-  var clipped = num(w.textSpacing && w.textSpacing.clippedCount) || 1;
+  var clipped = num(w.textSpacing && w.textSpacing.clippedCount);
   var small = num(w.targetSize && w.targetSize.undersizedCount) || 1;
   var rows = [
     { key: 'reflow', criterion: '1.4.10', name: 'Reflow at a 320px width', passed: state(w.reflow320),
-      detail: state(w.reflow320) === false ? 'scrolls sideways: ' + over + 'px too wide' : 'no sideways scrolling' },
+      detail: state(w.reflow320) === false ? (over ? 'scrolls sideways: ' + over + 'px too wide' : 'check for sideways scrolling') : 'no sideways scrolling' },
     { key: 'textSpacing', criterion: '1.4.12', name: 'Text spacing', passed: state(w.textSpacing),
-      detail: state(w.textSpacing) === false ? clipped + ' element' + (clipped === 1 ? ' cuts' : 's cut') + ' off text when letter and line spacing are increased' : 'no text cut off when letter and line spacing are increased' },
+      detail: state(w.textSpacing) === false ? (clipped ? clipped + ' element' + (clipped === 1 ? ' cuts' : 's cut') + ' off text when letter and line spacing are increased' : 'check for text cut off under increased spacing') : 'no text cut off when letter and line spacing are increased' },
     { key: 'targetSize', criterion: '2.5.8', name: 'Target size', passed: state(w.targetSize),
       detail: state(w.targetSize) === false ? small + ' button' + (small === 1 ? ' or link is' : 's or links are') + ' smaller than 24 by 24 pixels' : 'no button or link smaller than 24 by 24 pixels' }
   ];
   var failed = rows.filter(function (row) { return row.passed === false; });
   if (!failed.length && rows.some(function (row) { return row.passed === null; })) return { status: 'not-run', reason: 'incomplete-result', failed: [], rows: [], line: null };
-  var said = { reflow: 'it scrolls sideways at a 320px width (' + over + 'px too wide)', textSpacing: rows[1].detail, targetSize: rows[2].detail };
+  var said = { reflow: over ? 'it scrolls sideways at a 320px width (' + over + 'px too wide)' : 'check for sideways scrolling at a 320px width', textSpacing: rows[1].detail, targetSize: rows[2].detail };
   return {
     status: failed.length ? 'failed' : 'passed',
+    // A failed probe with a measurement is evidence about this HTML rendition.
+    requiresHtmlReview: (state(w.reflow320) === false && over > 0) || (state(w.textSpacing) === false && clipped > 0),
     failed: failed.map(function (row) { return row.key; }),
     rows: rows,
     line: failed.length
@@ -11838,6 +11997,9 @@ function _alloDistributionVerdict(r, opts) {
   if (kinds.numeric) review.push('numbers may have changed between source and output — verify scores, dates, and percentages before anyone reads this');
   if (kinds.refusal) review.push('AI meta/refusal text leaked into the output — it should not ship; re-run the remediation');
   if (kinds.tables) review.push('one or more tables may have been collapsed or lost — check the Diff');
+  if (kinds.tableLayout) review.push('a table has blank headers and scattered values. Compare the labels with the source chart or schedule');
+  if (kinds.wordSpacing) review.push('words may have run together. Check spacing and column order before narration or translation');
+  if (kinds.imageRowLabels) review.push('a table may have lost its image-only row labels. Restore product or category names next to their values');
   if (kinds.linkDestination) review.push('a source link is missing or leads somewhere different. Compare each link name and destination with the original');
   if (kinds.tableAssociation) review.push('a table entry may be missing or paired with the wrong heading. Check the flagged rows and columns against the source');
   if (kinds.sourceCheckIncomplete) review.push('the source links or table entries could not be checked. Reopen the original and verify this version');
@@ -11871,7 +12033,10 @@ function _alloDistributionVerdict(r, opts) {
   // (2026-12-10) A layout probe that still fails on the finished page is named, so the reviewer is told.
   // Guarded because several tests evaluate this function on its own, without the helper beside it.
   var _layoutChecks = (typeof _alloLayoutCheckSummary === 'function') ? _alloLayoutCheckSummary(r.axeAudit) : null;
-  if (_layoutChecks && _layoutChecks.line) cautions.push(_layoutChecks.line);
+  if (_layoutChecks && _layoutChecks.line) {
+    if (_layoutChecks.requiresHtmlReview && !(opts && opts.forTaggedPdf)) review.push('Check the HTML because ' + _layoutChecks.line);
+    else cautions.push(_layoutChecks.line);
+  }
   if (kinds.placement) cautions.push('some source content is present but out of reading order (gathered in the "Preserved source content" box)');
   if (kinds.sourceReadingOrderRegrouped) cautions.push('the passages are arranged in a different order from the source, but each one reads in its original order (usual when a two-column form is regrouped by section) — skim the order once');
   if (kinds.links) cautions.push('some hyperlinks from the source may have been dropped — check the Diff');
@@ -11879,8 +12044,12 @@ function _alloDistributionVerdict(r, opts) {
   if (kinds.addedLinkText) cautions.push('some links are named with words the original does not print — check that the added words are right');
   if (kinds.addedCaptionText) cautions.push('some table captions use wording the original does not print — check that each describes its table correctly');
   if (kinds.formFields) cautions.push('the source was a fillable form and this HTML version cannot be typed into — anyone who needs to fill it in should use a fillable PDF');
+  if (kinds.wordControls) cautions.push('the Word file has form controls. Confirm that people who need to enter information have a working fillable version');
   if (kinds.ocrVisionAlignment) cautions.push('some words the scan\'s text recognition misread were corrected from a second reading — spot-check them against the original');
   if (kinds.imageNotReproduced) cautions.push('a picture could not be taken from the page and a written description stands in — check it against the original');
+  if (kinds.sourcePictures) cautions.push('the PDF has more image regions than this copy. Compare the pictures and any equivalent text with the original');
+  if (kinds.unlabeledRowImage) cautions.push('check the image in the first column for a missing row label');
+  if (kinds.readingLayoutLimit) cautions.push('this long document needs a manual check of the remaining tables and word spacing');
   if (kinds.tablesFlattened) cautions.push('the original shows some information in tables and this version does not keep them as tables — check that each label still goes with its value');
   if (kinds.tablesRebuilt) cautions.push('some tables came out as plain text and were rebuilt from the original — glance at each one\'s header row');
   if (kinds.folioLeak) cautions.push('a stray page number may appear inline in the text — search and delete it');
@@ -11921,7 +12090,8 @@ function _alloDistributionVerdict(r, opts) {
 // keeps the PDF withheld.
 var _ALLO_CHECKER_REVIEW_REASON = /^(?:equal-access-(?:potential|manual|review-findings)|axe-incomplete):\d+$/;
 function _alloTaggedPdfReleaseGate(r, opts) {
-  var verdict = _alloDistributionVerdict(r, opts);
+  // Browser viewport and spacing measurements cannot establish a PDF layout failure.
+  var verdict = _alloDistributionVerdict(r, Object.assign({}, opts, { forTaggedPdf: true }));
   if (!verdict) return { ok: false, code: 'distribution_verdict_unavailable' };
   if (verdict.inProgress) return { ok: false, code: 'distribution_in_progress' };
   // Fail closed when a source PDF active-content scan is carried on the record
@@ -13385,6 +13555,7 @@ var _ALLO_RUN_CONTEXT_DEFAULTS = Object.freeze({
   __alloProofreadCorrections: 'array',
   __alloSourceTables: 'null',
   __alloSourceTableGrids: 'null',
+  __alloSourceVisuals: 'null',
   __alloDetectedFolios: 'array',
   __alloPageFurniture: 'null',
   __alloFigureText: 'null',
@@ -13422,6 +13593,7 @@ var _ALLO_RUN_CONTEXT_REDACTED_KEYS = Object.freeze({
   __alloProofreadCorrections: 1,
   __alloSourceTables: 1,
   __alloSourceTableGrids: 1,
+  __alloSourceVisuals: 1,
   __lastVisionStripTrail: 1,
   __lastOcrDisagreements: 1,
   __alloOcrDupeCollapses: 1,

@@ -56,13 +56,14 @@ function harness(app) {
     if (!stores.has(name)) stores.set(name, new Map());
     const store = stores.get(name);
     return { match: async request => store.get(key(request))?.clone(),
+      keys: async () => [...store.keys()].map(url => ({ url })),
       put: async (request, response) => { store.set(key(request), response.clone()); },
       delete: async request => store.delete(key(request)) };
   };
   const context = {
     self: { registration: { scope: base }, location: { origin: new URL(base).origin },
       addEventListener: (event, handler) => events.set(event, handler), skipWaiting: vi.fn(), clients: { claim: async () => {} } },
-    URL, Response, Uint8Array, TextDecoder, crypto: webcrypto, console: { log() {} },
+    URL, Response, Uint8Array, TextDecoder, btoa: value => Buffer.from(value, 'binary').toString('base64'), crypto: webcrypto, console: { log() {} },
     caches: { open: async name => cache(name), keys: async () => [...stores.keys()], delete: async name => stores.delete(name),
       match() { throw new Error('Cross-release cache lookup is forbidden'); } },
     fetch: async (request, options) => { requests.push({ url: key(request), options }); return network(request, options); },
@@ -72,6 +73,13 @@ function harness(app) {
   return { base, requests, stores, cacheName,
     setNetwork: fn => { network = fn; },
     install() { let result; events.get('install')({ waitUntil: promise => { result = promise; } }); return result; },
+    activate() { let result; events.get('activate')({ waitUntil: promise => { result = promise; } }); return result; },
+    purge(frameType) {
+      let result;
+      events.get('message')({ source: { url: base, frameType }, data: { type: 'ALLOFLOW_PURGE_RUNTIME_CACHE' },
+        waitUntil: promise => { result = promise; } });
+      return result;
+    },
     async put(name, relative, response) { await cache(name).put(new URL(relative, base).href, response); },
     async fetch(relative, options = {}) {
       let response;
@@ -143,6 +151,25 @@ describe('approved browser release assets', () => {
     const worker = app.read('sw.js'); app.build();
     expect(app.read('sw.js')).toBe(worker);
     expect(app.read('index.html')).toBe(html);
+  });
+
+  it('checks the bundled lesson against its source and verifies it on demand without precaching it', async () => {
+    const app = fixture(), filename = 'allopacks/current/photosynthesis_grade7.allopack.json';
+    const data = fs.readFileSync(path.resolve(filename), 'utf8');
+    fs.mkdirSync(path.join(app.buildDir, 'allopacks/current'), { recursive: true });
+    app.write(filename, data);
+    app.build();
+    const asset = './' + filename;
+    expect(app.paths()).not.toContain(asset);
+    expect(app.digests()[asset]).toEqual({ sha384: digest(data), bytes: Buffer.byteLength(data) });
+    const env = harness(app);
+    const read = await env.fetch(asset);
+    expect(await read.text()).toBe(data);
+    env.setNetwork(() => { throw new Error('offline'); });
+    expect(await (await env.fetch(asset)).text()).toBe(data);
+    app.write(filename, '{}');
+    expect(() => app.build()).toThrow(/lesson differs/);
+    expect(() => assertReleaseDigests(app.buildDir)).toThrow(/bytes differ/);
   });
 
   it('approves lazy generated chunks without precaching them and includes their bytes in release identity', async () => {
@@ -260,6 +287,86 @@ describe('approved browser release assets', () => {
       server.closeAllConnections(); await new Promise(resolve => server.close(resolve));
     }
   }, 90000);
+});
+
+describe('digest-addressed classroom scripts', () => {
+  const entry = text => {
+    const hash = createHash('sha384').update(text).digest();
+    const url = 'https://alloflow-cdn.pages.dev/app/module-files/' + hash.toString('base64url') + '/lesson_module.js';
+    const options = { destination: 'script', mode: 'cors', credentials: 'same-origin', integrity: 'sha384-' + hash.toString('base64') };
+    return { url, options };
+  };
+  const js = (text, headers = {}) => new Response(text, { headers: { 'Content-Type': 'text/javascript; charset=UTF-8', ...headers } });
+  const moduleStore = h => h.stores.get('alloflow-module-files-v1:' + h.base);
+
+  it('reuses the exact public module after activation, keeps different versions separate and honors a trusted purge', async () => {
+    const h = harness(fixture());
+    const a = entry('A'), b = entry('B');
+    h.setNetwork(req => js(req.url === a.url ? 'A' : 'B'));
+    for (const f of [a, b]) await h.fetch(f.url, f.options);
+    expect(h.requests[0].options).toMatchObject({ credentials: 'omit', redirect: 'error' });
+    await h.put('alloflow-vold', './index.html', new Response('previous'));
+    await h.activate();
+    expect(h.stores.has('alloflow-vold')).toBe(false);
+    h.setNetwork(() => { throw new Error('offline'); });
+    await h.purge('nested');
+    expect(await (await h.fetch(a.url, a.options)).text()).toBe('A');
+    expect(await (await h.fetch(b.url, b.options)).text()).toBe('B');
+    expect(h.requests).toHaveLength(2);
+    await h.purge('top-level');
+    expect(moduleStore(h)).toBeUndefined();
+    expect((await h.fetch(a.url, a.options)).status).toBe(503);
+  });
+
+  it('ignores private, unpinned, mismatched and unrelated requests even with a warm cache', async () => {
+    const h = harness(fixture()), { url, options } = entry('A');
+    h.setNetwork(() => js('A'));
+    await h.fetch(url, options);
+    for (const overrides of [{ integrity: '' }, { integrity: entry('B').options.integrity },
+      { destination: 'image' }, { mode: 'no-cors' }, { cache: 'no-store' }, { credentials: 'include' },
+      ...['Authorization', 'Range', 'X-Allo-Desktop-Token', 'X-Firebase-AppCheck', 'X-Allo-Lan-Token', 'Cache-Control']
+        .map(header => ({ headers: new Headers({ [header]: 'no-store' }) }))]) {
+      expect(await h.fetch(url, { ...options, ...overrides })).toBeUndefined();
+    }
+    for (const invalid of [url + '?v=other', url + '?retry=oops', url.replace('pages.dev', 'pages.dev.example.test'),
+      url.replace('/app/', '/'), url.replace('lesson_module.js', 'anything.js')]) {
+      expect(await h.fetch(invalid, options)).toBeUndefined();
+    }
+    expect(h.requests).toHaveLength(1);
+  });
+
+  it('rejects damaged cached bytes offline and repairs only the original key on a numbered retry', async () => {
+    const h = harness(fixture()), { url, options } = entry('original');
+    h.setNetwork(() => js('original'));
+    await h.fetch(url, options);
+    moduleStore(h).set(url, js('modified'));
+    h.setNetwork(() => { throw new Error('offline'); });
+    expect((await h.fetch(url, options)).status).toBe(503);
+    expect(moduleStore(h).has(url)).toBe(false);
+    h.setNetwork(() => js('original'));
+    await h.fetch(url + '?retry=1', options);
+    expect(h.requests.at(-1).options.cache).toBe('reload');
+    expect([...moduleStore(h).keys()]).toEqual([url]);
+    h.setNetwork(() => { throw new Error('offline'); });
+    expect(await (await h.fetch(url, options)).text()).toBe('original');
+  });
+
+  it('keeps private, missing and HTML responses out and trims older versions at activation', async () => {
+    const h = harness(fixture()), { url, options } = entry('A');
+    for (const response of [js('A', { 'Cache-Control': 'private' }), js('A', { Vary: 'Cookie' }),
+      js('A', { 'Cache-Control': 'no-store' }), js('A', { 'Content-Type': 'text/html' }), new Response('', { status: 404 })]) {
+      h.setNetwork(() => response);
+      await h.fetch(url, options);
+      expect(moduleStore(h).size).toBe(0);
+    }
+    for (const body of ['A', 'B', 'C']) {
+      const f = entry(body);
+      h.setNetwork(() => js(body));
+      await h.fetch(f.url, f.options);
+    }
+    await h.activate();
+    expect([...moduleStore(h).keys()]).toEqual([entry('B').url, entry('C').url]);
+  });
 });
 
 // Verified-runtime engine files (Kokoro, Piper, OCR, DuckDB) are checked byte-for-byte by the

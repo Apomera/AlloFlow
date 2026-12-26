@@ -164,6 +164,31 @@ describe('normalized fraction answers', () => {
     expect(core.parseRationalAnswer('\u22123\u20444')).toMatchObject({ valid: true, n: -3, d: 4 });
   });
 
+  it('accepts the Quick fractions labels and keeps the whole part of a mixed number separate', () => {
+    loadTool('stem_lab/stem_tool_fractions.js', 'fractions');
+    const { parseRationalAnswer } = window.__FractionsCore;
+    for (const [raw, n, d] of [
+      ['½', 1, 2], ['⅓', 1, 3], ['¼', 1, 4], ['⅔', 2, 3], ['¾', 3, 4], ['⅜', 3, 8], ['⅚', 5, 6],
+      ['1½', 3, 2], ['-1 ¼', -5, 4], ['−⅞', -7, 8], ['２⅖', 12, 5], ['3\u00a0⅜', 27, 8],
+    ]) expect(parseRationalAnswer(raw), raw).toMatchObject({ valid: true, n, d });
+    for (const raw of ['½½', '1/2½', '2⅓4', '1²', '①/②', '⅟', '1½ + ½']) {
+      expect(parseRationalAnswer(raw), raw).toMatchObject({ valid: false });
+    }
+  });
+
+  it('reads common phone keyboard digits and rejects ambiguous number grouping', () => {
+    loadTool('stem_lab/stem_tool_fractions.js', 'fractions');
+    const { parseRationalAnswer } = window.__FractionsCore;
+    for (const raw of ['٣/٨', '۳⁄۸', '३∕८', '৩/৮', '３／８', '٠٫٣٧٥', '０．３７５', '0,375', ',375']) {
+      expect(parseRationalAnswer(raw), raw).toMatchObject({ valid: true, n: 3, d: 8 });
+    }
+    expect(parseRationalAnswer('9,60')).toMatchObject({ valid: true, n: 48, d: 5 });
+    expect(parseRationalAnswer('١/٠')).toMatchObject({ valid: false, reason: 'zero-denominator' });
+    for (const raw of ['1,000', '2,345', '1,000.5', '2,5.0', '0,,25', '3٫7٫5', '0,1234567890123']) {
+      expect(parseRationalAnswer(raw), raw).toMatchObject({ valid: false });
+    }
+  });
+
   it('rejects malformed and zero-denominator responses', () => {
     loadTool('stem_lab/stem_tool_fractions.js', 'fractions');
     const core = window.__FractionsCore;

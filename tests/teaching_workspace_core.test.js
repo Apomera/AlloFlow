@@ -131,6 +131,58 @@ describe('TeachingWorkspaceCore — Collaborative Teaching Workspace Slice 1', (
     expect(Core.getAdjacentStepId(seq, 'step-compare', 1)).toBeNull();
   });
 
+  it('keeps multiline prompts and reviewed Arabic directions readable on screen and paper', () => {
+    const prompt = 'أين يبطؤ الماء؟\nارسم مثالا.';
+    const sequence = Core.createTeachingSequence({
+      title: 'Exit ticket · دلتا النهر', steps: [{
+        stepId: 'example', title: 'Show', publicPrompt: prompt,
+        privateCue: { say: 'Teacher only' },
+        supports: { bilingualDirections: [{ lang: 'ar', label: 'العربية', text: 'اشرح الفكرة.', reviewed: true }] },
+      }, { stepId: 'second', title: 'Explain' }, { stepId: 'third', title: 'Apply' }],
+    });
+    const step = sequence.steps[0];
+    const page = { sequence, step, supportLang: 'ar' };
+    const screen = Core.buildPublicStagePayload({ sequence, step, learnerSupportLang: 'ar' });
+    expect(Core.renderPublicStageHtml(screen)).toMatch(/<bdi dir="ltr"[^>]*>1 \/ 3<\/bdi>/);
+    for (const html of [Core.renderPublicStageHtml(screen), Core.renderContributionWorksheetHtml(page), Core.renderFullSequenceWorksheetHtml(page)]) {
+      expect(html).toContain(prompt);
+      expect(html).toMatch(/<p dir="auto" style="white-space:pre-line;[^"]+">أين/);
+      expect(html).toContain('lang="ar"');
+      expect(html).toContain('<bdi>اشرح الفكرة.</bdi>');
+      expect(html).not.toContain('Teacher only');
+    }
+  });
+
+  it('keeps erased wording private and strips the original poll ID from approved examples', () => {
+    const id = 'private-poll-row';
+    let tray = Core.addDigitalSuggestion(Core.createCurationSession(), 'Private first answer', id);
+    tray = Core.curateSuggestion(tray, id, 'reveal', '   ');
+    expect(tray.suggestions[0]).toMatchObject({ status: 'private', redactedText: '' });
+    expect(Core.toPublishedStageState(tray).revealedExamples).toEqual([]);
+    tray = Core.curateSuggestion(tray, id, 'use-as-starting-point', '');
+    expect(tray.workingDraft).toBe('');
+    tray = Core.curateSuggestion(tray, id, 'reveal', 'Reviewed class wording');
+    tray = Core.curateSuggestion(tray, id, 'use-as-starting-point', 'Private next draft');
+    expect(tray.workingDraft).toBe('Private next draft');
+    const state = Core.toPublishedStageState(tray);
+    expect(state.revealedExamples[0]).toMatchObject({ id: 'ex-1', text: 'Reviewed class wording' });
+    expect(JSON.stringify(state)).not.toMatch(/private-poll-row|Private first answer|Private next draft/);
+    tray = Core.curateSuggestion(tray, id, 'redact', 'Edited later');
+    expect(Core.toPublishedStageState(tray).revealedExamples).toEqual([]);
+    tray = Core.curateSuggestion(tray, id, 'keep-private', '');
+    tray = Core.curateSuggestion(tray, id, 'reveal');
+    expect(Core.toPublishedStageState(tray).revealedExamples).toEqual([]);
+  });
+
+  it('keeps the pause message on the projector channel and strips fields outside the waiting screen', () => {
+    const channel = Core.createProjectorChannel('synthetic-pause');
+    try {
+      channel.publish({ ...Core.buildWaitingStagePayload('Rivers', 'Eyes up front'), privateCue: 'Never sent' });
+      expect(channel.getLastPayload()).toMatchObject({ kind: 'waiting', prompt: 'Eyes up front' });
+      expect(JSON.stringify(channel.getLastPayload())).not.toContain('Never sent');
+    } finally { channel.close(); }
+  });
+
   it('enforces a strict allowlisted public stage payload that never leaks private cues, raw responses, or unpublished drafts', () => {
     const seq = makeRiverSequence();
     let curation = Core.createCurationSession({

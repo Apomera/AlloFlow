@@ -18,13 +18,16 @@ function Harness({options}) {
  const [immersive,setImmersive]=React.useState(!!options.immersive),[focus,setFocus]=React.useState(false),[crawl,setCrawl]=React.useState(false),[karaoke,setKaraoke]=React.useState(false);
  const [chunk,setChunk]=React.useState(false),[chunkIdx,setChunkIdx]=React.useState(0),[chunkAuto,setChunkAuto]=React.useState(false),[chunkSpeed,setChunkSpeed]=React.useState(3500),[chunkMood,setChunkMood]=React.useState('calm');
  const [settings,setSettings]=React.useState({textSize:24,lineFocus:false,bgColor:'#fff',fontColor:'#1e293b'}),[ruler,setRuler]=React.useState(0);
- const item=options.original?original:adapted;
- const props={t,generatedContent:{...item,immersiveData:AlloModules.TextPipelineHelpers.parseTaggedContent(item.data)},inputText:'',gradeLevel:'5',leveledTextLanguage:'English',studentInterests:[],history:[original,adapted],
- isTeacherMode:!!options.teacher,isZenMode:!options.teacher,isEditingLeveledText:false,isProcessing:false,isPlaying:false,isCompareMode:!!options.compare,interactionMode:options.mode||'read',textEditorRef:React.useRef(null),
+ const [fullPage,setFullPage]=React.useState(options.fullPage ?? !options.teacher);
+ const [interactionMode,setInteractionMode]=React.useState(options.mode||'read');
+ const item=options.original?original:options.missingSource?{...adapted,sourceSnapshot:undefined}:adapted;
+ const props={t,generatedContent:{...item,immersiveData:AlloModules.TextPipelineHelpers.parseTaggedContent(item.data)},inputText:'',gradeLevel:'5',leveledTextLanguage:'English',studentInterests:[],history:options.missingSource?[]:[original,adapted],
+ inLessonMapViewer:!!options.lessonPreview,onReadReflect:options.lessonPreview?noop:undefined,
+ isTeacherMode:!!options.teacher,isZenMode:fullPage,onFocusViewChange:options.focusToggle ? setFullPage : undefined,isEditingLeveledText:false,isProcessing:false,isPlaying:false,isCompareMode:!!options.compare,interactionMode,textEditorRef:React.useRef(null),
  cursorStyles:{},latestGlossary:[],playbackState:{currentIdx:-1},getSideBySideContent:()=>null,getContentDirection:()=> 'ltr',isRtlLang:()=>false,highlightGlossaryTerms:x=>x,
  splitTextToSentences:x=>AlloModules.PureHelpers.splitTextToSentences(x,{}),formatInteractiveText:(x,c)=>AlloModules.PhaseNHelpers.formatInteractiveText(x,c,false,{highlightGlossaryTerms:x=>x,latestGlossary:[],MathSymbol:({text})=>text}),renderFormattedText:x=>x,
  SourceReferencesPanel:()=>null,ComplexityGauge:()=>null,handleSpeak:noop,handleWordClick:(word,event)=>setDefinition({word,text:'A word explained.',x:event.clientX,y:event.clientY}),handlePhonicsClick:noop,handleQuickAddGlossary:noop,handleTextMouseUp:noop,
- setFocusedParagraphIndex:noop,stopPlayback:noop,setComplexityLevel:noop,setSaveOriginalOnAdjust:noop,setReadingTheme:noop,setInteractionMode:noop,setIsCompareMode:noop,setIsFluencyMode:noop,handleToggleIsTeacherToolbarExpanded:noop,handleToggleIsEditingLeveledText:noop,
+ setFocusedParagraphIndex:noop,stopPlayback:noop,setComplexityLevel:noop,setSaveOriginalOnAdjust:noop,setReadingTheme:noop,setInteractionMode,setIsCompareMode:noop,setIsFluencyMode:noop,handleToggleIsTeacherToolbarExpanded:noop,handleToggleIsEditingLeveledText:noop,
  selectionMenu:selection,setSelectionMenu:setSelection,isCustomReviseOpen:custom,setIsCustomReviseOpen:setCustom,customReviseInstruction:instruction,setCustomReviseInstruction:setInstruction,handleSetIsCustomReviseOpenToFalse:()=>setCustom(false),handleReviseSelection:()=>{setSelection(null);setRevision({type:'explain',result:'A useful explanation.',x:160,y:100});},
  definitionData:definition,closeDefinition:()=>setDefinition(null),phonicsData:phonics,closePhonics:()=>setPhonics(null),revisionData:revision,closeRevision:()=>setRevision(null),applyTextRevision:noop,
  immersiveSettings:settings,setImmersiveSettings:setSettings,immersiveRulerY:ruler,setImmersiveRulerY:setRuler,isImmersiveReaderActive:immersive,handleCloseImmersiveReader:()=>setImmersive(false),

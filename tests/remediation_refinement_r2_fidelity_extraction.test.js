@@ -177,9 +177,10 @@ describe('Phase R2 · Form blanks, quote-aware chunking, multi-session merge & e
 
     // MCP finalizeEdited calls pipeline.numericFidelityLosses with plainHtmlText + creditFolioAndLists
     // (2026-12-15: a scan's source is the coverage text with its markdown stripped.)
-    expect(driverSrc).toContain('const numSrc = scanned ? stripScanReadingMarkup(coverageSourceText) : coverageSourceText;');
+    expect(driverSrc).toContain('const strip = pipeline.stripScanReadingMarkup;');
+    expect(driverSrc).toContain('const numSrc = scanned ? strip(coverageSourceText) : coverageSourceText;');
     expect(driverSrc).toContain('pipeline.numericFidelityLosses(numSrc, plainHtmlText, html');
-    expect(driverSrc).toContain('numericReviewRequired: numericLossValues.length > 0');
+    expect(driverSrc).toContain('numericReviewRequired: numericCheckIncomplete || numericLossValues.length > 0');
   });
 
   it('detectFormBlanks & applyFormBlanks parse question prompts, isolate adjacent checkboxes, attach <label for>, set 24px targets, and strip placeholder markers', () => {

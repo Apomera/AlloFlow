@@ -255,7 +255,7 @@ describe('Wave 72: Print popup opener isolation & selected:false curation parity
   it('export_handlers_module severs printWindow.opener = null on both print/worksheet paths', async () => {
     const makePopup = () => ({
       opener: window,
-      document: { readyState: 'complete', images: [], write: vi.fn(), close: vi.fn() },
+      document: { readyState: 'complete', images: [], doctype: {}, replaceChild: vi.fn() },
       print: vi.fn(),
       focus: vi.fn(),
     });

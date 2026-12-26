@@ -94,7 +94,10 @@
         <label class="radio"><input type="checkbox" id="qe-shuffle"> <span>Form B: shuffle answer choice order (keeps the * answer key matched across digital, paper &amp; Word exports)</span></label>
       </div>
       <div class="field">
-        <label class="radio"><input type="checkbox" id="qe-check-mode"> <span>Check / Assessment mode: single submission, hides right/wrong answer feedback on screen (still auto-grades into CSV &amp; Sealed QR)</span></label>
+        <label class="radio"><input type="checkbox" id="qe-teacher-review"> <span>Teacher scoring. Collect one submission without putting the answer key in the offline quiz or results file.</span></label>
+      </div>
+      <div class="field">
+        <label class="radio"><input type="checkbox" id="qe-check-mode"> <span>Offline Check mode. Limit students to one submission and hide feedback on screen. With automatic scoring, the quiz and results file contain answers.</span></label>
       </div>
       <div class="field">
         <label class="radio"><input type="checkbox" id="qe-read-aloud"> <span>On-device Read Aloud accommodation: adds a Read aloud button on every question using local device voices only (zero network)</span></label>
@@ -113,6 +116,7 @@
       </details>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="qe-download-offline">Download offline student quiz (.html)</button>
+        <button type="button" class="btn" id="qe-student-print">Download student pages only (.html)</button>
         <button type="button" class="btn" id="qe-download-paper">Download paper quiz &amp; key (.html)</button>
         <button type="button" class="btn" id="qe-download-docx">Download Word quiz &amp; key (.docx)</button>
         <button type="button" class="btn" id="qe-download-zip">Download Classroom Quiz Kit (.zip)</button>
@@ -128,7 +132,7 @@
           <input type="file" id="qe-roster-file" accept=".json,application/json" hidden aria-label="Class or Google Classroom codename roster JSON file">
         </div>
         <div class="field">
-          <label for="qe-roster-codes">Student code names (up to 40, comma- or newline-separated — never type real names)</label>
+          <label for="qe-roster-codes">Student code names (up to 40, one per line or separated by commas. Use distinct letters or numbers. Never type real names)</label>
           <textarea id="qe-roster-codes" rows="3" spellcheck="false" placeholder="BlueFox, RedPanda, GreenOwl, GoldFinch"></textarea>
         </div>
         <div class="field">

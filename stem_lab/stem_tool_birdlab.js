@@ -23748,12 +23748,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           _lastBirdSnapRef.current = sig;
           var snap = {
             id: 'birdlab-summary',
+            tool: 'birdLab',
+            label: 'BirdLab Field Summary · ' + xpNow + ' XP',
+            data: { view: 'lifeList' },
             toolId: 'birdLab',
             toolName: 'BirdLab',
             title: 'BirdLab Field Summary',
             summary: 'Core Life List: ' + llCount + '/20 · 3D Woodland species: ' + wlList + ' · Ethogram: ' + ethoCount + '/8 · Field notebook entries: ' + nbCount + ' · ' + xpNow + ' XP',
             ts: Date.now()
           };
+          snap.timestamp = snap.ts;
           ctx.setToolSnapshots(function (prev) {
             var arr = Array.isArray(prev) ? prev : [];
             return arr.filter(function (item) { return !item || item.id !== 'birdlab-summary'; }).concat([snap]);

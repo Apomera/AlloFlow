@@ -9,9 +9,7 @@
 // module missing from it can never be fetched however the tool is launched.
 //
 // The identical gap in SEL left 39 carded tools unopenable (commit 1d424a800).
-// STEM's tiled tools are all present; this keeps it that way, and also checks
-// the deep-link map, where the sweep did find two holes (forge, timelineStudio
-// — allowlisted in the gate, reported every run).
+// Keep deep links covered too. A missing tool can be invisible in a tile-only scan.
 
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
@@ -63,7 +61,8 @@ describe('STEM runtime manifest', () => {
     // would have hidden the only real finding.
     const res = runGate(['--selftest']);
     expect(res.code, res.out).toBe(0);
-    expect(res.out).toMatch(/selftest: removing .* is detected/);
+    expect(res.out).toMatch(/selftest: removing .*zoomgallery\.js is detected/);
+    expect(res.out).toMatch(/selftest: removing .*timeline\.js is detected/);
   });
 
   it('has zero known-unreachable holes and keeps any future allowlisted entries visible', () => {

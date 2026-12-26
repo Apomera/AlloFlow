@@ -85,7 +85,7 @@ const TOOLS = [
   {
     name: 'export_alt_format',
     title: 'Export alt formats or bundle',
-    description: 'Export accessible HTML to epub, daisy, brf, before_after screen-reader diff, or multi-format bundle (including Large Print) offline.',
+    description: 'Export accessible HTML to epub, daisy, brf, simulated before_after preview, or multi-format bundle (including Large Print) offline.',
     inputSchema: {
       type: 'object', required: ['file_path', 'format'],
       properties: {
@@ -178,6 +178,7 @@ const TOOLS = [
       properties: {
         file_path: { type: 'string' },
         target_language: { type: 'string', maxLength: 120 },
+        expect_sha256: { type: 'string', pattern: '^[a-f0-9]{64}$' },
         output_path: { type: 'string' },
       },
       additionalProperties: false,
@@ -202,12 +203,14 @@ const TOOLS = [
   {
     name: 'extract_document_text',
     title: 'Extract document text',
-    description: 'Extract text and layer diagnostics from local PDF/DOCX/PPTX/spreadsheets offline.',
+    description: 'Extract PDF/Office text offline. Optionally save a private PDF picture review HTML with downloadable crops and their table cells.',
     inputSchema: {
       type: 'object', required: ['file_path'],
       properties: {
         file_path: { type: 'string' },
         output_path: { type: 'string' },
+        visual_review_path: { type: 'string' },
+        visual_start: { type: 'integer', minimum: 1 },
       },
       additionalProperties: false,
     },
@@ -313,11 +316,11 @@ const TOOLS = [
   {
     name: 'audit_html',
     title: 'Audit an HTML file for accessibility',
-    description: 'Audit local HTML (<5MB) with axe + Equal Access (adds AI rubric with Gemini key; keyless AI uses pdf_remediate_agent_start).',
+    description: 'Audit local HTML (<5MB) with axe + Equal Access and optional AI rubric. Compare pictures and tables locally with source_pdf_path.',
     inputSchema: {
       type: 'object',
       required: ['file_path'],
-      properties: { file_path: { type: 'string' } },
+      properties: { file_path: { type: 'string' }, source_pdf_path: { type: 'string' } },
       additionalProperties: false,
     },
     annotations: { title: 'Audit an HTML file for accessibility', readOnlyHint: true, destructiveHint: false, openWorldHint: true },
@@ -710,6 +713,7 @@ const TOOLS = [
     description: 'Start local Kokoro/Piper narration (WAV/MP3/HTML/EPUB) for file_path or dir_path. Poll remediation_agent_requests.',
     inputSchema: {type:'object',additionalProperties:false,properties:{
       file_path:{type:'string'},dir_path:{type:'string'},output_dir:{type:'string'},narration:{type:'string',enum:['accessible','natural'],default:'accessible'},
+      expect_sha256:{type:'string',pattern:'^[a-f0-9]{64}$'},
       narration_voice:{type:'string',default:'auto'},narration_provider:{type:'string',enum:['auto','kokoro','piper','gemini'],default:'auto'},narration_language:{type:'string',default:'auto'},max_run_minutes:{type:'number',minimum:1,maximum:180,default:180},readalong_epub:{type:'boolean',default:true},repeat_table_headers:{type:'boolean',default:false}}},
     annotations:{title:'Start document narration',readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:true},
   },
@@ -739,8 +743,8 @@ const TOOLS = [
   },
   {
     name:'pdf_remediate_build_batch_index',title:'Build batch review hub',
-    description:'Generate WCAG 2.2 AA searchable 00_START_HERE.html + index.html + README.txt (+ optional showcase extras) offline.',
-    inputSchema:{type:'object',required:['dir_path'],additionalProperties:false,properties:{dir_path:{type:'string'},output_dir:{type:'string'},title:{type:'string',maxLength:160},subtitle:{type:'string',maxLength:600},noindex:{type:'boolean'},write_index_html:{type:'boolean'},write_readme:{type:'boolean'},include_showcase_extras:{type:'boolean'}}},
+    description:'Build 00_START_HERE.html and check changes offline. Showcase extras add a private HTML and ZIP editor. Use current review tokens to compare or rebuild one draft. Never publishes.',
+    inputSchema:{type:'object',required:['dir_path'],additionalProperties:false,properties:{dir_path:{type:'string'},output_dir:{type:'string'},title:{type:'string',maxLength:160},subtitle:{type:'string',maxLength:600},noindex:{type:'boolean'},write_index_html:{type:'boolean'},write_readme:{type:'boolean'},include_showcase_extras:{type:'boolean'},include_website_kit:{type:'boolean',description:'Add a private website editor. Defaults to include_showcase_extras.'},check_freshness:{type:'boolean'},reviewed_versions:{type:'array',maxItems:500,items:{type:'string',pattern:'^[a-f0-9]{64}$'}},rebuild_version:{type:'string',pattern:'^[a-f0-9]{64}$'},website_base_url:{type:'string',maxLength:2048,description:'Optional HTTPS folder for public links. No network request.'}}},
     annotations:{title:'Build batch review hub',readOnlyHint:false,destructiveHint:false,idempotentHint:true,openWorldHint:false},
   },
 ].flat();
@@ -1248,7 +1252,7 @@ const S_REMEDIATE = obj({
     ok: S_BOOL,
     code: {
       type: 'string',
-      enum: ['verified', 'typeset-content-dropped', 'roundtrip-unavailable', 'roundtrip-failed', 'validator-unavailable', 'validator-error', 'validator-failed', 'validator-not-requested', 'ocr-text-layer-incomplete', 'delivery-verdict-unavailable'],
+      enum: ['verified', 'typeset-content-dropped', 'roundtrip-unavailable', 'roundtrip-failed', 'validator-unavailable', 'validator-error', 'validator-failed', 'validator-not-requested', 'ocr-text-layer-incomplete', 'delivery-verdict-unavailable', 'image_descriptions_require_review'],
     },
   }, ['ok', 'code'], true),
   taggedPdfExportMode: { type: ['string', 'null'], enum: ['original_layout', 'clean_rebuild', null] },
@@ -1256,6 +1260,7 @@ const S_REMEDIATE = obj({
   verificationChecks: {}, verification: {},
   activeContentScanVerified: S_NULLABLE_BOOL,
   activeContentDetected: S_NULLABLE_BOOL,
+  imageReview: {}, layoutReview: {}, sourceHtmlSha256: S_STR,
   pdfUa: {}, reviewRequired: S_BOOL, deliveryStatus: S_STR,
   comprehensiveQa: {}, autoMessyPdfAudit: {}, note: S_STR,
 }, ['input', 'files']);
@@ -1318,11 +1323,11 @@ const OUTPUT_SCHEMAS = {
     input: S_STR, pages: { type: ['number', 'null'] }, annotationCount: S_NUM, annotations: { type: 'array' }, html: {}, scanReading: {}, markedUpCopy: S_BOOL, note: S_STR, next: S_STR,
   }, ['input', 'annotationCount', 'annotations']),
   outline_accessible_html: obj({
-    input: S_STR, htmlSha256: S_STR, bytes: S_NUM, document: {}, items: { type: 'array' }, matching: S_NUM, truncated: S_BOOL, note: S_STR,
+    input: S_STR, htmlSha256: S_STR, bytes: S_NUM, document: {}, items: { type: 'array' }, matching: S_NUM, truncated: S_BOOL, note: S_STR, imageReview: {}, layoutReview: {},
   }, ['input', 'htmlSha256', 'items']),
   edit_accessible_html: obj({
     input: S_STR, inputSha256: S_STR, output: S_STR, editLog: S_STR, htmlSha256: S_STR, bytes: S_NUM, applied: S_NUM, changes: { type: 'array' },
-    words: {}, headingSkips: { type: 'array' }, warnings: { type: 'array' }, dryRun: S_BOOL, note: S_STR, next: S_STR,
+    words: {}, headingSkips: { type: 'array' }, warnings: { type: 'array' }, dryRun: S_BOOL, note: S_STR, next: S_STR, imageReview: {}, layoutReview: {},
   }, ['input', 'applied', 'changes']),
   redact_document: obj({
     input: S_STR, output: S_STR, redactionCount: S_NUM, redacted: {},
@@ -1331,7 +1336,8 @@ const OUTPUT_SCHEMAS = {
   }, ['input', 'output', 'clean']),
   extract_document_text: obj({
     input: S_STR, output: S_STR, kind: S_STR, characters: S_NUM,
-    method: { type: ['string', 'null'] }, error: S_STR, text: S_STR, note: S_STR,
+    method: { type: ['string', 'null'] }, error: S_STR, mediaImages: S_NUM, text: S_STR, note: S_STR,
+    sourceImages: {}, visualReview: {}, sourceTables: {}, wordControls: {}, reviewRequired: S_BOOL,
     pageCount: { type: ['number', 'null'] }, isScanned: S_NULLABLE_BOOL,
     textLayerUsable: S_BOOL, hasVectorMath: S_BOOL,
   }, ['input', 'kind', 'characters']),
@@ -1344,7 +1350,7 @@ const OUTPUT_SCHEMAS = {
     input: S_STR, output: S_STR, mode: S_STR, words: S_NUM, note: S_STR,
   }, ['input', 'output']),
   translate_accessible_html: obj({
-    input: S_STR, output: S_STR, targetLanguage: S_STR, bytes: S_NUM, note: S_STR,
+    input: S_STR, output: S_STR, targetLanguage: S_STR, translationRecord: S_STR, bytes: S_NUM, note: S_STR,
   }, ['input', 'output']),
   fix_contrast: obj({
     input: S_STR, output: S_STR, changed: S_BOOL,
@@ -1361,7 +1367,7 @@ const OUTPUT_SCHEMAS = {
   }, ['input', 'output', 'resourcesRequested']),
   describe_images: obj({
     input: S_STR, output: S_STR, classified: S_NUM, equations: S_NUM, charts: S_NUM,
-    visionCalls: S_NUM, dedupedCopies: S_NUM, note: S_STR,
+    visionCalls: S_NUM, dedupedCopies: S_NUM, note: S_STR, imageReview: {}, layoutReview: {}, imageRetry: {},
   }, ['input', 'output']),
   export_accessible_office: obj({
     input: S_STR, output: S_STR, format: { type: 'string', enum: ['docx', 'odt'] },
@@ -1409,7 +1415,7 @@ const OUTPUT_SCHEMAS = {
     fileName: S_STR, score: { type: ['number', 'null'] },
     issueCount: S_NULLABLE_NUM, issues: { type: 'array', items: obj({ issue: S_STR, wcag: S_STR, severity: S_STR }) },
     axeViolations: S_NULLABLE_NUM, equalAccessFailures: S_NULLABLE_NUM,
-    verificationState: S_STR, requiresManualReview: S_BOOL, note: S_STR,
+    verificationState: S_STR, requiresManualReview: S_BOOL, note: S_STR, imageReview: {}, layoutReview: {}, sourceComparison: {},
     aiEngine: { type: 'string', enum: ['gemini', 'claude', 'openai', 'ollama', 'openai-compatible', 'not-run'] },
   }),
   remediation_job_diagnostics: obj({ ok: S_BOOL, error: S_STR, jobId: S_STR, source: { type: 'string', enum: ['job', 'last-run'] }, capturedAt: S_STR, fileName: S_STR, diagnostics: {} }, ['ok']),
@@ -1459,7 +1465,7 @@ OUTPUT_SCHEMAS.remediation_agent_resume = OUTPUT_SCHEMAS.document_narrate_start;
 OUTPUT_SCHEMAS.remediation_agent_respond_batch = obj({runId:S_STR,status:S_STR,modelCallsSoFar:S_NUM,pendingCount:S_NUM,pendingRequests:{type:'array'},result:{},error:S_STR,note:S_STR},['runId','status']);
 OUTPUT_SCHEMAS.check_document_facts = obj({input:S_STR,htmlSha256:S_STR,reviewStatus:S_STR,sensitivity:{},deterministicFlags:{type:'array'},flags:{type:'array'},droppedCount:S_NUM,flagCount:S_NUM,flagsFile:S_STR,blockCount:S_NUM,blocks:{type:'array'},instructions:S_STR,note:S_STR},['input','htmlSha256']);
 OUTPUT_SCHEMAS.apply_text_correction = obj({input:S_STR,inputSha256:S_STR,output:S_STR,editLog:S_STR,htmlSha256:S_STR,before:S_STR,after:S_STR,confirmedBy:S_STR,note:S_STR,next:S_STR},['input','output','htmlSha256','before','after']);
-OUTPUT_SCHEMAS.pdf_remediate_build_batch_index = obj({ok:S_BOOL,startHerePath:S_STR,indexPath:{type:['string','null']},readmePath:{type:['string','null']},showcasePortal:{},linksChecked:S_NUM,brokenLinksCount:S_NUM,jsonFilesFound:S_NUM,skippedExisting:{type:'array'},noindex:S_BOOL,summary:{},needsReviewDocuments:{type:'array'},needsReviewDocumentsOmitted:S_NUM,note:S_STR},['ok','startHerePath','linksChecked','brokenLinksCount','summary']);
+OUTPUT_SCHEMAS.pdf_remediate_build_batch_index = obj({ok:S_BOOL,startHerePath:S_STR,indexPath:{type:['string','null']},readmePath:{type:['string','null']},showcasePortal:{},websiteKit:{},freshness:{},rebuild:{},linksChecked:S_NUM,brokenLinksCount:S_NUM,jsonFilesFound:S_NUM,skippedExisting:{type:'array'},noindex:S_BOOL,summary:{},needsReviewDocuments:{type:'array'},needsReviewDocumentsOmitted:S_NUM,note:S_STR},['ok','startHerePath','linksChecked','brokenLinksCount','summary']);
 OUTPUT_SCHEMAS.remediation_agent_requests.properties.progress = {};
 OUTPUT_SCHEMAS.remediation_agent_requests.properties.resumable = S_BOOL;
 OUTPUT_SCHEMAS.day2_inspect_pdf_heuristics = obj({ advisoryOnly: S_BOOL, complianceClaim: S_BOOL }, ['advisoryOnly', 'complianceClaim']);

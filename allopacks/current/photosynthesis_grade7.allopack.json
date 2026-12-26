@@ -855,7 +855,14 @@
               "Sunlight turning directly into wood"
             ],
             "correctAnswer": "Carbon dioxide from the air",
-            "conceptLabel": "plant mass source"
+            "conceptLabel": "plant mass source",
+            "optionFeedback": [
+              "Leaves take in a gas that supplies carbon. The tree uses that carbon to make sugars, then builds wood from the sugars.",
+              "The willow grew much heavier while its soil barely changed. What enters a leaf from the air that could supply carbon?",
+              "Water is H₂O. Which atoms does that formula show? Look for an input that also contains C.",
+              "Light supplies energy. Trace a carbon atom on the diagram. Which arrow brings matter into the leaf?"
+            ],
+            "transferPrompt": "Lettuce grows new leaves in water with dissolved minerals and no soil. Where did the carbon in the new leaves come from? Explain how it got there."
           },
           {
             "type": "mcq",
@@ -867,7 +874,14 @@
               "Minerals from the soil dye every part of the leaf bright green"
             ],
             "correctAnswer": "Some green light is reflected or transmitted; some is absorbed",
-            "conceptLabel": "chlorophyll and light"
+            "conceptLabel": "chlorophyll and light",
+            "optionFeedback": [
+              "Think about the light that reaches your eyes. What happens to a color if the leaf absorbs all of it?",
+              "Green light that bounces off a leaf or passes through it can reach your eyes. The leaf also absorbs some green light.",
+              "Sugar can be stored in roots, too. Which part of a leaf captures light and affects its color?",
+              "Look at a leaf with green and white patches. Both receive minerals from the same roots. What else could change the color?"
+            ],
+            "transferPrompt": "A thin leaf looks green when you hold it in front of a lamp. Trace the light from the lamp to your eye."
           },
           {
             "type": "mcq",
@@ -879,7 +893,14 @@
               "Only when they are sick or dying"
             ],
             "correctAnswer": "Yes — day and night, using the sugar they made",
-            "conceptLabel": "plant respiration"
+            "conceptLabel": "plant respiration",
+            "optionFeedback": [
+              "Root cells need energy for their work. What can they do with sugar delivered from a leaf?",
+              "A leaf may release more oxygen than it uses in daylight. Could both processes be happening at once?",
+              "Living plant cells release usable energy from sugars in daylight and darkness. Sugar made earlier can fuel growth at night.",
+              "Growing new cells takes energy. How could a healthy seedling get that energy from stored food?"
+            ],
+            "transferPrompt": "A seed sprouts underground in darkness. How can its cells get usable energy before any leaves reach the light?"
           },
           {
             "type": "mcq",
@@ -891,7 +912,14 @@
               "Carbon dioxide, water, light energy"
             ],
             "correctAnswer": "Carbon dioxide, water, light energy",
-            "conceptLabel": "reactants and products"
+            "conceptLabel": "reactants and products",
+            "optionFeedback": [
+              "On the process diagram, which of these materials leave the process after the plant has made them?",
+              "Chlorophyll helps capture energy. What does it capture, and which liquid enters through the roots?",
+              "Follow the arrows from the air and roots. Is oxygen on the incoming side or the outgoing side of photosynthesis?",
+              "Carbon dioxide and water supply atoms. Light supplies the energy the plant uses to rearrange them into sugars and oxygen."
+            ],
+            "transferPrompt": "Draw and label three arrows into a pond plant making sugar. Which arrows carry matter and which carries energy?"
           },
           {
             "type": "mcq",
@@ -903,7 +931,14 @@
               "It switches to using soil minerals instead of light"
             ],
             "correctAnswer": "It stops, because light energy is a required ingredient",
-            "conceptLabel": "reactants and products"
+            "conceptLabel": "reactants and products",
+            "optionFeedback": [
+              "Stored sugar can fuel respiration. What source of energy does a leaf need to make fresh sugar by photosynthesis?",
+              "In darkness the plant lacks the light energy needed for photosynthesis. Its cells can still use stored food.",
+              "A plant can keep using water in the dark. Check the diagram for the energy input that the closet blocks.",
+              "Minerals help a plant grow. Which input normally reaches chlorophyll from above the soil?"
+            ],
+            "transferPrompt": "Two watered seedlings have the same soil. One receives light and the other stays in complete darkness. Which can keep making new sugar by photosynthesis? Explain."
           },
           {
             "type": "shortAnswer",

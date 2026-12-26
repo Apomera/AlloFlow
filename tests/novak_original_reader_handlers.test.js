@@ -25,7 +25,8 @@ const buildHandlers = new Function('deps', `
     stopPlayback, setSelectionMenu, setRevisionData, setPhonicsData,
     setIsEditingLeveledText, setIsFluencyMode, setIsCompareMode, setInteractionMode,
     setGeneratedContent, setActiveView, setHistory, addToast, callGemini, handleGenerate,
-    supportDraftSessionRef, requestReadingSupportTransition, _resourceMutationStateRef
+    supportDraftSessionRef, requestReadingSupportTransition, _resourceMutationStateRef,
+    pendingOriginalReadRef, _alloAwaitModules
   } = deps;
   ${ruleSource}  ${handlerSource}
   return { handleReadOriginal, openReadingArtifact };
@@ -47,7 +48,7 @@ function readerHarness(options = {}) {
   const deps = {
     inputText: '', sourceTopic: 'Current lesson', gradeLevel: '5th Grade',
     leveledTextLanguage: 'English', activeUnitId: 'all', selectedReadingSourceId: '',
-    supportDraftSessionRef: { current: null }, _resourceMutationStateRef, ...options,
+    supportDraftSessionRef: { current: null }, pendingOriginalReadRef: { current: null }, _resourceMutationStateRef, ...options,
     requestReadingSupportTransition: vi.fn(run => deps.supportDraftSessionRef.current ? deps.supportDraftSessionRef.current.request(run) : run()),
     stopPlayback: vi.fn(), setSelectionMenu: vi.fn(), setRevisionData: vi.fn(), setPhonicsData: vi.fn(),
     setIsEditingLeveledText: vi.fn(), setIsFluencyMode: vi.fn(), setIsCompareMode: vi.fn(),
@@ -59,7 +60,7 @@ function readerHarness(options = {}) {
       _resourceMutationStateRef.current.history = state.history;
     })
   };
-  const open = selected => buildHandlers({ ...deps, history: state.history }).handleReadOriginal(selected);
+  const open = (selected, options) => buildHandlers({ ...deps, history: state.history }).handleReadOriginal(selected, options);
   return { state, deps, open,
     openArtifact: (item, compare) => buildHandlers({ ...deps, history: state.history }).openReadingArtifact(item, compare),
     flush: () => queuedUpdates.splice(0).forEach(applyContent),
@@ -67,6 +68,51 @@ function readerHarness(options = {}) {
 }
 
 describe('open original reader source selection', () => {
+  it('promotes a deferred reader once and opens the selected original only after registration', async () => {
+    let ready;
+    const wait = vi.fn(() => new Promise(resolve => { ready = resolve; }));
+    const source = { type: 'analysis', id: 'selected', data: { originalText: 'The selected text.' } };
+    const h = readerHarness({ history: [source], inputText: 'Different text', _alloAwaitModules: wait });
+    const onOpened = vi.fn();
+    delete window.AlloModules.InstructionalContext;
+    try {
+      const first = h.open(source, { onOpened });
+      expect(h.open(source, { onOpened })).toBe(first);
+      expect(wait).toHaveBeenCalledOnce();
+      expect(wait.mock.calls[0][0]).toEqual([['InstructionalContext', 'InstructionalContext']]);
+      expect(onOpened).not.toHaveBeenCalled();
+      expect(h.state.history).toHaveLength(1);
+      window.AlloModules.InstructionalContext = Context;
+      ready();
+      await first;
+      expect(h.state.opened.data).toBe('The selected text.');
+      expect(h.deps.setActiveView).toHaveBeenCalledOnce();
+      expect(h.deps.setHistory).toHaveBeenCalledOnce();
+      expect(onOpened).toHaveBeenCalledOnce();
+      expect(h.deps.callGemini).not.toHaveBeenCalled();
+    } finally { window.AlloModules.InstructionalContext = Context; }
+  });
+
+  it('leaves the map and draft intact on failure, supports retry and drops a cancelled intent', async () => {
+    const wait = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined);
+    const h = readerHarness({ inputText: 'First lesson', _alloAwaitModules: wait });
+    const onOpened = vi.fn();
+    delete window.AlloModules.InstructionalContext;
+    try {
+      expect(await h.open(null, { onOpened })).toBe(false);
+      expect(h.deps.pendingOriginalReadRef.current).toBeNull();
+      const cancelled = h.open(null, { onOpened });
+      h.deps.pendingOriginalReadRef.current = null;
+      const retry = h.open(null, { onOpened });
+      window.AlloModules.InstructionalContext = Context;
+      expect(await cancelled).toBe(false);
+      expect(await retry).toBe(true);
+      expect(onOpened).toHaveBeenCalledOnce();
+      expect(h.state.history).toHaveLength(1);
+      expect(h.state.opened.data).toBe('First lesson');
+    } finally { window.AlloModules.InstructionalContext = Context; }
+  });
+
   it('opens the selected analysis current saved text after an edit, keeping old companion snapshots intact', () => {
     const oldSnapshot = Context.createSourceSnapshot('Earlier source\r\nKeep the line break.', {
       sourceArtifactId: 'analysis-1', capturedAt: '2026-09-18T12:00:00.000Z', selection: 'input'

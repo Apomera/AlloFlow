@@ -981,7 +981,15 @@ describe('the page as files', () => {
     const said = [...doc.querySelectorAll('details.proof li')].find((item) => item.textContent.startsWith('This page loads'));
     expect(said.textContent).toContain('This page loads eleven files, all from this site');
     expect([...said.querySelectorAll('code')].map((node) => node.textContent)).toEqual(loaded.filter((file) => /\.(?:css|js)$/.test(file)));
-    for (const file of SCRIPTS) for (const quoted of read(file).match(/'[\w./-]+\.(?:json|html|js|css|svg)'/g) || []) expect(existsSync(quoted.slice(1, -1)), file + ' -> ' + quoted).toBe(true);
+    for (const file of SCRIPTS) {
+      const source = read(file);
+      for (const match of source.matchAll(/'([\w./-]+\.(?:json|html|js|css|svg))'/g)) {
+        // A ZIP member name is generated output. The same name used as an input still has to exist.
+        const line = source.slice(source.lastIndexOf('\n', match.index) + 1, match.index);
+        if (/\bzip\.add\([^,]*$/.test(line)) continue;
+        expect(existsSync(match[1]), file + ' -> ' + match[0]).toBe(true);
+      }
+    }
   });
 
   it('states what is read, sent, kept and loaded, and shows its own rule', () => {
@@ -1155,6 +1163,20 @@ function openPage(options = {}) {
   w.HTMLElement.prototype.scrollIntoView = function () {};
   w.print = () => { page.printed.push(d.getElementById('view-group').hidden ? 'learner' : 'group'); };
   if (options.before) options.before(w);
+  if (options.onTotals) {
+    w.sessionStorage.setItem('alloflow-lesson-tab/1/results', JSON.stringify({
+      at: Date.now(), channel: 'a'.repeat(32), packets: [{ id: 'pb-matching', version: 'r222' }]
+    }));
+    w.BroadcastChannel = class {
+      constructor(key) { this.key = key; }
+      postMessage(data) {
+        if (this.key !== 'alloflow-lesson-tab/1/' + 'a'.repeat(32)) return;
+        options.onTotals(data);
+        this.onmessage({ data: 'received' });
+      }
+      close() {}
+    };
+  }
   // The page's own scripts, in the order the page names them: what the page does not load, the test does not have.
   for (const script of d.querySelectorAll('script[src]')) w.eval(read(script.getAttribute('src')));
   page.$ = (id) => d.getElementById(id);
@@ -1342,6 +1364,175 @@ describe('practice from matched class returns', () => {
   const preview = (fold) => [...fold.querySelectorAll('.return-preview li')].map(el => el.textContent);
   const files = (page, results) => results.map(result => page.file(csvOf(result), nameOf(result)));
 
+  it('makes each Quick Check return available for private review without grading written answers', async () => {
+    const p = openPage();
+    const written = 'Plants need <em>light</em> | even here ' + 'x'.repeat(140) + ' LAST';
+    const other = 'Another explanation';
+    const csv = (code, sid, text, addKey) => {
+      const row = overrides => {
+        const data = { format: reader.FORMAT, session_id: sid, packet_id: 'plants', packet_version: '1',
+          form: 'offline-quiz', mode: 'check', learner: code, started_local: '2026-12-21T08:10:00',
+          finished_local: '2026-12-21T08:12:00', duration_s: '120', item_n: '1', item_id: 'exit_ticket-01',
+          activity: 'exit_ticket', activity_title: 'Quick Check', scored: '0', word: 'Explain your thinking.',
+          target: '', responses: text, correct: '0', first_try: '0', tries: '1', time_ms: '30000',
+          supports: 'offline_quiz;csv_quote_v1', flag: 'review', ...overrides };
+        return reader.COLUMNS.map(key => reader.csvCell(data[key])).join(',');
+      };
+      const rows = [reader.COLUMNS.join(','), row({})];
+      if (addKey) rows.push(row({ item_n: '2', item_id: 'exit_ticket-02', word: 'Choose a gas.',
+        target: 'CO2', responses: 'CO2', scored: '1', correct: '1', first_try: '1', flag: '' }));
+      return p.file(rows.join('\r\n'), sid + '.csv');
+    };
+    await p.drop([p.file('Blue Bird\nGold Finch', 'Packets-class-list.txt'),
+      csv('Blue Bird', 'quiz-ab12cd34-k8ud23', written, true), csv('Gold Finch', 'quiz-12cd34ab-8kdu32', other, false)]);
+    if (p.state() === 'state-check') p.$('show-results').click();
+    expect(p.$('returns-total').textContent).toBe('2 of 2 received');
+    expect(p.$('returns-breakdown').textContent).toContain('Work without a score (1)Gold Finch');
+    expect(p.$('returns-breakdown').textContent).toContain('1 correct on the first try');
+    expect(p.$('returns-breakdown').textContent).not.toContain(written);
+    p.view('group');
+    const review = p.$('group-table').querySelector('details.ticket-review');
+    expect(review.classList.contains('no-print')).toBe(true);
+    expect(review.textContent).not.toContain(written);
+    review.open = true;
+    await p.until(() => review.querySelector('select'), 'review selector');
+    const pick = review.querySelector('select');
+    const select = code => {
+      pick.selectedIndex = [...pick.options].findIndex(o => o.textContent.includes(code));
+      pick.dispatchEvent(new p.w.Event('change'));
+    };
+    select('Blue Bird');
+    expect(review.textContent).toContain(written);
+    expect(review.querySelector('.ticket-response em')).toBeNull();
+    expect(review.textContent).toContain('1 of 1 correct on auto-graded items');
+    expect(review.textContent).not.toContain(other);
+    select('Gold Finch');
+    expect(review.textContent).toContain(other);
+    expect(review.textContent).not.toContain(written);
+    expect(review.textContent).not.toContain('auto-graded');
+    review.open = false;
+    await p.until(() => !review.querySelector('select'), 'closed answers to clear');
+    expect(review.textContent).not.toContain(other);
+    p.view('learner');
+    p.learner('Blue Bird');
+    const solo = p.$('learner-body').querySelector('details.ticket-review');
+    solo.open = true;
+    await p.until(() => solo.querySelector('.ticket-response'), 'student response');
+    expect(solo.querySelectorAll('option')).toHaveLength(1);
+    expect(solo.textContent).toContain(written);
+    expect(solo.textContent).not.toContain(other);
+    expect(p.stored()).toEqual({ local: 0, session: 0, cookie: '' });
+    expect(p.reached).toEqual([]);
+    p.dom.window.close();
+  });
+
+  it('keeps four receipts, one duplicate and one missing student through an explicit private backup', async () => {
+    const p = openPage();
+    const list = ['Blue Heron7', 'Quiet Owl', 'Star Finch', 'Gray Bear', 'Moss Cat'];
+    const rows = [
+      practice({ sid: 'return-a', answers: [pick('isolation', 'cat', 'k', ['s', 'k'])] }),
+      practice({ sid: 'return-b', learner: list[1], answers: [pick('isolation', 'cup', 'k', ['k'])] }),
+      practice({ sid: 'return-c', learner: list[2], answers: [pick('isolation', 'sun', 's', ['n'], true)] }),
+      practice({ sid: 'return-d', learner: list[3], answers: [pick('letter_tracing', 'cat', 'c', ['traced'])] }),
+    ];
+    const listFile = (page, codes) => page.file(codes.join('\n'), 'Packets-class-list.txt');
+    await p.drop([listFile(p, list), ...files(p, [...rows, rows[0]])]);
+    const check = page => {
+      if (page.state() === 'state-check') page.$('show-results').click();
+      expect(page.$('returns-total').textContent).toBe('4 of 5 received');
+      const text = page.$('returns-breakdown').textContent;
+      expect(text).toContain('Still waiting (1)Moss Cat');
+      expect(text).toContain('1 duplicate copy ignored');
+      expect(text).toContain('Work without a score (1)Gray Bear');
+      expect(text).toContain('Correct after a retry (1)Blue Heron7');
+      expect(text).toContain('Still to review (1)Star Finch');
+      expect(text).toContain('1 correct on the first try, 1 correct after a retry, 1 still to review');
+      expect(page.d.querySelector('.return-reason').textContent).toContain('Phonics practice');
+      expect(codes(openPlan(page))).toEqual(['Blue Heron7', 'Star Finch']);
+      expect(page.reached).toEqual([]);
+    };
+    check(p);
+    p.$('keep').click();
+    p.$('save-bundle').click();
+    expect(p.downloads.at(-1).body).not.toContain('Moss Cat');
+    p.$('include-return-list').click();
+    p.$('save-bundle').click();
+    const saved = p.downloads.at(-1);
+    const privateFile = JSON.parse(saved.body);
+    expect(privateFile.returnChecklist.codes).toEqual(list);
+    expect(p.$('include-return-list').checked).toBe(false);
+    expect(JSON.stringify(p.w.localStorage)).not.toContain('Moss Cat');
+    const reopened = openPage();
+    await reopened.drop([reopened.file(saved.body, saved.name)]);
+    check(reopened);
+    expect(reopened.stored()).toEqual({ local: 0, session: 0, cookie: '' });
+    reopened.$('save-bundle').click();
+    expect(reopened.downloads.at(-1).body).not.toContain('Moss Cat');
+    const occupied = openPage();
+    await occupied.drop([listFile(occupied, ['Other Owl']), occupied.file(saved.body, saved.name)]);
+    expect(occupied.$('returns-total').textContent).toBe('0 of 1 received');
+    expect(occupied.$('returns-breakdown').textContent).not.toContain('Moss Cat');
+    privateFile.returnChecklist.codes[0] = 'Wrong\nName';
+    const invalid = reader.readBundle(privateFile);
+    expect(invalid.sessions).toHaveLength(4);
+    expect(invalid.returnChecklist).toBeUndefined();
+  });
+
+  it('keeps versions apart until asked and restores just the selected version', async () => {
+    const p = openPage();
+    const old = practice({ sid: 'old-version', version: 'r11111111' });
+    const current = practice({ sid: 'current-version', version: 'r22222222', learner: 'Quiet Owl' });
+    await p.drop([p.file('BlueHeron7\nQuiet Owl', 'Packets-class-list.txt'), ...files(p, [old, current])]);
+    expect(p.$('returns-total').textContent).toBe('Choose an activity');
+    const menu = p.$('returns-packet');
+    const versions = [...menu.options].filter(o => o.textContent.includes('Version'));
+    expect(versions).toHaveLength(2);
+    change(p, menu, versions.find(o => o.textContent.includes(current.revision)).value);
+    expect(p.$('returns-total').textContent).toBe('1 of 2 received');
+    expect(p.$('returns-breakdown').textContent).toContain('Still waiting (1)BlueHeron7');
+    p.$('include-return-list').click();
+    p.$('save-bundle').click();
+    const file = p.downloads.at(-1);
+    const restored = openPage();
+    await restored.drop([restored.file(file.body, file.name)]);
+    expect(restored.$('returns-packet').value).toBe(menu.value);
+    expect(restored.$('returns-total').textContent).toBe('1 of 2 received');
+    change(restored, restored.$('returns-packet'), '*');
+    expect(restored.$('returns-total').textContent).toBe('2 of 2 received');
+  });
+
+  it('counts a file with an unconfirmed finish but leaves it out of automatic practice', async () => {
+    const p = openPage();
+    const noTime = practice({ sid: 'missing-date', dated: false });
+    await p.drop([p.file('BlueHeron7', 'Packets-class-list.txt'), ...files(p, [noTime])]);
+    expect(p.$('returns-total').textContent).toBe('1 of 1 received');
+    expect(p.$('returns-breakdown').textContent).toContain('Check unfinished work (1)BlueHeron7');
+    expect(p.d.querySelector('.return-practice')).toBeNull();
+  });
+
+  it('sends aggregate counts only on request and only for the packet version prepared in Lesson Map', async () => {
+    const totals = [];
+    const p = openPage({ onTotals: counts => totals.push(counts) });
+    expect(p.stored().session).toBe(0);
+    const file = practice({ sid: 'packet-for-map', learner: 'Quiet Owl', packetId: 'pb-matching', version: 'r222' });
+    const old = practice({ sid: 'older-version', packetId: 'pb-matching', version: 'r111' });
+    await p.drop([p.file('Quiet Owl\nBlueHeron7', 'Packets-class-list.txt'), ...files(p, [file, old, file])]);
+    const chooseVersion = value => {
+      const menu = p.$('returns-packet');
+      change(p, menu, [...menu.options].find(o => o.textContent.includes(value)).value);
+    };
+    const send = () => [...p.d.querySelectorAll('#returns-breakdown button')].find(button => button.textContent.includes('Show totals'));
+    chooseVersion('r111');
+    expect(send()).toBeUndefined();
+    expect(p.$('returns-breakdown').textContent).toContain('different packet or version');
+    chooseVersion('r222');
+    expect(totals).toHaveLength(0);
+    send().click();
+    expect(totals).toEqual([{ type: 'totals', expected: 2, received: 1, repeats: 1, scored: 1, retried: 1, review: 1, unfinished: 0, unscored: 0 }]);
+    expect(p.$('returns-breakdown').textContent).toContain('Totals are on Lesson Map');
+    expect(p.reached).toEqual([]);
+  });
+
   it('uses the latest counted work, updates the items as students change, and transfers only the selected group once', async () => {
     const page = openPage(), { $, w } = page;
     const later = practice({ sid: 'later', day: '2026-11-11', answers: [
@@ -1404,7 +1595,7 @@ describe('practice from matched class returns', () => {
     if (page.state() === 'state-check') $('show-results').click();
     const activity = $('returns-packet');
     expect(d.querySelector('.return-practice')).toBeNull();
-    change(page, activity, [...activity.options].find(o => o.textContent === 'Short vowels').value);
+    change(page, activity, [...activity.options].find(o => o.textContent.startsWith('Short vowels · Version ')).value);
     expect($('returns-total').textContent).toBe('1 of 2 received');
     expect(d.querySelector('.return-practice')).toBeNull();
     change(page, activity, '*');

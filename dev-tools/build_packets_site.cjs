@@ -65,7 +65,21 @@ const RUNTIME = [
   { from: 'packets-comprehension.js', how: 'adds scripts on demand (Word worksheet export, Morphology bank, 3-Strand Tier 1 Bundle builders, and optional passage audio shard index)', files: ['packets_docx.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_comp_audio_shards/index.json'] },
   { from: 'packets-grammar.js', how: 'adds a script (Word worksheet export and lazy zone Grammar audio shards)', files: ['packets_docx.js', 'packets_gram_audio_shards/bridge.js', 'packets_gram_audio_shards/builder.js', 'packets_gram_audio_shards/advanced.js'] },
   { from: 'packets-my-progress.js', how: 'adds scripts on demand (personalized 3-strand reading & math offline ZIP pack builders, math renderer, and audio)', files: ['packets_zip.js', 'word_sounds_take_home_loader.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_morph_context_audio.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_gram_audio_shards/bridge.js', 'packets_gram_audio_shards/builder.js', 'packets_gram_audio_shards/advanced.js', 'packets_gram_model_audio.js', 'packet_maze_builder.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js', 'packets_math_render.js', 'packets_read_aloud_math_secondary.js', 'packet_math_secondary_builder.js'] },
-  { from: 'packets-pathway.js', how: 'fetch (optional local word, phoneme, letter recordings and CAT practice word pools)', files: ['word_audio_shards/index.json', 'packets_cat_pools/index.json', 'audio_bank/phonemes.json', 'audio_bank/letters.json'] },
+  { from: 'packets-pathway.js', how: 'fetch / adds lazy audio shards (local word, phoneme, letter recordings, CAT pools, and lazy Pathway Kore audio shards)', files: ['word_audio_shards/index.json', 'packets_cat_pools/index.json', 'audio_bank/phonemes.json', 'audio_bank/letters.json', 'packets_pathway_audio_shards/core_rules.js', 'packets_pathway_audio_shards/powerup_rules.js', 'packets_pathway_audio_shards/minibooks.js', 'packets_pathway_audio_shards/dictation_soundwall.js'] },
+  { from: 'packets-pathway.js', how: 'loads local audio for picture activities on demand', files: ['packets_pathway_picture_audio.js'] },
+  { from: 'packets-pathway.js', how: 'loads the selected Story Check audio for playback or an offline packet', files: [
+    'packets_pathway_book_audio/checks_01.js', 'packets_pathway_book_audio/checks_02.js',
+    'packets_pathway_book_audio/checks_03.js', 'packets_pathway_book_audio/checks_04.js',
+    'packets_pathway_book_audio/checks_05.js', 'packets_pathway_book_audio/checks_06.js',
+    'packets_pathway_book_audio/checks_07.js', 'packets_pathway_book_audio/checks_08.js',
+    'packets_pathway_book_audio/checks_09.js', 'packets_pathway_book_audio/checks_10.js',
+    'packets_pathway_book_audio/checks_11.js', 'packets_pathway_book_audio/checks_12.js',
+    'packets_pathway_book_audio/checks_13.js', 'packets_pathway_book_audio/checks_14.js',
+    'packets_pathway_book_audio/checks_15.js', 'packets_pathway_book_audio/checks_16.js'] },
+  { from: 'packets_pathway_passage.js', how: 'looks up the requested passage in the local audio index', files: ['packets_comp_audio_shards/index.json'] },
+  { from: 'packets-pathway.js', how: 'reads one group of local mini-book pages on the first request for narration', files: [
+    'packets_pathway_book_audio/steps_01_04.js', 'packets_pathway_book_audio/steps_05_08.js',
+    'packets_pathway_book_audio/steps_09_12.js', 'packets_pathway_book_audio/steps_13_16.js'] },
   { from: 'packets-aac.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
   { from: 'packets-choice.js', how: 'adds a script (Word worksheet export and on-demand Read aloud clips)', files: ['packets_docx.js', 'packets_read_aloud_choice.js'] },
   { from: 'packets-compile.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
@@ -86,6 +100,9 @@ const RUNTIME = [
   { from: 'packets-stem-lab.js', how: 'adds a script (Word worksheet export and on-demand Read aloud clips)', files: ['packets_docx.js', 'packets_read_aloud_stem_lab.js'] },
   { from: 'packets_di_audio_refresher.js', how: 'adds a script (lazy DI audio shard index on demand)', files: ['packets_di_audio_shards/index.js'] },
   { from: 'packets_teach_studio_core.js', how: 'adds scripts on demand (visual math rendering, editable Word worksheet .docx export, and interactive visual practice packets)', files: ['packets_math_render.js', 'packets_zip.js', 'packets_docx.js', 'packets_math_visual_practice.js'] },
+  { from: 'packets_story_trail_shard_loader.js', how: 'loads exact Story Trail recordings missing from the word store, then its index', files: [
+    'packets_story_trail_words_delta.js', 'word_audio_shards/index.json',
+  ] },
   { from: 'packets_story_trail.js', how: 'loads local Story Trail voices and word recordings on demand', files: [
     'packets_story_trail_kokoro_bank.js',
     'packets_story_trail_sounds.js', 'packets_story_trail_examples.js', 'packets_story_trail_listening.js',
@@ -93,11 +110,18 @@ const RUNTIME = [
     'packets_story_trail_words_1.js', 'packets_story_trail_words_2.js', 'packets_story_trail_words_3.js', 'packets_story_trail_words_4.js',
     'packets_story_trail_words_5.js', 'packets_story_trail_words_6.js', 'packets_story_trail_words_7.js', 'packets_story_trail_words_8.js',
     'packets_story_trail_words_9.js', 'packets_story_trail_words_10.js',
+    'packets_story_trail_harbor.js',
+    'packets_story_trail_oren.js', 'packets_story_trail_oren_phonics.js', 'packets_story_trail_oren_vocab.js', 'packets_story_trail_oren_math.js',
+    'packets_story_trail_bram.js', 'packets_story_trail_bram_phonics.js', 'packets_story_trail_bram_vocab.js', 'packets_story_trail_bram_math.js',
+    'packets_story_trail_tessa.js', 'packets_story_trail_tessa_phonics.js', 'packets_story_trail_tessa_vocab.js', 'packets_story_trail_tessa_math.js',
+    'packets_story_trail_linden.js', 'packets_story_trail_linden_phonics.js', 'packets_story_trail_linden_vocab.js', 'packets_story_trail_linden_math.js',
+    'packets_story_trail_cora.js', 'packets_story_trail_cora_phonics.js', 'packets_story_trail_cora_vocab.js', 'packets_story_trail_cora_math.js',
   ] },
   { from: 'packets_story_trail_shard_loader.js', how: 'loads Story Trail delta word audio on demand', files: ['packets_story_trail_words_delta.js'] },
 ];
 // Lists the pages read, and the files they name.
 const INDEXES = [
+  { from: 'packets_story_trail_shard_loader.js', list: 'word_audio_shards/index.json', how: 'Story Trail recordings for selected words', kind: 'word-audio-index' },
   { from: 'packets-make.js', list: 'word_audio_shards/index.json', how: 'the word store: fetches only the files its index names', kind: 'word-audio-index' },
   { from: 'packets-cat.js', list: 'packets_cat_pools/index.json', how: 'pre-session mixed-level CAT audio pools (one loaded before Start)', kind: 'cat-pool-index' },
   { from: 'word_sounds_symbols_en.js', how: 'picture shards ("url" in its shard list), fetched by packets-make.js, packets-read-along.js, packets_vocab_media.js', kind: 'url-list' },
@@ -217,7 +241,14 @@ function plan(options) {
       }
     }
   }
-  for (const idx of INDEXES) {
+  for (const declaration of INDEXES) {
+    // A smaller site can omit the maker or CAT page and still use the same
+    // recordings in Guided Reading. Follow the script that actually loads the list.
+    let idx = declaration;
+    if (!loadsOf(idx.from) && ['word-audio-index', 'cat-pool-index', 'comp-audio-index'].includes(idx.kind)) {
+      const source = RUNTIME.find((entry) => loadsOf(entry.from) && entry.files.includes(idx.list));
+      if (source) idx = { ...idx, from: source.from };
+    }
     if (!loadsOf(idx.from)) continue;
     const text = read(idx.from);
     if (idx.kind === 'word-audio-index') {
@@ -331,6 +362,8 @@ function headersText(pages) {
     '/packets_meaning_audio/*',
     '  Cache-Control: public, max-age=31536000, immutable',
     '/packets_comp_audio_shards/*',
+    '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
+    '/packets_pathway_audio_shards/*',
     '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
     '/vendor/*',
     '  Cache-Control: public, max-age=31536000, immutable',

@@ -103,6 +103,39 @@ function checkHubHtmlLinks(kitDir, htmlPath) {
   return { checked, broken };
 }
 
+// A recorded failure count is evidence that a check ran, even when the draft failed.
+// Keep the baseline and human decisions independent of the automated result.
+function classifyValidation(raw) {
+  const norm = normalizeValidationSummary(raw);
+  const result = raw?.remediated;
+  const after = raw?.after;
+  const facts = raw?.sourceFidelity;
+  const baseline = raw?.status === 'baseline_audited_pending_remediation' && norm.before.failedChecks !== null;
+  // Older kits put the mobile, QA and validator details in different places.
+  // An explicit failure in any recorded output must survive normalization.
+  const zeroOrAbsent = value => value == null || value === 0 || value === '0' ||
+    (Array.isArray(value) && value.length === 0);
+  const validators = [result, result?.verapdf, result?.veraPdf, after, after?.verapdf, after?.veraPdf,
+    raw?.verapdfUa2?.after, raw?.verapdfPdfUa2?.after, raw?.verapdfUa1?.after, result?.wt1a];
+  const axe = [result?.axe, result?.axe320, after?.axe, after?.axeMobile, raw?.axeMobile320,
+    raw?.axeDesktop, raw?.axeCoreWcag22Aa320px, raw?.axeCore, raw?.axeCoreWcag22Aa, raw?.axeCoreWcag22AA]
+    .flatMap(a => [a, a?.desktop, a?.mobile320, ...Object.values(a?.byViewport || {})]);
+  const otherFailures = [
+    raw?.overflow320Px, raw?.overflow320px, after?.mobileOverflowPx,
+    raw?.axeCoreWcag22AA?.mobile320OverflowPx, raw?.axeCoreWcag22AA?.mobile320Violations,
+    result?.stage1Qa?.failCount, result?.stage2Speech?.failCount, after?.stage1Fails, after?.stage2Fails,
+    raw?.stage1Qa?.failCount, raw?.stage2SpeechDryRun?.failCount, raw?.comprehensiveQa?.stage1Fails,
+    raw?.comprehensiveQa?.stage1FailCount, raw?.comprehensiveQa?.stage2FailCount,
+  ];
+  const clean = !baseline && norm.verified && norm.before.failedChecks !== null && norm.after.passedChecks > 0
+    && validators.every(v => v?.compliant !== false && v?.isCompliant !== false &&
+      zeroOrAbsent(v?.failedChecks) && zeroOrAbsent(v?.failedRules))
+    && axe.every(a => zeroOrAbsent(a?.violations) && zeroOrAbsent(a?.overflowPx) && zeroOrAbsent(a?.overflow))
+    && otherFailures.every(zeroOrAbsent)
+    && (facts == null || (facts.htmlMatched === true && facts.pdfMatched === true));
+  return { baseline, clean, humanReviewed: norm.humanReviewed };
+}
+
 function auditReviewKits(opts = {}) {
   const filterKit = opts.kit ? path.basename(opts.kit) : null;
   if (!fs.existsSync(KITS_ROOT)) throw new Error('review_kits/ directory not found');
@@ -137,6 +170,7 @@ function auditReviewKits(opts = {}) {
     let fileCount = 0;
     let valCount = 0;
     let valClean = 0;
+    let valHumanReviewed = 0;
     let valBaselineAudited = 0;
     let valIncompleteOrFailed = 0;
     let valParseErrors = 0;
@@ -173,10 +207,11 @@ function auditReviewKits(opts = {}) {
         valCount++;
         try {
           const raw = JSON.parse(fs.readFileSync(full, 'utf8'), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
-          const norm = normalizeValidationSummary(raw, { id: path.basename(path.dirname(full)) });
-          if (norm.after.failedChecks !== null && norm.after.passedChecks !== null && norm.before.failedChecks !== null && norm.after.axeViolations !== null) {
+          const status = classifyValidation(raw);
+          if (status.humanReviewed) valHumanReviewed++;
+          if (status.clean) {
             valClean++;
-          } else if (raw && raw.status === 'baseline_audited_pending_remediation' && norm.before.failedChecks !== null) {
+          } else if (status.baseline) {
             valBaselineAudited++;
           } else {
             valIncompleteOrFailed++;
@@ -247,6 +282,7 @@ function auditReviewKits(opts = {}) {
       docDirs,
       valJsons: valCount,
       valNormalizedClean: valClean,
+      valHumanReviewed,
       valBaselineAudited,
       valIncompleteOrFailed,
       valParseErrors,
@@ -292,6 +328,7 @@ function auditReviewKits(opts = {}) {
     hubsWithSearchShortcut,
     totalValJsons,
     totalValNormalizedClean,
+    totalValHumanReviewed: kits.reduce((sum, kit) => sum + kit.valHumanReviewed, 0),
     totalValBaselineAudited,
     totalValIncompleteOrFailed,
     totalBrokenLinks,
@@ -306,7 +343,8 @@ function formatMarkdown(report) {
     `# Review Kits Hygiene Dashboard`,
     '',
     `- **Kits:** ${report.kitsCount} | **Total Size:** ${report.totalMb} MB (MP3: ${report.totalMp3Mb} MB, ${report.mp3Pct}%) | **Checksums:** ${report.checksumCoveragePct}%`,
-    `- **Validation JSONs:** ${report.totalValNormalizedClean} remediated & verified · ${report.totalValBaselineAudited} baseline-audited (pending remediation) · ${report.totalValIncompleteOrFailed} incomplete/failed (of ${report.totalValJsons} total)`,
+    `- **Validation JSONs:** ${report.totalValNormalizedClean} clean automated summaries · ${report.totalValBaselineAudited} baseline-audited (pending remediation) · ${report.totalValIncompleteOrFailed} incomplete/failed (of ${report.totalValJsons} total)`,
+    `- **Human review recorded:** ${report.totalValHumanReviewed} of ${report.totalValJsons} summaries. Check the reviewed version and scope before release.`,
     `- **Hub UX adoption:** sort=${report.hubsWithSort}/${report.kitsCount}, reset=${report.hubsWithReset}/${report.kitsCount}, emptyState=${report.hubsWithEmptyState}/${report.kitsCount}, slashShortcut=${report.hubsWithSearchShortcut}/${report.kitsCount}`,
     `- **Broken local hub links:** ${report.totalBrokenLinks} | **Duplicate original PDFs:** ${report.duplicateOriginalPdfHashes.length} | **Shared folder names:** ${report.duplicateFolderNames.length}`,
     '',
@@ -364,5 +402,5 @@ function main() {
 if (require.main === module) {
   main();
 } else {
-  module.exports = { auditReviewKits, fixChecksums, formatMarkdown };
+  module.exports = { auditReviewKits, classifyValidation, fixChecksums, formatMarkdown };
 }

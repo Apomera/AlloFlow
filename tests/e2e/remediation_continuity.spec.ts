@@ -189,6 +189,17 @@ for (const layout of [{ width: 1280, theme: 'light' }, { width: 320, theme: 'lig
     await setResult(page);
     await expect(page.getByTestId('pdf-workspace-header').getByRole('status')).toHaveText('Needs review');
     await checkWidth();
+    // A clipped inner row can pass the shell check while its button is unreachable.
+    const fields = await page.locator('#pdf-translate-lang, #pdf-simplify-level').evaluateAll(nodes =>
+      nodes.map(field => {
+        const row = field.parentElement!;
+        return { overflow: row.scrollWidth - row.clientWidth, width: field.clientWidth, available: row.clientWidth };
+      }));
+    expect(fields).toHaveLength(2);
+    for (const field of fields) {
+      expect(field.overflow).toBeLessThanOrEqual(1);
+      expect(field.width).toBeGreaterThanOrEqual(Math.min(field.available - 4, 120));
+    }
     await page.screenshot({ path: path.join(SHOTS, `results-${layout.width}-${layout.theme}.png`) });
     expect(errors).toEqual([]);
   });

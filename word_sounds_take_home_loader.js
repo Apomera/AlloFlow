@@ -60,6 +60,7 @@
     start: 'Start',
     continue: 'Continue where I left off',
     continue_whose: 'Answers so far by: {name}.',
+    different_learner: 'This code does not match the saved work. Use the original code to continue. For a new turn, let the last learner save first, then choose Start over.',
     start_over: 'Start over',
     start_over_confirm: 'Starting over erases the answers so far.',
     keep_going: 'Keep my answers',
@@ -732,7 +733,7 @@
       var ctrl = typeof win.AbortController === 'function' ? new win.AbortController() : null;
       var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
       var clear = function () { if (timer !== null) { clearTimeout(timer); timer = null; } };
-      var init = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow' };
+      var init = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow', credentials: 'omit', referrerPolicy: 'no-referrer' };
       if (ctrl) init.signal = ctrl.signal;
       return win.fetch(target.url, init)
         .then(function (r) { if (r && r.ok === false) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -743,7 +744,50 @@
       for (var at = 0; at < payload.length; at += 60000) parts.push(payload.slice(at, at + 60000));
       return parts.reduce(function (chain, data, i) {
         return chain.then(function () { return post({ a: 'putsubmission', id: target.packId, k: target.secret, sid: sid, part: i + 1, of: parts.length, data: data }); });
-      }, Promise.resolve(null));
+      }, Promise.resolve(null)).then(function (receipt) {
+        if (!receipt || typeof receipt.filename !== 'string' || !receipt.filename.trim()) throw new Error('Missing receipt');
+        return receipt;
+      });
+    };
+  }
+
+  // The sandboxed Lite player has no network permission or room key. Only
+  // its own trusted parent can encrypt the work and confirm the final send.
+  function takeHomeLiteMailbox(win, target, bridge) {
+    var sequence = 0;
+    return function (sid, payload) {
+      return new Promise(function (resolve, reject) {
+        var link = bridge();
+        if (!link || !link.origin || link.origin === '*' || win.parent === win) { reject(new Error('Missing lesson host')); return; }
+        var id = sid + '-' + (++sequence);
+        var received = false, acknowledge;
+        function clear() {
+          win.removeEventListener('message', reply);
+          win.clearTimeout(timer);
+        }
+        function reply(event) {
+          var msg = event.data;
+          if (event.source !== win.parent || event.origin !== link.origin || !msg || msg.reqId !== id) return;
+          if (received && msg.kind === 'alloflow-packet-lite-collected') {
+            clear();
+            acknowledge(true);
+          } else if (!received && msg.kind === 'alloflow-packet-lite-submit-reply') {
+            if (msg.ok !== true || msg.filename !== 'lite-' + sid + '.json') {
+              clear();
+              reject(new Error('Missing receipt'));
+              return;
+            }
+            received = true;
+            win.clearTimeout(timer);
+            timer = win.setTimeout(clear, 125000);
+            resolve({ filename: msg.filename, collected: new Promise(function (done) { acknowledge = done; }) });
+          }
+        }
+        var timer = win.setTimeout(function () { clear(); reject(new Error('Turn-in timed out')); }, 90000);
+        win.addEventListener('message', reply);
+        try { link.tell({ kind: 'alloflow-packet-lite-submit', reqId: id, sid: sid, payload: payload }); }
+        catch (err) { clear(); reject(err); }
+      });
     };
   }
 
@@ -767,6 +811,12 @@
         run.sent = receipt.filename.slice(0, 120);
         view.save();
         view.show(L.auto_received, 'ok');
+        if (receipt.collected) receipt.collected.then(function () {
+          if (view.run !== run || !view.active()) return;
+          run.collected = true;
+          view.save();
+          view.show(L.auto_collected, 'ok');
+        });
       }).catch(function () {
         if (pending === run) pending = null;
         if (view.run === run && view.active()) view.show(L.auto_wait, 'warn', true);
@@ -13199,7 +13249,8 @@
       // Only a Google Apps Script web app can be a send target: that is all
       // the file's network policy allows, and all a Class Mailbox ever is.
       submit: opts.submit && /^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.-]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/.test(str(opts.submit.url)) && /^PK-[0-9a-f-]{36}$/i.test(str(opts.submit.packId))
-        ? Object.assign({ url: str(opts.submit.url), packId: str(opts.submit.packId), secret: str(opts.submit.secret).slice(0, 64), expiresAt: str(opts.submit.expiresAt).slice(0, 40) }, opts.submit.auto === true ? { auto: true } : {}) : null,
+        ? Object.assign({ url: str(opts.submit.url), packId: str(opts.submit.packId), secret: str(opts.submit.secret).slice(0, 64), expiresAt: str(opts.submit.expiresAt).slice(0, 40) },
+          opts.submit.auto === true ? { auto: true } : {}, opts.submit.lite === true ? { lite: true } : {}) : null,
     };
     if (normHelpPlan) lesson.helpPlan = normHelpPlan;
     if (teachData) lesson.teach = teachData;
@@ -14876,7 +14927,7 @@
     if (classPreview) givenName = '(Teacher preview)';
     var assignedPractice = !!(givenName && (kit.assignment || kit.assignedPractice));
     if (givenName) storageKey += ':' + encodeURIComponent(givenName.toLowerCase());
-    var sendNow = kit.mailbox ? kit.mailbox(win, lesson.submit) : null;
+    var sendNow = kit.mailbox ? kit.mailbox(win, lesson.submit, function () { return linked(); }) : null;
     var autoReturn = kit.autoReturn && kit.autoReturn(win, lesson.submit, L);
     var main = doc.getElementById('app');
     var live = doc.getElementById('live');
@@ -15011,7 +15062,7 @@
     var linked = function () {
       if (link !== undefined) return link;
       link = null;
-      try { var snap = win.parent !== win && safeParse(doc.getElementById('packet-store-snapshot').textContent); if (snap && snap.kind === 'alloflow-packet-store' && snap.items && typeof snap.items === 'object') { var targetOrigin = validParentOrigin(snap.parentOrigin) || '*'; link = { items: snap.items, nav: typeof snap.nav === 'string' && snap.nav.length >= 16 ? snap.nav : '', tell: function (message) { win.parent.postMessage(message, targetOrigin); } }; } } catch (_) {}
+      try { var snap = win.parent !== win && safeParse(doc.getElementById('packet-store-snapshot').textContent); if (snap && snap.kind === 'alloflow-packet-store' && snap.items && typeof snap.items === 'object') { var targetOrigin = validParentOrigin(snap.parentOrigin) || '*'; link = { origin: targetOrigin, items: snap.items, nav: typeof snap.nav === 'string' && snap.nav.length >= 16 ? snap.nav : '', tell: function (message) { win.parent.postMessage(message, targetOrigin); } }; } } catch (_) {}
       return link; };
     // The one place the file keeps (every read and write of it is here).
     var writePlace = function (text) { if (text != null) win.localStorage.setItem(storageKey, text); else win.localStorage.removeItem(storageKey); };
@@ -15618,8 +15669,10 @@
       aniSel.addEventListener('keydown', onStartKey);
       nameInput.addEventListener('keydown', onStartKey);
       var hasPlace = !!(prior && Array.isArray(prior.items) && prior.items[prior.index || 0] && Number(prior.items[prior.index || 0].place) > 0);
-      // The very first item can already hold answers. A personal copy can safely offer to resume it.
-      var resumable = prior && (prior.index > 0 || hasPlace || (assignedPractice && prior.startedAt)) && !prior.finishedAt;
+      // A shared file can already hold a response before the first Next.
+      var first = prior && prior.items && prior.items[0];
+      var answered = first && (first.done || first.attempts > 0 || (Array.isArray(first.responses) && first.responses.length));
+      var resumable = prior && (prior.index > 0 || hasPlace || answered || (assignedPractice && prior.startedAt)) && !prior.finishedAt;
       // A finished run is still here: it can be seen (and saved) again. Unsaved results are never erased without asking.
       var finished = !!(prior && prior.finishedAt && Array.isArray(prior.items) && prior.items.length);
       var unsaved = finished ? !(prior.sent || prior.savedFile) : resumable;
@@ -15633,11 +15686,34 @@
           el('button', { type: 'button', 'data-name-prompt-skip': '', on: { click: function () { begin(promptKeep); } }, text: L.name_prompt_skip }),
         ]),
       ]);
-      var begin = function (keep) {
-        // The place as it is stored now: another copy of the file may have moved it on since this screen was drawn.
+      var mismatch = el('p', { class: 'status warn', hidden: true, tabindex: '-1', 'data-different-learner': '', text: L.different_learner });
+      var editedName = function () { mismatch.hidden = true; };
+      nameInput.addEventListener('input', editedName);
+      adjSel.addEventListener('change', editedName);
+      aniSel.addEventListener('change', editedName);
+      modeBtn.addEventListener('click', editedName);
+      // A second tab can replace the attempt after we show whose work it is.
+      // Repaint on a handoff instead of applying an older Continue or erase choice.
+      var currentAttempt = function (keep) {
         var latest = load();
-        if (latest) prior = latest;
-        var typed = assignedPractice ? given : String(nameInput.value || (keep && prior ? prior.name : '') || '').trim();
+        if (!!latest !== !!prior || (latest && (latest.sessionId !== prior.sessionId || latest.name !== prior.name ||
+            !!latest.finishedAt !== !!prior.finishedAt))) {
+          renderStart();
+          return false;
+        }
+        prior = latest;
+        var entered = String(nameInput.value || '').trim();
+        if (keep && prior && !assignedPractice && entered &&
+            entered.toLowerCase() !== String(prior.name || '').trim().toLowerCase()) {
+          mismatch.hidden = false;
+          mismatch.focus();
+          return false;
+        }
+        return true;
+      };
+      var begin = function (keep) {
+        if (!currentAttempt(keep)) return;
+        var typed = keep && prior ? String(prior.name || '') : (assignedPractice ? given : String(nameInput.value || '').trim());
         // 2026-11-29: Continue goes on with answers already started. A student who chose no name for them is not asked
         // again after a refresh (namePrompted lasts one opening of the file, and the stored name is empty).
         if (!typed && !namePrompted && !(keep && prior && prior.startedAt)) {
@@ -15662,7 +15738,7 @@
       var overBox = el('div', { class: 'status warn', role: 'group', 'aria-labelledby': 'start-over-text', hidden: true, 'data-start-over-confirm': '',
         on: { keydown: function (e) { if ((e.key === 'Escape' || e.key === 'Esc') && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); overKeep.click(); } } } }, [
         overText, el('div', { class: 'row' }, [overKeep, el('button', { type: 'button', 'data-start-over-yes': '', on: { click: function () { begin(false); } }, text: L.start_over })])]);
-      if (finished) buttons.push(el('button', { class: 'primary', type: 'button', 'data-see-results': '', on: { click: function () { state = load() || prior; renderFinish(); } }, text: L.finish }));
+      if (finished) buttons.push(el('button', { class: 'primary', type: 'button', 'data-see-results': '', on: { click: function () { if (currentAttempt(true)) { state = prior; renderFinish(); } } }, text: L.finish }));
       else if (resumable) buttons.push(el('button', { class: 'primary', type: 'button', 'data-continue': '', on: { click: function () { begin(true); } }, text: L.continue }));
       buttons.push(finished || resumable
         ? el('button', { type: 'button', 'data-start-over': '', on: { click: function () { if (!unsaved) { begin(false); return; } overBox.hidden = false; overText.focus(); } }, text: L.start_over })
@@ -15715,6 +15791,7 @@
           assignedPractice ? null : picker, nameInput, assignedPractice ? null : cnNote,
           assignedPractice ? null : el('div', {}, [modeBtn]),
           assignedPractice ? null : namePrompt,
+          assignedPractice ? null : mismatch,
           el('div', { class: 'row', style: 'margin-top:16px' }, buttons), overBox,
           introAfterStart ? introLine : null,
           assignedPractice && bi && bi.v('start'),
@@ -17043,7 +17120,7 @@
       var sendClosed = !state.sent && isFinite(closesAt) && closesAt <= Date.now();
       var hasQrTurnIn = !!(kit.qr && kit.qrLib && lesson.qr && lesson.qr.k);
       var hasMailboxTurnIn = !!(sendNow && !sendClosed && (!autoReturn || (state.assignment === kit.assignment && state.items.every(function (r) { return r.done; }))));
-      var csvIsPrimary = !state.sent && !hasQrTurnIn && !hasMailboxTurnIn;
+      var csvIsPrimary = !!(lesson.submit && lesson.submit.lite) || (!state.sent && !hasQrTurnIn && !hasMailboxTurnIn);
       var saveButton = el('button', { type: 'button', 'data-save-json': '', on: { click: function () {
         var file = resultFile();
         saveAs(kit.csv(file).stem + '.json', JSON.stringify(file, null, 2), 'application/json');
@@ -17098,7 +17175,7 @@
           sendButton.setAttribute('aria-disabled', 'true');
           fileStatus.className = 'status'; fileStatus.textContent = L.sending; announce(L.sending);
           send().then(function (data) {
-            state.sent = String((data && data.filename) || 'ok').slice(0, 120); save(); hideLast();
+            state.sent = data.filename.slice(0, 120); save(); hideLast();
             fileStatus.className = 'status ok'; fileStatus.textContent = fmt(L.sent, { receipt: state.sent }); announce(fileStatus.textContent);
           }, function () {
             sendButton.removeAttribute('aria-disabled');
@@ -17125,7 +17202,7 @@
         el('div', { class: 'row' }, [keepButton, el('button', { type: 'button', 'data-practice-start-over': '', on: { click: function () { startOver(); } }, text: L.start_over })]),
       ]);
       var againButton = el('button', { type: 'button', 'data-practice-again': '', on: { click: function () {
-        if (state.sent || state.savedFile) { startOver(); return; }
+        if ((state.sent && (!lesson.submit || !lesson.submit.lite || state.collected)) || state.savedFile) { startOver(); return; }
         confirmBox.hidden = false; confirmText.focus();
       } }, text: L.practice_again });
       var biEnd = bi && bi.v('finish'), su = st && st.finish(resultFile, function () { startOver(1); });
@@ -17357,14 +17434,14 @@
       ]);
       var returnStatus = function (text) {
         fileStatus.textContent = text;
-        classNote(fileStatus, text === L.auto_received ? 'received' : text === L.auto_wait ? 'wait' : text === L.auto_closed ? 'auto_closed' : '');
-        if (assignedPractice && state.sent) {
+        classNote(fileStatus, text === L.auto_received && !(lesson.submit && lesson.submit.lite) ? 'received' : text === L.auto_wait ? 'wait' : text === L.auto_closed ? 'auto_closed' : '');
+        if (assignedPractice && state.sent && !(lesson.submit && lesson.submit.lite)) {
           // A receipt is the end of the task. A second copy remains available for an adult.
           var extra = main.querySelector('[data-grown-ups] .row');
           if (extra && csvButton.parentNode !== extra) { extra.insertBefore(csvButton, saveButton); handInRow.hidden = true; }
         }
       };
-      if (autoReturn && state.sent) returnStatus(L.auto_received);
+      if (autoReturn && state.sent) returnStatus(state.collected && L.auto_collected || L.auto_received);
       if (autoReturn && sendButton) {
         var attempt = state;
         autoReturn({ run: attempt, retry: sendButton, opening: tab.opening, send: send, save: save,
@@ -21355,6 +21432,9 @@
     if (readClips) lesson = Object.assign({}, lesson, { readAloudClips: readClips });
     var mailbox = lesson.submit && /^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.-]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/.test(str(lesson.submit.url));
     var autoReturn = mailbox && lesson.submit.auto === true && !probe && !stationOn && !isCheckBilingual;
+    var liteReturn = mailbox && lesson.submit.lite === true;
+    if (mailbox && lesson.submit.secret === 'lite' && !liteReturn) throw new Error('Missing encrypted Lite turn-in settings.');
+    if (liteReturn && !autoReturn) throw new Error('Lite turn-in requires a connected practice link.');
     var classCopy = opts.assignedPractice === true && !mailbox && !isCheckBilingual && !stationOn;
     if (hasVocab && (lesson.syllables || lesson.blocks.some(function (b) { return b.items.some(function (i) { return i.syllables; }); })))
       sharedParts += 'var takeHomeVocabSyllables=' + stripSrc(takeHomeVocabSyllables) + ';\n';
@@ -21381,12 +21461,18 @@
       labels.auto_closed = given.auto_closed || 'Sending is closed. Save your work and give the file to your teacher.';
       labels.about_mailbox = given.auto_about || 'When you finish, your results go automatically to your teacher’s class mailbox at {host}. If a receipt is missing, this page can retry when you reconnect or reopen it.';
     }
-    var connect = mailbox ? 'https://script.google.com https://script.googleusercontent.com' : "'none'";
+    if (liteReturn) {
+      labels.auto_intro = 'Your work goes to a temporary class mailbox. Save a copy until your teacher confirms receipt.';
+      labels.auto_received = 'Sent to the temporary mailbox. Save your work until your teacher confirms receipt.';
+      labels.auto_collected = 'Your teacher’s tab received your work. Keep a copy until it is saved.';
+      labels.send_note = labels.auto_intro;
+    }
+    var connect = mailbox && !liteReturn ? 'https://script.google.com https://script.googleusercontent.com' : "'none'";
     // The mailbox code travels only in a file that has a mailbox. Line ends are
     // made \n because the browser reads them so, and the script is allowed by
     // its exact hash. The reading tools go in every file, without their indentation (1 KB less).
     var script = ('\n(function(){"use strict";\nvar lesson=' + safeJson(lesson) + ';\nvar labels=' + safeJson(labels) + ';\nvar matches=' + (hasCore ? core.soundAnswerMatches.toString() : 'null')
-      + ';\nvar renders=' + renders + ';\nvar kit={csv:' + stripSrc(packetCsv) + ',\nhash:' + stripSrc(hashText) + ',\nslowSpeech:' + (slowOn ? stripSrc(slowSpeech) : 'null') + ',\ntools:' + stripSrc(takeHomeTools) + ',\nmailbox:' + (mailbox ? stripSrc(takeHomeMailbox) : 'null')
+      + ';\nvar renders=' + renders + ';\nvar kit={csv:' + stripSrc(packetCsv) + ',\nhash:' + stripSrc(hashText) + ',\nslowSpeech:' + (slowOn ? stripSrc(slowSpeech) : 'null') + ',\ntools:' + stripSrc(takeHomeTools) + ',\nmailbox:' + (mailbox ? stripSrc(liteReturn ? takeHomeLiteMailbox : takeHomeMailbox) : 'null')
       + '};\n' + sharedParts + checkParts + pictureParts + adaptiveParts + helpLadderParts + bilingualParts + qrParts + stationParts + '(' + stripSrc(takeHomeShell) + ')(document,window,lesson,labels,matches,renders,kit);\n})();\n').replace(/\r\n?/g, '\n');
     var digest = sha256(script);
     var feedbackMotion = wordWins ? '\n' + WORD_WINS_CSS : '';

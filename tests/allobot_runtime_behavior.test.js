@@ -195,6 +195,42 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
+describe('AlloBot deferred host', () => {
+  it('fills the existing lesson slot when the module registers without another navigation', async () => {
+    const source = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
+    const start = source.indexOf('const AlloBot = React.memo(React.forwardRef(');
+    const end = source.indexOf('}));', start) + 4;
+    expect(start).toBeGreaterThan(0);
+    const modulesDir = resolve(process.cwd(), 'desktop/web-app/node_modules');
+    const { transformSync } = require(resolve(modulesDir, '@babel/core'));
+    const { code } = transformSync(source.slice(start, end), { babelrc: false, configFile: false,
+      plugins: [require(resolve(modulesDir, '@babel/plugin-transform-react-jsx'))] });
+    const DeferredBot = new Function('React', code + '\nreturn AlloBot;')(React);
+    const original = window.AlloModules;
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    mountedRoots.add(root);
+    const ref = React.createRef();
+    const changed = () => window.dispatchEvent(new Event('alloflow:module-registry-changed'));
+    try {
+      window.AlloModules = {};
+      await React.act(async () => root.render(React.createElement(DeferredBot, { ref, lessonResourceBar: true })));
+      await React.act(async () => { changed(); });
+      expect(container.children).toHaveLength(0);
+      window.AlloModules.AlloBot = React.forwardRef(({ lessonResourceBar }, node) =>
+        React.createElement('button', { ref: node }, lessonResourceBar ? 'Lesson' : 'Other'));
+      await React.act(async () => { changed(); });
+      expect(ref.current).toBe(container.querySelector('button'));
+      expect(ref.current.textContent).toBe('Lesson');
+      await React.act(async () => { changed(); });
+      expect(container.children).toHaveLength(1);
+    } finally {
+      window.AlloModules = original;
+    }
+  });
+});
+
 describe('AlloBot runtime motion behavior', () => {
   it('closes, reopens, and reschedules its blink while cleaning every timer on unmount', async () => {
     const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
@@ -1490,6 +1526,105 @@ describe('AlloBot phone resting spot', () => {
     tabs.remove();
     await resize();
     expect(surfaceOf(bot).style.top).toBe('20px');
+  });
+
+  it('moves between the phone Map and resource slots without persisting either position', async () => {
+    setViewport(390, 844);
+    const area = addReadingArea(145);
+    const map = document.createElement('span');
+    const resource = document.createElement('span');
+    map.setAttribute('data-lesson-map-voice-slot', '');
+    resource.setAttribute('data-lesson-voice-slot', '');
+    area.before(map, resource);
+    map.getBoundingClientRect = () => ({ top: 9, right: 378, width: 64, height: 64 });
+    resource.getBoundingClientRect = () => ({ top: 99, right: 366, width: 64, height: 48 });
+    const bot = await mountBot({ lessonMapVoiceSlot: true });
+    const placement = () => [surfaceOf(bot).style.top, surfaceOf(bot).style.right];
+    expect(placement()).toEqual(['9px', '12px']);
+    await bot.rerender({ lessonResourceBar: true });
+    expect(placement()).toEqual(['91px', '24px']);
+    await bot.rerender({ lessonMapVoiceSlot: true });
+    expect(placement()).toEqual(['9px', '12px']);
+    map.getBoundingClientRect = () => ({ top: 11, right: 76, width: 64, height: 64 });
+    await resize();
+    expect(placement()).toEqual(['11px', '314px']);
+    await advance(400);
+    expect(JSON.parse(localStorage.getItem('allo_bot_pos_v2'))).toEqual({ x: 24, y: 20 });
+  });
+
+  it('uses the STEAM header while the lab is open and returns to the Map when it closes', async () => {
+    setViewport(390, 844);
+    const map = document.createElement('span');
+    map.setAttribute('data-lesson-map-voice-slot', '');
+    map.getBoundingClientRect = () => ({ top: 16, right: 372, width: 64, height: 48 });
+    document.body.appendChild(map);
+    const bot = await mountBot({ lessonMapVoiceSlot: true });
+    expect(surfaceOf(bot).style.right).toBe('18px');
+    const slot = document.createElement('span');
+    slot.setAttribute('data-stem-voice-slot', '');
+    slot.getBoundingClientRect = () => ({ top: 12, right: 76, width: 64, height: 48 });
+    document.body.appendChild(slot);
+    await bot.rerender({ lessonMapVoiceSlot: true, showStemLab: true });
+    expect(surfaceOf(bot).hasAttribute('data-allobot-stem-rest')).toBe(true);
+    expect(surfaceOf(bot).style.top).toBe('4px');
+    expect(surfaceOf(bot).style.right).toBe('314px');
+    slot.remove();
+    await bot.rerender({ lessonMapVoiceSlot: true, showStemLab: false });
+    expect(surfaceOf(bot).hasAttribute('data-allobot-stem-rest')).toBe(false);
+    expect(surfaceOf(bot).style.right).toBe('18px');
+  });
+
+  it('keeps a hand-placed avatar off the lab and restores its exact position and controls on exit', async () => {
+    setViewport(390, 844);
+    const saved = { x: 80, y: 225 };
+    localStorage.setItem('allo_bot_pos_v2', JSON.stringify(saved));
+    const bot = await mountBot({ onClick: vi.fn() });
+    const surface = surfaceOf(bot);
+    const placement = () => [surface.style.right, surface.style.top];
+    expect(placement()).toEqual(['80px', '225px']);
+    await bot.rerender({ showStemLab: true });
+    expect(surface.hasAttribute('inert')).toBe(true);
+    expect(surface.style.display).toBe('none');
+    const slot = document.createElement('span');
+    slot.setAttribute('data-stem-voice-slot', '');
+    slot.getBoundingClientRect = () => ({ top: 10, right: 76, width: 64, height: 48 });
+    document.body.appendChild(slot);
+    await resize();
+    expect(surface.style.display).toBe('');
+    expect(surface.hasAttribute('data-allobot-stem-rest')).toBe(true);
+    expect(placement()).toEqual(['314px', '2px']);
+    setViewport(844, 390);
+    slot.getBoundingClientRect = () => ({ top: 20, right: 96, width: 64, height: 48 });
+    await resize();
+    expect(placement()).toEqual(['748px', '12px']);
+    await advance(400);
+    expect(JSON.parse(localStorage.getItem('allo_bot_pos_v2'))).toEqual(saved);
+    slot.remove();
+    await bot.rerender({ onClick: vi.fn() });
+    expect(surface.hasAttribute('inert')).toBe(false);
+    expect(surface.hasAttribute('data-allobot-stem-rest')).toBe(false);
+    expect(placement()).toEqual(['80px', '225px']);
+    expect(surface.querySelector('[data-allobot-avatar-action=open]')).toBeTruthy();
+  });
+
+  it('follows the reserved lesson slot as the heading wraps or changes direction', async () => {
+    setViewport(390, 844);
+    const slot = document.createElement('span');
+    slot.setAttribute('data-lesson-voice-slot', '');
+    addReadingArea(158).before(slot);
+    let top = 99, right = 366;
+    slot.getBoundingClientRect = () => ({ top, right, width: 64, height: 48 });
+    const bot = await mountBot({ lessonResourceBar: true });
+    const surface = surfaceOf(bot);
+    expect(surface.style.top).toBe('91px');
+    expect(surface.style.right).toBe('24px');
+    top = 132;
+    right = 88;
+    await resize();
+    expect(surface.style.top).toBe('124px');
+    expect(surface.style.right).toBe('302px');
+    await advance(400);
+    expect(JSON.parse(localStorage.getItem('allo_bot_pos_v2'))).toEqual({ x: 24, y: 20 });
   });
 
   it('rests just inside the reading area on a phone and leaves the stored position alone', async () => {

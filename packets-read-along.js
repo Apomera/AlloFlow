@@ -2633,8 +2633,11 @@
     var why = said(error);
     var plain = /^The [^<>]{8,120}\.$/.test(why);
     var download = !plain || /did not arrive|timed out|did not start/.test(why);
+    // A failed site catalog or Fast voice never reaches the full voice download.
+    var siteFiles = /_fast$/i.test(voiceEngineKey()) || /^(The list of voice files|A part of the page)\b/.test(why);
     return (plain ? why : 'The computer voice could not be downloaded here.')
-      + (download ? ' A school or office network may block the download (it comes from huggingface.co).' : '')
+      + (download && siteFiles ? ' Check that this page and its voice files are available on your network.' : '')
+      + (download && !siteFiles ? ' A school or office network may block the download (it comes from huggingface.co).' : '')
       + ' Nothing was changed, and your passage is still here. You can try again' + (download ? ', or try on another network' : '') + '.'
       + ' You can also make the file without the computer voice: record your own voice in step 3, or save it with no recordings.'
       + ' A file with no recordings still shows the passage with the Reading tools, and if you tick "Tap a word to hear it (local device voice)" in step 4 it can read with a voice already on the student\'s device.';

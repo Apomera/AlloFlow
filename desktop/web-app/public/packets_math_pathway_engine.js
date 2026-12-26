@@ -14,7 +14,25 @@
   var BACKPACK_KIND = 'alloflow-math-pathway-backpack';
   var STORAGE_KEY = 'alloflow-packets-math-pathway/1';
   var MAX_MICRO_LESSON_CYCLES = 2;
-  var DISCLAIMER = 'Informal math practice guide only — not a standardized test, diagnostic evaluation, or school grade. Everything stays in this browser tab.';
+  var DISCLAIMER = 'Informal math practice. Use these results to guide teaching. They do not establish a grade or diagnosis.';
+
+  var returns = root && root.AlloPathwayReturns;
+  if (!returns && typeof require === 'function') { try { returns = require('./packets_pathway_returns.js'); } catch (_) {} }
+  if (!returns) {
+    returns = {
+      build: function (profile, win, opts, render) {
+        var p = profile || {};
+        var attempts = p.attemptHistory || [];
+        return render({ through: p.returnSequence || 0, activeMs: Math.max(0, Number(p.activeSeconds) || 0) * 1000, finished: '', first: attempts[0], history: attempts, oral: [] });
+      },
+      hold: function () { return false; },
+      markReturned: function () { return false; },
+      restore: function (profile) {
+        (profile.attemptHistory || []).forEach(function (row) { if (row && row.seq == null) row.seq = ++profile.returnSequence; });
+        return false;
+      },
+    };
+  }
 
   function getBank() {
     if (root && root.AlloMathPathwayBank) return root.AlloMathPathwayBank;
@@ -52,12 +70,13 @@
       milestones[m.step] = {
         step: m.step,
         completedIds: [],
+        independentIds: [],
         attempted: 0,
         firstTryRight: 0,
         guidedRight: 0,
         lessonRight: 0,
         unlocked: m.step <= startStep,
-        mastered: m.step < startStep,
+        mastered: false,
         badgeEarnedAt: null,
       };
     });
@@ -87,6 +106,8 @@
       needsTeacherQueue: [],
       completedItemIds: [],
       attemptHistory: [],
+      returnSequence: 0,
+      resultWindow: newWindow(0, 0),
       fluencySprints: [],
       capstones: {},
       placement: null,
@@ -142,16 +163,17 @@
     Object.keys(profile.milestones).forEach(function (k) {
       var n = Number(k);
       if (n <= step) profile.milestones[k].unlocked = true;
-      if (n < step) profile.milestones[k].mastered = true;
     });
     profile.updatedAt = isoNow();
     return profile;
   }
 
   function createBranchState(item, step) {
+    var idStep = item && /^mp-s(\d+)-/.exec(String(item.id || ''));
     return {
       itemId: item ? item.id : '',
-      step: Number(step) || 1,
+      // A number line's item.step describes the tick interval.
+      step: Number(step) || Number(idStep && idStep[1]) || Number(item && item.step) || 0,
       phase: 'standard', // 'standard' (after) -> 'guided' (always) -> 'micro_lesson'
       labelMode: 'after',
       misses: 0,
@@ -175,19 +197,52 @@
         return { step: step, milestone: ms, item: poolItems[i], indexInStep: i, totalInStep: poolItems.length };
       }
     }
+    // Prioritize another independent try after support, before ordinary review.
+    var ids = msState.independentIds || [];
+    for (var j = 0; j < poolItems.length; j++) {
+      if (ids.indexOf(poolItems[j].id) < 0) return { step: step, milestone: ms, item: poolItems[j], indexInStep: j, totalInStep: poolItems.length };
+    }
     // All items in active pool completed -> rotate cleanly
     var idx = (msState.attempted || 0) % poolItems.length;
     return { step: step, milestone: ms, item: poolItems[idx], indexInStep: idx, totalInStep: poolItems.length };
   }
 
+  function problemOutcomes(rows, after) {
+    var problems = [];
+    var byBranch = Object.create(null);
+    rows.forEach(function (row) {
+      if (!row || row.seq <= after) return;
+      var first = Number(row.firstSeq) || 0;
+      var previous = first && byBranch[first];
+      var supports = previous ? previous.supports.slice() : [];
+      (Array.isArray(row.supports) ? row.supports : []).forEach(function (tag) {
+        if (supports.indexOf(tag) < 0) supports.push(tag);
+      });
+      var problem = Object.assign({}, row, {
+        supports: supports, earlierReturn: first > 0 && first <= after,
+        attempts: Number(row.attemptNo) || (previous ? previous.attempts + 1 : 1)
+      });
+      if (previous) {
+        problem.firstResponse = previous.firstResponse || previous.response;
+        if (previous.phase === 'micro_lesson') problem.phase = 'micro_lesson';
+        problems[previous.position] = problem;
+        problem.position = previous.position;
+      } else {
+        problem.position = problems.push(problem) - 1;
+      }
+      if (first) byBranch[first] = problem;
+    });
+    return problems;
+  }
+
   function summarizeDiagnostics(profile) {
-    var hist = (profile && Array.isArray(profile.attemptHistory)) ? profile.attemptHistory : [];
+    var hist = problemOutcomes((profile && profile.attemptHistory) || [], 0);
     var total = hist.length;
     var firstTry = 0, guidedWins = 0, lessonWins = 0;
     var tags = Object.create(null);
     hist.forEach(function (h) {
-      if (h.correct && h.phase === 'standard') firstTry += 1;
-      else if (h.correct && h.phase === 'guided') guidedWins += 1;
+      if (isIndependent(h)) firstTry += 1;
+      else if (h.correct && h.phase !== 'micro_lesson') guidedWins += 1;
       else if (h.correct && h.phase === 'micro_lesson') lessonWins += 1;
       (Array.isArray(h.supports) ? h.supports : []).forEach(function (tag) {
         if (tag && tag !== '__proto__' && tag !== 'constructor' && tag !== 'prototype') {
@@ -199,7 +254,8 @@
     var caps = (profile && profile.capstones && typeof profile.capstones === 'object') ? profile.capstones : {};
     var capsPassed = Object.keys(caps).filter(function (k) { return caps[k] && caps[k].passed; }).length;
     return {
-      totalAttempts: total,
+      totalAttempts: profile && Array.isArray(profile.attemptHistory) ? profile.attemptHistory.length : 0,
+      totalProblems: total,
       firstTryPct: total ? Math.round((firstTry / total) * 100) : 0,
       guidedWins: guidedWins,
       lessonWins: lessonWins,
@@ -214,9 +270,25 @@
     if (!profile.capstones || typeof profile.capstones !== 'object') profile.capstones = {};
     var s = clampStep(step || profile.currentStep, getBank());
     var rows = Array.isArray(results) ? results : [];
+    var expected = getBank().getCapstoneForStep(s);
+    if (!expected.length || rows.length !== expected.length || !expected.every(function (item, idx) {
+      return rows[idx] && rows[idx].id === item.id && typeof rows[idx].correct === 'boolean';
+    })) return null;
     var correct = rows.filter(function (r) { return r && r.correct; }).length;
     var total = rows.length;
-    var passed = total > 0 && correct === total;
+    var passed = total > 0 && correct === total && !rows.some(function (r) { return r.usedHint; });
+    rows.forEach(function (r) {
+      if (!r || !r.id || typeof r.correct !== 'boolean') return;
+      profile.attemptHistory.push({
+        seq: ++profile.returnSequence, at: isoNow(), step: s, itemId: r.id,
+        activeSecondsAt: profile.activeSeconds,
+        activity: 'math_pathway_story', strand: getBank().getMilestone(s).strand,
+        prompt: String(r.prompt || 'Story problem').slice(0, 120), correct: r.correct,
+        phase: r.usedHint ? 'guided' : 'standard', supports: r.usedHint ? ['hint'] : [],
+        attemptNo: r.firstResponse ? 2 : 1, firstResponse: String(r.firstResponse || '').slice(0, 80),
+        response: String(r.response || '').slice(0, 80),
+      });
+    });
     var entry = {
       step: s,
       at: isoNow(),
@@ -232,7 +304,9 @@
   function addTeacherAlert(profile, ms, item) {
     if (!profile || !ms) return;
     if (!Array.isArray(profile.needsTeacherQueue)) profile.needsTeacherQueue = [];
-    var exists = profile.needsTeacherQueue.some(function (a) { return a.step === ms.step && !a.resolved; });
+    var exists = profile.needsTeacherQueue.some(function (a) {
+      return a.step === ms.step && !a.resolved && (!a.itemId || a.itemId === (item && item.id));
+    });
     if (exists) return;
     profile.needsTeacherQueue.push({
       id: 'di-math-s' + ms.step + '-' + Date.now(),
@@ -247,7 +321,14 @@
     });
   }
 
+  function isIndependent(h) {
+    return !!h.correct && h.phase === 'standard' && !(h.attempts > 1 || h.attemptNo > 1) && !(Array.isArray(h.supports) ? h.supports : []).some(function (tag) {
+      return tag === 'hint' || tag === 'workedExample';
+    });
+  }
+
   function evaluateAttempt(profile, branchState, item, isCorrect, meta) {
+    if (branchState.resolved) return { correct: true, nextPhase: 'done', stepCompleted: false };
     var bank = getBank();
     var step = clampStep(branchState.step || profile.currentStep, bank);
     var ms = bank ? bank.getMilestone(step) : { step: step, name: 'Step ' + step, strand: 'number_place_value', items: [] };
@@ -261,8 +342,13 @@
     var prevPhase = branchState.phase;
     var responseText = meta && meta.response != null ? String(meta.response) : '';
     var supportsUsed = meta && Array.isArray(meta.supports) ? meta.supports.slice() : [];
+    if (!branchState.firstSeq) branchState.firstSeq = profile.returnSequence + 1;
 
     profile.attemptHistory.push({
+      seq: ++profile.returnSequence,
+      activeSecondsAt: profile.activeSeconds,
+      firstSeq: branchState.firstSeq,
+      attemptNo: (Number(branchState.misses) || 0) + 1,
       at: isoNow(),
       step: step,
       strand: ms.strand,
@@ -275,7 +361,6 @@
       response: responseText.slice(0, 80),
       supports: supportsUsed,
     });
-    if (profile.attemptHistory.length > 400) profile.attemptHistory = profile.attemptHistory.slice(-400);
 
     var outcome = {
       correct: Boolean(isCorrect),
@@ -290,10 +375,14 @@
     if (isCorrect) {
       msState.attempted += 1;
       stState.attempted += 1;
-      if (prevPhase === 'standard' && branchState.misses === 0) {
+      var independent = isIndependent(profile.attemptHistory[profile.attemptHistory.length - 1]) && !branchState.misses;
+      if (!msState.independentIds) msState.independentIds = [];
+      if (independent) {
         msState.firstTryRight += 1;
         stState.mastered += 1;
-      } else if (prevPhase === 'guided') {
+        if (item && item.id && msState.independentIds.indexOf(item.id) < 0) msState.independentIds.push(item.id);
+        profile.skillCycles['s' + step] = 0;
+      } else if (prevPhase === 'guided' || prevPhase === 'standard') {
         msState.guidedRight += 1;
         stState.guided += 1;
       } else {
@@ -308,14 +397,14 @@
       outcome.nextPhase = 'done';
 
       // Clear unresolved alert for this step on independent mastery
-      if (prevPhase === 'standard' && branchState.misses === 0 && Array.isArray(profile.needsTeacherQueue)) {
+      if (independent && Array.isArray(profile.needsTeacherQueue)) {
         profile.needsTeacherQueue.forEach(function (a) {
-          if (a.step === step) a.resolved = true;
+          if (a.step === step && (!a.itemId || a.itemId === (item && item.id))) a.resolved = true;
         });
       }
 
       // Check step completion
-      if (ms.items && ms.items.length > 0 && msState.completedIds.length >= ms.items.length) {
+      if (ms.items && ms.items.length > 0 && msState.independentIds.length >= ms.items.length) {
         if (!msState.mastered) {
           msState.mastered = true;
           msState.badgeEarnedAt = isoNow();
@@ -387,18 +476,47 @@
     return Math.round(totalSec / 60);
   }
 
-  function buildTakeHomeResult(profile) {
+  function newWindow(after, activeBase) {
+    var id = root && root.crypto && typeof root.crypto.randomUUID === 'function'
+      ? root.crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+    return { id: 'math-' + id, after: after, activeBase: activeBase };
+  }
+
+  function buildTakeHomeResult(profile, options) {
+    var windowInfo = profile.resultWindow;
+    if (windowInfo.closed && profile.returnSequence > windowInfo.through) {
+      windowInfo = profile.resultWindow = newWindow(windowInfo.through, windowInfo.seconds);
+    }
+    return returns.build(profile, windowInfo, options, function (batch) {
+      return renderReturn(profile, windowInfo, batch, options);
+    });
+  }
+
+  function renderReturn(profile, windowInfo, batch, options) {
     var bank = getBank();
     var ms = bank ? bank.getMilestone(profile.currentStep) : { step: profile.currentStep, name: 'Step ' + profile.currentStep, strand: 'number_place_value' };
-    var history = Array.isArray(profile.attemptHistory) ? profile.attemptHistory : [];
-    var total = history.length;
-    var right = history.filter(function (h) { return h.correct; }).length;
-    var firstTry = history.filter(function (h) { return h.correct && h.phase === 'standard'; }).length;
+    var history = problemOutcomes(batch.history, windowInfo.after);
+    var finished = batch.finished || isoNow();
+    var activeMs = batch.activeMs;
+    var alerts = (profile.needsTeacherQueue || []).filter(function (a) { return !a.resolved; });
+    var lite = options && options.mode === 'lite';
+    // An answer already turned in as a miss can still be corrected, but the
+    // correction in a later return is practice, not a second scored problem.
+    var scored = history.filter(function (p) { return !p.earlierReturn; });
+    var total = scored.length;
+    var right = scored.filter(function (h) { return h.correct; }).length;
+    var firstTry = scored.filter(isIndependent).length;
     return {
       kind: 'alloflow-take-home-result',
       schemaVersion: 3,
       domain: 'math',
       lessonId: 'guided-math-pathway',
+      sessionId: windowInfo.id,
+      returnSequence: batch.through,
+      packet: { id: 'guided-math-pathway-step-' + profile.currentStep, version: 'v1', mode: 'practice',
+        engine: 'alloflow-packet/1', pathwayStep: profile.currentStep, domain: 'math' },
+      startedLocal: batch.first && batch.first.at || finished, finishedLocal: finished,
+      durationMs: activeMs, activeMs: activeMs,
       lessonTitle: 'Guided Math Pathway (Step ' + profile.currentStep + ': ' + ms.name + ')',
       activity: 'guided_math_pathway',
       mode: 'practice',
@@ -408,7 +526,7 @@
       milestoneName: ms.name,
       weeklyMinutes: getWeeklyActiveMinutes(profile),
       weeklyGoalMin: profile.weeklyGoalMin || 45,
-      finishedAt: isoNow(),
+      finishedAt: finished,
       disclaimer: DISCLAIMER,
       summary: {
         total: total,
@@ -416,64 +534,62 @@
         firstTryCorrect: firstTry,
         accuracyPct: total ? Math.round((right / total) * 100) : 0,
         firstTryPct: total ? Math.round((firstTry / total) * 100) : 0,
-        activeMinutes: profile.activeMinutes || 0,
-        needsTeacherCount: (profile.needsTeacherQueue || []).filter(function (a) { return !a.resolved; }).length,
+        activeMinutes: Math.round(activeMs / 60000),
+        needsTeacherCount: alerts.length,
         latestSprintAutomaticPct: (Array.isArray(profile.fluencySprints) && profile.fluencySprints.length)
           ? profile.fluencySprints[profile.fluencySprints.length - 1].automaticPct
           : null,
       },
-      fluencySprints: Array.isArray(profile.fluencySprints) ? profile.fluencySprints.slice(-10) : [],
+      fluencySprints: Array.isArray(profile.fluencySprints) ? profile.fluencySprints.slice(lite ? -1 : -10) : [],
       capstones: profile.capstones || {},
-      needsTeacherAlerts: (profile.needsTeacherQueue || []).filter(function (a) { return !a.resolved; }),
+      needsTeacherAlerts: lite ? alerts.filter(function (a) {
+        return history.some(function (h) { return a.itemId ? a.itemId === h.itemId : a.step === h.step; });
+      }) : alerts,
       strands: profile.strands,
       items: history.map(function (h, idx) {
+        var help = h.phase === 'micro_lesson' || h.supports.indexOf('workedExample') >= 0 ? 2
+          : (h.phase === 'guided' || h.supports.indexOf('hint') >= 0 || h.attempts > 1) ? 1 : 0;
+        var supports = {};
+        (h.supports || []).forEach(function (key) {
+          if (/^[a-z][a-z0-9_]*$/i.test(key) && !(key in Object.prototype)) supports[key] = 1;
+        });
         return {
           index: idx + 1,
           id: h.itemId || ('item-' + (idx + 1)),
+          itemId: h.itemId || ('item-' + (idx + 1)), done: true,
+          target: 'step_' + h.step + ':' + h.strand,
+          attempts: h.attempts,
+          practice: h.earlierReturn, scored: !h.earlierReturn,
+          helpMode: ['standard', 'guided', 'micro_lesson'][help], helpLevel: help,
+          stepsSeen: ['standard', 'guided', 'micro_lesson'].slice(0, help + 1),
           word: h.prompt || ('Step ' + h.step),
           activity: h.activity || 'guided_math_pathway',
           strand: h.strand || '',
           step: h.step,
           correct: !!h.correct,
-          firstTry: !!(h.correct && h.phase === 'standard'),
+          firstTry: !h.earlierReturn && isIndependent(h),
+          responses: [h.firstResponse, h.response].filter(Boolean),
           response: h.response || '',
-          supports: Array.isArray(h.supports) ? h.supports : [],
+          supports: supports,
           at: h.at || '',
         };
       }),
     };
   }
 
-  function csvCell(v) {
-    var s = String(v == null ? '' : v).replace(/\r\n?|\n/g, ' ');
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-    return /[",]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-  }
-
-  function buildCsvExport(profile) {
-    var res = buildTakeHomeResult(profile);
-    var header = ['learner', 'domain', 'step', 'milestone', 'strand', 'activity', 'item_id', 'prompt', 'phase', 'label_mode', 'correct', 'first_try', 'response', 'weekly_minutes', 'at'];
-    var lines = [header.join(',')];
-    var history = Array.isArray(profile.attemptHistory) ? profile.attemptHistory : [];
-    if (!history.length) {
-      lines.push([
-        profile.learnerCode, 'math', profile.currentStep, res.milestoneName, '', 'guided_math_pathway',
-        'summary', 'Session summary', 'standard', 'after', '', '', '', res.weeklyMinutes, res.finishedAt
-      ].map(csvCell).join(','));
-    } else {
-      history.forEach(function (h) {
-        lines.push([
-          profile.learnerCode, 'math', h.step, res.milestoneName, h.strand, h.activity, h.itemId, h.prompt,
-          h.phase, h.labelMode, h.correct ? '1' : '0', (h.correct && h.phase === 'standard') ? '1' : '0',
-          h.response || '', res.weeklyMinutes, h.at || ''
-        ].map(csvCell).join(','));
-      });
+  function buildCsvExport(profile, result) {
+    var loader = root && root.AlloWordSoundsTakeHome;
+    if (!loader && typeof require === 'function') {
+      require('./word_sounds_take_home_loader.js');
+      loader = root && root.AlloWordSoundsTakeHome;
     }
-    return lines.join('\r\n') + '\r\n';
+    if (!loader || !loader.resultsCsv) throw new Error('CSV tools are unavailable. Save JSON instead.');
+    var table = loader.resultsCsv(result || buildTakeHomeResult(profile));
+    return table.text({ method: 'sha256', value: loader.sha256(table.basis).hex });
   }
 
-  function exportBackpack(profile) {
-    return JSON.stringify(profile, null, 2);
+  function exportBackpack(profile, compact) {
+    return JSON.stringify(profile, null, compact ? 0 : 2);
   }
 
   function importBackpack(rawText) {
@@ -496,6 +612,11 @@
         Object.keys(base.milestones).forEach(function (k) {
           if (parsed.milestones[k] && typeof parsed.milestones[k] === 'object') {
             base.milestones[k] = Object.assign({}, base.milestones[k], parsed.milestones[k]);
+            ['completedIds', 'independentIds'].forEach(function (field) {
+              var values = base.milestones[k][field];
+              base.milestones[k][field] = Array.isArray(values)
+                ? Array.from(new Set(values.filter(function (id) { return typeof id === 'string' && id.length <= 120; }))).slice(-400) : [];
+            });
           }
         });
       }
@@ -506,9 +627,28 @@
           }
         });
       }
-      if (Array.isArray(parsed.needsTeacherQueue)) base.needsTeacherQueue = parsed.needsTeacherQueue.slice(-40);
-      if (Array.isArray(parsed.completedItemIds)) base.completedItemIds = parsed.completedItemIds.slice(-400);
-      if (Array.isArray(parsed.attemptHistory)) base.attemptHistory = parsed.attemptHistory.slice(-400);
+      if (parsed.skillCycles && typeof parsed.skillCycles === 'object') {
+        Object.keys(base.milestones).forEach(function (s) {
+          var key = 's' + s;
+          var count = parsed.skillCycles[key];
+          if (Number.isSafeInteger(count) && count >= 0) base.skillCycles[key] = count;
+        });
+      }
+      if (Array.isArray(parsed.needsTeacherQueue)) base.needsTeacherQueue = parsed.needsTeacherQueue.filter(function (a) { return a && base.milestones[a.step]; }).slice(-40);
+      if (Array.isArray(parsed.completedItemIds)) base.completedItemIds = parsed.completedItemIds.filter(function (id) {
+        return typeof id === 'string' && id.length <= 180;
+      });
+      if (Array.isArray(parsed.attemptHistory)) {
+        base.attemptHistory = parsed.attemptHistory.filter(function (r) {
+          return r && typeof r.correct === 'boolean' && Number.isInteger(r.step) && base.milestones[r.step];
+        });
+      }
+      if (!returns.restore(base, parsed, /^math-[a-zA-Z0-9-]{6,50}$/)) {
+        base.attemptHistory.forEach(function (row) {
+          var m = base.milestones[row.step];
+          if (m && isIndependent(row) && row.itemId && m.independentIds.indexOf(row.itemId) < 0) m.independentIds.push(row.itemId);
+        });
+      }
       if (Array.isArray(parsed.fluencySprints)) base.fluencySprints = parsed.fluencySprints.slice(-20);
       if (parsed.capstones && typeof parsed.capstones === 'object') base.capstones = Object.assign({}, parsed.capstones);
       if (parsed.weeklyLog && typeof parsed.weeklyLog === 'object') base.weeklyLog = parsed.weeklyLog;
@@ -671,18 +811,22 @@
           return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
         });
       } catch (_) { parsed = null; }
-      if (!parsed || typeof parsed !== 'object') return null;
+      if (parsed && parsed.kind === 'alloflow-take-home-submission') parsed = parsed.takeHomeResult;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
       var learner = cleanCode(parsed.learner || parsed.learnerCode || 'MathExplorer1');
       var act = String(parsed.activity || '').toLowerCase();
-      var items = Array.isArray(parsed.items) ? parsed.items : [];
+      var items = (Array.isArray(parsed.items) ? parsed.items : []).filter(function (it) {
+        return it && !it.practice && it.scored !== false && it.attempted !== false && it.done !== false && typeof it.correct === 'boolean';
+      });
       var total = items.length;
       var correct = items.filter(function (it) { return it && it.correct === true; }).length;
-      var acc = total ? Math.round((correct / total) * 100) : (parsed.summary && Number.isFinite(Number(parsed.summary.accuracyPct)) ? Number(parsed.summary.accuracyPct) : 70);
+      if (!total) return null;
+      var acc = Math.round((correct / total) * 100);
       var recStep = 1;
       var reason = '';
-      if (act === 'guided_math_pathway' || parsed.domain === 'math') {
-        recStep = clampStep(Number(parsed.currentStep) || 1, getBank());
-        reason = 'Resumed Guided Math Pathway result at Step ' + recStep + '.';
+      if (act === 'guided_math_pathway' || (parsed.domain === 'math' && Number(parsed.currentStep))) {
+        recStep = clampStep(Number(parsed.currentStep || (parsed.packet && parsed.packet.pathwayStep) || items[0].step), getBank());
+        reason = 'Opened Step ' + recStep + ' from math results. To restore full progress, load a backpack.';
       } else if (act === 'math_placement_item' || act === 'math_placement_summary' || String(parsed.measure || '').toLowerCase() === 'hs_math_placement' || items.some(function (it) { return it && (it.activity === 'math_placement_item' || it.activity === 'math_placement_summary'); })) {
         recStep = acc >= 85 ? 13 : (acc >= 70 ? 11 : (acc >= 50 ? 8 : 6));
         reason = 'Auto-placed from 6–12 Math Placement Check (' + acc + '% accuracy) -> Step ' + recStep + '.';
@@ -708,7 +852,25 @@
       applyPlacement(prof, recStep, { correctCount: correct, totalCount: total });
       return { source: 'result', profile: prof, summary: reason };
     }
-    // 3. Guided Math Pathway 15-column CSV export
+    // 3. Standard result CSV and older 15-column downloads. A group file
+    // belongs in Add up results, not a single learner's practice session.
+    var reader = root && (root.AlloPacketResults || root.AlloPacketResultsReader);
+    if (!reader && typeof require === 'function') reader = require('./packets_results_reader.js');
+    if (reader && reader.readCsv && !/^learner,domain,step,/i.test(txt)) {
+      var data = reader.readCsv(txt);
+      if (!data.ok || !data.sessions || data.sessions.length !== 1) return null;
+      var session = data.sessions[0];
+      var idStep = /^guided-math-pathway-step-(\d{1,2})$/.exec(session.packetId);
+      var titleStep = /^Guided Math Pathway \(Step (\d{1,2})\b/.exec(session.title);
+      var exact = idStep || titleStep;
+      if (!exact || !session.items.some(function (it) { return it.attempted && !it.practice; })) return null;
+      var actual = clampStep(Number(exact[1]), getBank());
+      if (actual !== Number(exact[1])) return null;
+      return {
+        source: 'csv', profile: createProfile({ learnerCode: session.learner, startStep: actual }),
+        summary: 'Opened Step ' + actual + ' from math results. To restore full progress, load a backpack.'
+      };
+    }
     var lines = txt.split(/\r?\n/).filter(Boolean);
     if (lines.length >= 2 && /^learner,domain,step,/i.test(lines[0])) {
       var firstCols = lines[1].split(',');
@@ -718,6 +880,8 @@
         var maxStep = 1;
         for (var r = 1; r < lines.length; r += 1) {
           var cols = lines[r].split(',');
+          if (cleanCode(String(cols[0] || '').replace(/^["']|["']$/g, '')) !== who ||
+              String(cols[1] || '').replace(/^"|"$/g, '').trim().toLowerCase() !== 'math') return null;
           var sNum = Number(String(cols[2] || '').replace(/^"|"$/g, ''));
           if (isFinite(sNum) && sNum > maxStep) maxStep = sNum;
         }
@@ -756,6 +920,8 @@
     recordActiveSeconds: recordActiveSeconds,
     getWeeklyActiveMinutes: getWeeklyActiveMinutes,
     buildTakeHomeResult: buildTakeHomeResult,
+    holdReturn: returns.hold,
+    markReturned: returns.markReturned,
     buildCsvExport: buildCsvExport,
     exportBackpack: exportBackpack,
     importBackpack: importBackpack,

@@ -64,11 +64,12 @@ function _expDtbookRuns(runs) {
     if (r.bold) t = '<strong>' + t + '</strong>';
     if (r.lang) t = '<span xml:lang="' + _expXmlEsc(r.lang) + '">' + t + '</span>';
     if (r.link) t = '<a href="' + _expXmlEsc(r.link) + '">' + t + '</a>';
+    if (r.fieldId) t = '<span id="' + _expXmlEsc(r.fieldId) + '">' + t + '</span>';
     return t;
   }).join('');
 }
-function _htmlToDtbookXml(html, lang, uid, publisher) {
-  const spec = _htmlToDocxSpec(html);
+function _htmlToDtbookXml(html, lang, uid, publisher, onStaticField) {
+  const spec = _htmlToDocxSpec(html, { onStaticField });
   const L = lang || spec.lang || 'en';
   const title = _expXmlEsc(spec.title || 'Document');
   const out = [];
@@ -332,11 +333,84 @@ function _alloSpeechMathSvg(root, opts) {
     } catch (_) {}
   });
 }
+// Remove private fields before a serializer unwraps a form/label, reads textContent,
+// or converts selected options to ordinary text. Keep the published answers carried
+// by the custom sorting widgets only in their visible card/strip.
+function _alloPrepareStaticFields(root, addLabels, options) {
+  if (!root || !root.querySelectorAll) return;
+  root.querySelectorAll('template').forEach(t => t.remove());
+  const controls = root.querySelectorAll('input,textarea,select');
+  if (!controls.length) return;
+  // A detached DOMParser document has no computed styles. Inspect only local,
+  // unconditional rules in an inert sheet, with bounded, simple selectors.
+  const concealed = new Set();
+  const hides = style => style && (/^none$/i.test(style.display) || /^(hidden|collapse)$/i.test(style.visibility)
+    || /^hidden$/i.test(style.getPropertyValue('content-visibility')));
+  const owner = root.ownerDocument || root;
+  const selectors = new Set();
+  let cssBudget = 512 * 1024;
+  for (const style of owner.querySelectorAll('style')) {
+    const css = style.textContent || '';
+    if (!/^(?:all|screen)?$/i.test((style.getAttribute('media') || '').trim()) || !/(?:none|hidden|collapse)\b/i.test(css)) continue;
+    cssBudget -= css.length;
+    if (cssBudget < 0) throw new Error('Too much embedded CSS to check form visibility safely.');
+    const sheet = new window.CSSStyleSheet();
+    sheet.replaceSync(css);
+    for (const rule of sheet.cssRules) {
+      if (!rule.selectorText || !hides(rule.style)) continue;
+      for (const selector of rule.selectorText.split(',')) {
+        const s = selector.trim();
+        if (!s || s.length > 160 || !/^[\w.#*>\[\]"'= -]+$/.test(s) || s.split(/[ >]+/).length > 4) continue;
+        selectors.add(s);
+        if (selectors.size > 256) throw new Error('Too many embedded selectors to check form visibility safely.');
+      }
+    }
+  }
+  if (selectors.size) owner.querySelectorAll(Array.from(selectors).join(',')).forEach(el => concealed.add(el));
+  const labelled = addLabels ? new Set(Array.from(root.querySelectorAll('label[for]'), l => l.getAttribute('for'))) : null;
+  const hidden = (field) => {
+    const placement = field.matches('select.alloflow-cs-response') && field.closest('.alloflow-cs-strip,.alloflow-cs-card')
+      || field.matches('select.alloflow-venn-response') && field.closest('.alloflow-venn-card');
+    for (let el = field; el; el = el.parentElement) {
+      if (el.hasAttribute('hidden') && !(el === field && placement)) return true;
+      if (/^true$/i.test(String(el.getAttribute('aria-hidden') || '').trim())) return true;
+      if (hides(el.style) || concealed.has(el)) return true;
+    }
+    return false;
+  };
+  for (const field of controls) {
+    // Only the interactive PDF overlay needs an empty password widget. Never
+    // leave even a default value for print, the accessibility tree or a clone.
+    if (options?.blankPasswordWidgets && field.localName === 'input' && field.type === 'password') {
+      if (hidden(field)) { field.remove(); continue; }
+      field.removeAttribute('value');
+      field.value = '';
+      continue;
+    }
+    if ((field.localName === 'input' && /^(hidden|file|password|image|button|submit|reset)$/i.test((field.getAttribute('type') || '').trim()))
+        || /(?:^|\s)(?:one-time-code|current-password|new-password|cc-\S+)(?:\s|$)/i.test(field.getAttribute('autocomplete') || '')
+        || hidden(field)) {
+      field.remove();
+      continue;
+    }
+    if (addLabels && !field.closest('label') && !labelled.has(field.id) && !field.hasAttribute('aria-labelledby') && !field.hasAttribute('hidden')) {
+      const prompt = (field.getAttribute('placeholder') || '').trim();
+      const promptInSpan = options?.readAlong && !String(field.value || '').trim() && field.matches('input,textarea');
+      const label = (field.getAttribute('aria-label') || field.getAttribute('data-label') || (promptInSpan ? '' : prompt)).trim();
+      if (promptInSpan && label === prompt) continue;
+      if (label) field.before(field.ownerDocument.createTextNode(label + ' '));
+    }
+  }
+}
 function _alloChosenSelectText(sel) {
   if (!sel) return '';
   const opts = sel.options ? Array.from(sel.options) : Array.from(sel.querySelectorAll('option'));
   const selOpt = sel.selectedOptions && sel.selectedOptions[0];
   const hasVal = (o) => o && !o.disabled && String(o.getAttribute && o.getAttribute('value') != null ? o.getAttribute('value') : (o.value != null ? o.value : o.textContent || '')).trim() !== '';
+  if (sel.multiple) {
+    return opts.filter(o => o.selected && hasVal(o) && !o.closest('[hidden], [aria-hidden="true"], optgroup[disabled]'))
+      .map(o => String(o.textContent || o.value || '').replace(/\s+/g, ' ').trim()).join(', ');
+  }
   const chosen = (hasVal(selOpt) ? selOpt : null) || opts.find((o) => (o.selected || o.hasAttribute('selected')) && hasVal(o)) || null;
   return chosen ? String(chosen.textContent || chosen.value || '').replace(/\s+/g, ' ').trim() : '';
 }
@@ -415,19 +489,29 @@ function _alloStaticContainer(doc, element, tag) {
   element.replaceWith(container);
   return container;
 }
-function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, emitEmptyBlank) {
+function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, emitEmptyBlank, onStaticField, readAlong = false) {
   if (!doc || !root || !root.querySelectorAll) return;
   const alloSel = 'input[data-allo-field],textarea[data-allo-field],select[data-allo-field],input[data-allo-response-key],textarea[data-allo-response-key],select[data-allo-response-key],.alloflow-response-input,.alloflow-response-select,.interactive-blank,.interactive-textarea,.alloflow-cs-response,.alloflow-venn-response';
   const replaceText = (el, text) => {
-    if (alloFieldsOnly || !el.id) { el.replaceWith(doc.createTextNode(text)); return; }
-    const replacement = doc.createElement('span');
-    replacement.id = el.id;
+    if (typeof onStaticField === 'function') onStaticField();
+    const prev = el.previousSibling;
+    if (prev && /^\S/.test(text) && (prev.nodeType === 1 || /\S$/.test(prev.nodeValue || ''))) el.before(' ');
+    if (/\S$/.test(text) && /^[\p{L}\p{N}]/u.test(el.nextSibling?.nodeValue || '')) el.after(' ');
+    const block = el.localName === 'textarea' && el.parentElement?.matches('body,main,div,section,article,fieldset');
+    if (alloFieldsOnly || (!readAlong && !block && !el.id && !el.lang && !el.dir)) { el.replaceWith(doc.createTextNode(text)); return; }
+    const replacement = doc.createElement(block && !readAlong ? 'p' : 'span');
+    if (readAlong) replacement.className = 'allo-static-control';
+    if (el.id) replacement.id = el.id;
     if (el.lang) replacement.lang = el.lang;
     if (el.dir) replacement.dir = el.dir;
     replacement.textContent = text;
     el.replaceWith(replacement);
   };
-  if (!alloFieldsOnly) root.querySelectorAll('label').forEach(label => _alloStaticContainer(doc, label, 'span'));
+  if (!alloFieldsOnly) root.querySelectorAll('label').forEach(label => {
+    const span = _alloStaticContainer(doc, label, 'span');
+    if (readAlong) span.classList.add('allo-static-label');
+  });
+  const emptyText = el => (readAlong && (el.getAttribute('placeholder') || '').trim()) || blankToken;
   root.querySelectorAll('input,textarea,select').forEach((el) => {
     const tag = (el.tagName || '').toLowerCase();
     const isHidden = el.hasAttribute('hidden') || el.getAttribute('aria-hidden') === 'true' || (el.style && (el.style.display === 'none' || el.style.visibility === 'hidden'));
@@ -439,30 +523,23 @@ function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, 
       if (type === 'radio' || type === 'checkbox') {
         if (isHidden) { el.remove(); return; }
         const checked = el.checked || el.hasAttribute('checked');
-        if (!alloFieldsOnly) replaceText(el, checked ? '[x] ' : '[ ] ');
+        if (!alloFieldsOnly) replaceText(el, type === 'radio' ? (checked ? '(x) ' : '( ) ') : (checked ? '[x] ' : '[ ] '));
         else el.remove();
         return;
       }
       if (isHidden) { el.remove(); return; }
       const val = String(el.value || el.getAttribute('value') || '').trim();
       if (val) replaceText(el, val);
-      else if (emitEmptyBlank !== false && isAlloField) replaceText(el, blankToken);
+      else if (emitEmptyBlank !== false && isAlloField) replaceText(el, emptyText(el));
       else el.remove();
       return;
     }
     if (tag === 'textarea') {
       if (isHidden) { el.remove(); return; }
       const val = String(el.value || el.textContent || '').trim();
-      const outTxt = val || (emitEmptyBlank !== false && isAlloField ? blankToken : '');
+      const outTxt = val || (emitEmptyBlank !== false && isAlloField ? emptyText(el) : '');
       if (!outTxt) { el.remove(); return; }
-      if (el.closest && el.closest('p,h1,h2,h3,h4,h5,h6,li,blockquote,figcaption,caption,dt,dd,th,td')) {
-        replaceText(el, outTxt);
-      } else {
-        const p = doc.createElement('p');
-        if (el.id) p.id = el.id;
-        p.textContent = outTxt;
-        el.replaceWith(p);
-      }
+      replaceText(el, outTxt);
       return;
     }
     if (tag === 'select') {
@@ -481,6 +558,19 @@ function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, 
     }
   });
 }
+// Read-along exports use the same control, label and ID policy as regular EPUB.
+function _alloStaticReadAlongControls(doc) {
+  const root = doc.body || doc;
+  _alloPrepareStaticFields(root, true, { readAlong: true });
+  root.querySelectorAll('form').forEach(form => _alloStaticContainer(doc, form, 'div'));
+  _alloReplaceFormControlsForText(doc, root, '_____', false, true, null, true);
+  root.querySelectorAll('button').forEach((el) => {
+    const text = (el.textContent || el.getAttribute('aria-label') || '').trim();
+    const span = _alloStaticContainer(doc, el, 'span');
+    span.classList.add('allo-static-control');
+    span.textContent = text;
+  });
+}
 // Assign a stable id to every leaf text block + return the per-block spoken text.
 // Reuses existing ids when present so the SMIL references match the xhtml. Strips
 // non-spoken editor chrome (same intent as _audioReadyText) so audio == on-screen.
@@ -493,6 +583,7 @@ function _collectMoSegments(html, opts) {
   if (!(opts && opts.includeTeacherOnly)) {
     root.querySelectorAll(_alloTeacherOnlySel()).forEach((el) => el.remove());
   }
+  _alloPrepareStaticFields(root, false);
   _alloDedupeVennActivityDom(root);
   _alloUnwrapInlineTermsToSpan(doc, root);
   root.querySelectorAll('select[hidden]').forEach((sel) => {
@@ -580,39 +671,7 @@ function _collectMoSegments(html, opts) {
     segments.push({ id: _id, text });
     if (/^h[1-6]$/.test(_tag)) headings.push({ id: _id, level: parseInt(_tag[1], 10), text });
   });
-  // Staticize interactive controls for EPUB3 XHTML conformance (matching MCP read-along builder)
-  // while preserving every segment id assigned above so SMIL targets never break.
-  root.querySelectorAll('input,select,textarea,button').forEach((el) => {
-    const tag = String(el.tagName || '').toLowerCase();
-    const type = String(el.getAttribute('type') || '').toLowerCase();
-    if (tag === 'input' && type === 'hidden') { el.remove(); return; }
-    let val = '';
-    if (tag === 'input' && (type === 'checkbox' || type === 'radio')) {
-      val = el.hasAttribute('checked') ? (type === 'checkbox' ? '[x]' : '(x)') : (type === 'checkbox' ? '[ ]' : '( )');
-    } else if (tag === 'select') {
-      val = _alloChosenSelectText(el) || '';
-    } else if (tag === 'textarea') {
-      val = String(el.textContent || el.getAttribute('placeholder') || '').trim();
-    } else if (tag === 'button') {
-      val = String(el.textContent || el.getAttribute('aria-label') || '').trim();
-    } else {
-      val = String(el.getAttribute('value') || el.getAttribute('placeholder') || '_____').trim();
-    }
-    const span = doc.createElement('span');
-    span.setAttribute('class', 'allo-static-control');
-    if (el.getAttribute('id')) span.setAttribute('id', el.getAttribute('id'));
-    if (el.getAttribute('lang')) span.setAttribute('lang', el.getAttribute('lang'));
-    span.textContent = val;
-    el.replaceWith(span);
-  });
-  root.querySelectorAll('label').forEach((lbl) => {
-    const span = doc.createElement('span');
-    span.setAttribute('class', 'allo-static-label');
-    if (lbl.getAttribute('id')) span.setAttribute('id', lbl.getAttribute('id'));
-    if (lbl.getAttribute('lang')) span.setAttribute('lang', lbl.getAttribute('lang'));
-    while (lbl.firstChild) span.appendChild(lbl.firstChild);
-    lbl.replaceWith(span);
-  });
+  _alloStaticReadAlongControls(doc);
   // Serialize as XML, not innerHTML: the read-along content.xhtml is application/xhtml+xml and MUST
   // be well-formed. innerHTML leaves void elements unclosed (<input data-allo-field>, <col>, <source>,
   // …) and named entities (&mdash; &copy;) that are undefined in XML, so epubcheck / Apple Books /
@@ -831,6 +890,12 @@ function validateEpubStructure(files) {
     for (const seg of parts) { if (seg === '' || seg === '.') continue; if (seg === '..') out.pop(); else out.push(seg); }
     return out.join('/');
   };
+  // Index the serialized documents, after form conversion and chapter splitting.
+  const xhtmlIds = new Map();
+  const xhtmlLinks = new Map();
+  const decodeFragment = (value) => {
+    try { return decodeURIComponent(value); } catch (_) { return value; }
+  };
   // XML well-formedness via DOMParser (browser/jsdom); returns an error string or null.
   const xmlError = (p) => {
     if (typeof DOMParser === 'undefined') return null;
@@ -838,6 +903,8 @@ function validateEpubStructure(files) {
       const d = new DOMParser().parseFromString(get(p), 'application/xml');
       const pe = d.getElementsByTagName('parsererror')[0];
       if (!pe && /\.xhtml?$/i.test(p)) {
+        xhtmlIds.set(p, new Set(Array.from(d.querySelectorAll('[id]'), el => el.getAttribute('id'))));
+        xhtmlLinks.set(p, Array.from(d.querySelectorAll('a[href],area[href]'), el => el.getAttribute('href')));
         for (const label of d.querySelectorAll('label[for]')) {
           const target = d.getElementById(label.getAttribute('for'));
           if (!target || !/^(button|input|meter|output|progress|select|textarea)$/i.test(target.localName)
@@ -847,7 +914,7 @@ function validateEpubStructure(files) {
         }
       }
       return pe ? String(pe.textContent || 'XML parse error').replace(/\s+/g, ' ').trim().slice(0, 200) : null;
-    } catch (_) { return null; }
+    } catch (_) { return 'Unable to parse the packaged XML.'; }
   };
   // 1. OCF mimetype.
   if (!has('mimetype')) err('mimetype-missing', "OCF requires a 'mimetype' entry.");
@@ -866,7 +933,7 @@ function validateEpubStructure(files) {
   if (opfPath && has(opfPath)) {
     const opf = get(opfPath);
     const xe = xmlError(opfPath); if (xe) err('opf-malformed', 'content.opf is not well-formed XML: ' + xe);
-    const items = {};
+    const items = Object.create(null);
     let im; const itemRe = /<item\b([^>]*?)\/?>/g;
     while ((im = itemRe.exec(opf))) {
       const a = im[1];
@@ -918,8 +985,15 @@ function validateEpubStructure(files) {
       }
     }
     // 4. SMIL cross-checks: text-src ids exist; audio-src files exist; SMIL well-formed.
-    const idCache = {};
-    const idsOf = (path) => { if (idCache[path]) return idCache[path]; const set = new Set(); let mm; const idRe = /\bid\s*=\s*"([^"]+)"/g; const s = get(path); while ((mm = idRe.exec(s))) set.add(mm[1]); idCache[path] = set; return set; };
+    const idsOf = (path) => {
+      if (!xhtmlIds.has(path)) {
+        // No DOMParser in some offline harnesses. Match attributes, not data-id.
+        const ids = new Set();
+        get(path).replace(/\sid\s*=\s*(["'])([^"']+)\1/g, (_, quote, id) => { ids.add(id); return _; });
+        xhtmlIds.set(path, ids);
+      }
+      return xhtmlIds.get(path);
+    };
     for (const id of Object.keys(items)) {
       const it = items[id];
       if (!/smil/i.test(it.mediaType) || !has(it.resolved)) continue;
@@ -934,21 +1008,25 @@ function validateEpubStructure(files) {
       let am; const aRe = /<audio\b[^>]*?\bsrc\s*=\s*"([^"]+)"/g;
       while ((am = aRe.exec(smil))) { const target = resolveRel(it.resolved, am[1]); if (!has(target)) err('smil-audio-missing', "SMIL audio src '" + am[1] + "' is not in the package (a missing clip invalidates the whole EPUB)."); }
     }
-    // 5. Nav TOC cross-checks: every internal <a href> target file and #fragment id exists.
+    // 5. Internal links in content pages need the same checks as the TOC.
     for (const id of Object.keys(items)) {
       const it = items[id];
-      if (!/\bnav\b/.test(it.props) || !has(it.resolved)) continue;
-      const navStr = get(it.resolved);
-      let nm; const navRe = /<a\b[^>]*?\bhref\s*=\s*"([^"]+)"/g;
-      while ((nm = navRe.exec(navStr))) {
-        const href = String(nm[1] || '').trim();
-        if (!href || /^(?:https?:|mailto:|tel:)/i.test(href)) continue;
+      const nav = /\bnav\b/.test(it.props);
+      if ((!nav && !/xhtml\+xml/i.test(it.mediaType)) || !has(it.resolved)) continue;
+      const links = xhtmlLinks.get(it.resolved) || [];
+      if (!xhtmlLinks.has(it.resolved)) {
+        get(it.resolved).replace(/<(?:a|area)\b[^>]*?\shref\s*=\s*(["'])([^"']+)\1/gi, (_, quote, href) => { links.push(href); return _; });
+      }
+      for (const raw of links) {
+        const href = String(raw || '').trim();
+        if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) continue;
         const hash = href.indexOf('#');
-        const target = href.startsWith('#') ? it.resolved : resolveRel(it.resolved, href);
-        if (!target || !has(target)) { err('nav-target-missing', "Nav link '" + href + "' points to a file not in the package."); continue; }
+        const target = /^[#?]/.test(href) ? it.resolved : resolveRel(it.resolved, href);
+        const code = nav ? 'nav' : 'xhtml';
+        if (!target || !has(target)) { err(code + '-target-missing', it.href + ' links to a missing file in the package.'); continue; }
         if (hash >= 0) {
-          const frag = href.slice(hash + 1);
-          if (frag && !idsOf(target).has(frag)) err('nav-id-missing', "Nav link '" + href + "' references id '" + frag + "' absent from " + target + ".");
+          const frag = decodeFragment(href.slice(hash + 1));
+          if (frag && /\.xhtml?$/i.test(target) && !idsOf(target).has(frag)) err(code + '-id-missing', it.href + " links to missing id '" + frag.slice(0, 120) + "' in " + target + ".");
         }
       }
     }
@@ -1015,11 +1093,12 @@ function _altFmtXhtmlFromHtml(html, opts) {
     if (!(opts && opts.includeTeacherOnly)) {
       d.querySelectorAll(_alloTeacherOnlySel()).forEach((el) => { try { el.remove(); } catch (_) {} });
     }
+    _alloPrepareStaticFields(d, true);
     _alloDedupeVennActivityDom(d);
     d.querySelectorAll('form').forEach(form => _alloStaticContainer(d, form, 'div'));
     d.querySelectorAll('.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,#allo-builder-view-filter,#allo-builder-paper-css,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-footnote-backlink],details.allo-math-source,script,iframe,object,embed,base,del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((el) => el.remove());
     d.querySelectorAll('ins[data-allo-change-id]').forEach((ins) => { const p = ins.parentNode; if (p) { while (ins.firstChild) p.insertBefore(ins.firstChild, ins); p.removeChild(ins); } });
-    _alloReplaceFormControlsForText(d, d.body || d, ' ___ ', false, true);
+    _alloReplaceFormControlsForText(d, d.body || d, ' ___ ', false, true, opts?.onStaticField);
     _alloUnwrapInlineTermsToSpan(d, d);
     d.querySelectorAll('button.alloflow-ws-cell').forEach((btn) => {
       const span = d.createElement('span');
@@ -1115,6 +1194,7 @@ function _altFmtXhtmlFromHtml(html, opts) {
     });
     xhtml = new XMLSerializer().serializeToString(d.documentElement).replace(/\sxmlns="([^"]+)"(?=[^<>]*\sxmlns="\1")/g, '');
   } catch (_) {
+    if (/<(?:input|textarea|select|template)\b/i.test(String(html))) throw new Error('Could not safely convert the form fields for EPUB.');
     xhtml = String(html).replace(/(<li\b[^>]*?)\s+role=(["'])\s*doc-(?:footnote|endnote)\s*\2/gi, '$1').replace(/<br>/g, '<br/>').replace(/<hr>/g, '<hr/>').replace(/<img([^>]*[^/])>/g, '<img$1/>').replace(/&nbsp;/g, '&#160;');
   }
   // ALWAYS restore the XHTML namespace on the ROOT element. The old `!includes('xmlns')`
@@ -1233,7 +1313,9 @@ function _buildEpubPackageFiles(html, opts) {
         const headPrefix = contentXhtml.slice(0, bodySearchStart + bodyRelM.index);
         chapterEntries = spineParts.map((part) => {
           const rewrittenMarkup = part.markup.replace(/\bhref="#([^"]+)"/g, (full, targetId) => {
-            const targetHref = idToHref.get(targetId);
+            let key = targetId;
+            try { key = decodeURIComponent(targetId); } catch (_) {}
+            const targetHref = idToHref.get(key);
             if (!targetHref || targetHref === part.href) return full;
             return 'href="' + targetHref + '#' + targetId + '"';
           });
@@ -1361,8 +1443,10 @@ function _buildEpubPackageFiles(html, opts) {
   }
   // Self-check here rather than at each call site, so no caller can skip it. Advisory:
   // a structural warning should surface, not block a download the user asked for.
-  let validation = { valid: true, issues: [] };
-  try { validation = validateEpubStructure(files); } catch (_) {}
+  let validation;
+  try { validation = validateEpubStructure(files); } catch (_) {
+    validation = { valid: false, issues: [{ severity: 'error', code: 'epub-check-unavailable', message: 'The EPUB structural check did not finish.' }] };
+  }
   return { files, binaryFiles, title, lang, uid, headings: headingSources.length, images: imageAssets.length, chapters: chapterEntries ? chapterEntries.length : 1, validation, storeFirst: 'mimetype' };
 }
 
@@ -1387,7 +1471,7 @@ function _buildDaisyPackageFiles(html, opts) {
   const _daisyPublisher = (_daisyBrand && _daisyBrand.name) ? (_daisyBrand.name + ' (via AlloFlow)') : 'AlloFlow';
   return {
     files: {
-      'dtbook.xml': _htmlToDtbookXml(cleanHtml, lang, uid, _daisyPublisher),
+      'dtbook.xml': _htmlToDtbookXml(cleanHtml, lang, uid, _daisyPublisher, o.onStaticField),
       'navigation.ncx': _htmlToDaisyNcx(cleanHtml, title, uid, lang),
       'book.smil': _htmlToDaisySmil(cleanHtml, uid),
       'package.opf': _DAISY_OPF_XML(title, lang, uid, _daisyPublisher),
@@ -1401,6 +1485,7 @@ function _buildDaisyPackageFiles(html, opts) {
 // one line per block. The old tag-strip embossed <style> bodies, shattered a line at
 // every inline tag, and its greedy &[^;]+; could swallow real text across newlines.
 function _alloPrepAltFmtPlainDom(d, opts) {
+  if (typeof _alloPrepareStaticFields === 'function') _alloPrepareStaticFields(d, true);
   d.querySelectorAll('button.alloflow-inline-term').forEach((btn) => { try { btn.replaceWith(d.createTextNode(btn.textContent || '')); } catch (_) {} });
   d.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
     Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
@@ -1422,7 +1507,7 @@ function _alloPrepAltFmtPlainDom(d, opts) {
     d.querySelectorAll(_alloTeacherOnlySel()).forEach((el) => { try { el.remove(); } catch (_) {} });
   }
   _alloDedupeVennActivityDom(d);
-  _alloReplaceFormControlsForText(d, d.body || d, ' ___ ', false, true);
+  _alloReplaceFormControlsForText(d, d.body || d, ' ___ ', false, true, opts?.onStaticField);
 }
 function _altFmtHtmlToPlainText(html, opts) {
   if (!html || typeof html !== 'string') return '';
@@ -1471,6 +1556,7 @@ function _altFmtHtmlToPlainText(html, opts) {
     d.querySelectorAll('p,li,tr,caption,figcaption,blockquote,div,dt,dd,pre,br').forEach((el) => { try { el.appendChild(d.createTextNode('\n')); } catch (_) {} });
     return ((d.body && d.body.textContent) || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   } catch (_) {
+    if (/<(?:input|textarea|select|template)\b/i.test(String(html))) throw new Error('Could not safely convert the form fields for Braille.');
     return String(html).replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]*>/g, '\n').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&#?[a-z0-9]+;/gi, ' ').replace(/\n{3,}/g, '\n\n').trim();
   }
 }
@@ -2351,11 +2437,16 @@ function _ensurePptxLib() {
 function _docxSpecToSlides(spec) {
   const slides = [];
   let cur = null;
+  let breakPending = false;
+  const runLanguage = (runs) => {
+    const first = (runs || []).find((r) => r && String(r.text || '').trim());
+    return first && first.lang ? { lang: first.lang } : {};
+  };
   const MAX_LINES = 13;
   const runsText = (runs) => (runs || []).map((r) => (r.br ? ' ' : r.img ? (r.img.alt ? '[Image: ' + r.img.alt + ']' : '') : (r.text || ''))).join('').replace(/\s+/g, ' ').trim();
   const extractRichRuns = (runs) => {
     if (!Array.isArray(runs) || !runs.length) return null;
-    const hasFmt = runs.some((r) => r && (r.bold || r.italic || r.underline || r.strike || r.sup || r.sub || r.highlight || r.code || (r.link && /^https?:\/\/|^mailto:/i.test(String(r.link)))));
+    const hasFmt = runs.some((r) => r && (r.lang || r.bold || r.italic || r.underline || r.strike || r.sup || r.sub || r.highlight || r.code || (r.link && /^https?:\/\/|^mailto:/i.test(String(r.link)))));
     if (!hasFmt) return null;
     const out = [];
     for (const r of runs) {
@@ -2363,6 +2454,7 @@ function _docxSpecToSlides(spec) {
       const t = r.br ? ' ' : r.img ? (r.img.alt ? '[Image: ' + r.img.alt + ']' : '') : String(r.text || '');
       if (!t) continue;
       const seg = { text: t };
+      if (r.lang) seg.lang = r.lang;
       if (r.bold) seg.bold = true;
       if (r.italic) seg.italic = true;
       if (r.underline) seg.underline = true;
@@ -2398,10 +2490,14 @@ function _docxSpecToSlides(spec) {
       if (!cur.notes.includes(line)) cur.notes.push(line);
     }
   };
-  const cleanTitle = (title) => String(title || '').replace(/ \(cont\.\)$/i, '').trim();
-  const newSlide = (title, continuation) => {
-    const base = cleanTitle(title || spec.title || 'Document').slice(0, 120) || 'Document';
-    cur = { title: continuation ? base + ' (cont.)' : base, items: [], lineEst: 0 };
+  let baseTitle = '', titleLanguage = {};
+  const newSlide = (title, continuation, language) => {
+    if (!continuation) {
+      baseTitle = String(title || spec.title || 'Document').trim() || 'Document';
+      titleLanguage = language || {};
+    }
+    breakPending = false;
+    cur = { title: continuation ? baseTitle + ' (cont.)' : baseTitle, ...titleLanguage, items: [], lineEst: 0 };
     slides.push(cur);
   };
   const estimateLines = (text, width) => {
@@ -2427,7 +2523,7 @@ function _docxSpecToSlides(spec) {
   const pushItem = (item, lines) => {
     const needed = Math.max(1, Math.min(MAX_LINES, lines || 1));
     if (!cur) newSlide(spec.title || 'Document', false);
-    if (cur.items.length && cur.lineEst + needed > MAX_LINES) newSlide(cur.title, true);
+    else if (breakPending || (cur.items.length && cur.lineEst + needed > MAX_LINES)) newSlide(cur.title, true);
     cur.items.push(item);
     cur.lineEst += needed;
   };
@@ -2436,8 +2532,8 @@ function _docxSpecToSlides(spec) {
     if (b.type === 'heading') {
       const text = runsText(b.runs);
       if (!text) continue;
-      if (b.level <= 2) newSlide(text, false);
-      else splitText(text, 420).forEach((part) => pushItem({ kind: 'subhead', text: part }, Math.min(3, estimateLines(part, 70) + 1)));
+      if (b.level <= 2) newSlide(text, false, runLanguage(b.runs));
+      else splitText(text, 420).forEach((part) => pushItem({ kind: 'subhead', text: part, ...runLanguage(b.runs) }, Math.min(3, estimateLines(part, 70) + 1)));
     } else if (b.type === 'paragraph') {
       if (b.codeBlock) {
         const codeRaw = (b.runs || []).map((r) => (r.br ? '\n' : (r.text || ''))).join('').replace(/^\n+|\n+$/g, '');
@@ -2452,7 +2548,7 @@ function _docxSpecToSlides(spec) {
       const parts = splitText(text, 650);
       const richRuns = parts.length === 1 ? extractRichRuns(b.runs) : null;
       parts.forEach((part, pi) => {
-        pushItem({ kind: 'text', text: part, ...(b.quote ? { quote: true } : {}), ...(b.caption ? { caption: true } : {}), ...(richRuns ? { richRuns } : {}), ...(pi === 0 && links.length ? { links } : {}) }, estimateLines(part, b.quote ? 68 : 76));
+        pushItem({ kind: 'text', text: part, ...runLanguage(b.runs), ...(b.quote ? { quote: true } : {}), ...(b.caption ? { caption: true } : {}), ...(richRuns ? { richRuns } : {}), ...(pi === 0 && links.length ? { links } : {}) }, estimateLines(part, b.quote ? 68 : 76));
         if (pi === 0) noteFootnoteRefs(b.runs);
       });
     } else if (b.type === 'list') {
@@ -2464,13 +2560,13 @@ function _docxSpecToSlides(spec) {
         const itemOrdered = (item.ordered !== undefined ? item.ordered : b.ordered) === true;
         const numberStart = Number.isSafeInteger(item.numberStart) && item.numberStart >= 1 ? item.numberStart : undefined;
         parts.forEach((part, pi) => {
-          pushItem({ kind: 'bullet', text: part, level: Math.min(item.level || 0, 4), ordered: itemOrdered, ...(pi === 0 && numberStart !== undefined ? { numberStart } : {}), ...(richRuns ? { richRuns } : {}), ...(pi === 0 && links.length ? { links } : {}) }, estimateLines(part, 68 - Math.min(item.level || 0, 4) * 6));
+          pushItem({ kind: 'bullet', text: part, ...runLanguage(item.runs), level: Math.min(item.level || 0, 4), ordered: itemOrdered, ...(pi === 0 && numberStart !== undefined ? { numberStart } : {}), ...(richRuns ? { richRuns } : {}), ...(pi === 0 && links.length ? { links } : {}) }, estimateLines(part, 68 - Math.min(item.level || 0, 4) * 6));
           if (pi === 0) noteFootnoteRefs(item.runs);
           logicalBullets++;
         });
       }
     } else if (b.type === 'table') {
-      const rows = (b.rows || []).map((r) => ({ header: !!r.header, cells: (r.cells || []).map((c) => ({ text: runsText(c.runs), header: !!c.header, scope: c.scope || '', colSpan: c.colSpan || 1, rowSpan: c.rowSpan || 1 })) }));
+      const rows = (b.rows || []).map((r) => ({ header: !!r.header, cells: (r.cells || []).map((c) => ({ text: runsText(c.runs), ...runLanguage(c.runs), header: !!c.header, scope: c.scope || '', colSpan: c.colSpan || 1, rowSpan: c.rowSpan || 1 })) }));
       if (!rows.length) continue;
       logicalTables++;
       const tableColumns = Math.max(1, ...rows.map((row) => row.cells.reduce((sum, c) => sum + Math.max(1, c.colSpan || 1), 0)));
@@ -2496,9 +2592,11 @@ function _docxSpecToSlides(spec) {
       logicalImages++;
       pushItem({ kind: 'image', src: b.src || null, alt: b.alt || '', decorative: b.decorative === true, width: b.width, height: b.height }, 8);
     } else if (b.type === 'pagebreak') {
-      if (cur && cur.items.length) newSlide(cur.title, true);
+      // Defer the break until content arrives. A following heading already
+      // opens a slide, and a trailing page break needs no continuation.
+      if (cur && cur.items.length) breakPending = true;
     } else if (b.type === 'hr') {
-      if (cur && cur.items.length) pushItem({ kind: 'hr' }, 1);
+      if (cur && cur.items.length && !breakPending) pushItem({ kind: 'hr' }, 1);
     }
   }
   const counts = { slides: slides.length, images: logicalImages, tables: logicalTables, bullets: logicalBullets, titled: slides.filter((slide) => !!slide.title).length };
@@ -2570,7 +2668,20 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
     p.company = (_pptxBrand && _pptxBrand.name) ? _pptxBrand.name : 'AlloFlow';
   } catch (_) {}
   try { p.layout = 'LAYOUT_16x9'; } catch (_) {}
-  try { p.lang = deck.lang || 'en'; p.rtlMode = !!deck.rtl; } catch (_) {}
+  // PptxGenJS uses the individual runs and table cells when writing a:rPr.
+  // Accept only language tags safe to embed verbatim in an XML attribute.
+  const validLang = (raw) => {
+    const tag = String(raw || '').trim().replace(/_/g, '-');
+    return /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/.test(tag) ? tag : '';
+  };
+  const docLang = validLang(deck.lang) || 'en-US';
+  const languageOptions = (raw) => {
+    const lang = validLang(raw) || docLang;
+    const rtlMode = lang === docLang ? !!deck.rtl : /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|syr)(?:-|$)/i.test(lang);
+    return { lang, rtlMode, align: rtlMode ? 'right' : 'left' };
+  };
+  const defaults = languageOptions(docLang);
+  try { p.lang = docLang; p.rtlMode = !!deck.rtl; } catch (_) {}
   const _pptxFooterLabel = (_pptxBrand && (_pptxBrand.footerText || _pptxBrand.headerText || _pptxBrand.name))
     ? ((deck.title || 'Accessible deck') + ' · ' + (_pptxBrand.footerText || _pptxBrand.headerText || _pptxBrand.name))
     : (deck.title || 'Accessible deck');
@@ -2580,9 +2691,9 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
   try {
     if (typeof p.defineSlideMaster === 'function') {
       const masterObjects = [
-        { placeholder: { options: { name: 'slideTitle', type: 'title', x: (_pptxLogoDataUrl && deck.rtl) ? 1.95 : 0.5, y: 0.22, w: _pptxLogoDataUrl ? 7.55 : 8.65, h: 0.72, fontSize: 27, bold: true, color: th.title, fontFace: th.font, fit: 'shrink', margin: 0.02, valign: 'mid', align: deck.rtl ? 'right' : 'left' }, text: '' } },
+        { placeholder: { options: { name: 'slideTitle', type: 'title', x: (_pptxLogoDataUrl && deck.rtl) ? 1.95 : 0.5, y: 0.22, w: _pptxLogoDataUrl ? 7.55 : 8.65, h: 0.72, fontSize: 27, bold: true, color: th.title, fontFace: th.font, fit: 'shrink', margin: 0.02, valign: 'mid', ...defaults }, text: '' } },
         { line: { x: 0.5, y: 1.02, w: 9, h: 0, line: { color: th.tableBorder, pt: 1 } } },
-        { text: { text: _pptxFooterLabel, options: { x: 0.5, y: 5.28, w: 7.7, h: 0.18, fontSize: 8, color: th.body, transparency: 28, margin: 0, fit: 'shrink' } } },
+        { text: { text: _pptxFooterLabel, options: { ...defaults, x: 0.5, y: 5.28, w: 7.7, h: 0.18, fontSize: 8, color: th.body, transparency: 28, margin: 0, fit: 'shrink' } } },
         { slideNumber: { x: 9.0, y: 5.25, w: 0.45, h: 0.2, fontSize: 9, color: th.body, align: 'right' } },
       ];
       if (_pptxLogoDataUrl) {
@@ -2611,7 +2722,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
     try { slide.background = { color: th.bg }; } catch (_) {}
     let y = s.title ? 1.16 : 0.35;
     if (s.title) {
-      slide.addText(s.title, hasTitleMaster ? { placeholder: 'slideTitle' } : { x: 0.5, y: 0.22, w: 9, h: 0.72, fontSize: 27, bold: true, color: th.title, fontFace: th.font, fit: 'shrink', margin: 0.02, align: deck.rtl ? 'right' : 'left' });
+      slide.addText(s.title, hasTitleMaster ? { placeholder: 'slideTitle', ...languageOptions(s.lang) } : { x: 0.5, y: 0.22, w: 9, h: 0.72, fontSize: 27, bold: true, color: th.title, fontFace: th.font, fit: 'shrink', margin: 0.02, ...languageOptions(s.lang) });
     }
     let runs = [];
     const estimateRunLines = (run) => {
@@ -2622,6 +2733,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
       const lastIdx = richRuns.length - 1;
       richRuns.forEach((seg, idx) => {
         const segOpts = {
+          lang: validLang(seg.lang) || baseOpts.lang, rtlMode: baseOpts.rtlMode, align: baseOpts.align,
           fontSize: baseOpts.fontSize,
           ...(idx === 0 && baseOpts.bullet ? { bullet: baseOpts.bullet } : {}),
           ...(idx === 0 && baseOpts.hanging !== undefined ? { hanging: baseOpts.hanging } : {}),
@@ -2653,7 +2765,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
               ? { type: 'number', numberType: 'arabicPeriod', ...(Number.isSafeInteger(r.numberStart) && r.numberStart >= 1 ? { numberStartAt: r.numberStart } : {}), indent: bulletIndent }
               : { indent: bulletIndent })
           : undefined;
-        const baseOpts = { bullet: bulletSpec, hanging: r.kind === 'bullet' ? 4 : undefined, bold: r.kind === 'subhead', ...(r.caption ? { italic: true } : {}), fontSize: r.kind === 'subhead' ? 19 : (r.caption ? 12.5 : 15.5), breakLine: true, paraSpaceAfterPt: r.kind === 'subhead' ? 5 : (r.caption ? 4 : 3) };
+        const baseOpts = { ...languageOptions(r.lang), bullet: bulletSpec, hanging: r.kind === 'bullet' ? 4 : undefined, bold: r.kind === 'subhead', ...(r.caption ? { italic: true } : {}), fontSize: r.kind === 'subhead' ? 19 : (r.caption ? 12.5 : 15.5), breakLine: true, paraSpaceAfterPt: r.kind === 'subhead' ? 5 : (r.caption ? 4 : 3) };
         if (Array.isArray(r.richRuns) && r.richRuns.length) {
           pushRichRuns(textRunsPayload, r.richRuns, baseOpts, !!r.caption);
         } else if (Array.isArray(r.links) && r.links.length === 1 && r.links[0].text === r.text) {
@@ -2662,14 +2774,14 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
           textRunsPayload.push({ text: r.text, options: baseOpts });
           if (Array.isArray(r.links) && r.links.length) {
             for (const lk of r.links) {
-              textRunsPayload.push({ text: lk.text + ' (' + lk.url + ')', options: { fontSize: 12.5, breakLine: true, hyperlink: { url: lk.url }, color: th.linkColor, underline: true } });
+              textRunsPayload.push({ text: lk.text + ' (' + lk.url + ')', options: { ...languageOptions(r.lang), fontSize: 12.5, breakLine: true, hyperlink: { url: lk.url }, color: th.linkColor, underline: true } });
             }
           }
         }
       }
       slide.addText(
         textRunsPayload,
-        { x: 0.55, y, w: 8.9, h, valign: 'top', color: th.body, fontFace: th.font, fit: 'shrink', margin: 0.04, breakLine: false, align: deck.rtl ? 'right' : 'left', rtlMode: !!deck.rtl }
+        { x: 0.55, y, w: 8.9, h, valign: 'top', color: th.body, fontFace: th.font, fit: 'shrink', margin: 0.04, breakLine: false, ...defaults }
       );
       y += h + 0.08;
       runs = [];
@@ -2687,7 +2799,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
           } catch (_) {}
         }
         const quotePayload = [];
-        const qOpts = { italic: true, fontSize: 15, color: th.title, breakLine: true, paraSpaceAfterPt: 4 };
+        const qOpts = { ...languageOptions(it.lang), italic: true, fontSize: 15, color: th.title, breakLine: true, paraSpaceAfterPt: 4 };
         if (Array.isArray(it.richRuns) && it.richRuns.length) {
           pushRichRuns(quotePayload, it.richRuns, qOpts, true);
         } else if (Array.isArray(it.links) && it.links.length === 1 && it.links[0].text === it.text) {
@@ -2696,13 +2808,13 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
           quotePayload.push({ text: it.text, options: qOpts });
           if (Array.isArray(it.links) && it.links.length) {
             for (const lk of it.links) {
-              quotePayload.push({ text: lk.text + ' (' + lk.url + ')', options: { fontSize: 12.5, italic: true, breakLine: true, hyperlink: { url: lk.url }, color: th.linkColor, underline: true } });
+              quotePayload.push({ text: lk.text + ' (' + lk.url + ')', options: { ...languageOptions(it.lang), fontSize: 12.5, italic: true, breakLine: true, hyperlink: { url: lk.url }, color: th.linkColor, underline: true } });
             }
           }
         }
         slide.addText(
           quotePayload,
-          { x: deck.rtl ? 0.55 : 0.72, y, w: 8.62, h: qH, valign: 'top', color: th.title, fontFace: th.font, fit: 'shrink', margin: 0.04, breakLine: false, align: deck.rtl ? 'right' : 'left', rtlMode: !!deck.rtl }
+          { x: deck.rtl ? 0.55 : 0.72, y, w: 8.62, h: qH, valign: 'top', color: th.title, fontFace: th.font, fit: 'shrink', margin: 0.04, breakLine: false, ...languageOptions(it.lang) }
         );
         y += qH + 0.1;
       } else if (it.kind === 'code') {
@@ -2711,7 +2823,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
         const cH = Math.min(cAvail, Math.max(0.55, cLines * 0.24 + 0.18));
         slide.addText(
           String(it.text || ''),
-          { x: 0.55, y, w: 8.9, h: cH, valign: 'top', fontFace: 'Courier New', fontSize: 12.5, color: th.body, fill: { color: th.tableHeadFill }, line: { color: th.tableBorder, width: 0.75 }, margin: 0.08, fit: 'shrink', align: 'left', rtlMode: false }
+          { x: 0.55, y, w: 8.9, h: cH, valign: 'top', fontFace: 'Courier New', fontSize: 12.5, color: th.body, fill: { color: th.tableHeadFill }, line: { color: th.tableBorder, width: 0.75 }, margin: 0.08, fit: 'shrink', lang: docLang, align: 'left', rtlMode: false }
         );
         y += cH + 0.12;
       } else if (it.kind === 'hr') {
@@ -2725,14 +2837,14 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
         const tableRows = it.rows.map((r) => r.cells.map((c) => {
           const text = (typeof c === 'string') ? c : (c && c.text) || '';
           const colSpan = (c && c.colSpan) || 1, rowSpan = (c && c.rowSpan) || 1;
-          return { text, options: { ...((r.header || (c && c.header)) ? { bold: true, fill: th.tableHeadFill, color: th.tableHeadText } : {}), ...(colSpan > 1 ? { colspan: colSpan } : {}), ...(rowSpan > 1 ? { rowspan: rowSpan } : {}), margin: 0.035, valign: 'middle', align: deck.rtl ? 'right' : 'left' } };
+          return { text, options: { ...((r.header || (c && c.header)) ? { bold: true, fill: th.tableHeadFill, color: th.tableHeadText } : {}), ...(colSpan > 1 ? { colspan: colSpan } : {}), ...(rowSpan > 1 ? { rowspan: rowSpan } : {}), margin: 0.035, valign: 'middle', ...languageOptions(c && c.lang) } };
         }));
         const columnCount = Math.max(1, ...it.rows.map((row) => row.cells.reduce((sum, c) => sum + Math.max(1, (c && c.colSpan) || 1), 0)));
         const fontSize = Math.max(9, Math.min(12, 13 - Math.max(0, columnCount - 3) * 0.6));
         const hasFirstRow = Boolean(it.rows[0] && (it.rows[0].header || (Array.isArray(it.rows[0].cells) && it.rows[0].cells.every((c) => c && c.header))));
         const hasFirstCol = it.rows.some((row) => Array.isArray(row.cells) && row.cells[0] && (row.cells[0].scope === 'row' || (!row.header && row.cells[0].header)));
         slide.addTable(tableRows, {
-          x: 0.55, y, w: 8.9, fontSize,
+          ...defaults, x: 0.55, y, w: 8.9, fontSize,
           border: { type: 'solid', color: th.tableBorder, pt: 0.6 },
           color: th.body, fontFace: th.font, margin: 0.035,
           autoPage: false,
@@ -2754,7 +2866,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
           } catch (_) { /* degrade below */ }
         }
         if (!placed && !isDeco) {
-          slide.addText('[Image: ' + (it.alt || 'no description available') + ']', { x: 0.55, y, w: 8.9, h: 0.55, italic: true, fontSize: 13.5, color: th.body, fit: 'shrink', margin: 0.04, align: deck.rtl ? 'right' : 'left' });
+          slide.addText('[Image: ' + (it.alt || 'no description available') + ']', { x: 0.55, y, w: 8.9, h: 0.55, italic: true, fontSize: 13.5, color: th.body, fit: 'shrink', margin: 0.04, ...defaults });
           y += 0.62;
         }
       }

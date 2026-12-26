@@ -138,6 +138,50 @@ function _alloE2T(key, fallback, params) {
     }
   };
 
+  // The small, generated credit can otherwise create a final page of its own.
+  // Keep the in-flow credit for engines without margin boxes or edited footers.
+  const _alloFitPrintCredit = (html) => {
+    if (typeof html !== 'string' || !html.includes('data-af-credit') || typeof CSSStyleSheet !== 'function') return html;
+    try {
+      const probe = new CSSStyleSheet();
+      probe.replaceSync('@page { @bottom-left { content: "test"; } }');
+      if (!probe.cssRules[0]?.cssRules?.length) return html;
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const nodes = doc.querySelectorAll('footer.alloflow-export-footer[data-af-credit]');
+      if (nodes.length !== 1 || nodes[0].querySelector(':not(p)')) return html;
+      const credit = String(nodes[0].textContent || '').replace(/\s+/g, ' ').trim();
+      if (!credit || credit.length > 94 || !/AlloFlow/i.test(credit)) return html;
+      const margin = doc.querySelector('[data-page-margin]')?.getAttribute('data-page-margin');
+      if (margin && parseFloat(margin) === 0) return html;
+      // Escape as CSS code points so quotes, backslashes and a literal closing
+      // style tag in edited text cannot change the surrounding document.
+      const quoted = Array.from(credit, c => '\\' + c.codePointAt(0).toString(16) + ' ').join('');
+      const style = doc.createElement('style');
+      style.setAttribute('data-allo-print-credit', '');
+      // Trim only generated print framing. Preserve authored text, line
+      // spacing, explicit page breaks and the full accessibility notice.
+      const compact = doc.querySelector('#main-export-content > .alloflow-resource-wrap > .section') ? `
+          #main-export-content > .export-header{padding-block:10pt!important;margin-block-end:9pt!important}
+          #main-export-content > .alloflow-toc{padding-block:7pt!important;margin-block-end:8pt!important}
+          #main-export-content > .alloflow-toc > :first-child{margin-block-end:5pt!important}
+          #main-export-content .alloflow-resource-wrap>.alloflow-section-marker{margin-top:8pt!important}
+          #main-export-content .alloflow-resource-wrap>.section{margin-bottom:7pt!important}
+          #main-export-content .alloflow-resource-wrap>.section>.resource-header{padding-block:6pt!important}
+          #main-export-content .alloflow-resource-wrap .quiz-box{padding-block:8pt!important;margin-block-end:0!important}
+          #main-export-content .quiz-box>.question:last-child,#main-export-content .quiz-box>.question:has(+.quiz-controls){padding-block-end:0!important;margin-block-end:0!important}
+          #main-export-content > .a11y-badge{margin-top:8pt!important;break-inside:avoid}
+          body:has(> #main-export-content > .export-header){padding-block:4pt!important}
+          #main-export-content .quiz-box>.quiz-controls{margin-block:0!important}
+          #main-export-content .quiz-box>h3:first-child{margin-block:2pt 6pt!important}
+        ` : '';
+      style.textContent = '@media print{footer.alloflow-export-footer[data-af-credit]{display:none!important}' +
+        '.alloflow-section-marker{margin-top:12pt!important}.alloflow-resource-wrap>.section,.worksheet-header{margin-bottom:10pt!important}' + compact + '}' +
+        '@page{@bottom-left{content:"' + quoted + '";font:9pt system-ui,sans-serif;color:#475569}}';
+      doc.head.appendChild(style);
+      return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+    } catch (_) { return html; }
+  };
+
   // Printing can begin before web fonts or image decodes finish, which leaves
   // missing diagrams and fallback-font line wraps in the browser's PDF output.
   // Wait for the popup document, fonts, and images, with a bounded fallback so
@@ -298,7 +342,7 @@ function _alloE2T(key, fallback, params) {
     const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
     const fname = _alloExportFilename(content, t ? t('export.filenames.html_pack') : 'alloflow-export');
     if (typeof safeDownloadBlob === 'function') {
-      safeDownloadBlob(blob, fname + '.html');
+      if (safeDownloadBlob(blob, fname + '.html') === false) return false;
     } else {
       // Last-ditch fallback if the helper isn't available — should never
       // happen in practice but better than throwing.
@@ -313,7 +357,8 @@ function _alloE2T(key, fallback, params) {
         setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
       }
     }
-    if (addToast && t) addToast(t('export_status.html_success'), 'success');
+    if (addToast) addToast(_alloE2T("export_handlers.ui.html_requested", "HTML download requested. Check your browser’s downloads."), 'success');
+    return true;
   };
 
   // ── _alloDownloadFiles ───────────────────────────────────────────
@@ -345,15 +390,18 @@ function _alloE2T(key, fallback, params) {
   // Browsers commonly block a second automatic download. Keep secondary
   // artifacts behind an explicit, persistent user gesture instead of claiming
   // success after a download the browser may have silently dropped.
+  const _alloDismissSecondaryDownload = (panelId) => {
+    const prior = document.getElementById(panelId);
+    if (!prior) return;
+    if (typeof prior.__alloDismiss === 'function') { prior.__alloDismiss(); return; }
+    try { if (prior.__alloObjectUrl) URL.revokeObjectURL(prior.__alloObjectUrl); } catch (_) {}
+    prior.remove();
+  };
   const _alloOfferSecondaryDownload = (file, options) => {
     const opts = options || {};
     if (!file || !file.blob || !file.name) throw new Error(opts.errorMessage || 'The secondary download could not be prepared.');
     const panelId = opts.id || 'allo-secondary-download';
-    const prior = document.getElementById(panelId);
-    if (prior) {
-      try { if (prior.__alloObjectUrl) URL.revokeObjectURL(prior.__alloObjectUrl); } catch (_) {}
-      prior.remove();
-    }
+    _alloDismissSecondaryDownload(panelId);
     const url = URL.createObjectURL(file.blob);
     const panel = document.createElement('div');
     panel.id = panelId;
@@ -362,7 +410,7 @@ function _alloE2T(key, fallback, params) {
     panel.setAttribute('aria-label', opts.ariaLabel || 'Additional export download');
     panel.style.cssText = opts.panelStyle || 'position:fixed;right:16px;bottom:16px;z-index:2147483646;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:min(560px,calc(100vw - 32px));padding:14px 16px;border:3px solid #0369a1;border-radius:12px;background:#f0f9ff;color:#0c4a6e;box-shadow:0 12px 32px rgba(15,23,42,.28);font:700 15px/1.4 system-ui,sans-serif;';
     const text = document.createElement('span');
-    text.textContent = opts.message || 'Your main file downloaded. An additional file is ready:';
+    text.textContent = opts.message || _alloE2T("export_handlers.ui.secondary_ready", "An additional file is ready.");
     const link = document.createElement('a');
     link.href = url;
     link.download = file.name;
@@ -384,6 +432,7 @@ function _alloE2T(key, fallback, params) {
     };
     text.setAttribute('role', 'status');
     text.setAttribute('aria-live', 'polite');
+    panel.__alloDismiss = cleanup;
     link.addEventListener('click', () => setTimeout(cleanup, 4000));
     dismiss.addEventListener('click', cleanup);
     document.addEventListener('keydown', onEsc, true);
@@ -395,8 +444,8 @@ function _alloE2T(key, fallback, params) {
     id: 'allo-private-teacher-download',
     errorMessage: 'Private teacher materials could not be prepared.',
     ariaLabel: _alloE2T("export_handlers.ui.private_teacher_materials_download", "Private teacher materials download"),
-    message: 'Student HTML downloaded. Keep this separate teacher download private:',
-    linkText: 'Download private teacher materials',
+    message: _alloE2T("export_handlers.ui.private_download", "Keep the teacher materials private. Use the student file for sharing."),
+    linkText: _alloE2T("export_handlers.ui.private_download_label", "Download private teacher materials"),
     panelStyle: 'position:fixed;right:16px;bottom:16px;z-index:2147483646;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:min(560px,calc(100vw - 32px));padding:14px 16px;border:3px solid #9f1239;border-radius:12px;background:#fff1f2;color:#881337;box-shadow:0 12px 32px rgba(15,23,42,.28);font:700 15px/1.4 system-ui,sans-serif;',
     linkStyle: 'display:inline-flex;min-height:44px;align-items:center;padding:8px 12px;border-radius:8px;background:#9f1239;color:#fff;text-decoration:none;font-weight:800;',
     dismissStyle: 'min-height:44px;padding:8px 12px;border:2px solid #9f1239;border-radius:8px;background:#fff;color:#881337;font:inherit;cursor:pointer;'
@@ -404,8 +453,8 @@ function _alloE2T(key, fallback, params) {
   const _alloOfferProjectBackupDownload = (file) => _alloOfferSecondaryDownload(file, {
     id: 'allo-project-backup-download',
     ariaLabel: _alloE2T("export_handlers.ui.editable_project_backup_download", "Editable project backup download"),
-    message: 'HTML downloaded. Keep an editable project backup too:',
-    linkText: 'Download project backup'
+    message: _alloE2T("export_handlers.ui.backup_private", "This editable project backup may include answers. Keep it private."),
+    linkText: _alloE2T("export_handlers.ui.backup_button", "Download project backup")
   });
 
   // The document font (e.g. OpenDyslexic, Lexend) is a web rule in the page,
@@ -797,6 +846,23 @@ function _alloE2T(key, fallback, params) {
     .trim();
   const _alloTeacherOnlySelector = '.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,#alloflow-interactive-object-profile,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,del[data-allo-change-id],[data-allo-change-kind="structure-delete"],[data-allo-citation-store],.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback';
   const _alloIsTeacherOnlyNode = (node) => !!(node && node.closest && node.closest(_alloTeacherOnlySelector));
+  // A single-select with no selected attribute defaults to its first choice
+  // when HTML is reopened. Keep an explicit blank without renumbering answers.
+  function _alloSelectBlank(select) {
+    const options = Array.from(select.options);
+    options.forEach(option => option.removeAttribute('selected'));
+    select.selectedIndex = -1;
+    if (!options.length || select.multiple || select.size > 1) return;
+    let blank = options.find(option => option.value === '');
+    if (!blank) {
+      blank = select.ownerDocument.createElement('option');
+      blank.value = '';
+      blank.hidden = true;
+      select.appendChild(blank);
+    }
+    blank.selected = true;
+    blank.setAttribute('selected', '');
+  }
   const _alloSyncLiveControlsToAttrs = (srcRoot, dstRoot) => {
     const src = srcRoot;
     const dst = dstRoot || srcRoot;
@@ -845,6 +911,7 @@ function _alloE2T(key, fallback, params) {
             if (isSel) dOpts[j].setAttribute('selected', '');
             else dOpts[j].removeAttribute('selected');
           }
+          if (sSel.selectedIndex === -1) _alloSelectBlank(dSel);
         }
       }
     } catch (_) {}
@@ -1920,6 +1987,58 @@ function _alloE2T(key, fallback, params) {
   // Split an edited Builder preview into a student-safe copy and a clearly
   // marked teacher copy. DOM parsing is mandatory here: a regex fallback could
   // miss nested answer-key markup and silently leak it into the student file.
+  // The explicit Student Copy selection uses the same removal pass as the
+  // split download, including on print, worksheet and slide exports.
+  const _alloHasStudentMaterial = (studentDoc) => {
+    // Validate the result after removing the teacher appendix. Metadata,
+    // injected scripts and blank layout elements cannot stand in for an activity.
+    const body = studentDoc.body || studentDoc.querySelector('body') || studentDoc;
+    if (body.querySelector('section.slide[data-allo-page-break] > .slide-num') && !body.hasAttribute('data-allo-slide-audiences')) {
+      throw new Error(_alloE2T('export_preview.ui.rebuild_private_slides', "This slide preview predates separate answer keys. Rebuild the slides before creating a student copy."));
+    }
+    const hidden = 'script, style, template, noscript, [hidden], [data-allo-editor-only], [data-allo-slide-cover], [data-allo-slide-placeholder], .alloflow-export-save-tools,#alloflow-save-cta,#main-export-content > .export-header,#main-export-content > .alloflow-toc,#main-export-content > .a11y-badge,#alloflow-print-link-reference, .alloflow-export-footer, .alloflow-reading-tools-shell, .alloflow-hud-bar, .alloflow-save-bar, .alloflow-turnin-bar, .sr-only[href="#main-export-content"], [data-allo-toc]';
+    let hasStudentContent = body && Array.from(body.querySelectorAll('img, svg, video, audio, math, canvas, input:not([type="hidden"]), textarea, select'))
+      .some(el => !el.closest(hidden));
+    if (body && !hasStudentContent) {
+      const text = (body.ownerDocument || studentDoc).createTreeWalker(body, 4 /* SHOW_TEXT */);
+      let node;
+      while ((node = text.nextNode())) {
+        if (node.nodeValue.replace(/[\s\u200b\ufeff]/g, '') && !node.parentElement.closest(hidden)) {
+          hasStudentContent = true;
+          break;
+        }
+      }
+    }
+    return !!hasStudentContent;
+  };
+
+  const _alloStripTeacherContent = (studentDoc, requireKey) => {
+    const teacherSections = Array.from(studentDoc.querySelectorAll('.teacher-view, [data-allo-teacher-only], [data-teacher-only], .teacher-only, .answer-key, .alloflow-teacher-answer-key, .alloflow-glossary-worksheet-key, .alloflow-venn-completed-reference'));
+    if (requireKey && teacherSections.length === 0) throw new Error('The teacher answer-key section was not found, so a safe student copy could not be verified.');
+    teacherSections.forEach((section) => {
+      const prior = section.previousElementSibling;
+      if (prior && prior.classList && prior.classList.contains('page-break')) prior.remove();
+      section.remove();
+    });
+    studentDoc.querySelectorAll('.answer-key, .alloflow-teacher-copy-banner, .alloflow-cs-answer-key, .alloflow-glossary-worksheet-key, .alloflow-venn-completed-reference, .alloflow-math-solution, .alloflow-fluency-key, .alloflow-teacher-plan, .alloflow-teacher-annotations, .alloflow-teacher-annotations-by-resource, del[data-allo-change-id], [data-allo-change-kind="structure-delete"], [data-allo-citation-store], .allo-block-controls, .allo-block-remove, .alloflow-quiz-feedback:not([data-quiz-spoken="choice"]), .alloflow-quiz-explanation-reveal, .alloflow-qa-reveal, .memory-aid-coach-hint, .alloflow-dbq-thesis-starter, .alloflow-math-reveal-all, .alloflow-glossary-reveal-all, .alloflow-gm-feedback, .alloflow-match-feedback, .alloflow-teacher-notes, .alloflow-rubric-key, .alloflow-model-answer, .alloflow-sample-response, .alloflow-scoring-guide, [data-teacher-note], [data-answer-key]:not(.q-item):not(.question)').forEach((node) => node.remove());
+    studentDoc.querySelectorAll('ins[data-allo-change-id]').forEach((node) => {
+      if (!node.parentNode) return;
+      while (node.firstChild) node.parentNode.insertBefore(node.firstChild, node);
+      node.remove();
+    });
+    // The pack profile lists every resource, teacher-only ones included, with
+    // its adapted grade level. Nothing in the student page reads it.
+    studentDoc.querySelectorAll('#alloflow-interactive-object-profile').forEach((node) => node.remove());
+    if (studentDoc.title) studentDoc.title = studentDoc.title.replace(/^TEACHER COPY\s*[—:-]\s*/i, '');
+    // Preserve the live region for practice. It must start empty.
+    studentDoc.querySelectorAll('.alloflow-quiz-feedback[data-quiz-spoken="choice"]').forEach(node => {
+      node.hidden = true;
+      node.textContent = '';
+    });
+    studentDoc.querySelectorAll('.q-item[data-answer-key],.question[data-answer-key]').forEach(node => node.removeAttribute('data-answer-key'));
+    return _alloHasStudentMaterial(studentDoc);
+  };
+
   const _alloSeparateStudentTeacherHtml = (htmlContent, t) => {
     // The teacher copy's banner and title in the teacher's app language.
     const say = (key, fallback) => {
@@ -1931,23 +2050,7 @@ function _alloE2T(key, fallback, params) {
     const parse = () => new DOMParser().parseFromString(String(htmlContent || ''), 'text/html');
     const serialize = (doc) => '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
     const studentDoc = parse();
-    const teacherSections = Array.from(studentDoc.querySelectorAll('.teacher-view, [data-allo-teacher-only], [data-teacher-only], .teacher-only, .alloflow-glossary-worksheet-key, .alloflow-venn-completed-reference'));
-    if (teacherSections.length === 0) throw new Error('The teacher answer-key section was not found, so a safe student copy could not be verified.');
-    teacherSections.forEach((section) => {
-      const prior = section.previousElementSibling;
-      if (prior && prior.classList && prior.classList.contains('page-break')) prior.remove();
-      section.remove();
-    });
-    studentDoc.querySelectorAll('.answer-key, .alloflow-teacher-copy-banner, .alloflow-cs-answer-key, .alloflow-glossary-worksheet-key, .alloflow-venn-completed-reference, .alloflow-math-solution, .alloflow-fluency-key, .alloflow-teacher-plan, .alloflow-teacher-annotations, .alloflow-teacher-annotations-by-resource, del[data-allo-change-id], [data-allo-change-kind="structure-delete"], [data-allo-citation-store], .allo-block-controls, .allo-block-remove, .alloflow-quiz-feedback, .alloflow-quiz-explanation-reveal, .alloflow-qa-reveal, .memory-aid-coach-hint, .alloflow-dbq-thesis-starter, .alloflow-math-reveal-all, .alloflow-glossary-reveal-all, .alloflow-gm-feedback, .alloflow-match-feedback').forEach((node) => node.remove());
-    studentDoc.querySelectorAll('ins[data-allo-change-id]').forEach((node) => {
-      if (!node.parentNode) return;
-      while (node.firstChild) node.parentNode.insertBefore(node.firstChild, node);
-      node.remove();
-    });
-    // The pack profile lists every resource, teacher-only ones included, with
-    // its adapted grade level. Nothing in the student page reads it.
-    studentDoc.querySelectorAll('#alloflow-interactive-object-profile').forEach((node) => node.remove());
-    if (studentDoc.title) studentDoc.title = studentDoc.title.replace(/^TEACHER COPY\s*[—:-]\s*/i, '');
+    if (!_alloStripTeacherContent(studentDoc, true)) throw new Error(say('export_handlers.ui.no_student_content', 'The student copy would be empty. Add a student activity or choose a teacher-only export.'));
 
     const teacherDoc = parse();
     teacherDoc.title = say('export.teacher_copy_title_prefix', 'TEACHER COPY — ') + (teacherDoc.title || 'AlloFlow resource');
@@ -1967,6 +2070,34 @@ function _alloE2T(key, fallback, params) {
     return { studentHtml: serialize(studentDoc), teacherHtml: serialize(teacherDoc) };
   };
 
+  const _alloEmptyResponses = (doc) => {
+    doc.querySelectorAll('input').forEach((node) => {
+      const typ = String(node.type || node.getAttribute('type') || 'text').toLowerCase();
+      if (typ === 'checkbox' || typ === 'radio') {
+        node.checked = false;
+        node.removeAttribute('checked');
+      } else if (typ !== 'button' && typ !== 'submit' && typ !== 'reset' && typ !== 'hidden' && typ !== 'image') {
+        node.value = '';
+        node.removeAttribute('value');
+      } else if (node.hasAttribute('data-allo-response-key') || node.classList.contains('alloflow-response-input') || node.classList.contains('alloflow-cs-response') || node.classList.contains('alloflow-venn-response')) {
+        node.value = '';
+        node.removeAttribute('value');
+      }
+    });
+    doc.querySelectorAll('textarea').forEach((node) => {
+      node.value = '';
+      node.textContent = '';
+    });
+    doc.querySelectorAll('select').forEach(_alloSelectBlank);
+    doc.querySelectorAll('.question, .alloflow-cs-strip, .alloflow-venn-card, .alloflow-cloze-input').forEach((node) => {
+      if (node.classList) node.classList.remove('is-correct', 'is-wrong', 'correct', 'incorrect');
+    });
+    doc.querySelectorAll('.alloflow-quiz-feedback,.quiz-results,[data-quiz-practice-sequence] p').forEach(node => { node.textContent = ''; });
+    doc.querySelectorAll('[data-quiz-choice-support],[data-quiz-practice-sequence],[data-quiz-new-example]').forEach(node => { node.hidden = true; node.removeAttribute('open'); });
+  };
+
+  const _alloAnswerAttributes = new Set(['data-choice-feedback', 'data-correct', 'data-expected-letter', 'data-fill-answers', 'data-correct-multi', 'data-sequence-key', 'data-relation-key', 'data-answer-evidence-key', 'data-numeric-key', 'data-matching-key', 'data-ordering-key', 'data-correct-label', 'data-cloze-answer', 'data-answer-zone', 'data-original-index', 'data-answer', 'data-expected', 'data-answer-key', 'data-correct-index', 'data-correct-indices', 'data-correct-order', 'data-correct-principle', 'data-cat', 'data-zone', 'data-target-zone', 'data-allo-expected', 'data-expected-answer', 'data-answer-index', 'data-correct-answer', 'data-fill-policy', 'data-numeric-answer', 'data-numeric-tolerance', 'data-match-right', 'data-right-index', 'data-expected-fill', 'data-allow-partial-credit', 'data-term-index', 'data-def-letter']);
+
   // Final fail-safe for graded HTML. The normal document pipeline already
   // suppresses these answer signals; this second DOM pass protects exports
   // made from an edited or stale Builder iframe as well.
@@ -1978,14 +2109,14 @@ function _alloE2T(key, fallback, params) {
       if (prior && prior.classList && prior.classList.contains('page-break')) prior.remove();
       section.remove();
     });
-    doc.querySelectorAll('.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.allo-block-controls,.allo-block-remove,del[data-allo-change-id],[data-allo-change-kind="structure-delete"],[data-allo-citation-store],#alloflow-interactive-object-profile,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-quiz-check-btn,.quiz-check-btn,.alloflow-gm-feedback,.alloflow-gm-check-btn,.alloflow-gm-controls,.alloflow-match-feedback,.alloflow-match-check-btn,.alloflow-match-controls,.alloflow-venn-check-btn,.alloflow-cloze-controls,.alloflow-cloze-check-btn,.alloflow-cloze-translation,[data-allo-cloze-trans]').forEach((node) => node.remove());
+    doc.querySelectorAll('.answer-key,.alloflow-teacher-answer-key,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,[data-teacher-note],[data-answer-key]:not(.question):not(.q-item),.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.allo-block-controls,.allo-block-remove,del[data-allo-change-id],[data-allo-change-kind="structure-delete"],[data-allo-citation-store],#alloflow-interactive-object-profile,.alloflow-quiz-feedback,[data-quiz-choice-support],[data-quiz-new-example],.alloflow-quiz-transfer,[data-quiz-practice-history],[data-quiz-practice-sequence],.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-quiz-check-btn,.quiz-check-btn,.alloflow-gm-feedback,.alloflow-gm-check-btn,.alloflow-gm-controls,.alloflow-match-feedback,.alloflow-match-check-btn,.alloflow-match-controls,.alloflow-venn-check-btn,.alloflow-cloze-controls,.alloflow-cloze-check-btn,.alloflow-cloze-translation,[data-allo-cloze-trans]').forEach((node) => node.remove());
     doc.querySelectorAll('ins[data-allo-change-id]').forEach((node) => {
       if (!node.parentNode) return;
       while (node.firstChild) node.parentNode.insertBefore(node.firstChild, node);
       node.remove();
     });
     doc.querySelectorAll('.question[data-correct]').forEach((node) => node.setAttribute('data-correct', ''));
-    const _sanStripAttrs = ['data-correct', 'data-expected-letter', 'data-fill-answers', 'data-correct-multi', 'data-sequence-key', 'data-relation-key', 'data-answer-evidence-key', 'data-numeric-key', 'data-matching-key', 'data-ordering-key', 'data-correct-label', 'data-cloze-answer', 'data-answer-zone', 'data-original-index', 'data-answer', 'data-expected', 'data-answer-key', 'data-correct-index', 'data-correct-indices', 'data-correct-order', 'data-correct-principle', 'data-cat', 'data-zone', 'data-target-zone', 'data-allo-expected', 'data-expected-answer', 'data-answer-index', 'data-correct-answer', 'data-fill-policy', 'data-numeric-answer', 'data-numeric-tolerance', 'data-match-right', 'data-right-index'];
+    const _sanStripAttrs = Array.from(_alloAnswerAttributes);
     doc.querySelectorAll(_sanStripAttrs.map((a) => '[' + a + ']').join(',')).forEach((node) => {
       _sanStripAttrs.forEach((attr) => {
         if (attr === 'data-correct' && node.classList && node.classList.contains('question')) return;
@@ -2017,35 +2148,11 @@ function _alloE2T(key, fallback, params) {
         response.removeAttribute('value');
       }
     });
-    doc.querySelectorAll('.question input, .alloflow-response-input, .interactive-blank, .alloflow-cloze-input, input[data-allo-response-key]').forEach((node) => {
-      const typ = String(node.type || node.getAttribute('type') || 'text').toLowerCase();
-      if (typ === 'checkbox' || typ === 'radio') {
-        node.checked = false;
-        node.removeAttribute('checked');
-      } else if (typ !== 'button' && typ !== 'submit' && typ !== 'reset' && typ !== 'hidden') {
-        node.value = '';
-        node.removeAttribute('value');
-      } else if (node.classList && (node.classList.contains('alloflow-cs-response') || node.classList.contains('alloflow-venn-response'))) {
-        node.value = '';
-        node.removeAttribute('value');
-      }
-    });
-    doc.querySelectorAll('.question textarea, textarea.alloflow-response-input, textarea[data-allo-response-key]').forEach((node) => {
-      node.value = '';
-      node.textContent = '';
-    });
-    doc.querySelectorAll('.question select, select.alloflow-cs-response, select.alloflow-venn-response, select.alloflow-response-input, select[data-allo-response-key]').forEach((sel) => {
-      const opts = sel.options || sel.querySelectorAll('option');
-      let blankIdx = -1;
-      for (let i = 0; i < opts.length; i++) {
-        opts[i].selected = false;
-        opts[i].removeAttribute('selected');
-        if (blankIdx === -1 && String(opts[i].getAttribute('value') || '') === '') blankIdx = i;
-      }
-      sel.selectedIndex = blankIdx;
-    });
-    doc.querySelectorAll('.question, .alloflow-cs-strip, .alloflow-venn-card, .alloflow-cloze-input').forEach((node) => {
-      if (node.classList) node.classList.remove('is-correct', 'is-wrong', 'correct', 'incorrect');
+    _alloEmptyResponses(doc);
+    doc.querySelectorAll('[aria-describedby]').forEach(node => {
+      const ids = node.getAttribute('aria-describedby').split(/\s+/).filter(id => id && doc.getElementById(id));
+      if (ids.length) node.setAttribute('aria-describedby', ids.join(' '));
+      else node.removeAttribute('aria-describedby');
     });
     doc.querySelectorAll('.alloflow-tl-check-btn,.alloflow-cs-check-btn,.alloflow-venn-check-button,.quiz-check-btn,.alloflow-cloze-check-btn,.alloflow-glossary-check-btn').forEach((node) => node.remove());
     if (!doc.getElementById('alloflow-assessment-export-safety')) {
@@ -2055,6 +2162,7 @@ function _alloE2T(key, fallback, params) {
       doc.head.appendChild(style);
     }
     if (doc.title) doc.title = doc.title.replace(/^TEACHER COPY\s*[—:-]\s*/i, '');
+    if (doc.querySelector('#main-export-content,[data-allo-slide-cover],[data-allo-slide-placeholder],section.slide[data-allo-page-break] > .slide-num') && !_alloHasStudentMaterial(doc)) throw new Error(_alloE2T("export_handlers.ui.no_student_content", "The student copy would be empty. Add a student activity or choose a teacher-only export."));
     return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
   };
 
@@ -2096,36 +2204,91 @@ function _alloE2T(key, fallback, params) {
       files.push({ name: teacherName, blob: new Blob([copies.teacherHtml], { type: 'text/html;charset=utf-8' }) });
     }
     await _alloDownloadFiles([files[0]]);
-    _alloOfferPrivateTeacherDownload(files[1]);
+    try { _alloOfferPrivateTeacherDownload(files[1]); } catch (_) {
+      throw new Error(_alloE2T("export_handlers.ui.teacher_button_failed", "Student download requested. The teacher file is unavailable. Keep the preview open and try Teacher key separately."));
+    }
     return { copies: copies, files: files.map((file) => file.name) };
   };
 
-  const _alloEnrichExportConfig = (baseCfg, isWorksheet, deps) => {
+  // Resolve a return for this resource list only. A project, preset or old
+  // preview must never select a mailbox on behalf of the current teacher.
+  const _alloSubmissionContext = (d, resources, online) => {
+    const roster = d.rosterKey;
+    const submission = roster?.submissionKey;
+    const classId = roster?.classId || submission?.classId || '';
+    const publicKey = submission?.publicJwk;
+    const mismatch = !!(classId && submission?.classId && classId !== submission.classId);
+    let assignmentId = '', target = null;
+    if (Array.isArray(resources) && resources.length && typeof d.alloStableAssignmentId === 'function') {
+      try { assignmentId = d.alloStableAssignmentId(resources, d.sourceTopic || d.generatedContent?.title || 'AlloFlow assignment') || ''; } catch (_) {}
+    }
+    if (online && !mismatch && publicKey && classId && assignmentId && typeof d._alloResolveExportMailboxTarget === 'function') {
+      try { target = d._alloResolveExportMailboxTarget(resources, classId, assignmentId); } catch (_) {}
+    }
+    return { classId, assignmentId, publicKey, target, mismatch };
+  };
+
+  const _alloReadSubmissionTag = (node) => {
+    if (!node?.matches('script[type="application/json"]')) return null;
+    try { return JSON.parse(node.textContent); } catch (_) { return null; }
+  };
+  const _alloReturnMismatch = () => new Error(_alloE2T("export_handlers.ui.return_mismatch", "This copy belongs to a different class or assignment. Refresh the preview with the intended class before exporting."));
+  const _alloSameClassKey = (saved, active) => {
+    if (!saved || !active || saved.kty !== active.kty) return false;
+    if (active.kty === 'AKP') return !!active.pub && active.alg === 'X-Wing' && saved.alg === active.alg && saved.pub === active.pub;
+    return active.kty === 'RSA' && !!active.n && !!active.e && saved.n === active.n && saved.e === active.e;
+  };
+  const _alloRemoveReturnTarget = (root) => {
+    root.querySelectorAll('[id="alloflow-mailbox-target"]').forEach(node => node.remove());
+    const help = root.querySelector('#alloflow-save-cta [data-allo-file-description], #alloflow-save-cta > p:nth-of-type(2)');
+    if (help) help.textContent = help.getAttribute('data-allo-file-description') || _alloE2T("export_handlers.ui.file_only_help", "Save the encrypted file and send it to your teacher.");
+  };
+  const _alloVerifySubmissionReturn = (root, deps) => {
+    const targets = root.querySelectorAll('[id="alloflow-mailbox-target"]');
+    const keys = root.querySelectorAll('[id="alloflow-class-public-key"]');
+    if (!keys.length && !targets.length) return true;
+    const ids = root.querySelectorAll('[id="alloflow-submission-identity"]');
+    const identity = _alloReadSubmissionTag(ids[0]);
+    const d = deps || {};
+    const resources = typeof d.getExportableHistory === 'function' ? d.getExportableHistory() : [];
+    const active = _alloSubmissionContext(d, resources, targets.length > 0);
+    if (keys.length && (keys.length !== 1 || ids.length > 1 || (ids.length && !identity) || active.mismatch ||
+        !_alloSameClassKey(_alloReadSubmissionTag(keys[0]), active.publicKey) ||
+        (identity?.classId && identity.classId !== active.classId) ||
+        (identity?.assignmentId && identity.assignmentId !== active.assignmentId))) {
+      throw _alloReturnMismatch();
+    }
+    if (!targets.length) return true;
+    const saved = _alloReadSubmissionTag(targets[0]);
+    const current = active.target;
+    const matches = keys.length === 1 && targets.length === 1 && current && saved &&
+      identity?.classId === active.classId && identity?.assignmentId === active.assignmentId &&
+      current.url && saved.url === current.url && current.id && saved.id === current.id && current.k && saved.k === current.k &&
+      (saved.expiresAt || '') === (current.expiresAt || '') && (!current.expiresAt || Date.parse(current.expiresAt) > Date.now());
+    if (!matches) {
+      _alloRemoveReturnTarget(root);
+      if (d.addToast) d.addToast(_alloE2T("export_handlers.ui.file_return_only", "No matching active mailbox was found. Students can return their work as an encrypted file."), 'info');
+    }
+    return true;
+  };
+
+  const _alloEnrichExportConfig = (baseCfg, isWorksheet, deps, resources) => {
     const cfg = (baseCfg && typeof baseCfg === 'object') ? Object.assign({}, baseCfg) : {};
     const d = deps || {};
-    const exportable = typeof d.getExportableHistory === 'function' ? d.getExportableHistory() : (Array.isArray(d.history) ? d.history : []);
-    if (!cfg.assignmentId && typeof d.alloStableAssignmentId === 'function') {
-      try { cfg.assignmentId = d.alloStableAssignmentId(exportable, d.sourceTopic || (d.generatedContent && d.generatedContent.title) || 'AlloFlow assignment'); } catch (_) {}
-    } else if (!cfg.assignmentId && d.assignmentId) {
-      cfg.assignmentId = d.assignmentId;
+    delete cfg.mailboxSubmitTarget;
+    const active = _alloSubmissionContext(d, resources, !isWorksheet);
+    if (active.mismatch && !isWorksheet) throw _alloReturnMismatch();
+    if ('rosterKey' in d || typeof d._alloResolveExportMailboxTarget === 'function') {
+      delete cfg.classId;
+      delete cfg.classPublicJwk;
+      delete cfg.assignmentId;
     }
-    const stableClassId = cfg.classId || d.classId || (d.rosterKey && (d.rosterKey.classId || (d.rosterKey.submissionKey && d.rosterKey.submissionKey.classId))) || '';
-    if (stableClassId) cfg.classId = stableClassId;
-    if (!isWorksheet) {
-      const pubJwk = cfg.classPublicJwk || d.classPublicJwk || (d.rosterKey && d.rosterKey.submissionKey && d.rosterKey.submissionKey.publicJwk) || null;
-      if (pubJwk) cfg.classPublicJwk = pubJwk;
-      if (!cfg.mailboxSubmitTarget) {
-        if (d.mailboxSubmitTarget) {
-          cfg.mailboxSubmitTarget = d.mailboxSubmitTarget;
-        } else if (Array.isArray(d.recentQrShares) && typeof d._alloResolveHostedShareMailbox === 'function') {
-          try {
-            const share = d.recentQrShares.filter((s) => s && s.type === 'assignment-pack-hosted' && s.packId && s.packSecret && !s.revokedAt && d._alloResolveHostedShareMailbox(s) && (!s.expiresAt || Date.parse(s.expiresAt) > Date.now()))
-              .sort((a, b) => ((Date.parse((b && b.createdAt) || '') || 0) - (Date.parse((a && a.createdAt) || '') || 0)))[0] || null;
-            const target = share ? d._alloResolveHostedShareMailbox(share) : null;
-            if (target) cfg.mailboxSubmitTarget = Object.assign({}, target, share.expiresAt ? { expiresAt: share.expiresAt } : {});
-          } catch (_) {}
-        }
-      }
+    if (active.classId || d.classId) cfg.classId = active.classId || d.classId;
+    if (active.assignmentId || d.assignmentId) cfg.assignmentId = active.assignmentId || d.assignmentId;
+    if (isWorksheet) delete cfg.classPublicJwk;
+    else {
+      if (active.publicKey || d.classPublicJwk) cfg.classPublicJwk = active.publicKey || d.classPublicJwk;
+      if (active.target) cfg.mailboxSubmitTarget = active.target;
     }
     if (!cfg.annotationsByResource) {
       if (d.annotationsByResource && typeof d.annotationsByResource === 'object') {
@@ -2140,36 +2303,196 @@ function _alloE2T(key, fallback, params) {
     return cfg;
   };
 
+  // A current mailbox is optional. If a saved HTML file embeds a class key,
+  // the offline return also needs to belong to this class and assignment.
+  const _alloCheckReturnHtml = (html, deps, online) => {
+    if (!/alloflow-(?:mailbox-target|class-public-key)/i.test(html)) return html;
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    if (!doc.querySelector('#alloflow-mailbox-target, #alloflow-class-public-key')) return html;
+    if (!online) { if (doc.getElementById('alloflow-mailbox-target')) _alloRemoveReturnTarget(doc); }
+    else _alloVerifySubmissionReturn(doc, deps);
+    return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+  };
+
+  // Read the selected resources, responses and submission destination together
+  // before awaiting a locale bundle or narration. The private backup gets the
+  // same revision as the handout.
+  const _alloCaptureHistoryExport = (mode, d, studentOnly) => {
+    const resources = typeof d.getExportableHistory === 'function' ? d.getExportableHistory() : [];
+    const cfg = _alloEnrichExportConfig(d.exportConfig, mode === 'worksheet', d, resources);
+    if (studentOnly) { cfg.includeTeacherKey = false; cfg.includeAnswerKey = false; }
+    const job = {
+      resources, config: cfg,
+      responses: cfg.assessmentMode === true || cfg.includeStudentResponses === false ? {} : (d.studentResponses || {}),
+      history: mode === 'html' && !studentOnly && !cfg.assessmentMode ? (d.history || []) : []
+    };
+    if (typeof structuredClone === 'function') {
+      try { return structuredClone(job); } catch (_) {}
+    }
+    return JSON.parse(JSON.stringify(job));
+  };
+  const _alloBuildHistoryExport = (job, generate, topic, isWorksheet) => {
+    const { resources, config, responses } = job;
+    const html = generate(resources, topic, isWorksheet, responses, config);
+    if (!html || config.assessmentMode || config.includeStudentResponses !== false) return html;
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    _alloEmptyResponses(parsed);
+    return '<!DOCTYPE html>\n' + parsed.documentElement.outerHTML;
+  };
+  const _alloHistoryFailure = (error, addToast) => {
+    const mismatch = _alloReturnMismatch();
+    _alloExportNotice(error && error.message === mismatch.message ? mismatch.message :
+      _alloE2T("export_handlers.ui.history_unavailable", "The selected work could not be prepared. Check your selection and try again."), 'error', addToast);
+    return false;
+  };
+
+  // Print is static. Build a fresh, inert document instead of running the
+  // interactive lesson in a window with the app's origin. Use this same tree
+  // for a printable download when the browser will not open a window.
+  const _alloPrintableDocument = (content) => {
+    const doc = new DOMParser().parseFromString(_alloFitPrintCredit(content), 'text/html');
+    const blocked = new Set(['script', 'template', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet',
+      'base', 'link', 'noscript', 'portal', 'foreignobject', 'animate', 'animatemotion', 'animatetransform',
+      'set', 'discard', 'annotation-xml', 'source', 'track']);
+    for (const el of doc.querySelectorAll('*')) {
+      const tag = el.localName.toLowerCase();
+      if (blocked.has(tag) || (tag === 'meta' && el.hasAttribute('http-equiv'))) { el.remove(); continue; }
+      for (const attr of Array.from(el.attributes)) {
+        const name = attr.localName.toLowerCase();
+        // A printable file has no use for embedded keys or feedback metadata.
+        if ((_alloAnswerAttributes.has(name) || name === 'data-category-id') && attr.value) {
+          el.removeAttributeNode(attr);
+        } else if (name.startsWith('on') || ['srcdoc', 'action', 'formaction', 'ping', 'autofocus', 'autoplay', 'is', 'nonce', 'srcset', 'target', 'contenteditable'].includes(name)) {
+          el.removeAttributeNode(attr);
+        } else if (['src', 'href', 'background', 'poster'].includes(name)) {
+          const value = attr.value.trim();
+          const image = tag === 'img' || tag === 'image' || name === 'poster' || name === 'background';
+          const link = tag === 'a' || tag === 'area';
+          const protocol = (() => { try { return new URL(value, 'https://example.invalid/').protocol; } catch (_) { return ''; } })();
+          const allowed = value.startsWith('#') ||
+            (link && ['https:', 'http:', 'mailto:', 'tel:'].includes(protocol)) ||
+            (image && (['https:', 'http:', 'blob:'].includes(protocol) ||
+              /^data:image\/(?:png|jpe?g|gif|avif|webp|svg\+xml)(?:;|,)/i.test(value)));
+          if (!allowed) el.removeAttributeNode(attr);
+        }
+      }
+    }
+    doc.querySelectorAll('input[type="password"],input[type="file"],input[type="hidden"],.alloflow-export-save-tools,.alloflow-reading-tools-shell,#alloflow-save-cta').forEach(el => el.remove());
+    doc.querySelectorAll('.a11y-badge details').forEach(el => { el.open = true; });
+    doc.querySelectorAll('img').forEach(img => {
+      img.setAttribute('loading', 'eager');
+      img.setAttribute('fetchpriority', 'high');
+    });
+    // A downloaded fallback can be reopened in its own tab. Put its policy
+    // before styles or images and disallow submission, navigation overrides
+    // and script execution even if a reader reparses the markup differently.
+    const charset = doc.createElement('meta');
+    charset.setAttribute('charset', 'utf-8');
+    const policy = doc.createElement('meta');
+    policy.httpEquiv = 'Content-Security-Policy';
+    policy.content = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: blob: https:; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'none'";
+    const referrer = doc.createElement('meta');
+    referrer.name = 'referrer';
+    referrer.content = 'no-referrer';
+    doc.querySelectorAll('meta[charset],meta[name="referrer"]').forEach(el => el.remove());
+    doc.head.prepend(charset, policy, referrer);
+    return doc;
+  };
+
+  const _alloSendToPrint = async (content, mode, printWindow, closeWindow, addToast, t) => {
+    let prepared, html;
+    try {
+      prepared = _alloPrintableDocument(content);
+      html = '<!DOCTYPE html>\n' + prepared.documentElement.outerHTML;
+    } catch (error) { closeWindow(); return _alloHistoryFailure(error, addToast); }
+    const offerPrintableCopy = async () => {
+      try {
+        const name = _alloExportFilename(html, mode === 'worksheet' ? 'alloflow-worksheet' : 'alloflow-print') + '.html';
+        await _alloDownloadFiles([{ name, blob: new Blob([html], { type: 'text/html;charset=utf-8' }) }]);
+        _alloExportNotice(_alloE2T("export_handlers.ui.print_copy_requested", "The print window could not open. Check Downloads for the printable HTML file, then open it to print or save as PDF."), 'info', addToast);
+        return true;
+      } catch (_) {
+        _alloExportNotice((t && t('export_status.popup_blocked')) || 'Pop-up blocked — please allow pop-ups for this site to print.', 'error', addToast);
+        return false;
+      }
+    };
+    if (!printWindow || printWindow.closed) return offerPrintableCopy();
+    try {
+      // A temporary print document must not start learner autosave or ask for a name.
+      try { printWindow.opener = null; } catch (_) {}
+      printWindow.__alloflowPrintExport = true;
+      // DocumentType cannot be inserted through an intermediate DocumentFragment.
+      // Preserve the popup's doctype and swap only the root of the document.
+      const dest = printWindow.document, root = prepared.documentElement;
+      dest.replaceChild(root, dest.documentElement);
+      if (!dest.doctype) dest.insertBefore(document.implementation.createDocumentType('html', '', ''), root);
+    } catch (_) {
+      closeWindow();
+      return offerPrintableCopy();
+    }
+    const readiness = await _alloWaitForPrintReady(printWindow);
+    if (printWindow.closed) return false;
+    if (readiness && !readiness.ready) {
+      _alloExportNotice('Some fonts or images were still loading. Check the print preview and retry if anything is missing.', 'info', addToast);
+    }
+    try { if (typeof printWindow.focus === 'function') printWindow.focus(); } catch (_) {}
+    if (printWindow.closed) return false;
+    try { printWindow.print(); } catch (_) {
+      _alloExportNotice(_alloE2T("export_handlers.ui.print_dialog_failed", "The print dialog could not open. Keep the preview open and try again."), 'error', addToast);
+      return false;
+    }
+    if (addToast) addToast(_alloE2T("export_handlers.ui.print_requested", "Print dialog requested. Use the browser to finish printing or save as PDF."), 'info');
+    return true;
+  };
+
+
   const executeExportFromPreview = async (deps) => { if (deps && typeof deps.t === 'function') _alloE2PropT = deps.t; 
+    // After lazy loading, prefer the view's click-time revision to later edits.
+    if (deps?.builderSnapshot) {
+      const job = deps.builderSnapshot;
+      if (!job.root || !job.mode || !job.config) return false;
+      deps = { ...deps, exportPreviewMode: job.mode, exportConfig: job.config, history: job.history };
+    }
     const {
       _docPipeline, addToast, t,
       exportPreviewMode, exportPreviewRef,
       generateFullPackHTML, getExportableHistory, getSkippedResources,
-      sourceTopic, studentResponses, exportConfig, history,
+      sourceTopic, exportConfig, history: suppliedHistory,
       callTTS, selectedVoice,
-      setShowExportPreview, handleExportSlides
+      setShowExportPreview: closePreview, handleExportSlides, builderSnapshot
     } = deps || {};
+    const setShowExportPreview = (open) => {
+      if (typeof closePreview === 'function' && (open || !builderSnapshot?.canClose || builderSnapshot.canClose())) closePreview(open);
+    };
     if (!_docPipeline) {
       if (addToast) addToast((t && t('export_status.pipeline_loading')) || 'Export tools still loading — please try again in a moment.', 'error');
-      return;
+      return false;
     }
     const mode = exportPreviewMode;
     const isWorksheet = mode === 'worksheet';
     const _assessmentStudentOnly = !!(exportConfig && exportConfig.assessmentMode === true);
-    const _separateTeacherStudent = mode === 'html' && _alloShouldSeparateStudentTeacher(exportConfig);
+    const _studentCopy = !_assessmentStudentOnly && (builderSnapshot?.studentOnly === true || deps?.builderViewFilter === 'student');
+    const _teacherKeyOnly = !_assessmentStudentOnly && !_studentCopy && builderSnapshot?.teacherOnly === true;
+    if (_studentCopy || _assessmentStudentOnly || _teacherKeyOnly) {
+      // Do not carry a previous lesson's private download into Student Copy.
+      _alloDismissSecondaryDownload('allo-private-teacher-download');
+      _alloDismissSecondaryDownload('allo-project-backup-download');
+    }
+    const _omitResponses = _assessmentStudentOnly || exportConfig?.includeStudentResponses === false;
+    const _separateTeacherStudent = mode === 'html' && !_teacherKeyOnly && !_studentCopy && _alloShouldSeparateStudentTeacher(exportConfig);
     // Split student files must carry their own media: the private teacher ZIP
     // intentionally does not double as a shared asset container.
-    const _wantSingleFile = mode === 'html' && (_assessmentStudentOnly || _separateTeacherStudent || !!(exportConfig && exportConfig.singleFileHtml) || !(typeof window !== 'undefined' && window.JSZip));
-    // Read-aloud modal — asked at download time for HTML exports. Yes => inline
-    // sentence-karaoke on every reading passage (generated on the DOM clone below).
-    let _readAloudMode = false;
-    if (mode === 'html') {
-      const _ans = await _alloReadAloudModal(typeof callTTS === 'function');
-      if (_ans === null) return; // cancelled — abort the export entirely
-      _readAloudMode = _ans;
-    }
+    const _wantSingleFile = mode === 'html' && (_assessmentStudentOnly || _studentCopy || _separateTeacherStudent || !!(exportConfig && exportConfig.singleFileHtml) || !(typeof window !== 'undefined' && window.JSZip));
     const iframe = exportPreviewRef && exportPreviewRef.current;
-    const iframeDoc = iframe && iframe.contentDocument;
+    const iframeDoc = builderSnapshot
+      ? { documentElement: builderSnapshot.root, body: builderSnapshot.root.querySelector('body'), title: builderSnapshot.title }
+      : iframe && iframe.contentDocument;
+    if (builderSnapshot && !iframeDoc.body) return false;
+    // Direct callers also get a click-time snapshot before narration or locale
+    // loading. Live form properties are not reliably cloned by the DOM.
+    const capturedRoot = builderSnapshot?.root || iframeDoc?.documentElement?.cloneNode(true);
+    if (capturedRoot && !builderSnapshot && !_omitResponses) _alloSyncLiveControlsToAttrs(iframeDoc.documentElement, capturedRoot);
+    const capturedTitle = iframeDoc?.title || sourceTopic;
     const iframeHasRealContent = (function() {
       if (!iframeDoc || !iframeDoc.body) return false;
       if (iframeDoc.body.getAttribute('data-allo-preview-error') === '1') return false;
@@ -2185,6 +2508,19 @@ function _alloE2T(key, fallback, params) {
         : 'The document has no exportable content. Add content before exporting.', 'error', addToast);
       return false;
     }
+    // Read-aloud modal — asked at download time for HTML exports. Yes => inline
+    // sentence-karaoke on every reading passage (generated on the DOM clone below).
+    let fallbackJob, history;
+    try {
+      if (!capturedRoot) fallbackJob = _alloCaptureHistoryExport(mode, deps, _studentCopy);
+      history = fallbackJob?.history || (builderSnapshot ? suppliedHistory : mode === 'html' && !_studentCopy && !_assessmentStudentOnly ? JSON.parse(JSON.stringify(suppliedHistory || [])) : []);
+    } catch (error) { return _alloHistoryFailure(error, addToast); }
+    let _readAloudMode = false;
+    if (mode === 'html' && !_teacherKeyOnly) {
+      const _ans = await _alloReadAloudModal(typeof callTTS === 'function');
+      if (_ans === null) return false; // cancelled — abort the export entirely
+      _readAloudMode = _ans;
+    }
     // Open the print popup synchronously inside the user gesture BEFORE any await
     // (such as locale bundle loading) so browsers do not expire transient activation
     // and block window.open().
@@ -2196,20 +2532,30 @@ function _alloE2T(key, fallback, params) {
       _preopenedPrintWindow = null;
     };
     if (mode === 'print' || mode === 'worksheet') {
-      _preopenedPrintWindow = window.open('', '_blank');
+      _preopenedPrintWindow = builderSnapshot && 'printWindow' in builderSnapshot
+        ? builderSnapshot.printWindow : window.open('', '_blank');
       if (_preopenedPrintWindow) { try { _preopenedPrintWindow.opener = null; } catch (_) {} }
     }
     await _alloPreAwaitLocaleBundle((exportConfig && (exportConfig.documentLanguage || exportConfig.language)) || (deps && (deps.leveledTextLanguage || deps.currentUiLanguage || deps.language)));
     let htmlContent;
     let _audioAssets = [];
     let _readAloudApplied = false;
-    if (iframeDoc && iframeDoc.documentElement && iframeHasRealContent) {
+    if (capturedRoot && iframeHasRealContent) {
       // Serialize a CLONE with builder/inspector chrome stripped — A11y
       // Inspector badges, inspector + editor CSS, contenteditable attrs and
       // the edit-loss dirty flag previously shipped INSIDE student-facing
       // exports (2026-06-11; the live preview keeps its badges untouched).
-      var _exClone = iframeDoc.documentElement.cloneNode(true);
-      if (!_assessmentStudentOnly) _alloSyncLiveControlsToAttrs(iframeDoc.documentElement, _exClone);
+      var _exClone = capturedRoot;
+      _exClone.querySelectorAll('input[type="password"],input[type="file"]').forEach(input => {
+        input.value = '';
+        input.removeAttribute('value');
+      });
+      // Older saved previews used attributes for listener state. Event handlers
+      // never survive serialization, so reopen every delivered control unbound.
+      ['data-allo-runtime-bound', 'data-allo-dir-bound', 'data-gm-bound', 'data-gm-keys-bound', 'data-flow-ready', 'data-venn-ready'].forEach(attr => {
+        _exClone.querySelectorAll('[' + attr + ']').forEach(node => node.removeAttribute(attr));
+      });
+      // Response state is already captured on the detached root.
       try {
         var _exKill = _exClone.querySelectorAll('#a11y-inspect-css, #a11y-inspect-styles, #allo-builder-edit-css, #allo-builder-view-filter, #allo-builder-paper-css, .a11y-inspect-badge, .allo-block-controls, .allo-block-remove, [data-allo-crop-ui], [data-allo-citation-store], del[data-allo-change-id]');
         for (var _ki = 0; _ki < _exKill.length; _ki++) _exKill[_ki].remove();
@@ -2269,6 +2615,13 @@ function _alloE2T(key, fallback, params) {
           _bn.removeAttribute('data-alloflow-prompt-inert'); _bn.removeAttribute('data-alloflow-prompt-aria');
         }
       } catch (_exStripErr) { /* strip is best-effort — never block an export */ }
+      if (_studentCopy && !_alloStripTeacherContent(_exClone, false)) {
+        _closePreopenedPrint();
+        _alloExportNotice(_alloE2T("export_handlers.ui.no_student_content", "The student copy would be empty. Add a student activity or choose a teacher-only export."), 'error', addToast);
+        return false;
+      }
+      if (_omitResponses && !_assessmentStudentOnly) _alloEmptyResponses(_exClone);
+      else if (!_assessmentStudentOnly) _exClone.querySelectorAll('[data-quiz-graded]').forEach(_alloEmptyResponses);
       if (_assessmentStudentOnly) {
         try {
           const _preSafeCloneHtml = _alloSanitizeAssessmentStudentHtml('<!DOCTYPE html>\n' + _exClone.outerHTML);
@@ -2293,14 +2646,27 @@ function _alloE2T(key, fallback, params) {
       console.log('[Export] ✅ Using edited iframe content, chrome stripped (' + htmlContent.length + ' chars)');
     } else {
       console.warn('[Export] ⚠️ Iframe empty or missing — falling back to generateFullPackHTML(history)');
-      htmlContent = generateFullPackHTML(getExportableHistory(), sourceTopic, isWorksheet, studentResponses, _alloEnrichExportConfig(exportConfig, isWorksheet, deps));
+      try { htmlContent = _alloBuildHistoryExport(fallbackJob, generateFullPackHTML, sourceTopic, isWorksheet); }
+      catch (error) { _closePreopenedPrint(); return _alloHistoryFailure(error, addToast); }
+      if (_studentCopy) {
+        const deliveryDoc = new DOMParser().parseFromString(htmlContent, 'text/html');
+        if (!_alloStripTeacherContent(deliveryDoc, false)) {
+          _closePreopenedPrint();
+          _alloExportNotice(_alloE2T("export_handlers.ui.no_student_content", "The student copy would be empty. Add a student activity or choose a teacher-only export."), 'error', addToast);
+          return false;
+        }
+        htmlContent = '<!DOCTYPE html>\n' + deliveryDoc.documentElement.outerHTML;
+      }
       console.log('[Export] ✅ Regenerated from history: ' + htmlContent.length + ' chars, ' + (history ? history.length : 0) + ' history items');
     }
-    const _exportMeaningfulText = String(htmlContent || '').replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').trim();
-    const _exportHasNonTextContent = /<(?:img|svg|canvas|video|audio|math|table|form|input|textarea|select|hr)\b/i.test(String(htmlContent || ''));
+    // A document title or script alone is not a printable student copy.
+    const _deliveryBody = String(htmlContent || '').replace(/^[\s\S]*?<body\b[^>]*>/i, '')
+      .replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '');
+    const _exportMeaningfulText = _deliveryBody.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').trim();
+    const _exportHasNonTextContent = /<(?:img|svg|canvas|video|audio|math|table|form|input|textarea|select|hr)\b/i.test(_deliveryBody);
     if (!htmlContent || (!_exportMeaningfulText && !_exportHasNonTextContent)) {
-      const exportable = getExportableHistory();
-      const skipped = getSkippedResources();
+      const exportable = fallbackJob?.resources || getExportableHistory?.() || [];
+      const skipped = getSkippedResources?.() || [];
       if (addToast) {
         if (exportable.length === 0 && skipped.length > 0) {
           addToast((_alloE2T("export_handlers.ui.no_exportable_resources", "No exportable resources —") + " ") + skipped.length + (" " + _alloE2T("export_handlers.ui.interactive_resource", "interactive resource")) + (skipped.length === 1 ? '' : 's') + ' (' + skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? '…' : '') + _alloE2T("export_handlers.ui.cant_be_exported_as_static_documents", ") can't be exported as static documents."), 'error');
@@ -2311,7 +2677,7 @@ function _alloE2T(key, fallback, params) {
         }
       }
       _closePreopenedPrint();
-      return;
+      return false;
     }
 
     if (_assessmentStudentOnly && _readAloudMode && !_readAloudApplied && mode === 'html') {
@@ -2354,73 +2720,34 @@ function _alloE2T(key, fallback, params) {
     // Failed popups/ZIP generation remain recoverable and preserve the live draft.
     if (mode === 'slides') {
       if (typeof handleExportSlides !== 'function') return false;
-      const slideExported = await handleExportSlides({ liveHtml: htmlContent, liveTitle: iframeDoc?.title || sourceTopic });
+      const slideExported = await handleExportSlides({ liveHtml: htmlContent, liveTitle: capturedTitle,
+        ...(_studentCopy || _assessmentStudentOnly ? { audience: 'student', includeTeacherKey: false } : {}) });
       if (slideExported === false) return false;
       if (typeof setShowExportPreview === 'function') setShowExportPreview(false);
       return true;
     }
-    const _alloPrintBlobFallback = (html, isWorksheet) => {
-      try {
-        if (typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function' || typeof document === 'undefined') return false;
-        const fname = (typeof _alloExportFilename === 'function' ? _alloExportFilename(html, isWorksheet ? 'alloflow-worksheet' : 'alloflow-print') : (isWorksheet ? 'alloflow-worksheet' : 'alloflow-print')) + '.html';
-        const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
-        const a = document.createElement('a');
-        a.href = url; a.download = fname;
-        document.body.appendChild(a);
-        try { a.click(); } finally { a.remove(); }
-        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-        return true;
-      } catch (_) { return false; }
-    };
     if (mode === 'print' || mode === 'worksheet') {
-      const printWindow = _preopenedPrintWindow;
-      if (printWindow && !printWindow.closed && printWindow.document) {
-        // The exported runtime normally asks who is working before enabling
-        // local autosave. Print popups are transient and must never show that
-        // learner-workspace prompt in the worksheet/PDF handoff.
-        try { printWindow.opener = null; } catch (_) {}
-        try { printWindow.__alloflowPrintExport = true; } catch (_) {}
-        try {
-          printWindow.document.write(htmlContent);
-          printWindow.document.close();
-        } catch (_) {
-          _closePreopenedPrint();
-          if (_alloPrintBlobFallback(htmlContent, mode === 'worksheet')) {
-            _alloExportNotice('Pop-up blocked — downloaded a printable HTML copy instead. Open it to print or save as PDF.', 'info', addToast);
-            if (typeof setShowExportPreview === 'function') setShowExportPreview(false);
-            return true;
-          }
-          _alloExportNotice((t && t('export_status.popup_blocked')) || 'Pop-up blocked — please allow pop-ups for this site to print.', 'error', addToast);
-          return false;
-        }
-        const readiness = await _alloWaitForPrintReady(printWindow);
-        if (printWindow.closed) return false;
-        if (readiness && !readiness.ready) {
-          _alloExportNotice('Some fonts or images were still loading. Check the print preview and retry if anything is missing.', 'info', addToast);
-        }
-        try { if (typeof printWindow.focus === 'function') printWindow.focus(); } catch (_) {}
-        if (!printWindow.closed) {
-          try { printWindow.print(); } catch (_) {}
-        }
-        if (typeof setShowExportPreview === 'function') setShowExportPreview(false);
-        return true;
-      }
-      if (_alloPrintBlobFallback(htmlContent, mode === 'worksheet')) {
-        _alloExportNotice('Pop-up blocked — downloaded a printable HTML copy instead. Open it to print or save as PDF.', 'info', addToast);
-        if (typeof setShowExportPreview === 'function') setShowExportPreview(false);
-        return true;
-      }
-      _alloExportNotice((t && t('export_status.popup_blocked')) || 'Pop-up blocked — please allow pop-ups for this site to print.', 'error', addToast);
-      return false;
+      const sent = await _alloSendToPrint(htmlContent, mode, _preopenedPrintWindow, _closePreopenedPrint, addToast, t);
+      if (sent) setShowExportPreview(false);
+      return sent;
     } else if (mode === 'html') {
       htmlContent = await _alloEmbedFontForDownload(htmlContent, addToast);
+      try { htmlContent = _alloCheckReturnHtml(htmlContent, deps, !_teacherKeyOnly); }
+      catch (error) { return _alloHistoryFailure(error, addToast); }
       // Name files after the lesson (from its <title>) so a teacher's
       // downloads folder reads "photosynthesis.html" instead of N identical
       // "index.html" files.
       const _htmlName = _alloExportFilename(htmlContent, 'alloflow-export');
-      if (_assessmentStudentOnly) {
+      if (_teacherKeyOnly) {
+        await _alloDownloadFiles([{ name: _htmlName + '-TEACHER-KEY.html', blob: new Blob([htmlContent], { type: 'text/html;charset=utf-8' }) }]);
+        if (history?.length) _alloOfferProjectBackupDownload({ name: _htmlName + '-project.json', blob: new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' }) });
+        if (addToast) addToast(_alloE2T("export_handlers.ui.teacher_requested", "Private teacher key download requested. Keep this file separate from the student copy."), 'success');
+        setShowExportPreview(false);
+        return true;
+      }
+      if (_assessmentStudentOnly || _studentCopy) {
         await _alloDownloadFiles([{ name: _htmlName + '.html', blob: new Blob([htmlContent], { type: 'text/html;charset=utf-8' }) }]);
-        if (addToast) addToast(_alloE2T("export_handlers.ui.assessment_html_downloaded_without_answer_be", "Assessment HTML downloaded without answer-bearing project data."), 'success');
+        if (addToast) addToast(_assessmentStudentOnly ? _alloE2T("export_handlers.ui.assessment_requested", "Assessment HTML download requested. It contains no answer-bearing project data.") : _alloE2T("export_handlers.ui.html_requested", "HTML download requested. Check your browser’s downloads."), 'success');
         if (typeof setShowExportPreview === 'function') setShowExportPreview(false);
         return true;
       }
@@ -2437,7 +2764,7 @@ function _alloE2T(key, fallback, params) {
           _alloExportNotice(copyError && copyError.message ? copyError.message : 'Could not safely separate student and teacher files.', 'error', addToast);
           return false;
         }
-        if (addToast) addToast(_alloE2T("export_handlers.ui.student_file_ready_keep_the_separately", "Student file ready. Keep the separately named TEACHER file or package private—it contains answers."), 'success');
+        if (addToast) addToast(_alloE2T("export_handlers.ui.split_requested", "Student download requested. Use the separate button for teacher materials and keep them private."), 'success');
         if (typeof setShowExportPreview === 'function') setShowExportPreview(false);
         return true;
       }
@@ -2468,7 +2795,7 @@ function _alloE2T(key, fallback, params) {
           setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
         }
         _alloOfferProjectBackupDownload({ name: _htmlName + '-project.json', blob: new Blob([JSON.stringify(history, null, 2)], { type: 'application/json;charset=utf-8' }) });
-        if (addToast) addToast(_alloE2T("export_handlers.ui.export_downloaded_project_backup_is_ready", "Export downloaded. Project backup is ready from the on-screen button."), 'success');
+        if (addToast) addToast(_alloE2T("export_handlers.ui.project_requested", "Download requested. The private project backup is available separately."), 'success');
       } else if (!_wantSingleFile) {
         // Auto-download the lesson once, then require a real user gesture for
         // its editable project backup so browsers cannot silently block it.
@@ -2477,7 +2804,7 @@ function _alloE2T(key, fallback, params) {
         const projectFile = { name: _htmlName + '-project.json', blob: new Blob([JSON.stringify(history, null, 2)], { type: 'application/json;charset=utf-8' }) };
         await _alloDownloadFiles([htmlFile]);
         _alloOfferProjectBackupDownload(projectFile);
-        if (addToast) addToast(_alloE2T("export_handlers.ui.html_downloaded_project_backup_is_ready", "HTML downloaded. Project backup is ready from the on-screen button."), 'success');
+        if (addToast) addToast(_alloE2T("export_handlers.ui.project_requested", "Download requested. The private project backup is available separately."), 'success');
       } else {
         const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -2489,7 +2816,7 @@ function _alloE2T(key, fallback, params) {
           try { if (link.parentNode) link.parentNode.removeChild(link); } catch (_) {}
           setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
         }
-        if (addToast) addToast(_alloE2T("export_handlers.ui.html_export_downloaded", "HTML export downloaded!"), 'success');
+        if (addToast) addToast(_alloE2T("export_handlers.ui.html_requested", "HTML download requested. Check your browser’s downloads."), 'success');
       }
       if (typeof setShowExportPreview === 'function') setShowExportPreview(false);
       return true;
@@ -2505,17 +2832,23 @@ function _alloE2T(key, fallback, params) {
     if (typeof mode === 'undefined') mode = 'html';
     const {
       _docPipeline, addToast, t,
-      generateFullPackHTML, getExportableHistory, getSkippedResources,
-      sourceTopic, studentResponses, exportConfig, history,
+      generateFullPackHTML, getSkippedResources, sourceTopic,
       auditOutputAccessibility, runAxeAudit,
       alloBotRef, warnLog
     } = deps || {};
     if (!_docPipeline) {
       if (addToast) addToast((t && t('export_status.pipeline_loading')) || 'Export tools still loading — please try again in a moment.', 'error');
-      return;
+      return false;
     }
-    // Open print/worksheet popup synchronously inside the user gesture before awaiting
-    // locale bundle loading so browsers do not block window.open().
+    let job;
+    try { job = _alloCaptureHistoryExport(mode, deps, false); }
+    catch (error) { return _alloHistoryFailure(error, addToast); }
+    const { config: exportConfig, history } = job;
+    const announceRequest = message => {
+      if (addToast) addToast(message, 'success');
+      try { alloBotRef?.current?.speak?.(message, 'happy'); } catch (_) {}
+    };
+    // Reserve the print window before awaiting the locale bundle.
     let _preopenedPrintWindow = null;
     const _closePreopenedPrint = () => {
       if (_preopenedPrintWindow && !_preopenedPrintWindow.closed) {
@@ -2529,7 +2862,9 @@ function _alloE2T(key, fallback, params) {
     }
     await _alloPreAwaitLocaleBundle((exportConfig && (exportConfig.documentLanguage || exportConfig.language)) || (deps && (deps.leveledTextLanguage || deps.currentUiLanguage || deps.language)));
     const isWorksheet = mode === 'worksheet';
-    let htmlContent = generateFullPackHTML(getExportableHistory(), sourceTopic, isWorksheet, studentResponses, _alloEnrichExportConfig(exportConfig, isWorksheet, deps));
+    let htmlContent;
+    try { htmlContent = _alloBuildHistoryExport(job, generateFullPackHTML, sourceTopic, isWorksheet); }
+    catch (error) { _closePreopenedPrint(); return _alloHistoryFailure(error, addToast); }
     if (exportConfig && exportConfig.assessmentMode === true) {
       try { htmlContent = _alloSanitizeAssessmentStudentHtml(htmlContent); }
       catch (assessmentSafetyError) {
@@ -2539,12 +2874,15 @@ function _alloE2T(key, fallback, params) {
         return false;
       }
     }
-    const _exportMeaningfulText = String(htmlContent || '').replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').trim();
-    const _exportHasNonTextContent = /<(?:img|svg|canvas|video|audio|math|table|form|input|textarea|select|hr)\b/i.test(String(htmlContent || ''));
+    // A document title or script alone is not a printable student copy.
+    const _deliveryBody = String(htmlContent || '').replace(/^[\s\S]*?<body\b[^>]*>/i, '')
+      .replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '');
+    const _exportMeaningfulText = _deliveryBody.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/gi, ' ').trim();
+    const _exportHasNonTextContent = /<(?:img|svg|canvas|video|audio|math|table|form|input|textarea|select|hr)\b/i.test(_deliveryBody);
     if (!htmlContent || (!_exportMeaningfulText && !_exportHasNonTextContent)) {
       _closePreopenedPrint();
-      const exportable = getExportableHistory();
-      const skipped = getSkippedResources();
+      const exportable = job.resources || [];
+      const skipped = getSkippedResources?.() || [];
       if (addToast) {
         if (exportable.length === 0 && skipped.length > 0) {
           addToast((_alloE2T("export_handlers.ui.no_exportable_resources", "No exportable resources —") + " ") + skipped.length + (" " + _alloE2T("export_handlers.ui.interactive_resource", "interactive resource")) + (skipped.length === 1 ? '' : 's') + ' (' + skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? '…' : '') + _alloE2T("export_handlers.ui.cant_be_exported_as_static_documents", ") can't be exported as static documents."), 'error');
@@ -2554,7 +2892,7 @@ function _alloE2T(key, fallback, params) {
           addToast(_alloE2T("export_handlers.ui.export_came_back_empty_the_document", "Export came back empty — the document pipeline may not be ready. Please try again."), 'error');
         }
       }
-      return;
+      return false;
     }
 
     if (mode === 'print') {
@@ -2579,70 +2917,23 @@ function _alloE2T(key, fallback, params) {
     }
 
     if (mode === 'print' || mode === 'worksheet') {
-      const _alloDirectPrintFallback = () => {
-        try {
-          if (typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function' || typeof document === 'undefined') return false;
-          const fname = (typeof _alloExportFilename === 'function' ? _alloExportFilename(htmlContent, mode === 'worksheet' ? 'alloflow-worksheet' : 'alloflow-print') : (mode === 'worksheet' ? 'alloflow-worksheet' : 'alloflow-print')) + '.html';
-          const url = URL.createObjectURL(new Blob([htmlContent], { type: 'text/html;charset=utf-8' }));
-          const a = document.createElement('a');
-          a.href = url; a.download = fname;
-          document.body.appendChild(a);
-          try { a.click(); } finally { a.remove(); }
-          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-          return true;
-        } catch (_) { return false; }
-      };
-      if (alloBotRef && alloBotRef.current) {
-        alloBotRef.current.speak(mode === 'worksheet' ? "Generating a worksheet? I'll make sure it's formatted perfectly for your students!" : "Preparing your document for print. You can select valid pages in the print preview.", 'happy');
-      }
       if (addToast && t) addToast(mode === 'worksheet' ? t('export_status.prep_worksheet') : t('export_status.prep_print'), 'info');
-      const printWindow = _preopenedPrintWindow;
-      if (printWindow && !printWindow.closed && printWindow.document) {
-        // Keep the transient print document out of learner-scoped autosave.
-        try { printWindow.opener = null; } catch (_) {}
-        try { printWindow.__alloflowPrintExport = true; } catch (_) {}
-        try {
-          printWindow.document.write(htmlContent);
-          printWindow.document.close();
-        } catch (_) {
-          _closePreopenedPrint();
-          if (_alloDirectPrintFallback()) {
-            _alloExportNotice('Pop-up blocked — downloaded a printable HTML copy instead. Open it to print or save as PDF.', 'info', addToast);
-            return;
-          }
-          _alloExportNotice((t && t('export_status.popup_blocked')) || 'Pop-up blocked — please allow pop-ups for this site to print.', 'error', addToast);
-          return;
-        }
-        const readiness = await _alloWaitForPrintReady(printWindow);
-        if (printWindow.closed) return;
-        if (readiness && !readiness.ready) {
-          _alloExportNotice('Some fonts or images were still loading. Check the print preview and retry if anything is missing.', 'info', addToast);
-        }
-        try { if (typeof printWindow.focus === 'function') printWindow.focus(); } catch (_) {}
-        if (!printWindow.closed) {
-          try { printWindow.print(); } catch (_) {}
-        }
-      } else {
-        if (_alloDirectPrintFallback()) {
-          _alloExportNotice('Pop-up blocked — downloaded a printable HTML copy instead. Open it to print or save as PDF.', 'info', addToast);
-        } else {
-          _alloExportNotice((t && t('export_status.popup_blocked')) || 'Pop-up blocked — please allow pop-ups for this site to print.', 'error', addToast);
-        }
-      }
+      return _alloSendToPrint(htmlContent, mode, _preopenedPrintWindow, _closePreopenedPrint, addToast, t);
     } else {
       // Direct HTML export (no preview, no read-aloud audio): the lesson plus
       // its source data — two files. Download them separately with distinct,
       // lesson-derived names so teachers never have to extract a zip. The old
       // readme.txt only described the zip's contents, so it's dropped here.
       htmlContent = await _alloEmbedFontForDownload(htmlContent, addToast);
+      try { htmlContent = _alloCheckReturnHtml(htmlContent, deps, true); }
+      catch (error) { return _alloHistoryFailure(error, addToast); }
       const _htmlName = _alloExportFilename(htmlContent, (t ? t('export.filenames.html_pack') : 'alloflow-export'));
       if (exportConfig && exportConfig.assessmentMode === true) {
         try {
           await _alloDownloadFiles([
             { name: _htmlName + '.html', blob: new Blob([htmlContent], { type: 'text/html;charset=utf-8' }) }
           ]);
-          if (addToast) addToast(_alloE2T("export_handlers.ui.assessment_html_downloaded_without_answer_be", "Assessment HTML downloaded without answer-bearing project data."), 'success');
-          if (alloBotRef && alloBotRef.current && t) alloBotRef.current.speak(t('bot_events.feedback_export_complete'), 'happy');
+          announceRequest(_alloE2T("export_handlers.ui.assessment_requested", "Assessment HTML download requested. It contains no answer-bearing project data."));
           return true;
         } catch (assessmentError) {
           if (typeof warnLog === 'function') warnLog('Assessment HTML download failed', assessmentError);
@@ -2659,14 +2950,7 @@ function _alloE2T(key, fallback, params) {
             addToast: addToast,
             t: t
           });
-          const tr = (k, fb) => {
-            try {
-              const v = typeof t === 'function' ? t(k) : (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT(k, fb) : null);
-              return (typeof v === 'string' && v && v !== k) ? v : fb;
-            } catch (_) { return fb; }
-          };
-          if (addToast) addToast(tr('export.student_file_ready', 'Student file ready. Keep the separately named TEACHER file or package private—it contains answers.'), 'success');
-          if (alloBotRef && alloBotRef.current && t) alloBotRef.current.speak(t('bot_events.feedback_export_complete'), 'happy');
+          announceRequest(_alloE2T("export_handlers.ui.split_requested", "Student download requested. Use the separate button for teacher materials and keep them private."));
           return true;
         } catch (splitError) {
           if (typeof warnLog === 'function') warnLog('Safe student/teacher separation failed', splitError);
@@ -2685,15 +2969,17 @@ function _alloE2T(key, fallback, params) {
         const htmlFile = { name: _htmlName + '.html', blob: new Blob([htmlContent], { type: 'text/html;charset=utf-8' }) };
         const projectFile = { name: _htmlName + '-project.json', blob: new Blob([JSON.stringify(history, null, 2)], { type: 'application/json;charset=utf-8' }) };
         await _alloDownloadFiles([htmlFile]);
-        _alloOfferProjectBackupDownload(projectFile);
-        if (addToast) addToast(tr('export.html_downloaded_backup_ready', 'HTML downloaded. Project backup is ready from the on-screen button.'), 'success');
-        if (alloBotRef && alloBotRef.current && t) {
-          alloBotRef.current.speak(t('bot_events.feedback_export_complete'), 'happy');
+        try { _alloOfferProjectBackupDownload(projectFile); } catch (_) {
+          _alloExportNotice(_alloE2T("export_handlers.ui.project_offer_failed", "HTML download requested. The editable backup is unavailable. Save your project separately."), 'warning', addToast);
+          return false;
         }
+        announceRequest(_alloE2T("export_handlers.ui.project_requested", "Download requested. The private project backup is available separately."));
         return true;
       } catch (err) {
         if (typeof warnLog === 'function') warnLog('Export download failed', err);
-        downloadHtmlBlob(htmlContent, deps);
+        try { if (downloadHtmlBlob(htmlContent, deps)) return true; } catch (_) {}
+        _alloExportNotice(_alloE2T("export_handlers.ui.request_failed", "Your browser could not start the download. Check download permissions and try again."), 'error', addToast);
+        return false;
       }
     }
   };
@@ -4299,10 +4585,7 @@ function _alloE2T(key, fallback, params) {
     const activeCfg = exportConfig || (typeof window !== 'undefined' && window.__alloActiveExportConfig) || null;
     const isAssessment = !!(activeCfg && activeCfg.assessmentMode === true);
     const isStudentAudience = !!(activeCfg && activeCfg.audience === 'student');
-    const showKeys = !isAssessment && !isStudentAudience && (!activeCfg || activeCfg.includeTeacherKey !== false);
-    const _sumOpts = function(maxChars) {
-      return { maxChars: maxChars || 1200, hideAnswers: !showKeys, assessmentMode: isAssessment };
-    };
+    const includeTeacherSlides = !isAssessment && !isStudentAudience && (!activeCfg || activeCfg.includeTeacherKey !== false);
     const _slideStableHash = function(val) {
       const s = String(val == null ? '' : val);
       let h = 2166136261;
@@ -4316,7 +4599,10 @@ function _alloE2T(key, fallback, params) {
       ? activeCfg.builderResourceIds.map(String)
       : null;
     const _builderIdSet = _builderIds ? new Set(_builderIds) : null;
-    const _teacherOnlySlideTypes = ['alignment-report', 'lesson-plan', 'udl-advice', 'analysis', 'gemini-bridge'];
+    const _teacherOnlySlideTypes = new Set(['alignment-report', 'lesson-plan', 'udl-advice', 'analysis', 'gemini-bridge',
+      'video-ref', 'persona-transcript', 'persona-reflection', 'persona-summary', 'persona-session', 'persona-session-read-aloud', 'fluency-record']);
+    const _privateSlideItem = item => !!(item.data?.submissionCopy || (_teacherOnlySlideTypes.has(item.type) &&
+      !(item.type === 'lesson-plan' && (item.studentProjection === true || ['study', 'family'].includes(item.config?.generationInputs?.mode)))));
     const _slideContract = typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.InstructionalContext : null;
     const _isOrigReading = function(it) {
       if (!it || typeof it !== 'object') return false;
@@ -4338,12 +4624,7 @@ function _alloE2T(key, fallback, params) {
         if (item.type === 'guided-notes' && (activeCfg.includeGuidedNotes === false || activeCfg.includeNoteTaking === false)) return false;
         if (cfgKey && activeCfg[cfgKey] === false) return false;
       }
-      const _isStudentStudyGuide = item.type === 'lesson-plan' && (
-        item.studentProjection === true
-        || (item.config && item.config.generationInputs && (item.config.generationInputs.mode === 'study' || item.config.generationInputs.mode === 'family'))
-      );
-      if (!showKeys && _teacherOnlySlideTypes.indexOf(item.type) !== -1 && !_isStudentStudyGuide) return false;
-      return true;
+      return includeTeacherSlides || !_privateSlideItem(item);
     });
     const resourceOrder = activeCfg && Array.isArray(activeCfg.resourceOrder) ? activeCfg.resourceOrder : [];
     const itemOrder = activeCfg && Array.isArray(activeCfg.resourceItemOrder) ? activeCfg.resourceItemOrder : [];
@@ -4372,7 +4653,7 @@ function _alloE2T(key, fallback, params) {
       const styleAttr = extraBodyStyle ? (' style="' + extraBodyStyle + '"') : '';
       return '<section class="slide" data-allo-page-break="1">' + titleHtml + '<div class="slide-body"' + styleAttr + '>' + bodyHtml + '</div></section>';
     };
-    const _pushLineChunks = function(slideTitle, entries, perSlide) {
+    const _appendLineChunks = function(slides, slideTitle, entries, perSlide) {
       const limit = perSlide || 8;
       let buf = ''; let count = 0;
       entries.forEach(function(ent) {
@@ -4405,7 +4686,15 @@ function _alloE2T(key, fallback, params) {
     const metaLine = (gradeLevel ? _escSlide(gradeLevel) + ' &middot; ' : '') + _escSlide(new Date().toLocaleDateString());
     slides.push('<section class="slide" data-allo-page-break="1"><div style="background:' + themeColor + ';color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;border-radius:8px"><h1 style="font-size:28px;margin:0;text-align:center;padding:0 20px">' + _escSlide(sourceTopic || 'Untitled Presentation') + '</h1><p style="font-size:14px;opacity:0.85;margin-top:8px">' + metaLine + '</p></div></section>');
 
-    orderedHistory.forEach(function(item) {
+    // The preview is editable. Render the learner's pages first, then add
+    // only distinct private pages. Hiding a key in a mixed paragraph cannot
+    // undo a solved sort, a canonical order, or an already filled blank.
+    const factory = typeof window !== 'undefined' && window.AlloModules?.createExport;
+    const quizData = typeof factory === 'function' && orderedHistory.some(item => item.type === 'quiz')
+      ? factory({ liveRef: { current: {} } }).getSlideQuizData : null;
+    const renderResource = function(item, showKeys, slides) {
+      const _sumOpts = maxChars => ({ maxChars: maxChars || 1200, hideAnswers: !showKeys, assessmentMode: isAssessment });
+      const _pushLineChunks = (title, entries, perSlide) => _appendLineChunks(slides, title, entries, perSlide);
       const title = item.title || item.type || 'Resource';
       const d = item.data;
       if ((item.type === 'simplified' || item.type === 'same-text-supported') && (typeof d === 'string' || (d && typeof d === 'object'))) {
@@ -4480,6 +4769,7 @@ function _alloE2T(key, fallback, params) {
         };
         (Array.isArray(d.questions) ? d.questions : []).forEach(function(q, qi) {
           const qType = String((q && q.type) || 'mcq').trim().toLowerCase();
+          const data = q && quizData ? quizData(q, showKeys) : null;
           let bodyContent = '';
           if (qType === 'answer-evidence' && q && (Array.isArray(q.answerOptions) || Array.isArray(q.evidenceOptions))) {
             const ansOpts = Array.isArray(q.answerOptions) ? q.answerOptions : (Array.isArray(q.options) ? q.options : []);
@@ -4508,9 +4798,12 @@ function _alloE2T(key, fallback, params) {
           } else if (qType === 'ordering' || qType === 'order' || qType === 'sequence-sense') {
             const rawSeq = q ? (Array.isArray(q.items) && q.items.length ? q.items : (Array.isArray(q.correctOrder) ? q.correctOrder : [])) : [];
             let seqDisplay = rawSeq;
-            if (showKeys && q && Array.isArray(q.correctOrder) && q.correctOrder.length) {
+            if (showKeys && data?.order) {
+              seqDisplay = data.order.expected;
+            } else if (showKeys && q && !data && Array.isArray(q.correctOrder) && q.correctOrder.length) {
               seqDisplay = q.correctOrder;
-            } else if (!showKeys && qType === 'sequence-sense' && q && Array.isArray(q.presentedOrder) && q.presentedOrder.length === rawSeq.length) {
+            } else if (!showKeys && qType === 'sequence-sense' && q && Array.isArray(q.presentedOrder) && q.presentedOrder.length === rawSeq.length && new Set(q.presentedOrder).size === rawSeq.length &&
+                q.presentedOrder.every(i => Number.isInteger(i) && i >= 0 && i < rawSeq.length)) {
               seqDisplay = q.presentedOrder.map(function(idx) { return rawSeq[idx]; }).filter(function(x) { return x != null; });
             } else if (!showKeys && rawSeq.length > 1) {
               const hashed = rawSeq.map(function(s, idx) {
@@ -4519,6 +4812,10 @@ function _alloE2T(key, fallback, params) {
               }).sort(function(a, b) { return a.hash - b.hash || a.idx - b.idx; });
               if (hashed.every(function(r, idx) { return r.idx === idx; })) hashed.push(hashed.shift());
               seqDisplay = hashed.map(function(r) { return r.val; });
+            }
+            if (!showKeys && data?.order && seqDisplay.length > 1 &&
+                seqDisplay.every((s, i) => _safeTextVal(s) === data.order.expected[i])) {
+              seqDisplay = seqDisplay.slice(1).concat(seqDisplay[0]);
             }
             bodyContent = seqDisplay.map(function(s, si) {
               const txt = typeof s === 'string' || typeof s === 'number' ? String(s) : _safeTextVal(s);
@@ -4548,12 +4845,22 @@ function _alloE2T(key, fallback, params) {
           } else if (qType === 'numeric-response' || qType === 'numeric') {
             bodyContent = '<p style="font-size:12px;color:#64748b;font-style:italic">Numeric response' + (q && q.unit ? ' (' + _escSlide(q.unit) + ')' : '') + '</p>';
           } else {
-            let optArr = q && Array.isArray(q.options) ? q.options : (q && Array.isArray(q.answerOptions) ? q.answerOptions : []);
+            let optArr = data?.choices?.length ? data.choices : q && Array.isArray(q.options) ? q.options : (q && Array.isArray(q.answerOptions) ? q.answerOptions : []);
             if (!optArr.length && (qType === 'true-false' || qType === 'true_false' || qType === 'truefalse' || qType === 'tf')) optArr = ['True', 'False'];
             bodyContent = _renderCircleChoices(optArr, false);
           }
           if (q && (q.requireReasoning || q.explanationPrompt)) {
             bodyContent += '<p style="font-size:12px;color:#475569;margin-top:8px"><em>' + _escSlide(_cleanText(q.explanationPrompt || 'Explain your reasoning.')) + '</em></p>';
+          }
+          if (showKeys && data?.key) {
+            const explanation = _safeTextVal(q.explanation || q.factCheck);
+            // Keep the numbered sequence or the original candidate list in
+            // the private review page so the key can be checked in context.
+            const key = qType === 'sequence-sense' && data.order
+              ? bodyContent
+              : (qType === 'relation-mismatch' ? bodyContent : '') +
+                '<p style="font-weight:700">' + _escSlide(data.key) + '</p>';
+            bodyContent = key + (explanation ? '<p>' + _escSlide(_cleanText(explanation)) + '</p>' : '');
           }
           slides.push('<div class="slide"><div class="slide-title">' + _escSlide('Question ' + (qi + 1)) + '</div><div class="slide-body"><p style="font-size:16px;font-weight:600;margin-bottom:14px">' + _escSlide(_cleanText((q && (q.question || q.prompt)) || '')) + '</p>' + (bodyContent || '<p style="font-size:12px;color:#64748b;font-style:italic">Open-ended response</p>') + '</div></div>');
         });
@@ -4581,13 +4888,13 @@ function _alloE2T(key, fallback, params) {
               const ansVal = showKeys ? (obj.answer !== undefined && obj.answer !== null ? obj.answer : (obj.correct_answer !== undefined && obj.correct_answer !== null ? obj.correct_answer : '')) : '';
               const stepsArr = showKeys && Array.isArray(obj.steps) ? obj.steps.slice(0, 4) : [];
               const stepsHtml = stepsArr.length
-                ? '<ol style="margin:4px 0 0 18px;font-size:11px;color:#334155">' + stepsArr.map(function(st) {
+                ? '<ol data-allo-teacher-only="1" style="margin:4px 0 0 18px;font-size:11px;color:#334155">' + stepsArr.map(function(st) {
                     if (typeof st === 'string') return '<li>' + _escSlide(st) + '</li>';
                     const txt = [st && st.explanation, st && (st.latex || st.expression)].filter(Boolean).join(' — ');
                     return txt ? '<li>' + _escSlide(txt) + '</li>' : '';
                   }).filter(Boolean).join('') + '</ol>'
                 : '';
-              return '<div style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;background:#f8fafc"><div style="font-weight:700;color:' + themeColor + ';font-size:12px">Problem ' + (i + idx + 1) + '</div><div style="font-size:14px;margin-top:2px">' + _escSlide(qText) + '</div>' + (hint ? '<div style="font-size:11px;color:#475569;margin-top:3px">' + _escSlide(hint) + '</div>' : '') + stepsHtml + (String(ansVal).trim() ? '<div style="font-size:12px;font-weight:700;color:#15803d;margin-top:4px">Answer: ' + _escSlide(ansVal) + '</div>' : '') + '</div>';
+              return '<div style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;background:#f8fafc"><div style="font-weight:700;color:' + themeColor + ';font-size:12px">Problem ' + (i + idx + 1) + '</div><div style="font-size:14px;margin-top:2px">' + _escSlide(qText) + '</div>' + (hint ? '<div style="font-size:11px;color:#475569;margin-top:3px">' + _escSlide(hint) + '</div>' : '') + stepsHtml + (String(ansVal).trim() ? '<div data-allo-teacher-only="1" style="font-size:12px;font-weight:700;color:#15803d;margin-top:4px">Answer: ' + _escSlide(ansVal) + '</div>' : '') + '</div>';
             }).join('');
             slides.push('<div class="slide"><div class="slide-title">' + _escSlide(title) + (i > 0 ? ' (cont.)' : '') + '</div><div class="slide-body">' + blocks + '</div></div>');
           }
@@ -5362,11 +5669,26 @@ function _alloE2T(key, fallback, params) {
         const lines = clean.split(/\n/).filter(Boolean).map(function(l) { return { kind: 'p', text: l }; });
         _pushLineChunks(title, lines, 8);
       }
-      void isAssessment;
+    };
+    const keySlides = [];
+    orderedHistory.forEach(item => {
+      const publicPages = [];
+      if (!_privateSlideItem(item)) renderResource(item, false, publicPages);
+      publicPages.forEach(page => slides.push(page));
+      if (includeTeacherSlides) {
+        const privatePages = [];
+        renderResource(item, true, privatePages);
+        const alreadyShown = new Set(publicPages);
+        privatePages.forEach(page => { if (!alreadyShown.has(page)) keySlides.push(page); });
+      }
     });
-    if (slides.length <= 1) {
+    const studentCount = slides.length;
+    const emptyDeck = studentCount === 1 && !keySlides.length;
+    if (emptyDeck) {
       slides.push('<div class="slide"><div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:14px;text-align:center"><div><div style="font-size:40px;margin-bottom:12px">📊</div>Generate content first, then preview as slides.<br><span style="font-size:12px">Each resource type becomes its own slide(s).</span></div></div></div>');
     }
+    keySlides.forEach(page => slides.push(page));
+    const teacherHeading = _escSlide(_alloE2T('export.teacher_copy_title_prefix', 'TEACHER COPY — '));
     const _LANG_NAME_TO_TAG = {
       english: 'en', spanish: 'es', french: 'fr', german: 'de', italian: 'it', portuguese: 'pt',
       russian: 'ru', chinese: 'zh', japanese: 'ja', korean: 'ko', hindi: 'hi', bengali: 'bn',
@@ -5402,13 +5724,23 @@ function _alloE2T(key, fallback, params) {
       + '.slide-body table { margin-top: 8px; }'
       + '.slide-num { position: absolute; bottom: 8px; right: 16px; font-size: 10px; color: #475569; font-weight: 600; }'
       + '@media print { body, main { background: #ffffff !important; padding: 0 !important; gap: 0 !important; display: block !important; } .slide { max-width: 100% !important; width: 100% !important; aspect-ratio: auto !important; min-height: 5.5in; box-shadow: none !important; border: 1px solid #cbd5e1 !important; border-radius: 0 !important; overflow: visible !important; page-break-after: always; break-after: page; margin-bottom: 0 !important; } .slide:last-child { page-break-after: auto; break-after: auto; } .slide-body { overflow: visible !important; } .slide-title { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }'
-      + '</style></head><body><main>'
+      + '</style></head><body data-allo-slide-audiences="1"><main>'
       + slides.map(function(s, i) {
-          const normalized = String(s)
+          let normalized = String(s)
             .replace(/^<div class="slide">/, '<section class="slide" data-allo-page-break="1">')
             .replace(/<div class="slide-title">([\s\S]*?)<\/div>/, '<h2 class="slide-title">$1</h2>')
             .replace(/<\/div>\s*$/, '</section>');
-          return normalized.replace(/<\/section>\s*$/, '<div class="slide-num">' + (i + 1) + ' / ' + slides.length + '</div></section>');
+          const isPrivate = !emptyDeck && i >= studentCount;
+          if (isPrivate) {
+            if (!normalized.startsWith('<section class="slide"')) throw new Error('Could not separate the teacher slide.');
+            normalized = normalized.replace('<section class="slide"', '<section class="slide" data-allo-teacher-only="1"')
+              .replace('<h2 class="slide-title">', () => '<h2 class="slide-title">' + teacherHeading);
+          } else if (i === 0 || emptyDeck) {
+            normalized = normalized.replace('<section class="slide"', i === 0 ? '<section class="slide" data-allo-slide-cover="1"' : '<section class="slide" data-allo-slide-placeholder="1"');
+          }
+          const page = isPrivate ? i - studentCount + 1 : i + 1;
+          const total = isPrivate ? keySlides.length : emptyDeck ? slides.length : studentCount;
+          return normalized.replace(/<\/section>\s*$/, '<div class="slide-num">' + page + ' / ' + total + '</div></section>');
         }).join('\n')
       + '</main></body></html>';
   };
@@ -5753,6 +6085,9 @@ function _alloE2T(key, fallback, params) {
     summarizeResourceText,
     separateStudentTeacherHtml: _alloSeparateStudentTeacherHtml,
     embedDocumentFont: _alloEmbedDocumentFont,
+    verifySubmissionReturn: _alloVerifySubmissionReturn,
+    clearResponseState: _alloEmptyResponses,
+    hasStudentMaterial: _alloHasStudentMaterial,
     sanitizeAssessmentStudentHtml: _alloSanitizeAssessmentStudentHtml,
     _alloSanitizeAssessmentStudentHtml,
     syncLiveControlsToAttrs: _alloSyncLiveControlsToAttrs,

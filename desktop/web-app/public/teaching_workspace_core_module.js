@@ -394,7 +394,7 @@
           .slice(0, 6)
           .map(function (ex, i) {
             return Object.freeze({
-              id: cleanSingleLine(ex.id || ('ex-' + (i + 1)), 64),
+              id: 'ex-' + (i + 1),
               label: cleanSingleLine(ex.label || ('Class suggestion ' + (i + 1)), 64),
               text: str(ex.text || '', 600).trim(),
             });
@@ -475,16 +475,16 @@
     if (p.kind === 'waiting') {
       return (
         '<section data-public-stage="waiting" aria-live="polite" style="font-family:system-ui,-apple-system,sans-serif;max-width:56rem;margin:0 auto;padding:3rem 2rem;text-align:center;color:#0f172a;background:#f8fafc;border-radius:1rem;border:1px solid #cbd5e1;">' +
-          '<p style="font-size:0.9rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#475569;margin:0 0 1rem;">' + escapeHtml(p.sequenceTitle) + '</p>' +
-          '<h1 style="font-size:1.75rem;font-weight:900;margin:0;color:#1e293b;">' + escapeHtml(p.prompt) + '</h1>' +
+          '<p dir="auto" style="overflow-wrap:anywhere;font-size:0.9rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#475569;margin:0 0 1rem;">' + escapeHtml(p.sequenceTitle) + '</p>' +
+          '<h1 dir="auto" style="overflow-wrap:anywhere;font-size:1.75rem;font-weight:900;margin:0;color:#1e293b;">' + escapeHtml(p.prompt) + '</h1>' +
         '</section>'
       );
     }
     var parts = [];
     parts.push('<section data-public-stage="live" data-step-id="' + escapeHtml(p.stepId) + '" aria-live="polite" style="font-family:system-ui,-apple-system,sans-serif;max-width:60rem;margin:0 auto;padding:2.5rem 2rem;color:#0f172a;background:#ffffff;border-radius:1rem;border:1px solid #cbd5e1;">');
     parts.push('<header style="text-align:center;margin-bottom:1.5rem;">');
-    parts.push('<p style="font-size:0.85rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#3730a3;margin:0 0 0.4rem;">' + escapeHtml(p.sequenceTitle) + (p.stepTotal ? ' · ' + escapeHtml(p.stepNumber + ' / ' + p.stepTotal) : '') + '</p>');
-    parts.push('<h1 style="font-size:2rem;font-weight:900;margin:0;color:#0f172a;">' + escapeHtml(p.stepTitle) + '</h1>');
+    parts.push('<p dir="auto" style="overflow-wrap:anywhere;font-size:0.85rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#3730a3;margin:0 0 0.4rem;">' + escapeHtml(p.sequenceTitle) + (p.stepTotal ? ' · <bdi dir="ltr" style="white-space:nowrap;">' + escapeHtml(p.stepNumber + ' / ' + p.stepTotal) + '</bdi>' : '') + '</p>');
+    parts.push('<h1 dir="auto" style="overflow-wrap:anywhere;font-size:2rem;font-weight:900;margin:0;color:#0f172a;">' + escapeHtml(p.stepTitle) + '</h1>');
     if (p.stageCountdown && Number.isFinite(p.stageCountdown.endsAt)) {
       var remSecs = Math.max(0, Math.ceil((p.stageCountdown.endsAt - Date.now()) / 1000));
       var remM = Math.floor(remSecs / 60);
@@ -497,27 +497,27 @@
     if (p.publicMedia && p.publicMedia.kind === 'image') {
       parts.push('<figure style="margin:0 0 1.5rem;text-align:center;">');
       parts.push('<img src="' + escapeHtml(p.publicMedia.src) + '" alt="' + escapeHtml(p.publicMedia.alt) + '" style="max-width:100%;max-height:24rem;border-radius:0.75rem;border:1px solid #e2e8f0;" />');
-      if (p.publicMedia.caption) parts.push('<figcaption style="margin-top:0.5rem;font-size:0.95rem;color:#475569;">' + escapeHtml(p.publicMedia.caption) + '</figcaption>');
+      if (p.publicMedia.caption) parts.push('<figcaption dir="auto" style="overflow-wrap:anywhere;margin-top:0.5rem;font-size:0.95rem;color:#475569;">' + escapeHtml(p.publicMedia.caption) + '</figcaption>');
       parts.push('</figure>');
     } else if (p.publicMedia && p.publicMedia.kind === 'text') {
-      parts.push('<div style="margin:0 0 1.5rem;padding:1.25rem;border-radius:0.75rem;background:#f8fafc;border:1px solid #e2e8f0;font-size:1.15rem;line-height:1.6;">' + escapeHtml(p.publicMedia.text) + '</div>');
+      parts.push('<div dir="auto" style="white-space:pre-line;overflow-wrap:anywhere;margin:0 0 1.5rem;padding:1.25rem;border-radius:0.75rem;background:#f8fafc;border:1px solid #e2e8f0;font-size:1.15rem;line-height:1.6;">' + escapeHtml(p.publicMedia.text) + '</div>');
     }
 
     if (p.prompt) {
-      parts.push('<p style="font-size:1.35rem;font-weight:700;text-align:center;line-height:1.5;margin:0 0 1rem;color:#1e293b;">' + escapeHtml(p.prompt) + '</p>');
+      parts.push('<p dir="auto" style="white-space:pre-line;overflow-wrap:anywhere;font-size:1.35rem;font-weight:700;text-align:center;line-height:1.5;margin:0 0 1rem;color:#1e293b;">' + escapeHtml(p.prompt) + '</p>');
     }
     if (p.supportDirection && p.supportDirection.text) {
-      parts.push('<p data-public-support-lang="' + escapeHtml(p.supportDirection.lang) + '" style="font-size:1.1rem;text-align:center;line-height:1.5;margin:0 0 1.25rem;padding:0.75rem 1rem;border-radius:0.75rem;background:#eef2ff;color:#312e81;"><strong>' + escapeHtml(p.supportDirection.label) + ':</strong> ' + escapeHtml(p.supportDirection.text) + '</p>');
+      parts.push('<p data-public-support-lang="' + escapeHtml(p.supportDirection.lang) + '" dir="auto" lang="' + escapeHtml(p.supportDirection.lang) + '" style="white-space:pre-line;overflow-wrap:anywhere;font-size:1.1rem;text-align:center;line-height:1.5;margin:0 0 1.25rem;padding:0.75rem 1rem;border-radius:0.75rem;background:#eef2ff;color:#312e81;"><strong>' + escapeHtml(p.supportDirection.label) + ':</strong> <bdi>' + escapeHtml(p.supportDirection.text) + '</bdi></p>');
     }
 
     if (p.compareOriginal || (p.revealedExamples && p.revealedExamples.length)) {
       parts.push('<div data-public-compare="true" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem;margin:1.5rem 0;">');
       if (p.compareOriginal) {
-        parts.push('<div style="padding:1rem 1.25rem;border-radius:0.75rem;background:#f8fafc;border:2px solid #cbd5e1;"><div style="font-size:0.8rem;font-weight:800;text-transform:uppercase;color:#475569;margin-bottom:0.4rem;">Original definition</div><div style="font-size:1.15rem;line-height:1.5;">' + escapeHtml(p.compareOriginal.definition) + '</div></div>');
+        parts.push('<div style="padding:1rem 1.25rem;border-radius:0.75rem;background:#f8fafc;border:2px solid #cbd5e1;"><div style="font-size:0.8rem;font-weight:800;text-transform:uppercase;color:#475569;margin-bottom:0.4rem;">Original definition</div><div dir="auto" style="font-size:1.15rem;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;">' + escapeHtml(p.compareOriginal.definition) + '</div></div>');
       }
       for (var i = 0; i < p.revealedExamples.length; i++) {
         var ex = p.revealedExamples[i];
-        parts.push('<div style="padding:1rem 1.25rem;border-radius:0.75rem;background:#f0fdf4;border:2px solid #86efac;"><div style="font-size:0.8rem;font-weight:800;text-transform:uppercase;color:#166534;margin-bottom:0.4rem;">' + escapeHtml(ex.label) + '</div><div style="font-size:1.15rem;line-height:1.5;">' + escapeHtml(ex.text) + '</div></div>');
+        parts.push('<div style="padding:1rem 1.25rem;border-radius:0.75rem;background:#f0fdf4;border:2px solid #86efac;"><div style="font-size:0.8rem;font-weight:800;text-transform:uppercase;color:#166534;margin-bottom:0.4rem;">' + escapeHtml(ex.label) + '</div><div dir="auto" style="font-size:1.15rem;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;">' + escapeHtml(ex.text) + '</div></div>');
       }
       parts.push('</div>');
     }
@@ -525,15 +525,15 @@
     if (p.publishedDraft) {
       parts.push(
         '<div data-public-draft="true" style="margin:1.5rem 0;padding:1.25rem;border-radius:0.75rem;background:#eef2ff;border:2px solid #6366f1;">' +
-          '<div style="font-size:0.8rem;font-weight:800;text-transform:uppercase;color:#3730a3;margin-bottom:0.4rem;">Class definition' + (p.publishedDraft.term ? ' — ' + escapeHtml(p.publishedDraft.term) : '') + '</div>' +
-          '<div style="font-size:1.25rem;font-weight:700;line-height:1.5;">' + escapeHtml(p.publishedDraft.definition) + '</div>' +
-          (p.publishedDraft.example ? '<div data-public-draft-example="true" style="margin-top:0.5rem;font-size:1.05rem;font-style:italic;color:#312e81;">Example: ' + escapeHtml(p.publishedDraft.example) + '</div>' : '') +
+          '<div style="font-size:0.8rem;font-weight:800;text-transform:uppercase;color:#3730a3;margin-bottom:0.4rem;">' + (p.publishedDraft.term ? 'Class definition — ' + escapeHtml(p.publishedDraft.term) : 'Class response') + '</div>' +
+          '<div dir="auto" style="white-space:pre-line;overflow-wrap:anywhere;font-size:1.25rem;font-weight:700;line-height:1.5;">' + escapeHtml(p.publishedDraft.definition) + '</div>' +
+          (p.publishedDraft.example ? '<div data-public-draft-example="true" style="margin-top:0.5rem;font-size:1.05rem;font-style:italic;color:#312e81;">Example: <bdi style="white-space:pre-line;overflow-wrap:anywhere;">' + escapeHtml(p.publishedDraft.example) + '</bdi></div>' : '') +
         '</div>'
       );
     }
 
     if (p.participationHint) {
-      parts.push('<p style="text-align:center;font-size:0.95rem;color:#475569;margin:1.5rem 0 0;">' + escapeHtml(p.participationHint) + '</p>');
+      parts.push('<p dir="auto" style="overflow-wrap:anywhere;text-align:center;font-size:0.95rem;color:#475569;margin:1.5rem 0 0;">' + escapeHtml(p.participationHint) + '</p>');
     }
     parts.push('</section>');
     return parts.join('');
@@ -548,7 +548,9 @@
     } catch (_) { bc = null; }
     var lastPayload = buildWaitingStagePayload(opts.sequenceTitle);
     function send(payload) {
-      var safe = (payload && payload.kind === 'stage') ? payload : buildWaitingStagePayload(payload && payload.sequenceTitle);
+      var safe = (payload && payload.kind === 'stage') ? payload : buildWaitingStagePayload(
+        payload && payload.sequenceTitle, payload && payload.kind === 'waiting' ? payload.prompt : ''
+      );
       lastPayload = safe;
       if (bc) { try { bc.postMessage({ type: 'alloflow:public-stage', payload: safe }); } catch (_) {} }
       if (opts.targetWindow && typeof opts.targetWindow.postMessage === 'function') {
@@ -596,7 +598,7 @@
       source: src.source === 'paper' ? 'paper' : 'digital',
       // Teacher-only private text & editable redacted public wording.
       rawText: rawText,
-      redactedText: str(src.redactedText || rawText, 600).trim(),
+      redactedText: str(src.redactedText == null ? rawText : src.redactedText, 600).trim(),
       status: 'private', // 'private' | 'revealed' | 'hidden'
       addedAt: Number.isFinite(Number(src.addedAt)) ? Number(src.addedAt) : Date.now(),
     };
@@ -617,17 +619,20 @@
       if (item.id !== suggestionId) return item;
       var updatedText = redactedText != null ? str(redactedText, 600).trim() : item.redactedText;
       if (action === 'reveal') {
-        return Object.assign({}, item, { redactedText: updatedText || item.redactedText, status: 'revealed' });
+        // An explicitly blank edit withdraws this suggestion. Falling back to
+        // its previous wording could expose the very text the teacher erased.
+        return Object.assign({}, item, { redactedText: updatedText, status: updatedText ? 'revealed' : 'private' });
       }
       if (action === 'keep-private') {
-        return Object.assign({}, item, { redactedText: updatedText || item.redactedText, status: 'private' });
+        return Object.assign({}, item, { redactedText: updatedText, status: 'private' });
       }
       if (action === 'use-as-starting-point') {
-        nextDraft = updatedText || item.redactedText;
-        return Object.assign({}, item, { redactedText: updatedText || item.redactedText });
+        if (updatedText) nextDraft = updatedText;
+        // A private draft edit cannot silently change an approved example.
+        return item.status === 'revealed' ? item : Object.assign({}, item, { redactedText: updatedText });
       }
       if (action === 'redact') {
-        return Object.assign({}, item, { redactedText: updatedText });
+        return Object.assign({}, item, { redactedText: updatedText, status: 'private' });
       }
       return item;
     });
@@ -656,15 +661,14 @@
 
   function toPublishedStageState(session) {
     var s = session && typeof session === 'object' ? session : createCurationSession();
-    var revealed = (s.suggestions || [])
-      .filter(function (item) { return item && item.status === 'revealed' && item.redactedText; })
-      .map(function (item, idx) {
-        return {
-          id: item.id,
-          label: 'Class suggestion' + ((s.suggestions || []).filter(function (x) { return x.status === 'revealed'; }).length > 1 ? ' ' + (idx + 1) : ''),
-          text: item.redactedText,
-        };
-      });
+    var visible = (s.suggestions || []).filter(function (item) { return item && item.status === 'revealed' && item.redactedText; });
+    var revealed = visible.map(function (item, idx) {
+      return {
+        id: 'ex-' + (idx + 1),
+        label: 'Class suggestion' + (visible.length > 1 ? ' ' + (idx + 1) : ''),
+        text: item.redactedText,
+      };
+    });
     return {
       targetTerm: s.targetTerm,
       originalDefinition: s.originalDefinition,
@@ -762,13 +766,13 @@
       '<title>' + escapeHtml(seq.title + ' — ' + step.title) + '</title></head>' +
       '<body style="font-family:system-ui,-apple-system,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1.5rem;color:#0f172a;">' +
         '<header style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #0f172a;padding-bottom:0.5rem;margin-bottom:1.25rem;">' +
-          '<div><div style="font-size:0.8rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#475569;">' + escapeHtml(seq.title) + '</div>' +
-          '<h1 style="font-size:1.4rem;margin:0.2rem 0 0;">' + escapeHtml(step.title) + '</h1></div>' +
+          '<div><div dir="auto" style="overflow-wrap:anywhere;font-size:0.8rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#475569;">' + escapeHtml(seq.title) + '</div>' +
+          '<h1 dir="auto" style="overflow-wrap:anywhere;font-size:1.4rem;margin:0.2rem 0 0;">' + escapeHtml(step.title) + '</h1></div>' +
           '<div style="font-size:0.9rem;">Name / Codename: _______________________</div>' +
         '</header>' +
         (step.activity.targetTerm ? '<p style="font-size:1.15rem;font-weight:800;margin:0 0 0.75rem;">Key term: ' + escapeHtml(step.activity.targetTerm) + '</p>' : '') +
-        '<p style="font-size:1.1rem;line-height:1.5;margin:0 0 0.75rem;">' + escapeHtml(prompt) + '</p>' +
-        (support ? '<p style="font-size:1rem;line-height:1.5;margin:0 0 1rem;padding:0.6rem 0.85rem;background:#f1f5f9;border-left:4px solid #4f46e5;"><strong>' + escapeHtml(support.label) + ':</strong> ' + escapeHtml(support.text) + '</p>' : '') +
+        '<p dir="auto" style="white-space:pre-line;overflow-wrap:anywhere;font-size:1.1rem;line-height:1.5;margin:0 0 0.75rem;">' + escapeHtml(prompt) + '</p>' +
+        (support ? '<p dir="auto" lang="' + escapeHtml(support.lang) + '" style="white-space:pre-line;overflow-wrap:anywhere;font-size:1rem;line-height:1.5;margin:0 0 1rem;padding:0.6rem 0.85rem;background:#f1f5f9;border-inline-start:4px solid #4f46e5;"><strong>' + escapeHtml(support.label) + ':</strong> <bdi>' + escapeHtml(support.text) + '</bdi></p>' : '') +
         (step.paper && step.paper.includeDiagramSpace ? '<div style="height:10rem;border:1.5px dashed #94a3b8;border-radius:0.5rem;margin:0 0 1.25rem;padding:0.5rem;font-size:0.85rem;color:#64748b;">Sketch or observation notes</div>' : '') +
         '<div data-contribution-lines="true" style="margin-top:0.5rem;">' + linesHtml + '</div>' +
       '</body></html>'
@@ -788,10 +792,10 @@
       }
       return (
         '<section data-full-packet-step="' + escapeHtml(step.stepId) + '" style="margin-bottom:1.5rem;padding:1rem 1.15rem;border:1px solid #cbd5e1;border-radius:0.6rem;page-break-inside:avoid;">' +
-          '<h2 style="font-size:1.15rem;margin:0 0 0.45rem;color:#0f172a;">' + (idx + 1) + '. ' + escapeHtml(step.title) + '</h2>' +
+          '<h2 dir="auto" style="overflow-wrap:anywhere;font-size:1.15rem;margin:0 0 0.45rem;color:#0f172a;">' + (idx + 1) + '. ' + escapeHtml(step.title) + '</h2>' +
           (step.activity && step.activity.targetTerm ? '<p style="font-size:1rem;font-weight:800;margin:0 0 0.45rem;">Key term: ' + escapeHtml(step.activity.targetTerm) + '</p>' : '') +
-          '<p style="font-size:1rem;line-height:1.5;margin:0 0 0.55rem;">' + escapeHtml(prompt) + '</p>' +
-          (support ? '<p style="font-size:0.95rem;line-height:1.45;margin:0 0 0.7rem;padding:0.5rem 0.75rem;background:#f1f5f9;border-left:4px solid #4f46e5;"><strong>' + escapeHtml(support.label) + ':</strong> ' + escapeHtml(support.text) + '</p>' : '') +
+          '<p dir="auto" style="white-space:pre-line;overflow-wrap:anywhere;font-size:1rem;line-height:1.5;margin:0 0 0.55rem;">' + escapeHtml(prompt) + '</p>' +
+          (support ? '<p dir="auto" lang="' + escapeHtml(support.lang) + '" style="white-space:pre-line;overflow-wrap:anywhere;font-size:0.95rem;line-height:1.45;margin:0 0 0.7rem;padding:0.5rem 0.75rem;background:#f1f5f9;border-inline-start:4px solid #4f46e5;"><strong>' + escapeHtml(support.label) + ':</strong> <bdi>' + escapeHtml(support.text) + '</bdi></p>' : '') +
           (step.paper && step.paper.includeDiagramSpace ? '<div style="height:8.5rem;border:1.5px dashed #94a3b8;border-radius:0.5rem;margin:0 0 0.9rem;padding:0.45rem;font-size:0.82rem;color:#64748b;">Sketch or observation notes</div>' : '') +
           '<div data-contribution-lines="true">' + linesHtml + '</div>' +
         '</section>'
@@ -803,7 +807,7 @@
       '<body style="font-family:system-ui,-apple-system,sans-serif;max-width:46rem;margin:1.75rem auto;padding:0 1.25rem;color:#0f172a;">' +
         '<header style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #0f172a;padding-bottom:0.5rem;margin-bottom:1.25rem;">' +
           '<div><div style="font-size:0.8rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#475569;">Student Lesson Packet</div>' +
-          '<h1 style="font-size:1.4rem;margin:0.2rem 0 0;">' + escapeHtml(seq.title) + '</h1></div>' +
+          '<h1 dir="auto" style="overflow-wrap:anywhere;font-size:1.4rem;margin:0.2rem 0 0;">' + escapeHtml(seq.title) + '</h1></div>' +
           '<div style="font-size:0.9rem;">Name / Codename: _______________________</div>' +
         '</header>' +
         sectionsHtml +
@@ -820,10 +824,10 @@
       var cue = step.privateCue || {};
       var supports = (step.supports && Array.isArray(step.supports.bilingualDirections)) ? step.supports.bilingualDirections : [];
       var cueRows = '';
-      if (cue.say) cueRows += '<p style="margin:0.25rem 0;"><strong>Say:</strong> ' + escapeHtml(cue.say) + '</p>';
-      if (cue.lookFor) cueRows += '<p style="margin:0.25rem 0;"><strong>Look for:</strong> ' + escapeHtml(cue.lookFor) + '</p>';
-      if (cue.nextMove) cueRows += '<p style="margin:0.25rem 0;"><strong>Next move:</strong> ' + escapeHtml(cue.nextMove) + '</p>';
-      if (cue.transcript) cueRows += '<p style="margin:0.25rem 0;"><strong>Voice cue transcript:</strong> ' + escapeHtml(cue.transcript) + '</p>';
+      if (cue.say) cueRows += '<p style="margin:0.25rem 0;"><strong>Say:</strong> <bdi style="white-space:pre-line;overflow-wrap:anywhere;">' + escapeHtml(cue.say) + '</bdi></p>';
+      if (cue.lookFor) cueRows += '<p style="margin:0.25rem 0;"><strong>Look for:</strong> <bdi style="white-space:pre-line;overflow-wrap:anywhere;">' + escapeHtml(cue.lookFor) + '</bdi></p>';
+      if (cue.nextMove) cueRows += '<p style="margin:0.25rem 0;"><strong>Next move:</strong> <bdi style="white-space:pre-line;overflow-wrap:anywhere;">' + escapeHtml(cue.nextMove) + '</bdi></p>';
+      if (cue.transcript) cueRows += '<p style="margin:0.25rem 0;"><strong>Voice cue transcript:</strong> <bdi style="white-space:pre-line;overflow-wrap:anywhere;">' + escapeHtml(cue.transcript) + '</bdi></p>';
       var supportsHtml = supports.length
         ? '<div style="margin-top:0.4rem;padding-top:0.35rem;border-top:1px dashed #cbd5e1;font-size:0.85rem;"><strong>Reviewed bilingual supports:</strong> ' +
             supports.map(function (s) { return escapeHtml((s.label || s.lang || '') + ': ' + (s.text || '')); }).join(' · ') +
@@ -832,10 +836,10 @@
       return (
         '<section data-cue-sheet-step="' + escapeHtml(step.stepId) + '" style="border:1px solid #cbd5e1;border-radius:0.5rem;padding:0.75rem 1rem;margin-bottom:0.75rem;page-break-inside:avoid;">' +
           '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem;">' +
-            '<h2 style="font-size:1.05rem;margin:0;">' + (idx + 1) + '. ' + escapeHtml(step.title) + '</h2>' +
+            '<h2 dir="auto" style="overflow-wrap:anywhere;font-size:1.05rem;margin:0;">' + (idx + 1) + '. ' + escapeHtml(step.title) + '</h2>' +
             '<span style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:#475569;">' + escapeHtml((step.activity && step.activity.kind) || 'observe') + '</span>' +
           '</div>' +
-          (step.publicPrompt ? '<p style="margin:0.35rem 0;color:#1e293b;"><strong>Student prompt:</strong> ' + escapeHtml(step.publicPrompt) + '</p>' : '') +
+          (step.publicPrompt ? '<p style="margin:0.35rem 0;color:#1e293b;"><strong>Student prompt:</strong> <bdi style="white-space:pre-line;overflow-wrap:anywhere;">' + escapeHtml(step.publicPrompt) + '</bdi></p>' : '') +
           (cueRows ? '<div style="margin-top:0.4rem;padding:0.5rem 0.7rem;background:#f8fafc;border-left:3px solid #4f46e5;font-size:0.9rem;">' + cueRows + '</div>' : '<p style="margin:0.35rem 0;font-size:0.85rem;color:#64748b;font-style:italic;">No private cues added yet.</p>') +
           supportsHtml +
         '</section>'
@@ -848,7 +852,7 @@
       '<body style="font-family:system-ui,-apple-system,sans-serif;max-width:48rem;margin:1.75rem auto;padding:0 1.25rem;color:#0f172a;">' +
         '<div style="display:inline-block;padding:0.2rem 0.55rem;border-radius:999px;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;font-size:0.72rem;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:0.5rem;">Private Teacher Copy — Do Not Project</div>' +
         '<header style="border-bottom:2px solid #0f172a;padding-bottom:0.5rem;margin-bottom:1rem;">' +
-          '<h1 style="font-size:1.35rem;margin:0;">' + escapeHtml(seq.title) + '</h1>' +
+          '<h1 dir="auto" style="overflow-wrap:anywhere;font-size:1.35rem;margin:0;">' + escapeHtml(seq.title) + '</h1>' +
           '<div style="font-size:0.85rem;color:#475569;margin-top:0.2rem;">' + seq.steps.length + ' teaching step' + (seq.steps.length === 1 ? '' : 's') + ' · Clipboard cue sheet</div>' +
         '</header>' +
         stepsHtml +

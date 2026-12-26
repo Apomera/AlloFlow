@@ -94,6 +94,9 @@ function loadMatcher() {
   const code = [
     'var _searchAliasMap = ' + extractObject(source, 'var _searchAliasMap = {') + ';',
     extractFunction(source, '_normalizeToolSearchText'),
+    extractFunction(source, '_stemToolCatalogText'),
+    extractFunction(source, '_localStemToolMatches'),
+    'this.localMatches = _localStemToolMatches;',
     extractFunction(source, '_stemToolIndexEntry'),
     extractFunction(source, '_stemToolSearchHaystack'),
     // The predicate closes over _searchWords in the module; recreate that
@@ -181,6 +184,21 @@ describe('STEM hub tool search', () => {
       return aliasTools(sandbox).filter(matches).length === 0;
     });
     expect(empty).toEqual([]);
+  });
+
+  it.each([
+    ['دورة المياه', 'دَوْرَةُ الْمِيَاهِ'], ['Probabilité', 'probabilite'],
+    ['概率', '概率'], ['確率', '確率'], ['확률', '확률'], ['प्रायिकता', 'प्रायिकता'],
+  ])('matches the local name %s in the grid and the offline picker', (label, query) => {
+    const sandbox = loadMatcher();
+    const { matches, phrase } = sandbox.makeMatcher(query);
+    const exact = { id: 'exact', label };
+    const unrelated = { id: 'algebra', label: 'Algebra' };
+    expect(phrase).toBeTruthy();
+    expect(matches(exact)).toBe(true);
+    expect(matches(unrelated)).toBe(false);
+    const picks = sandbox.localMatches(query, [unrelated, { id: 'related', label: label + ' 2' }, exact]);
+    expect(picks.map(item => item.id)).toEqual(['exact', 'related']);
   });
 
   it('ignores punctuation and repeated spaces', () => {

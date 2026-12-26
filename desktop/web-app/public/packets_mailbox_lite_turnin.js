@@ -195,15 +195,23 @@
   }
 
   function buildClassKioskTurnInUrl(baseHref, opts, codes) {
-    var base = String(baseHref || 'packets-pathway.html').split('#')[0];
-    var cleanCodes = (Array.isArray(codes) ? codes : []).map(function (c) { return String(c || '').trim().slice(0, 40); }).filter(Boolean).slice(0, 36);
-    if (!cleanCodes.length) return buildStudentTurnInUrl(base, opts);
-    var full = buildStudentTurnInUrl(base, opts);
-    var hashPos = full.indexOf('#');
-    var liteFrag = hashPos >= 0 ? full.slice(hashPos + 1) : '';
-    var rosterVal = cleanCodes.map(function (c) { return encodeURIComponent(c) + ':1'; }).join(',');
-    var keyParam = /packets-math-pathway\.html$/i.test(base) ? 'kiosk' : 'roster';
-    return base + '#zen=1&' + keyParam + '=' + rosterVal + (liteFrag ? ('&' + liteFrag) : '');
+    var full = new URL(buildStudentTurnInUrl(baseHref || 'packets-pathway.html', opts));
+    var math = /packets-math-pathway\.html$/i.test(full.pathname);
+    var roster = Array.isArray(codes) ? codes : [];
+    if (!roster.length) return full.href;
+    if (roster.length > 40) throw new Error('Use up to 40 different codes for a shared station.');
+    var used = Object.create(null);
+    var rosterVal = roster.map(function (entry) {
+      var code = String((entry && typeof entry === 'object' ? entry.code : entry) || '').trim();
+      if (!/^[\w .-]{1,40}$/.test(code) || used[code.toLowerCase()]) {
+        throw new Error('Use different station codes of up to 40 letters, numbers, spaces, periods, underscores or dashes.');
+      }
+      used[code.toLowerCase()] = true;
+      var level = Math.max(1, Math.min(math ? 13 : 16, Math.round(Number(entry.step || opts.step) || 1)));
+      return encodeURIComponent(code) + ':' + level;
+    }).join(',');
+    full.hash = 'zen=1&' + (math ? 'kiosk' : 'roster') + '=' + rosterVal + '&' + full.hash.slice(1);
+    return full.href;
   }
 
   function buildPerStudentTurnInLinks(baseHref, opts, codes) {
@@ -234,8 +242,9 @@
 
   function parseStudentTurnInHash(hashStr) {
     var raw = String(hashStr || '').trim();
-    if (raw.indexOf(HASH_PREFIX) !== 0) return null;
-    var encoded = raw.slice(HASH_PREFIX.length);
+    var keys = new URLSearchParams(raw.replace(/^.*?#/, '')).getAll('lite-turnin');
+    if (keys.length !== 1) return null;
+    var encoded = keys[0];
     if (!encoded || encoded.length > 2048 || !/^[A-Za-z0-9_-]+$/.test(encoded)) return null;
     var parsed = null;
     try {
@@ -254,15 +263,24 @@
   async function postJson(endpoint, body, fetchImpl) {
     var fn = fetchImpl || (root && root.fetch) || (typeof fetch === 'function' ? fetch : null);
     if (!fn) throw new Error('Network fetch is not available in this browser.');
-    var res = await fn(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(body),
-      credentials: 'omit',
-      cache: 'no-store'
-    });
-    if (!res.ok) throw new Error('Mailbox Lite returned HTTP ' + res.status + '.');
-    var text = await res.text();
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctrl && setTimeout(function () { ctrl.abort(); }, MAILBOX_REQUEST_TIMEOUT_MS);
+    var text;
+    try {
+      var res = await fn(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body),
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (!res.ok) throw new Error('Mailbox Lite returned HTTP ' + res.status + '.');
+      text = await res.text();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
     var data = safeJsonParse(text);
     if (!data || typeof data !== 'object') throw new Error('Mailbox Lite returned an unreadable response.');
     return data;
@@ -272,17 +290,17 @@
     var check = validateEndpoint(opts && opts.endpoint);
     if (!check.ok) throw new Error(check.error);
     var admin = String((opts && opts.adminToken) || '').trim();
-    if (!admin || admin.length < 10) throw new Error('Enter your Mailbox Lite admin token.');
+    var verified = await testConnection(opts);
     var code = String((opts && opts.code) || generateRoomCode()).trim().toUpperCase();
     var roomKey = String((opts && opts.roomKey) || generateRoomKey()).trim();
     var joinProof = await deriveJoinProof(code, roomKey);
-    var res = await postJson(check.url, { a: 'open', admin: admin, c: code, k: joinProof }, opts && opts.fetch);
+    var res = await postJson(check.url, { a: 'open', admin: admin, c: code, k: joinProof, packetSeconds: 21600 }, opts && opts.fetch);
     if (!res.ok) {
       if (res.e === 'not-admin') throw new Error('Admin token was rejected by this Mailbox Lite deployment.');
       if (res.e === 'busy') throw new Error('Mailbox Lite is busy. Try again in a moment.');
       throw new Error('Could not open Mailbox Lite session (' + String(res.e || 'error') + ').');
     }
-    return { endpoint: check.url, code: code, roomKey: roomKey, openedAt: Date.now() };
+    return { endpoint: check.url, code: code, roomKey: roomKey, openedAt: Date.now(), guarded: verified.guarded };
   }
 
   // 2026-12-14: a check a teacher can run before class. Says in plain words which part is wrong: the address,
@@ -291,20 +309,23 @@
     var check = validateEndpoint(opts && opts.endpoint);
     if (!check.ok) throw new Error(check.error);
     var admin = String((opts && opts.adminToken) || '').trim();
-    if (!admin) throw new Error('Enter your private token. It was filled in when you made the script; it is also inside the script you pasted into Google, on the line PRECONFIGURED_ADMIN_TOKEN.');
+    if (!admin) throw new Error('Enter your private token. Use admin from Script properties, or PRECONFIGURED_ADMIN_TOKEN from a new Lite project.');
+    if (!ADMIN_TOKEN_RE.test(admin)) throw new Error('Use the private Mailbox Lite token starting with lite1_.');
+    getCrypto();
     var hello;
     try {
       hello = await postJson(check.url, { a: 'hello' }, opts && opts.fetch);
     } catch (err) {
       throw new Error('Could not reach that address. In Google, check Deploy > Manage deployments: the web app must be deployed, and Who has access must allow your students (Anyone, if your school IT approves). Then copy the address ending in /exec again.');
     }
-    if (!hello || hello.lite !== true) throw new Error('That address answered, but it is not a Mailbox Lite script. If it is your full Class Mailbox, use "Make private links with automatic returns" above instead.');
+    if (!hello || hello.ok !== true || hello.lite !== true) throw new Error('That address answered, but it is not a Mailbox Lite script. If it is your full Class Mailbox, use "Make private links with automatic returns" above instead.');
+    if (hello.liteCrypto !== 1 || !Number.isSafeInteger(Number(hello.v)) || Number(hello.v) < 8) throw new Error('Update your Mailbox Lite script before class. This deployment cannot confirm encrypted turn-in support.');
     var auth = await postJson(check.url, { a: 'auth', admin: admin }, opts && opts.fetch);
-    if (!auth || auth.admin !== true) {
+    if (!auth || auth.ok !== true || auth.admin !== true) {
       if (auth && auth.claimed === false) throw new Error('The script answered, but it has no token inside it. Choose Make my script here, paste that copy over the code in Google, then Deploy > Manage deployments > edit > New version.');
-      throw new Error('The script answered, but it did not accept this token. Use the token from the script you deployed (the line PRECONFIGURED_ADMIN_TOKEN), or open your saved connection file.');
+      throw new Error('The script answered, but it did not accept this token. Use the current admin value in Project Settings > Script properties. After rotation the original token no longer works.');
     }
-    return { ok: true, endpoint: check.url, version: Number(hello.v) || 0 };
+    return { ok: true, endpoint: check.url, version: Number(hello.v) || 0, guarded: hello.closeCursor === 1 && hello.packetWindow === 1 };
   }
 
   async function pollReturns(opts) {
@@ -316,11 +337,14 @@
     var since = Math.max(0, parseInt(opts && opts.since, 10) || 0);
     var res = await postJson(check.url, { a: 'recv', admin: admin, c: code, box: 'up', since: String(since) }, opts && opts.fetch);
     if (!res.ok) {
-      if (res.e === 'no-session') throw new Error('This live turn-in session has ended or expired.');
+      if (res.e === 'no-session') throw makeMailboxError('This live turn-in session has ended or expired.', { code: 'no-session' });
       if (res.e === 'busy') return { nextSince: since, items: [], busy: true };
       throw new Error('Could not check Mailbox Lite (' + String(res.e || 'error') + ').');
     }
-    var up = res.b && res.b.up ? res.b.up : { n: since, m: [] };
+    var up = res.b && res.b.up;
+    if (!up || !Array.isArray(up.m) || !Number.isSafeInteger(Number(up.n)) || Number(up.n) < since) {
+      throw new Error('The room did not return a complete collection status. Check again.');
+    }
     var msgs = Array.isArray(up.m) ? up.m : [];
     var items = [];
     for (var i = 0; i < msgs.length; i++) {
@@ -344,18 +368,27 @@
         sentAt: Number(plain.sentAt) || Number(envelope.t) || Date.now()
       });
     }
-    return { nextSince: Math.max(since, Number(up.n) || since), items: items, busy: false };
+    return { nextSince: Number(up.n), items: items, busy: false, more: Number(up.latest) > Number(up.n),
+      unavailable: Math.max(0, Number(up.n) - since - items.length) };
   }
 
   async function closeSession(opts) {
     var check = validateEndpoint(opts && opts.endpoint);
     if (!check.ok) throw new Error(check.error);
-    var res = await postJson(check.url, {
+    var request = {
       a: 'end',
       admin: String((opts && opts.adminToken) || '').trim(),
       c: String((opts && opts.code) || '').trim().toUpperCase()
-    }, opts && opts.fetch);
-    return !!(res && res.ok);
+    };
+    if (opts.roomKey) request.k = await deriveJoinProof(request.c, opts.roomKey);
+    if (Number.isSafeInteger(opts.receivedThrough)) request.receivedThrough = opts.receivedThrough;
+    var res = await postJson(check.url, request, opts && opts.fetch);
+    if (res && res.e === 'pending-returns') {
+      var pending = new Error('New work arrived during closure. Check now, then end live turn-in again.');
+      pending.code = res.e;
+      throw pending;
+    }
+    return !!(res && res.ok === true);
   }
 
   async function sendStudentResult(opts) {
@@ -363,9 +396,16 @@
     if (!check.ok) throw new Error(check.error);
     var code = String((opts && opts.code) || '').trim().toUpperCase();
     var roomKey = String((opts && opts.roomKey) || '').trim();
-    var file = opts && opts.file;
-    if (!file || typeof file.name !== 'string' || typeof file.text !== 'string') {
+    var file = opts && (opts.file || opts);
+    if (!file || typeof file.name !== 'string' || !/\.(csv|json)$/i.test(file.name) ||
+        typeof file.text !== 'string' || !file.text.trim()) {
       throw new Error('No finished results file to send.');
+    }
+    if (!ROOM_CODE_RE.test(code) || !ROOM_KEY_RE.test(roomKey)) throw new Error('Invalid room link. Ask for a new link.');
+    var parsedResult = /\.json$/i.test(file.name) && safeJsonParse(file.text);
+    if (parsedResult && parsedResult.kind === 'alloflow-take-home-result' &&
+        (!Array.isArray(parsedResult.items) || !parsedResult.items.length)) {
+      throw new Error('Answer a question before turning in this session.');
     }
     var joinProof = await deriveJoinProof(code, roomKey);
     var joined = await postJson(check.url, { a: 'join', c: code, k: joinProof }, opts && opts.fetch);
@@ -390,8 +430,9 @@
       box: 'up',
       v: encrypted
     }, opts && opts.fetch);
-    if (!sent.ok) {
+    if (!sent.ok || !Number.isSafeInteger(Number(sent.i)) || Number(sent.i) < 1) {
       if (sent.e === 'busy') throw new Error('Live turn-in is busy. Press Send again in a moment.');
+      if (sent.ok) throw new Error('The room did not confirm this return. Retry or save your results on this device.');
       throw new Error('Could not send results (' + String(sent.e || 'error') + ').');
     }
     return { ok: true, id: submissionId, seq: sent.i || 0 };
@@ -564,6 +605,9 @@
     var openReceivedBtn = $('lite-open-received');
     var downloadAllBtn = $('lite-download-all');
     var activeBox = $('lite-active-box');
+    var receivedBox = $('lite-received-box');
+    var storageNote = $('lite-storage-note');
+    var retryFolderBtn = $('lite-save-pending');
     var roomCodeEl = $('lite-room-code');
     var targetPageSel = $('lite-target-page');
     var studentLinkInput = $('lite-student-link');
@@ -590,6 +634,10 @@
       adminToken: '',
       since: 0,
       pollTimer: null,
+      checking: null,
+      ending: false,
+      roomCode: '',
+      unavailable: 0,
       seenIds: Object.create(null),
       collected: [],
       savedCount: 0,
@@ -629,11 +677,16 @@
     }
 
     function renderReceived() {
+      var pending = state.collected.length - state.savedCount;
+      if (receivedBox) receivedBox.hidden = !state.session && !state.collected.length && !state.unavailable;
+      if (retryFolderBtn) retryFolderBtn.hidden = !(state.dirHandle && state.dirPerm === 'granted' && pending);
       if (countEl) {
-        var extra = state.dirHandle && state.dirPerm === 'granted'
-          ? ' · Saved to ' + state.dirName + ': ' + state.savedCount
-          : '';
-        countEl.textContent = 'Received this session: ' + state.collected.length + extra;
+        countEl.textContent = 'Room ' + state.roomCode + ' · ' + state.collected.length + ' received · ' + state.savedCount + ' saved to a folder'
+          + (pending ? ' · ' + pending + ' in this tab only' : '');
+      }
+      if (storageNote) {
+        storageNote.textContent = (state.unavailable ? state.unavailable + ' messages could not be read or had expired. Check who is missing and ask for a file. ' : '')
+          + (pending ? 'Download the ZIP or save to a folder before closing or reloading this tab.' : '');
       }
       if (openReceivedBtn) openReceivedBtn.disabled = state.collected.length === 0;
       if (downloadAllBtn) downloadAllBtn.disabled = state.collected.length === 0;
@@ -648,87 +701,154 @@
       });
     }
 
+    function collectedZip(files) {
+      var zip = root && root.AlloPacketZip;
+      if (!zip || typeof zip.create !== 'function') throw new Error('ZIP tools are unavailable. Keep this tab open and choose a results folder.');
+      var writer = zip.create();
+      files.forEach(function (f) {
+        writer.add(f.savedAs || (f.id ? buildStoredFilename(f) : f.name), utf8Encode(f.text));
+      });
+      return new Blob(writer.finish(), { type: 'application/zip' });
+    }
+
     async function handoffToResults(files) {
       if (!files || !files.length) {
         say('No collected results to open yet.');
         return;
       }
-      var handoff = root && root.AlloPacketHandoff;
-      if (handoff && typeof handoff.sendFiles === 'function') {
-        try {
-          var payloads = files.map(function (f) {
-            return { name: f.name, bytes: utf8Encode(f.text) };
-          });
-          await handoff.sendFiles(payloads);
-          window.open('packets-results.html#' + (handoff.RESULTS_HASH || 'import-results'), '_blank', 'noopener');
-          say('Opened ' + files.length + ' result file(s) in Add up results.');
-          return;
-        } catch (_) {}
+      try {
+        await openResultsTab('Packets-live-results.zip', collectedZip(files));
+        say('Sent ' + files.length + ' result file(s) to Add up results in another tab.');
+      } catch (_) {
+        if (downloadCollectedBundle(files)) say('Could not open another tab. ZIP download started. Open it in Add up results.');
       }
-      downloadCollectedBundle(files);
-      say('Downloaded ' + files.length + ' result file(s). Drop them onto Add up results.');
     }
 
     function downloadCollectedBundle(files) {
       if (!files || !files.length) return;
-      var zip = root && root.AlloPacketZip;
-      var blob, filename;
-      if (zip && typeof zip.create === 'function') {
-        var entries = files.map(function (f) { return { name: f.savedAs || buildStoredFilename(f), data: utf8Encode(f.text) }; });
-        blob = new Blob([zip.create(entries)], { type: 'application/zip' });
-        filename = 'packets-lite-returns-' + new Date().toISOString().slice(0, 10) + '.zip';
-      } else {
-        blob = new Blob([JSON.stringify(files.map(function (f) { return { name: f.name, text: f.text }; }), null, 2)], { type: 'application/json' });
-        filename = 'packets-lite-returns-' + new Date().toISOString().slice(0, 10) + '.json';
-      }
-      var url = URL.createObjectURL(blob);
+      var url;
       var a = d.createElement('a');
-      a.href = url;
-      a.download = filename;
+      a.download = 'packets-lite-returns-' + new Date().toISOString().slice(0, 10) + '.zip';
       a.hidden = true;
       var okD = false;
       try {
+        url = URL.createObjectURL(collectedZip(files));
+        a.href = url;
         d.body.appendChild(a);
         a.click();
         okD = true;
+        say('ZIP download started for ' + files.length + ' result file(s). Check the file before closing this tab.');
+      } catch (err) {
+        say(err.message || 'The ZIP download did not start. Keep this tab open and try again.');
       } finally {
         if (a.parentNode) a.parentNode.removeChild(a);
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 30000 : 0);
+        if (url) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 30000 : 0);
+      }
+      return okD;
+    }
+
+    function keepPreviousRoom() {
+      var box = $('lite-previous-rooms');
+      if (!state.collected.length || !box) return;
+      var previous = state.collected.slice();
+      var button = d.createElement('button');
+      button.type = 'button';
+      button.className = 'btn';
+      button.textContent = 'Download earlier Room ' + state.roomCode + ' (' + previous.length + ' files in this tab)';
+      button.addEventListener('click', function () { downloadCollectedBundle(previous); });
+      box.appendChild(button);
+    }
+
+    async function saveToFolder(item) {
+      if (item.savedAs || item.saving || !state.dirHandle || state.dirPerm !== 'granted') return;
+      item.saving = true;
+      try {
+        item.savedAs = await saveResultToFolder(state.dirHandle, item);
+        if (state.collected.indexOf(item) >= 0) state.savedCount++;
+      } catch (_) {
+        item.savedAs = '';
+      } finally {
+        item.saving = false;
       }
     }
 
-    async function pollOnce() {
-      if (!state.session) return;
+    if (retryFolderBtn) retryFolderBtn.addEventListener('click', async function () {
+      retryFolderBtn.disabled = true;
+      var files = state.collected.slice();
+      for (var i = 0; i < files.length; i++) await saveToFolder(files[i]);
+      retryFolderBtn.disabled = false;
+      renderReceived();
+      say(files.some(function (it) { return !it.savedAs; }) ?
+        'Some files could not be written. Reconnect the folder or download the ZIP.' : 'The selected files are saved in a folder.');
+    });
+
+    function finishRoom(message) {
+      stopPolling();
+      state.session = null;
+      state.adminToken = '';
+      if (startBtn) startBtn.disabled = false;
+      if (activeBox) activeBox.hidden = true;
+      if (studentLinkInput) studentLinkInput.value = '';
+      renderReceived();
+      say(message + (state.collected.length ? ' You can still review or download the files in this tab.' : ''));
+    }
+
+    async function collectRoom(room) {
       try {
-        var res = await pollReturns({
-          endpoint: state.session.endpoint,
-          adminToken: state.adminToken,
-          code: state.session.code,
-          roomKey: state.session.roomKey,
-          since: state.since
-        });
-        state.since = res.nextSince;
         var added = 0;
-        for (var i = 0; i < res.items.length; i++) {
-          var item = res.items[i];
-          if (state.seenIds[item.id]) continue;
-          state.seenIds[item.id] = true;
-          if (state.dirHandle && state.dirPerm === 'granted') {
-            try {
-              item.savedAs = await saveResultToFolder(state.dirHandle, item);
-              state.savedCount++;
-            } catch (_) {}
+        var pages = 0;
+        do {
+          var res = await pollReturns({
+            endpoint: room.endpoint, adminToken: state.adminToken, code: room.code,
+            roomKey: room.roomKey, since: state.since
+          });
+          if (room !== state.session) return false;
+          if (res.busy || (res.more && res.nextSince === state.since)) {
+            say('The room is busy. Check again before ending turn-in.');
+            return false;
           }
-          state.collected.push(item);
-          added++;
-        }
-        if (added > 0) {
+          state.unavailable += res.unavailable || 0;
+          for (var i = 0; i < res.items.length; i++) {
+            var item = res.items[i];
+            if (state.seenIds[item.id]) continue;
+            state.seenIds[item.id] = true;
+            state.collected.push(item);
+            added++;
+            await saveToFolder(item);
+          }
+          state.since = res.nextSince;
           renderReceived();
-          say('Received ' + added + ' new student result(s).');
+        } while (res.more && ++pages < 8);
+        if (res.more) {
+          say('More files are arriving. Check again before ending the room.');
+          return false;
         }
+        if (added) say('Received ' + added + ' new result file(s).' +
+          (state.dirHandle && state.collected.length > state.savedCount ? ' Some are still in this tab only.' : ''));
+        return true;
       } catch (err) {
+        if (err && err.code === 'no-session') {
+          finishRoom('This room has ended or expired. The final collection could not be verified.');
+          return false;
+        }
         say(err && err.message ? err.message : 'Could not check Mailbox Lite.');
+        return false;
       }
+    }
+
+    function pollOnce() {
+      if (!state.session || state.ending) return Promise.resolve(false);
+      if (state.checking) return state.checking;
+      if (checkBtn) checkBtn.disabled = true;
+      state.checking = collectRoom(state.session).finally(function () {
+        state.checking = null;
+        if (checkBtn) checkBtn.disabled = state.ending;
+      });
+      return state.checking;
+    }
+
+    function resumePolling() {
+      if (state.session && !state.ending && !state.pollTimer) state.pollTimer = setInterval(pollOnce, 5000);
     }
 
     function stopPolling() {
@@ -875,8 +995,14 @@
         testBtn.disabled = true;
         say('Checking your Mailbox Lite…');
         try {
-          var tested = await testConnection({ endpoint: endpointInput ? endpointInput.value.trim() : '', adminToken: tokenInput ? tokenInput.value.trim() : '' });
-          say('Connected. Your Mailbox Lite' + (tested.version ? ' (version ' + tested.version + ')' : '') + ' answered and accepted your token. You are ready to start live turn-in.' + (remember() ? ' This computer remembers it for next time.' : ' To skip pasting next time, turn on Remember this mailbox or save a connection file.'));
+          var endpoint = endpointInput ? endpointInput.value.trim() : '';
+          var token = tokenInput ? tokenInput.value.trim() : '';
+          var tested = await testConnection({ endpoint: endpoint, adminToken: token });
+          if (endpointInput.value.trim() !== endpoint || tokenInput.value.trim() !== token) {
+            say('The address or token changed. Test the current connection before saving it.');
+            return;
+          }
+          say('Connected. Your Mailbox Lite' + (tested.version ? ' (version ' + tested.version + ')' : '') + ' supports encryption and accepted your token.' + (tested.guarded ? ' You are ready to start live turn-in.' : ' Older script. Collect frequently and have students stop sending before closing. Update for safer closure and longer storage.') + (remember(endpoint, token) ? ' This computer remembers it for next time.' : ' Save a private connection file to reuse it.'));
         } catch (err) {
           say(err && err.message ? err.message : 'Could not check that Mailbox Lite.');
         } finally {
@@ -917,6 +1043,7 @@
     function useConnection(url, tok, from) {
       var check = validateEndpoint(url);
       if (!check.ok || !ADMIN_TOKEN_RE.test(String(tok || '').trim())) return false;
+      if (rememberBox && endpointInput && endpointInput.value.trim() !== check.url) rememberBox.checked = false;
       if (endpointInput) endpointInput.value = check.url;
       if (tokenInput) tokenInput.value = String(tok).trim();
       say('Filled in the address and token from ' + from + '. Choose Test connection to check them.');
@@ -934,7 +1061,10 @@
         }
         var parsed = null;
         try { parsed = safeJsonParse(await file.text()); } catch (_) { parsed = null; }
-        if (!parsed || parsed.kind !== 'alloflow-mailbox-connection/1' || !useConnection(parsed.url, parsed.adminToken, 'your connection file')) {
+        var tok = parsed && parsed.kind === 'alloflow-session-mailbox' && parsed.v === 1 ? parsed.admin :
+          parsed && parsed.kind === 'alloflow-mailbox-connection/1' && parsed.version === 1 ? parsed.adminToken : null;
+        if (typeof tok !== 'string' || (parsed.admin != null && parsed.adminToken != null && parsed.admin !== parsed.adminToken) ||
+            !useConnection(parsed.url, tok, 'your connection file')) {
           say('That file is not a Mailbox Lite connection file. A Mailbox Lite token starts with lite1_.');
         }
       });
@@ -960,27 +1090,41 @@
       } catch (_) { return null; }
     }
     var rememberBox = $('lite-remember');
-    function remember() {
+    function remember(endpoint, token) {
       if (!rememberBox || !rememberBox.checked) return false;
       var check = validateEndpoint(endpointInput ? endpointInput.value.trim() : '');
       var tok = tokenInput ? tokenInput.value.trim() : '';
-      if (!check.ok || !ADMIN_TOKEN_RE.test(tok)) return false;
+      if (!check.ok || !ADMIN_TOKEN_RE.test(tok) || check.url !== endpoint || tok !== token) return false;
       try { root.localStorage.setItem(REMEMBER_KEY, JSON.stringify({ v: 1, url: check.url, token: tok })); return true; } catch (_) { return false; }
     }
     if (rememberBox) {
       rememberBox.addEventListener('change', function () {
         if (!rememberBox.checked) {
-          var other = readKept(OTHER_KEY), shown = validateEndpoint(endpointInput ? endpointInput.value.trim() : '');
+          var shown = validateEndpoint(endpointInput ? endpointInput.value.trim() : '');
+          var removed = false;
           try {
-            root.localStorage.removeItem(REMEMBER_KEY);
-            if (other && shown.ok && other.url === shown.url) root.localStorage.removeItem(OTHER_KEY);
-          } catch (_) {}
-          say('Forgotten. This computer no longer keeps your Mailbox Lite address and token.');
+            [REMEMBER_KEY, OTHER_KEY].forEach(function (key) {
+              var saved = safeJsonParse(root.localStorage.getItem(key) || '');
+              if (shown.ok && saved && saved.url === shown.url && ADMIN_TOKEN_RE.test(String(saved.token || ''))) {
+                root.localStorage.removeItem(key);
+                removed = true;
+              }
+            });
+          } catch (_) {
+            say('Could not remove the saved connection. Check browser storage before sharing this computer.');
+            return;
+          }
+          say(removed ? 'Forgotten. Packets no longer keeps this Mailbox Lite address and token.'
+            : 'This address and token will not be saved. Other saved connections are unchanged.');
           return;
         }
-        say(remember() ? 'Remembered on this computer. Next time, your address and token are filled in for you.' : 'Fill in the web app address and your lite1_ token. This computer remembers them once Test connection or Start live turn-in works.');
+        say('This browser will save the address and token after a successful connection test or room start.');
       });
       var kept = readKept(REMEMBER_KEY) || readKept(OTHER_KEY);
+      if (endpointInput) endpointInput.addEventListener('input', function () {
+        var saved = readKept(REMEMBER_KEY) || readKept(OTHER_KEY);
+        if (saved && saved.url !== endpointInput.value.trim()) rememberBox.checked = false;
+      });
       if (kept) {
         if (endpointInput) endpointInput.value = validateEndpoint(kept.url).url;
         if (tokenInput) tokenInput.value = kept.token;
@@ -991,6 +1135,7 @@
 
     if (startBtn) {
       startBtn.addEventListener('click', async function () {
+        if (state.session || state.ending || startBtn.disabled) return;
         var ep = endpointInput ? endpointInput.value.trim() : '';
         var tok = tokenInput ? tokenInput.value.trim() : '';
         if (tok && !ADMIN_TOKEN_RE.test(tok)) {
@@ -1001,9 +1146,12 @@
         say('Opening encrypted live turn-in room…');
         try {
           var opened = await openSession({ endpoint: ep, adminToken: tok });
+          keepPreviousRoom();
           state.session = opened;
+          state.roomCode = opened.code;
+          state.unavailable = 0;
           state.adminToken = tok;
-          remember();
+          var keptRoom = remember(ep, tok);
           state.since = 0;
           state.seenIds = Object.create(null);
           state.collected = [];
@@ -1014,20 +1162,34 @@
           if (studentLinkInput) studentLinkInput.value = link;
           if (copyClassLinksBtn) {
             var activeCodes = (root && typeof root.AlloPacketClassActiveCodes === 'function') ? root.AlloPacketClassActiveCodes() : [];
-            copyClassLinksBtn.hidden = !(activeCodes && activeCodes.length > 0);
+            copyClassLinksBtn.hidden = !(activeCodes && activeCodes.length > 0 && targetPage !== 'packets-open.html');
             if (copyKioskLinkBtn) {
               copyKioskLinkBtn.hidden = !(activeCodes && activeCodes.length > 0 && /packets-(?:math-)?pathway\.html$/i.test(targetPage));
             }
           }
           if (activeBox) activeBox.hidden = false;
+          // Older copies of the site have the story reader without a turn-in adapter.
+          var storyTarget = $('lite-story-target');
+          if (storyTarget && storyTarget.disabled && root.fetch && root.location && /^https?:$/.test(root.location.protocol)) {
+            Promise.resolve().then(function () {
+              return root.fetch('packets-story-trail.html', { credentials: 'omit', referrerPolicy: 'no-referrer' });
+            }).then(function (resp) { return resp.ok ? resp.text() : ''; }).then(function (html) {
+              if (/<script\b[^>]*\bsrc=["'](?:\.\/)?packets_mailbox_lite_turnin\.js(?:\?[^"']*)?["']/i.test(html)) {
+                storyTarget.hidden = false;
+                storyTarget.disabled = false;
+              }
+            }).catch(function () {});
+          }
           renderReceived();
           stopPolling();
-          state.pollTimer = setInterval(pollOnce, 5000);
-          say('Live turn-in open (Room ' + opened.code + '). Share the student link below.');
+          resumePolling();
+          say('Live turn-in open (Room ' + opened.code + '). Keep this tab open and save files as they arrive. ' +
+            (opened.guarded ? 'This temporary room closes in 6 hours. Files may expire earlier.' : 'Older script. Files can expire after 45 minutes. Have everyone stop sending before you end the room.') +
+            (rememberBox && rememberBox.checked && !keptRoom ? ' Could not save this connection. Save a private connection file.' : ''));
         } catch (err) {
           say(err && err.message ? err.message : 'Could not start live turn-in.');
         } finally {
-          startBtn.disabled = false;
+          startBtn.disabled = !!state.session;
         }
       });
     }
@@ -1039,7 +1201,7 @@
         studentLinkInput.value = buildStudentTurnInUrl(targetPage, state.session);
         if (copyClassLinksBtn) {
           var activeCodes = (root && typeof root.AlloPacketClassActiveCodes === 'function') ? root.AlloPacketClassActiveCodes() : [];
-          copyClassLinksBtn.hidden = !(activeCodes && activeCodes.length > 0);
+          copyClassLinksBtn.hidden = !(activeCodes && activeCodes.length > 0 && targetPage !== 'packets-open.html');
           if (copyKioskLinkBtn) {
             copyKioskLinkBtn.hidden = !(activeCodes && activeCodes.length > 0 && /packets-(?:math-)?pathway\.html$/i.test(targetPage));
           }
@@ -1057,7 +1219,9 @@
           return;
         }
         var targetPage = (targetPageSel && targetPageSel.value) ? targetPageSel.value : 'packets-pathway.html';
-        var url = buildClassKioskTurnInUrl(targetPage, state.session, activeCodes);
+        var url;
+        try { url = buildClassKioskTurnInUrl(targetPage, state.session, activeCodes); }
+        catch (err) { say(err.message); return; }
         var ok = await copyTextSafe(url);
         say(ok
           ? ('Copied shared Chromebook Kiosk link (' + activeCodes.length + ' animal tiles + Room ' + state.session.code + ' turn-in).')
@@ -1088,7 +1252,9 @@
         if (!studentLinkInput || !studentLinkInput.value) return;
         var ok = await copyTextSafe(studentLinkInput.value);
         say(ok
-          ? 'Copied student turn-in link. Students open this link, choose their activity file, and finished work sends automatically.'
+          ? (targetPageSel && targetPageSel.value !== 'packets-open.html'
+            ? 'Copied the link. Students answer questions, then choose Turn in.'
+            : 'Copied the link. Students open the activity file and save results to send them to the room.')
           : 'Could not copy automatically. Select the turn-in link above and press Ctrl+C (or Cmd+C).');
       });
     }
@@ -1099,19 +1265,33 @@
 
     if (stopBtn) {
       stopBtn.addEventListener('click', async function () {
+        if (state.ending || !state.session) return;
+        var room = state.session;
+        state.ending = true;
+        stopBtn.disabled = true;
+        if (checkBtn) checkBtn.disabled = true;
         stopPolling();
-        if (state.session) {
-          try {
-            await closeSession({
-              endpoint: state.session.endpoint,
-              adminToken: state.adminToken,
-              code: state.session.code
-            });
-          } catch (_) {}
-          state.session = null;
+        say('Checking for final returns before closing the room…');
+        try {
+          if (state.checking) await state.checking;
+          if (state.session !== room || !await collectRoom(room)) {
+            if (state.session === room) say('Final collection could not be confirmed. Check the room and try ending it again.');
+            return;
+          }
+          var closed = await closeSession({ endpoint: room.endpoint, adminToken: state.adminToken, code: room.code,
+            roomKey: room.roomKey, receivedThrough: state.since });
+          if (!closed) throw new Error('Unconfirmed close');
+          finishRoom('Live turn-in ended.');
+        } catch (err) {
+          if (err && err.code === 'pending-returns') {
+            if (await collectRoom(room)) say('New work arrived and was collected. The room stayed open. End live turn-in again when everyone is done.');
+          } else say('The room did not confirm closing. Check now or retry End live turn-in.');
+        } finally {
+          state.ending = false;
+          stopBtn.disabled = false;
+          if (checkBtn) checkBtn.disabled = false;
+          resumePolling();
         }
-        if (activeBox) activeBox.hidden = true;
-        say('Live turn-in ended and Apps Script cache cleared. Collected files remain on your device.');
       });
     }
 
@@ -1125,13 +1305,39 @@
       renderReceived();
     });
     if (root && typeof root.addEventListener === 'function') {
+      root.addEventListener('beforeunload', function (event) {
+        if (state.session || state.collected.length > state.savedCount || $('lite-previous-rooms')?.childElementCount) {
+          event.preventDefault();
+          event.returnValue = '';
+        }
+      });
       root.addEventListener('pagehide', stopPolling);
+      root.addEventListener('pageshow', resumePolling);
     }
   }
 
-  var FULL_PACK_ID_RE = /^PK-[0-9a-f-]{8,60}$/i;
-  var FULL_SECRET_RE = /^[0-9a-f]{32,128}$/i;
-  var FULL_CHUNK_CHARS = 48000;
+  var MAILBOX_PACK_ID_RE = /^PK-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var MAILBOX_SECRET_RE = /^[A-Za-z0-9_-]{12,96}$/;
+  var MAILBOX_FULL_CHUNK_CHARS = 60000;
+  var MAILBOX_REQUEST_TIMEOUT_MS = 20000;
+
+  function generateFullSubmissionId() {
+    var c = (root && root.crypto) || (typeof globalThis !== 'undefined' && globalThis.crypto) || null;
+    if (c && typeof c.randomUUID === 'function') {
+      return 'SUB-' + c.randomUUID().toLowerCase();
+    }
+    var bytes = new Uint8Array(16);
+    if (c && typeof c.getRandomValues === 'function') {
+      c.getRandomValues(bytes);
+    } else {
+      for (var i = 0; i < 16; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    var hex = '';
+    for (var j = 0; j < 16; j += 1) hex += (bytes[j] < 16 ? '0' : '') + bytes[j].toString(16);
+    return 'SUB-' + hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+  }
 
   function parseFullMailboxHash(rawInput) {
     var s = String(rawInput || '').trim();
@@ -1169,61 +1375,332 @@
     }
     var chk = validateEndpoint(endpoint);
     if (!chk.ok) return null;
-    if (!FULL_PACK_ID_RE.test(packId) || !FULL_SECRET_RE.test(secret)) return null;
+    if (!MAILBOX_PACK_ID_RE.test(packId) || !MAILBOX_SECRET_RE.test(secret)) return null;
     return { mode: 'full', endpoint: chk.url, packId: packId, secret: secret, expiresAt: expiresAt };
   }
 
-  function sendFullClassMailbox(opts) {
-    var o = opts || {};
-    var chk = validateEndpoint(o.endpoint);
-    if (!chk.ok) return Promise.reject(new Error(chk.why || 'Invalid Class Mailbox URL.'));
-    var packId = String(o.packId || '').trim();
-    var secret = String(o.secret || '').trim();
-    if (!FULL_PACK_ID_RE.test(packId)) return Promise.reject(new Error('Invalid Class Mailbox Pack ID.'));
-    if (!FULL_SECRET_RE.test(secret)) return Promise.reject(new Error('Invalid Class Mailbox pack secret.'));
-    if (o.expiresAt && isFinite(Date.parse(o.expiresAt)) && Date.parse(o.expiresAt) <= Date.now()) {
-      return Promise.reject(new Error('This Class Mailbox link has closed.'));
+
+
+  function makeMailboxError(message, opts) {
+    var err = new Error(message);
+    if (opts && opts.transient) err.transient = true;
+    if (opts && opts.offlineFallback) err.offlineFallback = true;
+    if (opts && opts.code) err.code = opts.code;
+    return err;
+  }
+
+  function waitMs(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  function postMailboxJson(endpoint, body, fetchImpl) {
+    var check = validateEndpoint(endpoint);
+    if (!check.ok) return Promise.reject(makeMailboxError(check.error, { code: 'bad-endpoint' }));
+    var fn = fetchImpl || (root && root.fetch) || (typeof fetch === 'function' ? fetch : null);
+    if (!fn) return Promise.reject(makeMailboxError('Network fetch is not available in this browser.', { offlineFallback: true, code: 'no-fetch' }));
+
+    function attemptOnce() {
+      var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, MAILBOX_REQUEST_TIMEOUT_MS) : null;
+      var clearTimer = function () { if (timer !== null) { clearTimeout(timer); timer = null; } };
+      var init = {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        body: JSON.stringify(body),
+      };
+      if (ctrl) init.signal = ctrl.signal;
+      return Promise.resolve(fn(check.url, init)).then(function (resp) {
+        clearTimer();
+        if (!resp || resp.ok === false) {
+          var status = resp ? Number(resp.status) || 0 : 0;
+          throw makeMailboxError('Class Mailbox returned HTTP ' + (status || 'error') + '.', {
+            transient: status === 0 || status >= 500 || status === 429,
+            offlineFallback: status === 0 || status >= 500,
+            code: 'http-' + status,
+          });
+        }
+        return (typeof resp.text === 'function' ? resp.text().then(safeJsonParse) : resp.json());
+      }, function () {
+        clearTimer();
+        throw makeMailboxError('Could not reach the Class Mailbox. Check your connection and try again.', {
+          transient: true,
+          offlineFallback: true,
+          code: 'network',
+        });
+      }).then(function (data) {
+        if (!data || typeof data !== 'object') {
+          throw makeMailboxError('Class Mailbox returned an unreadable response.', { transient: true, code: 'bad-json' });
+        }
+        if (data.ok === true) return data;
+        var reason = String(data.e || 'error');
+        if (reason === 'busy') {
+          throw makeMailboxError('Class Mailbox is busy right now. Try again in a moment.', { transient: true, code: 'busy' });
+        }
+        if (reason === 'rate-limited') {
+          throw makeMailboxError('Class Mailbox is busy right now. Please wait a minute and retry.', { transient: true, code: 'rate-limited' });
+        }
+        if (reason === 'expired' || reason === 'no-pack' || reason === 'no-session' || reason === 'denied') {
+          throw makeMailboxError('This Class Mailbox link is closed or no longer accepts returns. Save your results file to this device instead.', { code: reason });
+        }
+        throw makeMailboxError('Could not turn in to Class Mailbox (' + reason + ').', { code: reason });
+      });
     }
-    var fn = o.fetch || (root && root.fetch) || (typeof fetch === 'function' ? fetch : null);
-    if (!fn) return Promise.reject(new Error('Network fetch is unavailable in this browser.'));
-    var prepared = safeJsonParse(JSON.stringify(o.resultObj || {})) || {};
-    prepared.lessonId = packId;
-    prepared.packet = Object.assign({}, prepared.packet || {}, { id: packId });
-    var c = (root && root.crypto) || (typeof globalThis !== 'undefined' && globalThis.crypto) || null;
-    var sid = (c && typeof c.randomUUID === 'function') ? ('SUB-' + c.randomUUID().toLowerCase()) : ('SUB-' + Date.now().toString(16) + '-' + Math.random().toString(16).slice(2, 10));
+
+    return attemptOnce().catch(function (err) {
+      if (err && err.transient) {
+        return waitMs(450).then(attemptOnce);
+      }
+      throw err;
+    });
+  }
+
+  function sendFullClassMailbox(opts) {
+    var options = opts || {};
+    var check = validateEndpoint(options.endpoint);
+    if (!check.ok) return Promise.reject(makeMailboxError(check.error, { code: 'bad-endpoint' }));
+    var packId = String(options.packId || '').trim();
+    var secret = String(options.secret || '').trim();
+    if (!MAILBOX_PACK_ID_RE.test(packId)) {
+      return Promise.reject(makeMailboxError('Invalid Class Mailbox Pack ID.', { code: 'bad-pack' }));
+    }
+    if (!MAILBOX_SECRET_RE.test(secret)) {
+      return Promise.reject(makeMailboxError('Invalid Class Mailbox pack secret.', { code: 'bad-secret' }));
+    }
+    if (options.expiresAt && isFinite(Date.parse(options.expiresAt)) && Date.parse(options.expiresAt) <= Date.now()) {
+      return Promise.reject(makeMailboxError('This Class Mailbox link has closed. Save your results file to this device instead.', { code: 'expired' }));
+    }
+    var resultObj = options.resultObj;
+    if (!resultObj || resultObj.kind !== 'alloflow-take-home-result' || !Array.isArray(resultObj.items) || !resultObj.items.length) {
+      return Promise.reject(makeMailboxError('No Pathway session results are ready to turn in.', { code: 'bad-result' }));
+    }
+    var preparedResult = safeJsonParse(JSON.stringify(resultObj)) || resultObj;
+    preparedResult.lessonId = packId;
+    preparedResult.packet = Object.assign({}, preparedResult.packet || {}, { id: packId });
+    preparedResult.finishedAt = preparedResult.finishedAt || preparedResult.finishedLocal || new Date().toISOString();
+
+    var sid = String(options.sid || '').trim();
+    if (!/^SUB-[0-9a-f-]{36}$/i.test(sid)) sid = generateFullSubmissionId();
+
     var submission = {
       kind: 'alloflow-take-home-submission',
       schemaVersion: 1,
-      studentName: String(o.studentName || prepared.learner || 'Explorer').slice(0, 80),
+      studentName: String(options.studentName || preparedResult.learner || 'Reader1').slice(0, 80),
       assignmentId: packId,
-      submissionDate: prepared.finishedAt || new Date().toISOString(),
-      takeHomeResult: prepared
+      submissionDate: preparedResult.finishedAt,
+      takeHomeResult: preparedResult,
     };
     var serialized = JSON.stringify(submission);
     var parts = [];
-    for (var at = 0; at < serialized.length; at += FULL_CHUNK_CHARS) parts.push(serialized.slice(at, at + FULL_CHUNK_CHARS));
+    for (var at = 0; at < serialized.length; at += MAILBOX_FULL_CHUNK_CHARS) {
+      parts.push(serialized.slice(at, at + MAILBOX_FULL_CHUNK_CHARS));
+    }
+    if (parts.length > 200) return Promise.reject(new Error('This return is too large for Class Mailbox. Save a file instead.'));
+    if (!parts.length) {
+      return Promise.reject(makeMailboxError('No Pathway session results are ready to turn in.', { code: 'empty' }));
+    }
+
     var chain = Promise.resolve(null);
     parts.forEach(function (chunk, idx) {
       chain = chain.then(function () {
-        return Promise.resolve(fn(chk.url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          redirect: 'follow',
-          credentials: 'omit',
-          referrerPolicy: 'no-referrer',
-          body: JSON.stringify({ a: 'putsubmission', id: packId, k: secret, sid: sid, part: idx + 1, of: parts.length, data: chunk })
-        })).then(function (resp) {
-          if (!resp || resp.ok === false) throw new Error('Class Mailbox returned HTTP ' + ((resp && resp.status) || 'error') + '.');
-          return typeof resp.text === 'function' ? resp.text().then(safeJsonParse) : resp.json();
-        }).then(function (data) {
-          if (!data || data.ok !== true) throw new Error('Could not turn in to Class Mailbox (' + ((data && data.e) || 'error') + ').');
-          return data;
-        });
+        return postMailboxJson(check.url, {
+          a: 'putsubmission',
+          id: packId,
+          k: secret,
+          sid: sid,
+          part: idx + 1,
+          of: parts.length,
+          data: chunk,
+        }, options.fetch);
       });
     });
+
     return chain.then(function (receipt) {
-      return { ok: true, sid: sid, filename: String((receipt && receipt.filename) || '').slice(0, 120), parts: parts.length };
+      if (!receipt || typeof receipt.filename !== 'string' || !receipt.filename.trim()) {
+        throw makeMailboxError('Class Mailbox did not return a confirmation receipt. Retry or save the file to your device.', {
+          transient: true,
+          code: 'missing-receipt',
+        });
+      }
+      return { ok: true, sid: sid, filename: receipt.filename.slice(0, 120), parts: parts.length };
     });
+  }
+
+
+  function stationFile(domain, entries, format) {
+    var isCsv = format === 'csv';
+    var sessions = entries.map(function (e) { return e.result; });
+    var files = sessions.map(function (result) {
+      if (!isCsv) return JSON.stringify(result);
+      var loader = root.AlloWordSoundsTakeHome;
+      if (!loader || !loader.resultsCsv) throw new Error('CSV is unavailable. Choose JSON.');
+      var table = loader.resultsCsv(result);
+      return table.text({ method: 'sha256', value: loader.sha256(table.basis).hex });
+    });
+    var content = isCsv ? files.map(function (csv, i) {
+      // Preserve line breaks inside quoted questions. An integrity row for a
+      // single learner must not be presented as a seal on the combined file.
+      if (files.length === 1) return csv;
+      var body = i ? csv.slice(csv.indexOf('\n') + 1) : csv;
+      return body.replace(/\r?\n#integrity,[^\n]*\s*$/, '').replace(/\r?\n$/, '');
+    }).join('\r\n') : JSON.stringify({
+      kind: 'alloflow-kiosk-station-bundle', domain: domain, exportedAt: new Date().toISOString(), sessions: sessions
+    });
+    var file = {
+      name: domain + '-kiosk-station-' + (isCsv ? 'results.csv' : 'bundle.json'),
+      type: (isCsv ? 'text/csv' : 'application/json') + ';charset=utf-8', content: content
+    };
+    // Add up results applies a 2 MiB limit per file, including inside a ZIP.
+    if (new Blob([content]).size <= 2 * 1024 * 1024) return file;
+    if (!root.AlloPacketZip) throw new Error('This group needs ZIP support. Save the returns individually.');
+    var zip = root.AlloPacketZip.create();
+    files.forEach(function (text, i) {
+      if (new Blob([text]).size > 2 * 1024 * 1024) throw new Error('One return is too large. Try the other format.');
+      zip.add(domain + '-results-' + (i + 1) + '.' + format, text);
+    });
+    return { name: domain + '-kiosk-station.zip', type: 'application/zip', content: new Blob(zip.finish(), { type: 'application/zip' }) };
+  }
+
+  function mountStationExports(host, opts) {
+    var profiles = Object.keys(opts.profiles).map(function (k) { return opts.profiles[k]; }).filter(Boolean);
+    if (!profiles.length) return;
+    var d = host.ownerDocument;
+    var actions = d.createElement('div');
+    actions.className = 'pw-alert-actions';
+    var status = d.createElement('p');
+    status.className = 'hint';
+    status.setAttribute('role', 'status');
+    var busy = false;
+    function button(label, handler) {
+      var b = d.createElement('button');
+      b.type = 'button';
+      b.className = 'pw-btn';
+      b.textContent = label;
+      b.addEventListener('click', handler);
+      actions.appendChild(b);
+      return b;
+    }
+    function returns() {
+      return profiles.map(function (p) {
+        var delivery = opts.deliveries.get(p);
+        var pending = delivery && delivery.pending;
+        var result = pending && !p.resultWindow.closed && p.resultWindow.id === pending.sessionId
+          ? pending : opts.engine.buildTakeHomeResult(p);
+        return { owner: p, result: result };
+      }).filter(function (e) { return e.result.items.length; });
+    }
+    async function send(format, open) {
+      if (busy) return;
+      busy = true;
+      var group = returns();
+      var routed = false;
+      try {
+        var file = stationFile(opts.domain, group, format);
+        if (open) {
+          try {
+            await openResultsTab(file.name, file.content);
+            routed = true;
+          } catch (_) { /* Fall back to a local copy without leaving the station. */ }
+        }
+        if (!routed && !opts.download(file.name, file.content, file.type)) {
+          status.textContent = 'The download did not start. Keep this tab open and try again.';
+          return;
+        }
+        group.forEach(function (e) { opts.engine.markReturned(e.owner, e.result); });
+        opts.save();
+        status.textContent = routed ? 'Sent the group to Add up results in a new tab.' :
+          'Download started for ' + file.name + '. Open it in Add up results.';
+        if (group.some(function (e) { return e.result.returnSequence < e.owner.returnSequence; })) {
+          status.textContent += ' Export again for newer answers.';
+        }
+      } catch (err) {
+        status.textContent = (err && err.message) || 'Could not prepare results. Keep this tab open and try again.';
+      } finally {
+        busy = false;
+      }
+    }
+    var count = returns().length;
+    if (count) {
+      button('Open ' + count + (count === 1 ? ' return' : ' returns') + ' in Add up results', function () { send('json', true); })
+        .setAttribute('data-kiosk-open-results', '1');
+      ['json', 'csv'].forEach(function (ext) {
+        button('Download group ' + ext.toUpperCase(), function () { send(ext, false); }).setAttribute('data-kiosk-export-all', ext);
+      });
+    }
+    var reset = button('Reset station', function () {
+      if (busy) return;
+      if (profiles.some(function (p) { var b = opts.deliveries.get(p); return b && b.sending; })) {
+        status.textContent = 'Wait for the current turn-in to finish before resetting.';
+        return;
+      }
+      if (confirm.hidden) {
+        confirm.hidden = false;
+        cancel.hidden = false;
+        reset.hidden = true;
+        status.textContent = 'Reset removes this group’s progress from the tab. Save any work you want to keep first.';
+        cancel.focus();
+      }
+    });
+    reset.setAttribute('data-kiosk-clear-session', '1');
+    var confirm = button('Clear this group', function () { if (!busy) opts.clear(); });
+    var cancel = button('Keep working', function () {
+      confirm.hidden = cancel.hidden = true;
+      reset.hidden = false;
+      status.textContent = '';
+      reset.focus();
+    });
+    confirm.hidden = cancel.hidden = true;
+    host.appendChild(actions);
+    host.appendChild(status);
+  }
+
+  // Reserve the new tab during the button click. The original station or room
+  // remains open even if the browser blocks popups or IndexedDB is unavailable.
+  async function openResultsTab(name, contents) {
+    var handoff = root && root.AlloPacketHandoff;
+    if (!handoff || !handoff.put) throw new Error('Results handoff is unavailable.');
+    var tab = root.open('about:blank', '_blank');
+    if (!tab) throw new Error('The new tab could not open.');
+    try {
+      tab.opener = null;
+      var bytes = typeof contents === 'string' ? utf8Encode(contents).buffer : await contents.arrayBuffer();
+      await handoff.put({ name: name, bytes: bytes });
+      tab.location.replace(new URL('packets-results.html' + (handoff.RESULTS_HASH || '#import-results'), root.location.href).href);
+    } catch (err) {
+      try { tab.close(); } catch (_) {}
+      throw err;
+    }
+  }
+
+  // The caller keeps one delivery per learner and connection. A lost receipt
+  // must retry the original bytes and ID, even if the child kept practicing.
+  async function sendPathwayReturn(delivery, result, name) {
+    var cfg = delivery.config;
+    if (!cfg || !result || !result.items || !result.items.length) throw new Error('Answer a question before turning in.');
+    if (!delivery.pending) delivery.pending = JSON.parse(JSON.stringify(result));
+    var snapshot = delivery.pending;
+    if (!delivery.submissionId) {
+      delivery.submissionId = cfg.mode === 'lite' ? generateSubmissionId() : generateFullSubmissionId();
+    }
+    if (root && root.navigator && root.navigator.onLine === false) throw new Error('Offline right now.');
+    var receipt = cfg.mode === 'lite'
+      ? await api.sendStudentResult({
+        endpoint: cfg.endpoint, code: cfg.code, roomKey: cfg.roomKey, submissionId: delivery.submissionId,
+        file: { name: name, type: 'application/json', text: JSON.stringify(snapshot) }
+      })
+      : await api.sendFullClassMailbox({
+        endpoint: cfg.endpoint, packId: cfg.packId, secret: cfg.secret, expiresAt: cfg.expiresAt,
+        sid: delivery.submissionId, resultObj: snapshot, studentName: snapshot.learnerCode || snapshot.learner
+      });
+    if (!receipt || !receipt.ok || (cfg.mode === 'full' && !receipt.filename)) {
+      throw new Error('The mailbox did not confirm this return.');
+    }
+    delivery.pending = null;
+    delivery.submissionId = '';
+    delivery.sentThrough = snapshot.returnSequence;
+    return receipt;
   }
 
   var api = {
@@ -1231,6 +1708,7 @@
     validateEndpoint: validateEndpoint,
     generateRoomKey: generateRoomKey,
     generateRoomCode: generateRoomCode,
+    generateSubmissionId: generateSubmissionId,
     deriveJoinProof: deriveJoinProof,
     encryptBox: encryptBox,
     decryptBox: decryptBox,
@@ -1240,6 +1718,9 @@
     parseStudentTurnInHash: parseStudentTurnInHash,
     parseFullMailboxHash: parseFullMailboxHash,
     sendFullClassMailbox: sendFullClassMailbox,
+    sendPathwayReturn: sendPathwayReturn,
+    openResultsTab: openResultsTab,
+    mountStationExports: mountStationExports,
     openSession: openSession,
     testConnection: testConnection,
     pollReturns: pollReturns,

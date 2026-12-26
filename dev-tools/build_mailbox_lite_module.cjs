@@ -17,15 +17,17 @@ function buildReadmeText() {
     'Mailbox Lite runs inside a teacher-owned Google Apps Script project with zero Google OAuth scopes ("oauthScopes": []).',
     'It uses only CacheService, ContentService, LockService, PropertiesService, and Utilities — never DriveApp, UrlFetchApp, Session, GmailApp, FormApp, or ScriptApp.',
     '',
-    'What Mailbox Lite Does (and Does Not Do):',
-    '- Does: End-to-end encrypted (AES-GCM, per-session 256-bit key in #allo_mb=L1... URL fragment) live classroom sessions, polls, roster check-ins, and quiz receipts in AlloFlow.',
-    '- Does NOT: Store homework packs, save files to Google Drive, create Google Forms, send email, or accept student uploads. (Use Full Class Mailbox or Domain-Locked School Portal for Packets Drive delivery.)',
+    'Classroom use',
+    '- Live sessions, polls, roster check-ins and quiz receipts use AES-GCM. Protect the join link and the original teacher device. Connection backups do not include class keys.',
+    '- Temporary encrypted Packets links and live returns need the original teacher tab. Save the collected files before you close it. Cache entries can disappear before the selected time (up to 6 hours).',
+    '- Use Full Class Mailbox for saved Drive work, recordings, homework or optional Google Forms.',
     '',
     'Deployment Steps:',
     '1. Open script.new under your school Google Workspace account and create a private project named AlloFlow Mailbox Lite.',
     '2. Paste Code.gs and set PRECONFIGURED_ADMIN_TOKEN to a fresh random secret starting with lite1_ (at least 24 chars).',
     '3. In Project Settings, enable "Show appsscript.json manifest file in editor" and paste appsscript.json ("oauthScopes": []).',
-    '4. Click Deploy -> New deployment -> Web app (Execute as: Me).',
+    '4. Deploy as a Web app executed by you. Use Anyone only with school approval. Standard mailbox requests omit Google credentials. Use the school portal for required student sign-in.',
+    '5. Connect to the /exec URL with your private token. After rotation use the current admin value in Script properties. Keep the script, token and connection file private.',
     ''
   ].join('\n');
 }

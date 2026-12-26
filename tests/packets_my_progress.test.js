@@ -149,7 +149,7 @@ describe('My Reading Progress — static HTML, CSS, and JS hygiene', () => {
 
     // Honest disclaimer verbatim
     expect(doc.getElementById('progress-disclaimer')?.textContent.trim()).toBe(
-      'For self-paced reading practice — not a standardized test or school grade. Everything stays in this browser tab.'
+      'These results guide practice. They do not set a grade. Saving progress on this device is optional.'
     );
 
     // Footer links + exact "Look inside a file" link to packets-verify.html
@@ -433,6 +433,103 @@ describe('My Reading Progress — JSDOM end-to-end flow with real AlloWordSounds
     d.dispatchEvent(new w.Event('DOMContentLoaded'));
     return { dom, w, d };
   }
+
+  it('keeps original tries, clues, listening and extra Story Trail practice distinct in every return format', async () => {
+    const { w, d } = bootDom();
+    const file = (name, body) => ({ name, size: body.length, text: async () => body });
+    const story = buildResultObj({
+      sessionId: 'trail-42', packetId: 'story-trail-phonics-42', title: 'Clues at the shore',
+      durationMs: 180000, activeMs: 0,
+      items: ['ship', 'shop', 'chip', 'ship'].map((word, i) => ({
+        n: i + 1, itemId: 'plank_build-' + i, activity: 'plank_build', word, target: word,
+        responses: i ? [word] : ['chip', word], attempts: i ? 1 : 2, firstTry: i !== 0,
+        correct: true, done: true, ms: 0,
+        supports: [{}, { hint: 1 }, { audio: 1 }, { firmUp: 1 }][i],
+      })),
+    });
+    story.player = 'alloflow-story-trail/1';
+    story.trailMeta = { step: '4' };
+    const csv = sealCsv(story);
+    const mailbox = JSON.stringify({
+      kind: 'alloflow-take-home-submission',
+      takeHomeResult: { ...story, packet: { ...story.packet, id: 'PK-ROOM-42' } },
+    });
+    const direct = JSON.stringify(story);
+    const bundle = JSON.stringify(reader.makeBundle({ sessions: (await reader.read(direct)).sessions }));
+    try {
+      for (const source of [direct, csv, mailbox, bundle]) {
+        const parsed = await reader.read(source);
+        expect(parsed.ok).toBe(true);
+        const sessions = parsed.bundle ? parsed.bundle.sessions : parsed.sessions;
+        expect(sessions[0].summary.storyTrail).toMatchObject({
+          subject: 'phonics', attempted: 3, firstTry: 2, independent: 1, reviewed: 1, reviewRight: 1,
+          target: 'ship', withHelp: 1, audio: 1,
+        });
+        if (source !== csv) expect(sessions[0].summary.storyTrail.step).toBe(4);
+        expect(tracker.summarizeSessions(sessions).snapshot.totalActiveSeconds).toBe(0);
+      }
+      const dropped = await w.AlloPacketMyProgress._controller.handleFiles([
+        file('story.json', direct), file('copy.csv', csv), file('portfolio.json', bundle), file('turn-in.json', mailbox),
+      ]);
+      expect(dropped).toEqual({ added: 1, duplicates: 3, skipped: 0 });
+      const card = d.getElementById('story-progress');
+      expect(card.hidden).toBe(false);
+      expect(card.textContent).toContain('2 of 3 right on the first try');
+      expect(card.textContent).toContain('1 of those without a clue or model');
+      expect(card.textContent).toContain('1 of 1 right, counted separately');
+      expect(card.querySelector('a').href).toContain('packets-pathway.html#step=4&zen=1&student=RiverFox4');
+    } finally { w.close(); }
+  });
+
+  it('maps distinct weeks from CSV and JSON, follows the requested school level and refuses a group file', async () => {
+    const { w, d } = bootDom();
+    const ctl = w.AlloPacketMyProgress._controller;
+    const file = (name, body) => ({ name, size: body.length, text: async () => body });
+    const week = (n, id, band = 'ms') => buildResultObj({
+      sessionId: id, packetId: 'oer_' + band + '_t2_w' + n,
+      title: 'Reading Practice: Builder Week ' + n, durationMs: 10000,
+      items: [{ n: 1, itemId: 'g1', activity: 'gram_spot', target: 'Subject', responses: ['Subject'],
+        attempts: 1, firstTry: true, correct: true, done: true, ms: 10000 }],
+    });
+    try {
+      const a = week(1, 'original');
+      const b = week(2, 'someone-else');
+      b.learner = b.learnerName = 'SecondReader';
+      const dropped = await ctl.handleFiles([
+        file('first.csv', sealCsv(a)), file('first.json', JSON.stringify(a)),
+        file('again.json', JSON.stringify(week(1, 'again'))),
+        file('third.json', JSON.stringify(week(3, 'third'))),
+        file('group.json', JSON.stringify({ kind: 'alloflow-kiosk-station-bundle', domain: 'reading', sessions: [a, b] })),
+      ]);
+      expect(dropped).toEqual({ added: 3, duplicates: 1, skipped: 1 });
+      const map = '[data-level-map-strand="grammar_syntax"] ';
+      expect(d.querySelectorAll(map + '.is-done')).toHaveLength(2);
+      expect(d.querySelector(map + '.is-now').getAttribute('data-level-week')).toBe('2');
+      expect(d.querySelector(map + '[data-level-week="3"]').href).toContain('path_68_reading&auto=week&week=3&track=builder');
+      d.querySelector('[data-band-pick="hs"]').click();
+      expect(d.querySelectorAll(map + '.is-done')).toHaveLength(0);
+      await ctl.handleFiles([file('high.csv', sealCsv(week(1, 'high', 'hs')))]);
+      expect(d.querySelectorAll(map + '.is-done')).toHaveLength(1);
+      expect(d.querySelector(map + '.is-now').href).toContain('path_912_reading&auto=week&week=2');
+      expect(ctl.getSessions().map(s => s.learner)).not.toContain('SecondReader');
+    } finally { w.close(); }
+  });
+
+  it('counts only a strand with an attempted scored task, keeps wrong answers and stops at week 12', () => {
+    const rows = Array.from({ length: 12 }, (_, i) => ({
+      sessionId: 'attempt-' + i, packetId: 'oer_ms_t1_w' + (i + 1),
+      items: [
+        { activity: 'gram_spot', attempted: true, correct: false, firstTry: false },
+        { activity: 'morph_peel', practice: true, firstTry: true },
+        { activity: 'comp_reflect', responses: ['One clue I found.'] },
+      ],
+    }));
+    const strands = tracker.summarizeSessions(rows).byStrand;
+    expect(tracker.weeklyPlan(strands.grammar_syntax, 'ms')).toMatchObject({ recorded: 12, next: null });
+    expect(tracker.weeklyPlan(strands.grammar_syntax, 'hs').next).toBe(1);
+    expect(tracker.weeklyPlan(strands.word_study_morphology, 'ms').next).toBe(1);
+    expect(tracker.weeklyPlan(strands.comprehension_strategy, 'ms').next).toBe(1);
+  });
 
   it('loads real CSV outputs for Morphology, Comprehension, Grammar, and Placement Check, renders 3-strand bars, enforces opt-in localStorage, and erases cleanly', async () => {
     const morphCsv = sealCsv(buildResultObj({

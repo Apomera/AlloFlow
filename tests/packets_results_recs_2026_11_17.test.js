@@ -498,13 +498,16 @@ describe('6. the quiet offer to save it all, once', () => {
 // ---------------------------------------------------------------------------
 describe('7 and 8. words, and the read-along sentence', () => {
   it('says "Math fact practice", the maker\'s name, and the top link is "Make a file" to all the makers', async () => {
-    const script = read('packets-results.js');
-    expect(script).not.toContain('in Math Facts');
+    const checkPracticeLink = (page, expected) => {
+      const actions = page.links().map(a => a.firstChild.textContent).filter(label => /^Practice (group )?missed facts/.test(label));
+      expect(actions).toContain(expected);
+      expect(actions.some(label => /in Math Facts\b/.test(label))).toBe(false);
+    };
     const page = openPage();
     await page.add([mathPractice([1, 3], { sid: 'mf-a' }), mathPractice([1], { sid: 'mf-b', learner: 'RedFox3' })]);
-    expect(page.links().map((a) => a.firstChild.textContent)).toContain('Practice group missed facts in Math fact practice');
+    checkPracticeLink(page, 'Practice group missed facts in Math fact practice');
     page.learner('BlueHeron7');
-    expect(page.links().map((a) => a.firstChild.textContent)).toContain('Practice missed facts in Math fact practice');
+    checkPracticeLink(page, 'Practice missed facts in Math fact practice');
     const link = page.d.querySelector('header .top-link');
     expect([link.textContent, link.getAttribute('href')]).toEqual(['Make a file', 'packets.html']);
   });

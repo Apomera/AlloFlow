@@ -385,6 +385,66 @@ describe('(e) pickWords', () => {
   });
 });
 
+describe('reusing pronunciation analysis while a teacher changes a packet', () => {
+  const rows = 'at cat cap map rat dog frog she shop nose cake size cute made moon mum color colour ship that bat pat top sand stamp make'
+    .split(' ').map(word => wordlist.get(word));
+  const list = Object.freeze({ ...wordlist, rows: () => rows });
+
+  it('aligns each fixed row once while reapplying every selection rule in a single or mixed pick', () => {
+    let calls = 0;
+    const measured = { ...core, soundAnalysis(...args) { calls++; return core.soundAnalysis(...args); } };
+    const pick = (criteria, seed) => builder.pickWords(criteria, { wordlist: list, core: measured, dictionary, seed });
+    const original = pick({ stage: 'K early', count: 30 }, 5);
+    expect(original.words.length).toBeGreaterThan(2);
+    expect(calls).toBe(rows.length);
+    const exclude = [original.words[0]];
+    original.words.splice(0);
+    original.reasons.excluded = -1;
+    for (const [i, ask] of [
+      { stage: 'K early', count: 30 }, { stage: 'K early', count: 30, exclude },
+      { stage: 'G3+', targetSound: 'sh', position: 'first' },
+      { stage: 'G2', spellingPattern: 'a_e', requireClip: false },
+      { stage: 'Year 2', shapes: ['CVC', 'CVCC'], british: true, requireClip: false },
+      { stages: ['K late', 'G1 early', 'Year 2'], exclude, shapes: ['CVC', 'CCVC'], minBooks: 0 },
+      { stages: ['K early', 'wider:advanced'], count: 3, exclude, avoidDroppedSound: true },
+    ].entries()) {
+      const current = pick(ask, 5 + i);
+      const fresh = builder.pickWords(ask, { wordlist: { ...list }, core, dictionary, seed: 5 + i });
+      expect(current).toEqual(fresh);
+      if (ask.exclude) expect(current.words).not.toContain(exclude[0]);
+    }
+    expect(calls).toBe(rows.length);
+    measured.soundAnalysis = () => null;
+    expect(pick({ stage: 'K early' }, 5).pool).toBe(0);
+    measured.soundAnalysis = core.soundAnalysis;
+    expect(pick({ stage: 'K early' }, 5).pool).toBeGreaterThan(0);
+  });
+
+  it('uses the current dictionary and never reuses a mutable row or dynamic fallback', () => {
+    const cat = wordlist.get('cat'), dog = wordlist.get('dog');
+    const row = { ...cat };
+    const mutable = Object.freeze({ ...wordlist, rows: () => [row] });
+    const fixed = Object.freeze({ ...wordlist, rows: () => [cat] });
+    const ask = { stage: 'G3+', requireClip: false, targetSound: 'k' };
+    const pick = (wordlist, dictionary, engine = core) => builder.pickWords(ask, { wordlist, dictionary, core: engine }).words;
+    expect(pick(mutable, dictionary)).toEqual(['cat']);
+    Object.assign(row, dog);
+    expect(pick(mutable, dictionary)).toEqual([]);
+    expect(pick(fixed, dictionary)).toEqual(['cat']);
+    const different = Object.freeze({ ...dictionary, lookup: () => dictionary.lookup('dog') });
+    expect(pick(fixed, different)).toEqual([]);
+    const live = { ...dictionary };
+    expect(pick(fixed, live)).toEqual(['cat']);
+    live.lookup = different.lookup;
+    expect(pick(fixed, live)).toEqual([]);
+    const empty = Object.freeze({ ...dictionary, lookup: () => [] });
+    const engine = { ...core, dictionarySounds: () => ({ sounds: dictionary.lookup('cat')[0] }) };
+    expect(pick(fixed, empty, engine)).toEqual(['cat']);
+    engine.dictionarySounds = () => null;
+    expect(pick(fixed, empty, engine)).toEqual([]);
+  });
+});
+
 describe('(f) the word list and the blocklist', () => {
   it('the generated word list is current (--check)', () => {
     const out = execFileSync(process.execPath, ['dev-tools/build_word_sounds_wordlist.cjs', '--check'], { encoding: 'utf8' });

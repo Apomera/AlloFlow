@@ -173,7 +173,7 @@ describe('the finished-session summary', () => {
     expect(Math.round((stat.correct / stat.attempted) * 100)).toBe(86);
     const summary = wsFirstTrySummary({ isolation: stat });
     expect(summary).toEqual({ first: 5, total: 7, percent: 71, words: 3 });
-    expect(wsFirstTryText(noTranslation, summary)).toBe('First try: 5 of 7 items (71%). Different words: 3.');
+    expect(wsFirstTryText(noTranslation, summary)).toBe('First try: 5 of 7 correct (71%). Different words: 3.');
   });
 
   it('adds across activities and counts a word once however often it came up', () => {

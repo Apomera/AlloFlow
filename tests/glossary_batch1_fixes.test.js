@@ -118,7 +118,7 @@ describe('flashcards', () => {
     expect(rated).not.toContain('Try Again!');
   });
 
-  it('switching to quiz mode keeps the ratings and the focus on the switch', () => {
+  it('keeps focus on the switch and restores confidence without treating it as a quiz result', () => {
     vi.useFakeTimers();
     const container = mountView(React.createElement(Deck));
     act(() => [...container.querySelectorAll('[role="dialog"] button[aria-pressed]')].find((b) => b.textContent.trim() === 'Known').click());
@@ -128,8 +128,14 @@ describe('flashcards', () => {
     toggle.focus();
     act(() => toggle.click());
     act(() => { vi.runAllTimers(); });
-    expect(dots(container).some((l) => l.includes('Known')), 'switching modes wiped the rating').toBe(true);
+    expect(dots(container)).toHaveLength(0);
+    const checkDots = [...container.querySelectorAll('[data-flashcard-dot-status]')];
+    expect(checkDots.map(d => d.getAttribute('data-flashcard-dot-status'))).toEqual(['unrated', 'unrated']);
     expect(document.activeElement, 'focus jumped away (it used to land on Close)').toBe(container.querySelector(`[aria-label="${realT('flashcards.tooltip_toggle_quiz')}"]`));
+    act(() => toggle.click());
+    act(() => { vi.runAllTimers(); });
+    expect(dots(container).some((l) => l.includes('Known')), 'switching modes wiped the rating').toBe(true);
+    expect(document.activeElement).toBe(toggle);
   });
 
   it('adding a support language to the Standard Deck keeps the ratings', () => {
@@ -374,8 +380,10 @@ describe('export file names and dates', () => {
   const preview = readFileSync('view_export_preview_source.jsx', 'utf8');
   const exporter = readFileSync('export_source.jsx', 'utf8');
   it('keeps letters in any script in Document Builder and H5P file names', () => {
-    const builderLine = sliceBetween(preview, "const safeTitle = String(clean?.title || 'document')", '\n', { includeEnd: false });
-    const builder = new Function('clean', builderLine + '; return safeTitle;');
+    const download = sliceBetween(preview, 'const downloadBuilderBlob =', 'const url = URL.createObjectURL(blob)');
+    const builderLine = sliceBetween(download, 'const safeTitle = String(', '\n', { includeEnd: false });
+    const builder = new Function('clean', 'options = {}', builderLine + '; return safeTitle;');
+    expect(builder(null, { title: 'Mi glosario: jardín' })).toBe('Mi-glosario-jardín');
     expect(builder({ title: 'Фотосинтез: урок' })).toBe('Фотосинтез-урок');
     expect(builder({ title: 'Fotosíntesis' })).toBe('Fotosíntesis');
     expect(builder({ title: '光合作用' })).toBe('光合作用');

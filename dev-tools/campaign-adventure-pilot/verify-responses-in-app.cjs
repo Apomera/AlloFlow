@@ -31,12 +31,17 @@ async function main(){
  };
  try{
    await hub('stem');await page.locator('[data-stem-tool-id="waterCycle"]').click();
-   await page.getByRole('button',{name:'Play Watershed as a Field Journey',exact:true}).waitFor({timeout:45000});
-   await page.getByRole('button',{name:'Play Watershed as a Field Journey',exact:true}).click();
+   const openWatershed = async () => {
+     const explore = page.locator('#wcExploreToggle');
+     await explore.waitFor({timeout:45000});
+     if (await explore.getAttribute('aria-expanded') !== 'true') await explore.click();
+     await page.getByRole('button',{name:'Play Watershed as a Field Journey',exact:true}).click();
+   };
+   await openWatershed();
    await host().getByRole('button',{name:'Begin Watershed Steward',exact:true}).waitFor({timeout:45000});
    assert.equal(await host().getByRole('button',{name:'Begin Grove Journey',exact:true}).count(),0);
    await host().getByRole('button',{name:'Return to Watershed tool',exact:true}).click();
-   await page.getByRole('button',{name:'Play Watershed as a Field Journey',exact:true}).click();
+   await openWatershed();
    await host().getByRole('button',{name:'Begin Watershed Steward',exact:true}).click();
    assert.equal(await host().locator('#response-mode').inputValue(),'both');
    assert.equal(await host().locator('[data-action]').count()>0,true);await host().locator('#written-response').waitFor();

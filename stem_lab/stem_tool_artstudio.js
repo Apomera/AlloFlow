@@ -1384,23 +1384,77 @@ window.StemLab = window.StemLab || {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-artstudio-studio-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-artstudio-studio-css';
-    st.textContent = [
-      '.art-emblem-box { width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, rgba(236,72,153,0.30), rgba(15,23,42,0.92)); border: 1.5px solid rgba(249,168,212,0.55); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 16px rgba(15,23,42,0.55); }',
-      '.art-subject-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: rgba(236,72,153,0.22); border: 1px solid rgba(249,168,212,0.48); color: #fbcfe8; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }',
-      '.art-telemetry-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(249,168,212,0.22); min-width: 0; }',
-      '.art-telemetry-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: rgba(15,23,42,0.82); border: 1px solid rgba(249,168,212,0.36); color: #fce7f3; font-size: 11px; font-weight: 700; white-space: nowrap; }',
-      '.art-schematic-strip { margin-top: 12px; padding: 7px 10px; border-radius: 12px; background: rgba(12,18,34,0.80); border: 1px solid rgba(249,168,212,0.26); }',
-      '.art-starter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(249,168,212,0.22); }',
-      '.art-starter-label { font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #fbcfe8; }',
-      '.art-starter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 13px; border-radius: 10px; background: rgba(15,23,42,0.86); border: 1px solid rgba(249,168,212,0.40); color: #fdf2f8; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; }',
-      '.art-starter-chip:hover:not(:disabled) { background: rgba(190,24,93,0.45); border-color: #f9a8d4; color: #ffffff; }',
-      '.art-desk-ribbon { margin-bottom: 12px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(135deg, #0f172a 0%, #2b1236 55%, #16223d 100%); border: 1px solid rgba(249,168,212,0.34); color: #fdf2f8; display: flex; flex-direction: column; gap: 8px; min-width: 0; }',
-      '.art-starter-chip:focus-visible, [data-artstudio-root] button:focus-visible, [data-artstudio-home] button:focus-visible { outline: 2.5px solid #f472b6; outline-offset: 2px; }',
-      '.theme-contrast [data-stem-tool-shell="artStudio"] .art-desk-ribbon, .theme-contrast [data-stem-tool-shell="artStudio"] [data-artstudio-home] section.bg-slate-950 { background: #000000 !important; background-image: none !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; box-shadow: none !important; }',
-      '.theme-contrast [data-stem-tool-shell="artStudio"] .art-emblem-box, .theme-contrast [data-stem-tool-shell="artStudio"] .art-subject-badge, .theme-contrast [data-stem-tool-shell="artStudio"] .art-telemetry-pill, .theme-contrast [data-stem-tool-shell="artStudio"] .art-schematic-strip { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
-      '.theme-contrast [data-stem-tool-shell="artStudio"] .art-starter-label { color: #ffff00 !important; }',
-      '.theme-contrast [data-stem-tool-shell="artStudio"] .art-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }'
-    ].join('\n');
+    st.textContent = `
+      [data-artstudio-home]{container:art-home/inline-size;overflow-wrap:anywhere;--art-line:#cdd4df;--art-ink:#17213d;--art-muted:#45536c;--art-link:#762756;--art-wash:#fdf3f8;--art-paper:#fff;color:var(--art-ink)}
+      .art-standalone,.art-welcome,.art-launch-links,.art-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+      .art-standalone{margin-bottom:14px}
+      .art-standalone button{min-height:44px;min-width:44px}
+      .art-welcome{justify-content:space-between}
+      .art-welcome h2{font-size:clamp(1.35rem,3.2cqi,2rem);line-height:1.15;letter-spacing:-.025em;flex:1 1 15rem;color:var(--art-ink)}
+      .art-surprise,.art-starter-chip{padding:9px 16px;border:1px solid #364461;border-radius:12px;font-weight:700;font-size:.9375rem;min-height:44px;background:#19233d;color:#fff}
+      .art-surprise:hover,.art-starter-chip:hover{background:#523377}
+      .art-paths{margin-block:16px}
+      .art-path-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+      .art-path-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;text-align:start;border:1px solid var(--art-line);border-radius:16px;background:var(--art-paper);box-shadow:0 2px 5px #1624400a}
+      .art-path-card:hover,.art-path-card:focus-visible{border-color:var(--art-link);box-shadow:inset 0 0 0 1px var(--art-link)}
+      .art-path-sample{display:block;pointer-events:none;width:100%;height:auto;aspect-ratio:320/108;flex:none}
+      .art-path-copy{display:grid;padding:12px 15px 15px;gap:5px;width:100%;min-width:0}
+      .art-path-name{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--art-ink);font-weight:800;font-size:1.0625rem;line-height:1.25}
+      .art-path-name::after{content:"";flex:none;width:9px;height:9px;transform:rotate(45deg);border-inline-end:2px solid;border-top:2px solid;color:var(--art-link);margin-inline-end:3px}
+      [dir=rtl] .art-path-name::after{transform:rotate(-45deg)}
+      .art-path-description{font-size:.875rem;line-height:1.45;color:var(--art-muted)}
+      .art-launch-links{justify-content:space-between;margin-block-start:10px;gap:4px 12px}
+      .art-starter-bar{flex:1 1 auto}
+      .art-starter-label,.art-about summary,.art-all-labs{color:var(--art-link);font-size:.9375rem;cursor:pointer;min-height:44px;align-content:center;font-weight:700}
+      .art-all-labs:hover,.art-starter-label:hover,.art-about summary:hover{text-decoration:underline;text-underline-offset:4px}
+      .art-about{background:var(--art-wash);margin-top:18px;padding-inline:16px;border-radius:12px;font-size:.9375rem}
+      .art-stages{margin-block:10px;list-style:decimal inside;display:flex;flex-wrap:wrap;gap:6px 24px;font-weight:700}
+      .art-status{font-size:.875rem;color:var(--art-muted);padding-bottom:16px}
+      .art-brief>span{font-size:.875rem;line-height:1.4}
+      .art-brief>span:first-of-type{font-size:1rem}
+      [data-artstudio-root]{overflow-wrap:anywhere}
+      [data-artstudio-toolbar] .art-tools{display:flex;flex:1 1 auto;min-width:0;gap:6px;align-items:center;flex-wrap:wrap}
+      .art-tools>button,.art-tools>details>summary{font-size:.875rem;font-weight:700;min-height:44px;align-content:center;border-radius:10px}
+      .art-tools>button:first-child{margin-inline-end:auto}
+      .art-tools>button:hover,.art-tools>details>summary:hover{text-decoration:underline;text-underline-offset:3px}
+      [data-artstudio-grouped-nav] button{min-height:44px}
+      [data-artstudio-grouped-nav] [role=tab][aria-selected=true]{box-shadow:inset 0 -3px #a12768;text-decoration:underline;text-underline-offset:3px}
+      [data-artstudio-root] [data-artstudio-tab-intro] h3{font-size:1rem!important;color:#233350!important}
+      [data-artstudio-root] [data-artstudio-tab-intro] p{font-size:.9375rem!important}
+      [data-artstudio-root] [data-artstudio-tab-intro] summary>span:last-child{font-size:.8125rem;background:transparent;max-width:40%}
+      [data-artstudio-root] [data-studio-compact-palette]>summary{min-height:44px;align-content:center}
+      [data-artstudio-root] :is([data-artstudio-inspector-shell],.artstudio-pixel-workspace) input:is([type=radio],[type=checkbox]){width:24px;height:24px;flex:none;accent-color:#a91955}
+      [data-artstudio-root] .artstudio-pixel-workspace input[type=range]{min-height:32px;accent-color:#a91955}
+      [data-artstudio-home] :is(summary,button,h2):focus-visible,[data-artstudio-root] .art-tools :focus-visible{outline:3px solid #1644a7;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+      @container art-home (max-width:49rem){.art-path-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      @container art-home (max-width:34rem){
+        .art-path-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+        .art-path-card{display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center}
+        .art-path-sample{width:100%;height:100%;max-height:9rem}
+        .art-path-copy{padding:10px 12px;gap:4px}
+        .art-path-name{font-size:1rem}
+        .art-path-name::after{display:none}
+        .art-welcome{gap:8px}
+        .art-welcome h2{flex-basis:10rem}
+        .art-surprise{padding-inline:10px;font-size:.875rem}
+      }
+      @container art-home (max-width:18rem){.art-path-card{display:flex}.art-path-sample{height:auto}.art-path-copy{padding:10px}}
+      @media(max-width:639px){
+        [data-artstudio-toolbar] .art-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:4px}
+        .art-tools>button,.art-tools>details>summary{padding:5px;font-size:.8125rem;width:100%;line-height:1.25;min-width:0;text-align:center}
+        .art-tools>details>div{max-width:calc(100vw - 80px)}
+        [data-artstudio-grouped-nav]>div:first-child{padding:6px 10px}
+        [data-artstudio-grouped-nav] label{letter-spacing:normal;text-transform:none;font-size:.875rem}
+        [data-artstudio-root] [data-artstudio-tab-intro] summary{gap:8px;padding-inline:10px}
+        [data-artstudio-root] [data-artstudio-tab-intro] summary>span:first-child{display:none}
+        [data-artstudio-root] [data-artstudio-tab-intro] h3{font-size:.9375rem!important}
+        [data-artstudio-root] [data-artstudio-tab-intro] summary>span:last-child{padding-inline:0;text-decoration:underline;text-underline-offset:3px}
+      }
+      .theme-contrast [data-artstudio-home]{--art-line:#fff;--art-ink:#fff;--art-muted:#fff;--art-link:#ff0;--art-paper:#000;--art-wash:#000}
+      .theme-contrast :is([data-artstudio-home],[data-artstudio-root]) :is(button,summary,h2):focus-visible{outline-color:#ff0!important}
+      .theme-contrast [data-artstudio-home] :is(.art-surprise,.art-starter-chip){color:#ff0!important;background:#000!important;border-color:#ff0!important}
+      @media(forced-colors:active){.art-path-card{border:1px solid ButtonText}.art-path-sample{forced-color-adjust:none}.art-path-card:focus-visible{outline:3px solid Highlight!important}}
+    `;
     document.head.appendChild(st);
   })();
   (function() {
@@ -2460,6 +2514,9 @@ window.StemLab = window.StemLab || {
     } };
   }
 });
+// The host remounts the editor on a tab change. Carry the current view
+// through that single transition without saving it as part of an artwork.
+let studioFocusDestination = null;
 window.StemLab.registerTool('artStudio', {
     icon: '\uD83D\uDD8C\uFE0F',
     label: "Art & Design Studio",
@@ -3297,7 +3354,10 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
           const fractalSignature=JSON.stringify(fractalModel);
           if(fractalHistoryRef.current.owner!==fractalOwner||(fractalHistoryRef.current.expected&&fractalHistoryRef.current.expected!==fractalSignature))fractalHistoryRef.current={owner:fractalOwner,undo:[],redo:[]};
           fractalHistoryRef.current.expected=fractalSignature;fractalHistoryRef.current.current=fractalModel;
-          React.useEffect(function(){setStudioFocusView(false);},[studioPersistenceScope]);
+          React.useLayoutEffect(function() {
+            const pending = studioFocusDestination;
+            setStudioFocusView(!!pending && pending.tab === d.tab && pending.scope === studioPersistenceScope);
+          }, [studioPersistenceScope]);
           const watercolorViewOwner=studioPersistenceScope+'|'+(d.watercolorRestoreToken||'');
           React.useLayoutEffect(function(){
             cancelWatercolorNavigationGesture();setWatercolorNavigation('paint');setWatercolorZoom(1);watercolorZoomAnchorRef.current=null;
@@ -3721,12 +3781,12 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
             { id: 'perception', icon: '\u25C9', label: __alloT("stem.artstudio.learning_perception_access_5e1f966", "Perception & access"), tabs: ['opArt', 'contrast', 'harmonyHunt'] }
           ];
           const STUDIO_START_PATHS = [
-            { id: 'paint', tab: 'watercolor', icon: '\uD83C\uDFA8', eyebrow: __alloT("stem.artstudio.learning_paint_50d0cce", "Paint"), title: __alloT("stem.artstudio.learning_paint_something_df20e35", "Paint something"), description: __alloT("stem.artstudio.learning_start_with_a_responsive_watercolor_canvas_then_e_f3e07d5", "Start with a responsive watercolor canvas, then explore pigment and paper when you are ready."), accent: 'border-teal-300 hover:border-teal-500 hover:bg-teal-50' },
-            { id: 'digital', tab: 'pixel', icon: '\uD83D\uDDBC', eyebrow: __alloT("stem.artstudio.learning_digital_42be1f5", "Digital"), title: __alloT("stem.artstudio.learning_make_pixel_art_e52999f", "Make pixel art"), description: __alloT("stem.artstudio.learning_build_a_sprite_or_icon_one_deliberate_cell_at_a__4a186e3", "Build a sprite or icon one deliberate cell at a time."), accent: 'border-blue-300 hover:border-blue-500 hover:bg-blue-50' },
-            { id: 'pattern', tab: 'symmetry', icon: '\u2728', eyebrow: __alloT("stem.artstudio.learning_pattern_4288ade", "Pattern"), title: __alloT("stem.artstudio.learning_create_a_pattern_24735f3", "Create a pattern"), description: __alloT("stem.artstudio.learning_draw_once_and_let_reflection_rotation_and_repeti_fd16a42", "Draw once and let reflection, rotation, and repetition transform the mark."), accent: 'border-violet-300 hover:border-violet-500 hover:bg-violet-50' },
-            { id: 'sculpt', tab: 'sculpt3d', icon: '\uD83D\uDDFF', eyebrow: __alloT("stem.artstudio.learning_space_20eac5a", "Space"), title: __alloT("stem.artstudio.learning_build_in_3d_8c535dc", "Build in 3D"), description: __alloT("stem.artstudio.learning_combine_simple_forms_into_a_sculpture_you_can_or_5283a61", "Combine simple forms into a sculpture you can orbit and photograph."), accent: 'border-amber-300 hover:border-amber-500 hover:bg-amber-50' },
-            { id: 'artists', tab: 'artistExplorer', icon: '\uD83C\uDF0D', eyebrow: __alloT("stem.artstudio.learning_learn_ce78afd", "Learn"), title: __alloT("stem.artstudio.learning_explore_an_artist_b7fa9a5", "Explore an artist"), description: __alloT("stem.artstudio.learning_study_a_creative_decision_and_carry_the_question_c5cf038", "Study a creative decision and carry the question, not a copied style, into your own work."), accent: 'border-rose-300 hover:border-rose-500 hover:bg-rose-50' },
-            { id: 'access', tab: 'contrast', icon: '\u25C9', eyebrow: __alloT("stem.artstudio.learning_inspect_e0723a8", "Inspect"), title: __alloT("stem.artstudio.learning_design_accessible_color_e403379", "Design accessible color"), description: __alloT("stem.artstudio.learning_test_color_choices_and_understand_how_contrast_c_efa861e", "Test color choices and understand how contrast changes who can use a design."), accent: 'border-cyan-300 hover:border-cyan-500 hover:bg-cyan-50' }
+            { id: 'paint', tab: 'watercolor', title: __alloT("stem.artstudio.learning_paint_something_df20e35", "Paint something"), description: __alloT("stem.artstudio.learning_start_with_a_responsive_watercolor_canvas_then_e_f3e07d5", "Start with a responsive watercolor canvas, then explore pigment and paper when you are ready.") },
+            { id: 'digital', tab: 'pixel', title: __alloT("stem.artstudio.learning_make_pixel_art_e52999f", "Make pixel art"), description: __alloT("stem.artstudio.learning_build_a_sprite_or_icon_one_deliberate_cell_at_a__4a186e3", "Build a sprite or icon one deliberate cell at a time.") },
+            { id: 'pattern', tab: 'symmetry', title: __alloT("stem.artstudio.learning_create_a_pattern_24735f3", "Create a pattern"), description: __alloT("stem.artstudio.learning_draw_once_and_let_reflection_rotation_and_repeti_fd16a42", "Draw once and let reflection, rotation, and repetition transform the mark.") },
+            { id: 'sculpt', tab: 'sculpt3d', title: __alloT("stem.artstudio.learning_build_in_3d_8c535dc", "Build in 3D"), description: __alloT("stem.artstudio.learning_combine_simple_forms_into_a_sculpture_you_can_or_5283a61", "Combine simple forms into a sculpture you can orbit and photograph.") },
+            { id: 'artists', tab: 'artistExplorer', title: __alloT("stem.artstudio.learning_explore_an_artist_b7fa9a5", "Explore an artist"), description: __alloT("stem.artstudio.learning_study_a_creative_decision_and_carry_the_question_c5cf038", "Study a creative decision and carry the question, not a copied style, into your own work.") },
+            { id: 'access', tab: 'contrast', title: __alloT("stem.artstudio.learning_design_accessible_color_e403379", "Design accessible color"), description: __alloT("stem.artstudio.learning_test_color_choices_and_understand_how_contrast_c_efa861e", "Test color choices and understand how contrast changes who can use a design.") }
           ];
           const CREATIVE_THREAD_TEMPLATES = [
             {
@@ -4665,8 +4725,23 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               nextState.stereoAnimProgress = 0;
               nextState.stereoAnimAiMotionStatus = '';
             }
+            const trigger = typeof document !== 'undefined' && document.activeElement;
+            if (studioFocusView && nextTab !== tab) {
+              const destination = { tab: nextTab, scope: studioPersistenceScope };
+              studioFocusDestination = destination;
+              window.setTimeout(function() {
+                if (studioFocusDestination === destination) studioFocusDestination = null;
+              }, 0);
+            }
             updMany(nextState);
             if (opts.focusPanel) focusArtStudioTarget('artstudio-panel-' + nextTab);
+            else if (trigger && trigger.id && trigger.closest('[data-artstudio-grouped-nav]') && typeof requestAnimationFrame === 'function') {
+              requestAnimationFrame(function() {
+                if (trigger.isConnected || document.activeElement !== document.body) return;
+                const replacement = document.getElementById(trigger.id);
+                if (replacement) replacement.focus();
+              });
+            }
             if (typeof canvasNarrate === 'function') {
               canvasNarrate(
                 'artStudio',
@@ -10081,98 +10156,99 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
             ));
           };
 
+          // Tiny inline examples stay local, scale with the card and do not initialize any editors.
+          function studioSample(id) {
+            const svg = (paper, ...layers) => h('svg', { viewBox: '0 0 320 108', preserveAspectRatio: 'xMidYMid slice',
+              'aria-hidden': true, focusable: 'false', className: 'art-path-sample', 'data-art-sample': id },
+              h('rect', { width: 320, height: 108, fill: paper }), ...layers);
+            const shape = (fill, d, props) => h('path', { fill, d, ...props });
+            const dot = (cx, cy, r, fill) => h('circle', { cx, cy, r, fill });
+            const ink = (stroke, d, width) => shape('none', d, { stroke, strokeWidth: width || 2, strokeLinecap: 'round', strokeLinejoin: 'round' });
+            if (id === 'paint') {
+              const pines = [14, 26, 47, 67, 92, 104, 115, 225, 247, 261, 284, 307].map((x,i) =>
+                h('path', { key: x, fill: i%3 === 0 ? '#154756' : '#216366', opacity: .92,
+                  transform:'translate('+x+' 94) scale('+(x>80 && x<240 ? .5 : .8+i%4*.17)+')',
+                  d:'M0 -50L-6 -33L-3 -34L-9 -22L-4 -24L-13 -5L-1 -8V1H2V-8L13 -5L5 -23L9 -22L4 -34L7 -33Z' }));
+              return svg('#f9e7cb',
+                shape('#f7c1a0','M0 7Q49 22 81 9T168 10Q210 22 250 13T320 5V63H0Z',{opacity:.65}),
+                dot(178,36,22,'#f08455'),dot(175,34,20,'#ff9f6c'),
+                shape('#fff2c8','M105 32Q122 29 147 33L185 35L160 37L116 35ZM184 25L235 21L253 24Z',{opacity:.85}),
+                shape('#b49f9f','M0 51L32 21L60 39L86 10L126 42L152 31L187 54L219 20L239 39L283 18L320 35V90H0Z',{opacity:.87}),
+                shape('#fce6c9','M58 41L86 10L110 30L92 23L90 31L79 23ZM199 42L219 20L239 39L223 31L218 38L214 30Z'),
+                shape('#288790','M0 47L36 40L62 58L96 33L158 66L198 52L217 57L268 30L320 56V109H0Z',{opacity:.73}),
+                shape('#a6d6cb','M0 67H320V108H0Z'),shape('#ffdfaa','M170 67H189L202 70L176 71L199 75L150 78L190 82L156 84L228 98L98 104L137 90L124 82L168 75L153 72Z'),
+                shape('#245b68','M0 38Q48 69 98 71L140 80L85 83L130 100L34 108H0ZM320 43Q273 51 248 70L218 74L250 81L187 88L320 100Z'),
+                pines,shape('#153f4a','M0 81L60 86L107 95L130 108H0ZM320 77L270 94L236 89L198 108H320Z'),
+                ink('#fff4d4','M131 88H156M171 93H194M151 71H173M194 80H215',2),
+                ink('#4e4c62','M123 19q5 -1 8 3q2 -5 7 -5M141 12q3 0 5 2q2 -3 5 -3',1.6));
+            }
+            if (id === 'digital') {
+              const sprite = ['.oo.......oo.','.oroo...ooro.','.orprooorpro.','.orrrrrrrrro.','orrrrrrrrrrro','orrrrooorrrro','ororwwwwwroro','owwwwwowwwwwo','.owwwowowwwo.','..ooowwwooo..','...orwwwro...','...orwwwroo..','..oowowoowoo.'];
+              const pixels = {o:'#362957',r:'#f97943',p:'#ffbd85',w:'#fff5d9'};
+              return svg('#c6e7fa', h('g', { shapeRendering:'crispEdges' },
+                shape('#f6fbff','M28 40H42V30H54V24H82V31H91V40H103V47H28ZM213 23H227V15H248V10H265V20H278V27H213Z'),
+                shape('#85c6ba','M0 82V64H25V55H65V64H80V75H100V82H225V65H243V57H273V50H302V65H320V105H0Z'),
+                shape('#488780','M0 83H320V108H0Z'),shape('#a6d38d','M0 83H320V90H0ZM41 73H48V84H41ZM56 77H63V84H56ZM256 70H263V84H256Z'),
+                shape('#455263','M105 95H216V103H105Z'),
+                shape('#362957','M181 81H196V67H202V49H230V73H224V86H211V93H181Z'),
+                shape('#f97943','M187 84H199V71H208V55H224V70H218V81H206V87H187Z'),
+                shape('#fff5d9','M208 55H224V68H217V62H208Z'),
+                sprite.map((row,y)=>h('g',{key:y},Array.from(row,(px,x)=>px==='.'?null:h('rect',{key:x,x:117+x*6,y:17+y*6,width:6,height:6,fill:pixels[px]})))),
+                shape('#fff2b0','M95 13h6v6h6v6h-6v6h-6v-6h-6v-6h6zM263 38h5v5h5v5h-5v5h-5v-5h-5v-5h5zM63 65h8v8h-8zM242 76h7v7h-7z')));
+            }
+            if (id === 'pattern') {
+              return svg('#222253', [-1,0,1].map(n => h('g',{key:n,transform:'translate('+(160+111*n)+' 54)'},
+                Array.from({length:12},(_,i)=>h('g',{key:i,transform:'rotate('+30*i+')'},
+                  shape(i%2?'#9662cb':'#555fad','M0 0Q-25 -31 0 -54Q25 -31 0 0Z',{stroke:'#222253',strokeWidth:1.6}),
+                  shape(i%2?'#f796b2':'#62daca','M0 -8Q-15 -28 0 -44Q15 -28 0 -8Z'),
+                  shape('#422a72','M0 -15L-4 -28L0 -36L4 -28Z'),
+                  dot(13,-49,2.8,'#ffd982'))),
+                dot(0,0,17,'#412b72'),dot(0,0,12,'#ffb596'),dot(0,0,6,'#842e76'))));
+            }
+            if (id === 'sculpt') {
+              const block=(x,y,scale,top,left,right)=>h('g',{transform:'translate('+x+' '+y+') scale('+scale+')'},
+                shape(top,'M-28 0L0 -14L28 0L0 14Z'),shape(left,'M-28 0L0 14V45L-28 31Z'),shape(right,'M0 14L28 0V31L0 45Z'));
+              return svg('#ffe4b9',
+                shape('#fac483','M0 94L88 55L160 92L258 51L320 78V108H0Z'),
+                shape('#cf8a61','M75 85L151 52L259 70L184 104L139 97Z',{opacity:.55}),
+                block(128,52,.98,'#f4a48e','#e37054','#b14047'),
+                block(163,39,1.16,'#9579c4','#62468f','#392e65'),
+                block(187,65,.75,'#91e0d9','#3baaa0','#146073'),
+                dot(163,23,18,'#f9a334'),shape('#ffcb57','M146 20a18 18 0 0 1 31 -9Q175 30 150 34Q144 28 146 20'),dot(156,15,5,'#ffe597'),
+                shape('#fdf0dc','M86 73L103 35L120 73Q103 86 86 73Z'),shape('#d59862','M103 35L120 73Q113 78 108 78Z'));
+            }
+            if (id === 'artists') {
+              return svg('#f5d6bf', shape('#ec986d','M0 0H84V108H0Z'),shape('#8c3954','M0 82L320 72V108H0Z'),
+                shape('#ce634c','M195 0H320V75L195 78Z'),dot(222,24,32,'#ffd980'),
+                h('ellipse',{cx:155,cy:91,rx:73,ry:8,fill:'#662e4c'}),
+                shape('#224a68','M135 36H161Q151 51 164 60Q186 75 162 93H134Q110 77 132 59Q145 51 135 36Z'),
+                shape('#3a8d9b','M135 36H145Q159 47 143 64Q131 76 145 93H134Q110 77 132 59Q145 51 135 36Z'),
+                ink('#f9c878','M128 64Q147 75 167 64M124 71Q147 83 171 71M125 79Q148 90 171 79',2.4),
+                ink('#214b43','M148 39Q132 18 111 17M149 39Q164 21 187 19M146 38L154 9',2.5),
+                shape('#356c59','M145 34Q115 37 113 26Q126 20 145 34M156 31Q158 7 179 6Q179 19 156 31M155 34Q178 21 192 36Q176 42 155 34M149 28Q129 22 130 5Q145 5 149 28'),
+                dot(111,17,10,'#cc3c42'),dot(113,15,4,'#ffbe54'),dot(187,18,10,'#ef6845'),dot(184,18,4,'#ffe09d'),
+                dot(189,80,14,'#ee8157'),dot(206,85,11,'#ffd05a'),dot(110,83,12,'#efc174'),ink('#355648','M189 69l-4 -7M205 75l4 -5',2));
+            }
+            return svg('#b3dfdd',
+              shape('#ffe78e','M0 0H160V108H0Z'),shape('#193550','M160 0H320V108H160Z'),
+              h('g', {fontSize:64,fontFamily:'Georgia,serif',fontWeight:700},
+                h('text',{x:151,y:73,textAnchor:'end',fill:'#193550'},'A'),
+                h('text',{x:170,y:73,fill:'#ffe78e'},'a')),
+              ['#193550','#17605c','#705188','#be4a55'].map((c,i)=>h('rect',{key:i,x:30+i*12,y:19,width:10,height:70,rx:5,fill:c})),
+              ['#fdb9b9','#ffdf95','#8de5ce','#eef6ff'].map((c,i)=>h('rect',{key:i,x:244+i*12,y:19,width:10,height:70,rx:5,fill:c})));
+          }
+
           const renderStudioHome = function () {
             var recentTab = d.studioStarted === true && ART_STUDIO_TAB_ORDER.indexOf(d.tab) !== -1 ? d.tab : null;
             var surpriseTabs = ['watercolor', 'pixel', 'symmetry', 'spirograph', 'generative', 'sculpt3d'];
             return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fade-in duration-200 motion-reduce:animate-none", 'data-artstudio-home': 'true' },
-              React.createElement("div", { className: "flex flex-wrap items-center gap-3 mb-4" },
+              !(ctx.hostOwnsBack || ctx.embedded) && h('div', { className: 'art-standalone' },
                 React.createElement("button", { type: "button", onClick: function () { closeArtStudio(null); }, className: "p-2 rounded-xl border border-slate-500 bg-white text-slate-700 hover:bg-slate-50", 'aria-label': __alloT('stem.artstudio.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18 })),
-                React.createElement("div", { className: "min-w-0 flex-1" },
-                  React.createElement("p", { className: "text-[0.6875rem] font-black uppercase tracking-[0.18em] text-pink-700" }, __alloT("stem.artstudio.learning_creative_desk_a554720", "Creative desk")),
-                  React.createElement("p", { className: "truncate text-lg font-black " + (isContrast ? "text-white" : "text-slate-900") }, __alloT('stem.artstudio.art_design_studio', '\uD83C\uDFA8 Art & Design Studio'))
-                ),
-                React.createElement("button", { type: "button", onClick: function () { var picked = surpriseTabs[Math.floor(Math.random() * surpriseTabs.length)]; beginStudioPath(picked, 'a surprise creative lab'); }, className: "ml-auto min-h-[44px] px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-black hover:bg-slate-800" }, __alloT("stem.artstudio.learning_surprise_me_70c269b", "✦ Surprise me"))
+                  React.createElement("p", { className: "text-lg font-black " + (isContrast ? "text-white" : "text-slate-900") }, __alloT('stem.artstudio.art_design_studio', '\uD83C\uDFA8 Art & Design Studio'))
               ),
-
-              React.createElement("section", { className: "relative overflow-hidden rounded-3xl bg-slate-950 text-white p-6 sm:p-8 shadow-xl", 'aria-labelledby': "artstudio-home-title" },
-                React.createElement("div", { className: "absolute -right-16 -top-20 h-56 w-56 rounded-full bg-pink-500/25 blur-3xl", 'aria-hidden': "true" }),
-                React.createElement("div", { className: "absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-cyan-400/20 blur-3xl", 'aria-hidden': "true" }),
-                React.createElement("div", { className: "relative" },
-                  React.createElement("div", { style: { display: 'flex', alignItems: 'flex-start', gap: 14, flexWrap: 'wrap', minWidth: 0 } },
-                    React.createElement("div", { className: "art-emblem-box", 'aria-hidden': "true" },
-                      React.createElement("svg", { width: 34, height: 34, viewBox: "0 0 36 36", fill: "none" },
-                        React.createElement("circle", { cx: 18, cy: 18, r: 13, stroke: "#f9a8d4", strokeWidth: 2, fill: "rgba(236,72,153,0.16)" }),
-                        React.createElement("circle", { cx: 13, cy: 13, r: 2.8, fill: "#fb7185" }),
-                        React.createElement("circle", { cx: 22, cy: 12, r: 2.6, fill: "#fbbf24" }),
-                        React.createElement("circle", { cx: 24, cy: 20, r: 2.6, fill: "#38bdf8" }),
-                        React.createElement("circle", { cx: 15, cy: 23, r: 2.6, fill: "#4ade80" }),
-                        React.createElement("path", { d: "M18 18 L27 27", stroke: "#fdf2f8", strokeWidth: 2.2, strokeLinecap: "round" })
-                      )
-                    ),
-                    React.createElement("div", { style: { flex: 1, minWidth: 220 } },
-                      React.createElement("span", { className: "art-subject-badge" }, __alloT('stem.artstudio.subject_badge', 'Color Theory · Pattern Mathematics · Visual Craft')),
-                      React.createElement("p", { className: "mt-2 text-xs font-black uppercase tracking-[0.2em] text-pink-300" }, __alloT("stem.artstudio.learning_begin_with_an_intention_e60717f", "Begin with an intention")),
-                      React.createElement("h2", { id: "artstudio-home-title", tabIndex: -1, className: "mt-1 text-3xl sm:text-4xl font-black tracking-tight focus:outline-none" }, __alloT("stem.artstudio.learning_what_do_you_want_to_make_b89d377", "What do you want to make?")),
-                      React.createElement("p", { className: "mt-2 text-sm sm:text-base leading-relaxed text-slate-300 max-w-2xl" }, __alloT("stem.artstudio.learning_choose_a_creative_direction_the_canvas_comes_fir_c03ae38", "Choose a creative direction. The canvas comes first; techniques, artists, mathematics, and accessibility stay close when you want to look deeper."))
-                    )
-                  ),
-                  React.createElement("div", { className: "mt-4 flex flex-wrap gap-2", role: "group", 'aria-label': __alloT("stem.artstudio.learning_studio_lenses_25e674f", "Studio lenses") },
-                    ['\u270E Create', '\u25CE Learn', '\u2315 Inspect'].map(function (lens) { return React.createElement("span", { key: lens, className: "rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold text-white" }, lens); })
-                  ),
-                  React.createElement("div", { className: "art-telemetry-strip", role: "group", 'aria-label': __alloT('stem.artstudio.home_telemetry_aria', 'Art Studio inventory and status') },
-                    React.createElement("span", { className: "art-telemetry-pill" }, formatArtStudioLearningText(__alloT('stem.artstudio.pill_labs', 'Labs: {n}'), { n: ART_STUDIO_TAB_ORDER.length })),
-                    React.createElement("span", { className: "art-telemetry-pill" }, formatArtStudioLearningText(__alloT('stem.artstudio.pill_groups', 'Disciplines: {n}'), { n: ART_STUDIO_GROUPS.length })),
-                    React.createElement("span", { className: "art-telemetry-pill" }, formatArtStudioLearningText(__alloT('stem.artstudio.pill_studies', 'Saved Studies: {n}'), { n: lastCompletedProcessStudies.length })),
-                    React.createElement("span", { className: "art-telemetry-pill" }, recentTab ? formatArtStudioLearningText(__alloT('stem.artstudio.pill_last', 'Recent: {lab}'), { lab: ART_STUDIO_TAB_LABELS[recentTab] || recentTab }) : __alloT('stem.artstudio.pill_ready', 'Canvas: Ready'))
-                  ),
-                  React.createElement("div", { className: "art-schematic-strip" },
-                    React.createElement("svg", {
-                      viewBox: "0 0 580 54",
-                      style: { width: '100%', height: 'auto', maxHeight: 56, display: 'block' },
-                      role: "img",
-                      'aria-label': __alloT('stem.artstudio.process_schematic_aria', 'Three-stage creative studio cycle from color and medium selection to geometric pattern design and accessibility critique')
-                    },
-                      React.createElement("line", { x1: 182, y1: 27, x2: 208, y2: 27, stroke: "#f9a8d4", strokeWidth: 2, strokeDasharray: "4 3" }),
-                      React.createElement("line", { x1: 372, y1: 27, x2: 398, y2: 27, stroke: "#38bdf8", strokeWidth: 2, strokeDasharray: "4 3" }),
-                      [
-                        { x: 10, w: 172, k: '01 · PIGMENT', v: __alloT('stem.artstudio.pipe_color', 'Color & Medium'), stroke: '#f472b6', on: !recentTab },
-                        { x: 208, w: 164, k: '02 · FORM', v: __alloT('stem.artstudio.pipe_pattern', 'Pattern & Geometry'), stroke: '#38bdf8', on: !!recentTab && lastCompletedProcessStudies.length === 0 },
-                        { x: 398, w: 172, k: '03 · CRITIQUE', v: __alloT('stem.artstudio.pipe_contrast', 'Contrast & Export'), stroke: '#4ade80', on: lastCompletedProcessStudies.length > 0 }
-                      ].map(function (stNode) {
-                        return React.createElement("g", { key: stNode.k },
-                          React.createElement("rect", {
-                            x: stNode.x, y: 6, width: stNode.w, height: 42, rx: 9,
-                            fill: stNode.on ? 'rgba(236,72,153,0.28)' : 'rgba(15,23,42,0.88)',
-                            stroke: stNode.on ? '#fbcfe8' : stNode.stroke,
-                            strokeWidth: stNode.on ? 2 : 1.2
-                          }),
-                          React.createElement("text", { x: stNode.x + stNode.w / 2, y: 22, textAnchor: "middle", fill: "#fbcfe8", fontSize: 10.5, fontWeight: 800, fontFamily: "system-ui, sans-serif" }, stNode.k),
-                          React.createElement("text", { x: stNode.x + stNode.w / 2, y: 38, textAnchor: "middle", fill: "#ffffff", fontSize: 11, fontWeight: 700, fontFamily: "system-ui, sans-serif" }, stNode.v)
-                        );
-                      })
-                    )
-                  ),
-                  !isArtLocked && React.createElement("div", { className: "art-starter-bar", role: "group", 'aria-label': __alloT('stem.artstudio.quick_launch_aria', 'Quick creative lab launchers') },
-                    React.createElement("details", { 'data-art-quick-launch': 'true', style: { width: '100%' } },
-                      React.createElement("summary", { className: "art-starter-label", style: { cursor: 'pointer', listStylePosition: 'inside', minHeight: 32, lineHeight: '24px', paddingBlock: 4, boxSizing: 'border-box' } }, __alloT('stem.artstudio.quick_launch_label', 'Quick Launch:') + ' (4)'),
-                      React.createElement("div", { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
-                        [
-                          { id: 'colorWheel', label: __alloT('stem.artstudio.quick_color', 'Color Wheel') },
-                          { id: 'watercolor', label: __alloT('stem.artstudio.quick_watercolor', 'Watercolor') },
-                          { id: 'pixel', label: __alloT('stem.artstudio.quick_pixel', 'Pixel Art') },
-                          { id: 'symmetry', label: __alloT('stem.artstudio.quick_symmetry', 'Symmetry') }
-                        ].map(function (ql) {
-                          return React.createElement("button", {
-                            key: ql.id,
-                            type: "button",
-                            className: "art-starter-chip",
-                            onClick: function () { beginStudioPath(ql.id, ql.label); }
-                          }, ql.label);
-                        })
-                      )
-                    )
-                  )
-                )
+              h('section', { className: 'art-welcome', 'aria-labelledby': 'artstudio-home-title' },
+                React.createElement("h2", { id: "artstudio-home-title", tabIndex: -1, className: "font-black tracking-tight" }, __alloT("stem.artstudio.learning_what_do_you_want_to_make_b89d377", "What do you want to make?")),
+                React.createElement("button", { type: "button", onClick: function () { var picked = surpriseTabs[Math.floor(Math.random() * surpriseTabs.length)]; beginStudioPath(picked, 'a surprise creative lab'); }, className: "art-surprise" }, __alloT("stem.artstudio.learning_surprise_me_70c269b", "✦ Surprise me"))
               ),
 
               activeCreativeThread
@@ -10221,11 +10297,48 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 )
               ),
 
+              React.createElement("section", { className: "art-paths", 'aria-labelledby': "artstudio-starting-points-title" },
+                    React.createElement("h2", { id: "artstudio-starting-points-title", className: "sr-only font-black " + (isContrast ? "text-white" : "text-slate-900") }, __alloT("stem.artstudio.learning_choose_a_creative_path_96f880f", "Choose a creative path")),
+                h('div', { className: 'art-path-grid' },
+                  STUDIO_START_PATHS.map(function (path) {
+                    return h('button', { type: 'button', key: path.id, onClick: function () { beginStudioPath(path.tab, path.title); },
+                      className: 'art-path-card', 'aria-label': path.title + '. ' + path.description },
+                      studioSample(path.id),
+                      h('span', { className: 'art-path-copy' },
+                        h('span', { className: 'art-path-name' }, path.title),
+                        h('span', { className: 'art-path-description' }, path.description)));
+                  })
+                ),
+                h('div', { className: 'art-launch-links' },
+                  !isArtLocked && React.createElement("div", { className: "art-starter-bar", role: "group", 'aria-label': __alloT('stem.artstudio.quick_launch_aria', 'Quick creative lab launchers') },
+                    React.createElement("details", { 'data-art-quick-launch': 'true', style: { width: '100%' } },
+                      React.createElement("summary", { className: "art-starter-label", style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.artstudio.quick_launch_label', 'Quick Launch:') + ' (4)'),
+                      React.createElement("div", { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                        [
+                          { id: 'colorWheel', label: __alloT('stem.artstudio.quick_color', 'Color Wheel') },
+                          { id: 'watercolor', label: __alloT('stem.artstudio.quick_watercolor', 'Watercolor') },
+                          { id: 'pixel', label: __alloT('stem.artstudio.quick_pixel', 'Pixel Art') },
+                          { id: 'symmetry', label: __alloT('stem.artstudio.quick_symmetry', 'Symmetry') }
+                        ].map(function (ql) {
+                          return React.createElement("button", {
+                            key: ql.id,
+                            type: "button",
+                            className: "art-starter-chip",
+                            onClick: function () { beginStudioPath(ql.id, ql.label); }
+                          }, ql.label);
+                        })
+                      )
+                    )
+                  ),
+                  React.createElement("button", { type: "button", onClick: function () { beginStudioPath('colorWheel', 'the full lab navigator'); }, className: "art-all-labs" }, __alloT("stem.artstudio.learning_open_full_lab_navigator_bce593b", "Open full lab navigator →"))
+                )
+              ),
+
               React.createElement("section", { className: "mt-6 rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-rose-50 p-4 sm:p-5", 'aria-labelledby': "artstudio-threads-title" },
                 React.createElement("div", { className: "max-w-2xl" },
                   React.createElement("p", { className: "text-[0.6875rem] font-black uppercase tracking-[0.16em] text-indigo-700" }, __alloT("stem.artstudio.learning_guided_projects_5e5932a", "Guided projects")),
                   React.createElement("h2", { id: "artstudio-threads-title", className: "mt-1 text-xl font-black " + (isContrast ? "text-white" : "text-slate-950") }, __alloT("stem.artstudio.learning_follow_one_idea_through_three_labs_89a0e96", "Follow one idea through three labs")),
-                  React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-slate-600" }, __alloT("stem.artstudio.learning_a_creative_thread_gives_you_a_flexible_brief_and_ff9c8be", "A Creative Thread gives you a flexible brief and keeps your next step nearby. Explore freely; your place will wait."))
+                  React.createElement("p", { className: "mt-1 text-sm leading-relaxed text-slate-600" }, __alloT("stem.artstudio.learning_a_creative_thread_gives_you_a_flexible_brief_and_ff9c8be", "A Creative Thread gives you a flexible brief and keeps your next step nearby. Explore freely; your place will wait."))
                 ),
                 React.createElement("div", { className: "mt-4 grid grid-cols-1 gap-3 lg:grid-cols-3" },
                   CREATIVE_THREAD_TEMPLATES.map(function (thread) {
@@ -10234,7 +10347,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                       key: thread.id,
                       onClick: function () { startCreativeThread(thread.id); },
                       'aria-label': formatArtStudioLearningText(__alloT("stem.artstudio.learning_start_value1_value2_constraint_value3_d80c6bb", "Start {value1}. {value2} Constraint: {value3}"), { value1: (thread.title), value2: (thread.description), value3: (thread.constraint) }),
-                      className: "group min-h-[172px] rounded-2xl border-2 p-4 text-left shadow-sm transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-md motion-reduce:hover:translate-y-0 " + thread.accent
+                      className: "art-brief group min-h-[172px] rounded-2xl border-2 p-4 text-left shadow-sm transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-md motion-reduce:hover:translate-y-0 " + thread.accent
                     },
                       React.createElement("div", { className: "flex items-start justify-between gap-3" },
                         React.createElement("span", { className: "grid h-10 w-10 place-items-center rounded-xl bg-white text-xl shadow-sm", 'aria-hidden': "true" }, thread.icon),
@@ -10248,37 +10361,43 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 )
               ),
 
-              React.createElement("section", { className: "mt-6", 'aria-labelledby': "artstudio-starting-points-title" },
-                React.createElement("div", { className: "flex items-end justify-between gap-3 mb-3" },
-                  React.createElement("div", null,
-                    React.createElement("p", { className: "text-[0.6875rem] font-black uppercase tracking-[0.16em] text-slate-500" }, __alloT("stem.artstudio.learning_starting_points_c018c0c", "Starting points")),
-                    React.createElement("h2", { id: "artstudio-starting-points-title", className: "text-xl font-black " + (isContrast ? "text-white" : "text-slate-900") }, __alloT("stem.artstudio.learning_choose_a_creative_path_96f880f", "Choose a creative path"))
-                  ),
-                  React.createElement("button", { type: "button", onClick: function () { beginStudioPath('colorWheel', 'the full lab navigator'); }, className: "text-xs font-black text-pink-700 hover:text-pink-900" }, __alloT("stem.artstudio.learning_open_full_lab_navigator_bce593b", "Open full lab navigator →"))
-                ),
-                React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" },
-                  STUDIO_START_PATHS.map(function (path) {
-                    return React.createElement("button", { type: "button", key: path.id, onClick: function () { beginStudioPath(path.tab, path.title); }, className: "group min-h-[150px] rounded-2xl border-2 bg-white p-4 text-left shadow-sm transition-all motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-md motion-reduce:hover:translate-y-0 " + path.accent, 'aria-label': path.title + '. ' + path.description },
-                      React.createElement("div", { className: "flex items-start justify-between gap-3" },
-                        React.createElement("span", { className: "grid h-11 w-11 place-items-center rounded-xl bg-slate-100 text-2xl group-hover:bg-white", 'aria-hidden': "true" }, path.icon),
-                        React.createElement("span", { className: "text-[0.625rem] font-black uppercase tracking-[0.16em] text-slate-500" }, path.eyebrow)
-                      ),
-                      React.createElement("span", { className: "mt-4 block text-base font-black text-slate-900" }, path.title),
-                      React.createElement("span", { className: "mt-1 block text-xs leading-relaxed text-slate-600" }, path.description)
-                    );
-                  })
-                )
+              h('details', { className: 'art-about' },
+                h('summary', null, __alloT("stem.artstudio.learning_creative_desk_a554720", "Creative desk")),
+                h('div', { role: 'group', 'aria-label': __alloT("stem.artstudio.learning_studio_lenses_25e674f", "Studio lenses") },
+                  h('p', null, __alloT('stem.artstudio.subject_badge', 'Color Theory · Pattern Mathematics · Visual Craft')),
+                  h('ol', { className: 'art-stages' },
+                    h('li', null, __alloT('stem.artstudio.pipe_color', 'Color & Medium')),
+                    h('li', null, __alloT('stem.artstudio.pipe_pattern', 'Pattern & Geometry')),
+                    h('li', null, __alloT('stem.artstudio.pipe_contrast', 'Contrast & Export')))),
+                h('div', { className: 'art-status', role: 'group', 'aria-label': __alloT('stem.artstudio.home_telemetry_aria', 'Art Studio inventory and status') },
+                  h('span', null, formatArtStudioLearningText(__alloT('stem.artstudio.pill_labs', 'Labs: {n}'), { n: ART_STUDIO_TAB_ORDER.length })),
+                  h('span', null, formatArtStudioLearningText(__alloT('stem.artstudio.pill_groups', 'Disciplines: {n}'), { n: ART_STUDIO_GROUPS.length })),
+                  h('span', null, formatArtStudioLearningText(__alloT('stem.artstudio.pill_studies', 'Saved Studies: {n}'), { n: lastCompletedProcessStudies.length })))
               )
             );
           };
 
           if (studioHomeOpen) return renderStudioHome();
 
+          // Keep drawing and undo close to the grid. On smaller screens
+          // place the grid, zoom, export and clear controls just below it.
+          const pixelBrushHex = tab === 'pixel' && artStudioMixerHSLHex(pixelColor.h, pixelColor.s, pixelColor.l);
+          const pixelGridControls = tab === 'pixel' && h('div', { className: 'art-pixel-options' },
+            React.createElement("select", { 'aria-label': __alloT('stem.artstudio.grid_size', 'Grid size'), value: pixelGridSize, onChange: function (e) { resizePixelArtwork(parseInt(e.target.value, 10)); }, className: "px-2 py-1 text-xs border border-slate-400 rounded-lg" },
+              [8, 16, 24, 32, 48, 64].map(function (s) { return React.createElement("option", { key: s, value: s }, s + 'x' + s); })),
+            React.createElement('button', { type:'button', 'aria-pressed':d.pixelShowGrid !== false, onClick:function(){upd('pixelShowGrid', d.pixelShowGrid === false);}, className:'px-3 rounded-lg border border-slate-400 text-xs font-bold '+(d.pixelShowGrid!==false?'bg-pink-600 text-white':'bg-white text-slate-700') }, __alloT('stem.artstudio.pixel_grid_lines','Grid lines')),
+            React.createElement('select', { 'aria-label':__alloT('stem.artstudio.pixel_zoom','Canvas zoom'), value:pixelZoom, onChange:function(e){zoomPixelCanvas(Number(e.target.value));}, className:'px-2 rounded-lg border border-slate-400 text-xs' },
+              [1,1.5,2,3].map(function(z){return React.createElement('option',{key:z,value:z},z===1?__alloT('stem.artstudio.pixel_fit','Fit canvas'):Math.round(z*100)+'%');})),
+            React.createElement("button", { type: 'button', onClick: function () { var c = document.getElementById('pixelCanvas'); if (!c) return; var link = document.createElement('a'); link.download = 'pixel-art-' + Date.now() + '.png'; link.href = c._pixelExport ? c._pixelExport() : c.toDataURL('image/png'); link.click(); if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_png_exported', '\uD83D\uDCE5 PNG exported!'), 'success'); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all motion-reduce:transition-none" }, __alloT('stem.artstudio.export_png', "\uD83D\uDCE5 Export PNG")),
+            React.createElement("button", { type: 'button', disabled:!pixelLayerEditable || !Object.keys(pixelActiveLayer.pixels).length,onClick:clearPixelLayer,'aria-label':__alloT('stem.artstudio.pixel_layer_clear','Clear active layer'),className: "transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-40" }, __alloT('stem.artstudio.clear_2', "\uD83D\uDDD1 Clear"))
+          );
+
           return React.createElement("div", { className: (studioFocusView || tab === 'pixel' || tab === 'watercolor' ? "w-full " : "max-w-7xl ") + "mx-auto animate-in fade-in duration-200 motion-reduce:animate-none", 'data-artstudio-root': 'true', 'data-artstudio-focus': String(studioFocusView), onKeyDown:function(event){if(studioFocusView && event.key==='Escape' && !event.defaultPrevented && !document.fullscreenElement && !document.querySelector('[data-allo-fullscreen-active="true"]')){event.preventDefault();setStudioFocusView(false);focusArtStudioTarget('artstudio-focus-toggle');}} },
-            React.createElement('style',null,`[data-artstudio-focus="true"] [data-artstudio-stage-shell]{grid-template-columns:minmax(0,1fr)} [data-artstudio-focus="true"] [data-artstudio-inspector-shell],[data-artstudio-focus="true"] [data-artstudio-tab-intro]{display:none} [data-artstudio-focus="true"] :is(#symmetryCanvas,#spiroCanvas,#genCanvas,#spinCanvas,#stringCanvas,#opArtCanvas,#tessCanvas,#fractalCanvas,#gradientCanvas){width:min(100%,76dvh)!important;height:auto!important;max-width:100%} [data-artstudio-focus="true"] [data-artstudio-toolbar]{position:sticky;top:0} @media(prefers-reduced-motion:reduce){[data-artstudio-focus="true"]{scroll-behavior:auto}}`),
+            React.createElement('style',null,`[data-artstudio-focus="true"] [data-artstudio-stage-shell]{grid-template-columns:minmax(0,1fr)} [data-artstudio-focus="true"] [data-artstudio-inspector-shell],[data-artstudio-focus="true"] [data-artstudio-tab-intro]{display:none} [data-artstudio-focus="true"] :is(#symmetryCanvas,#spiroCanvas,#genCanvas,#spinCanvas,#stringCanvas,#opArtCanvas,#tessCanvas,#fractalCanvas,#gradientCanvas){width:min(100%,76dvh)!important;height:auto!important;max-width:100%} @media(min-width:900px) and (min-height:680px){[data-artstudio-focus="true"] [data-artstudio-toolbar]{position:sticky;top:0}[data-artstudio-focus="true"] [data-artstudio-stage-shell] :is([tabindex],button,input,select,summary){scroll-margin-block-start:5rem}} @media(prefers-reduced-motion:reduce){[data-artstudio-focus="true"]{scroll-behavior:auto}}`),
             React.createElement('style', null, "dialog[data-artstudio-inspector-shell]::backdrop{background:rgba(15,23,42,.58)} [data-artstudio-root] button,[data-artstudio-root] summary{scroll-margin-block:1rem} @media(max-width:639px){[data-artstudio-root] [data-studio-touch-description]{display:none}[data-artstudio-root] [data-studio-compact-palette]>summary{min-height:44px;display:list-item;align-content:center}[data-artstudio-root] [data-studio-compact-palette][open]>summary{margin-bottom:12px}} .theme-contrast [data-artstudio-root] :is(h1,h2,h3,summary,legend,a,small,strong,th,td,dt,dd,figcaption,time,code):not(button *){color:var(--allo-stem-text,#ffff00) !important}"),
 
             React.createElement("div", { 'data-artstudio-toolbar':'true',className: "relative z-20 mb-3 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-300 bg-white/95 p-2 shadow-sm" },
+              !(ctx.hostOwnsBack || ctx.embedded) && h(React.Fragment, null,
               React.createElement("button", { type: "button", onClick: function () { closeArtStudio(null); }, className: "min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 hover:bg-slate-100 rounded-xl text-slate-700", 'aria-label': __alloT('stem.artstudio.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18 })),
               React.createElement("span", { className: "hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-900 border border-pink-400/50 shrink-0", 'aria-hidden': "true" },
                 React.createElement("svg", { width: 22, height: 22, viewBox: "0 0 36 36", fill: "none" },
@@ -10291,10 +10410,10 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               ),
               React.createElement("div", { className: "min-w-0" },
                 React.createElement("p", { className: "text-[0.625rem] font-black uppercase tracking-[0.16em] text-pink-700" }, __alloT("stem.artstudio.learning_creative_desk_a554720", "Creative desk")),
-                React.createElement("h2", { className: "truncate text-sm sm:text-base font-black " + (isContrast ? "text-white" : "text-slate-900") }, __alloT('stem.artstudio.art_design_studio', "Art & Design Studio"))
+                React.createElement("h2", { className: "text-sm sm:text-base font-black " + (isContrast ? "text-white" : "text-slate-900") }, __alloT('stem.artstudio.art_design_studio', "Art & Design Studio"))
+                )
               ),
-              React.createElement("span", { className: "hidden sm:inline-flex px-2 py-1 bg-slate-100 text-slate-700 text-[0.625rem] font-black rounded-full" }, ART_STUDIO_TAB_LABELS[tab] || __alloT("stem.artstudio.learning_creative_24674ae", "CREATIVE")),
-              React.createElement("div", { className: "ml-auto flex w-full flex-wrap items-center justify-end gap-1.5 sm:w-auto" },
+              h("div", { className: "art-tools" },
                 React.createElement("button", { type: "button", onClick: openStudioHome, className: "px-3 py-2 rounded-xl text-xs font-black text-slate-700 hover:bg-slate-100", 'aria-label': __alloT("stem.artstudio.learning_open_studio_home_72a7ad7", "Open Studio home") }, __alloT("stem.artstudio.learning_home_3a78695", "Home")),
                 React.createElement('button',{id:'artstudio-focus-toggle',type:'button','aria-pressed':studioFocusView,'aria-controls':'artstudio-stage-shell',onClick:function(){setStudioFocusView(!studioFocusView);if(!studioFocusView){setStudioMobileInspectorOpen(false);focusArtStudioTarget('artstudio-panel-'+tab);}},className:'min-h-[44px] rounded-xl px-3 text-xs font-black '+(studioFocusView?'bg-slate-900 text-white':'bg-slate-100 text-slate-800')},studioFocusView?__alloT('stem.artstudio.exit_focus_view','Exit focus view (Esc)'):__alloT('stem.artstudio.focus_workspace','Focus workspace')),
                 React.createElement("button", {
@@ -10317,26 +10436,9 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     typeof onUseArtwork === 'function' && canvasArtworkAvailable && React.createElement("button", { type: "button", onClick: function (event) { sendArtworkTo('page-designer'); closeStudioActionsMenu(event, true); }, className: "w-full rounded-lg px-2.5 py-2 text-left text-xs font-bold text-indigo-800 hover:bg-indigo-50", title: __alloT("stem.artstudio.learning_insert_this_static_image_into_page_designer_51860e0", "Insert this static image into Page Designer") }, __alloT("stem.artstudio.learning_page_designer_ed06901", "↗ Page Designer")),
                     typeof onUseArtwork === 'function' && canvasArtworkAvailable && React.createElement("button", { type: "button", onClick: function (event) { sendArtworkTo('visual-support'); closeStudioActionsMenu(event, true); }, className: "w-full rounded-lg px-2.5 py-2 text-left text-xs font-bold text-violet-800 hover:bg-violet-50", title: __alloT("stem.artstudio.learning_save_this_static_image_as_a_visual_support_15268fb", "Save this static image as a Visual Support") }, __alloT("stem.artstudio.learning_visual_support_62e55b9", "＋ Visual Support")),
                     typeof onUseArtwork === 'function' && !canvasArtworkAvailable && React.createElement("p", { className: "rounded-lg bg-slate-50 px-2.5 py-2 text-[0.6875rem] text-slate-600" }, __alloT("stem.artstudio.learning_artwork_handoff_is_available_in_canvas_labs_03c1709", "Artwork handoff is available in canvas labs.")),
-                    React.createElement("button", { type: "button", onClick: function () { closeArtStudio('archStudio'); }, className: "w-full rounded-lg px-2.5 py-2 text-left text-xs font-bold text-amber-800 hover:bg-amber-50", title: __alloT('stem.artstudio.launch_3d_architecture_studio', "Launch 3D Architecture Studio") }, __alloT('stem.artstudio.3d_builder', "\uD83C\uDFD7\uFE0F 3D Architecture Studio"))
+                    React.createElement("button", { type: "button", onClick: function () { closeArtStudio('archStudio'); }, className: "w-full rounded-lg px-2.5 py-2 text-left text-xs font-bold text-amber-800 hover:bg-amber-50", title: __alloT('stem.artstudio.launch_3d_architecture_studio', "Launch 3D Architecture Studio") }, __alloT('stem.artstudio.3d_builder', "\uD83C\uDFD7\uFE0F 3D Architecture Studio")),
+                    ctx.hostOwnsBack && h('button', { type: 'button', className: 'w-full rounded-lg px-2 py-3 text-left text-sm font-bold text-slate-800 hover:bg-slate-100', onClick: function () { closeArtStudio(null); } }, __alloT('stem.artstudio.back_to_tools', 'Back to tools'))
                   )
-                )
-              )
-            ),
-
-            (!studioFocusView && tab !== 'harmonyHunt') && React.createElement('section', { className: 'art-desk-ribbon', 'aria-label': __alloT('stem.artstudio.desk_ribbon_aria', 'Active Art Studio lab summary') },
-              React.createElement('div', { className: 'flex flex-wrap items-center justify-between gap-2', style: { minWidth: 0 } },
-                React.createElement('div', { className: 'flex flex-wrap items-center gap-2', style: { minWidth: 0 } },
-                  React.createElement('span', { className: 'art-subject-badge' }, activeArtStudioGroup.label),
-                  React.createElement('span', { className: 'art-telemetry-pill' }, formatArtStudioLearningText(__alloT('stem.artstudio.pill_active_lab', 'Lab: {lab}'), { lab: ART_STUDIO_TAB_LABELS[tab] || tab })),
-                  React.createElement('span', { className: 'art-telemetry-pill' }, formatArtStudioLearningText(__alloT('stem.artstudio.pill_band', 'Guide: {band}'), { band: resolveStudioGuideWording(d.studioGuideWording) === 'simple' ? __alloT('stem.artstudio.guide_simple', 'Simple') : __alloT('stem.artstudio.guide_detailed', 'Detailed') }))
-                ),
-                React.createElement('svg', { viewBox: '0 0 240 24', style: { width: '100%', maxWidth: 240, height: 'auto', display: 'block', flexShrink: 0 }, role: 'img', 'aria-label': __alloT('stem.artstudio.spectrum_aria', 'Visible spectral color bar from crimson through gold, emerald, cyan, and violet') },
-                  React.createElement('rect', { x: 2, y: 4, width: 38, height: 16, rx: 3, fill: '#f43f5e' }),
-                  React.createElement('rect', { x: 42, y: 4, width: 38, height: 16, rx: 3, fill: '#f59e0b' }),
-                  React.createElement('rect', { x: 82, y: 4, width: 38, height: 16, rx: 3, fill: '#10b981' }),
-                  React.createElement('rect', { x: 122, y: 4, width: 38, height: 16, rx: 3, fill: '#06b6d4' }),
-                  React.createElement('rect', { x: 162, y: 4, width: 38, height: 16, rx: 3, fill: '#6366f1' }),
-                  React.createElement('rect', { x: 202, y: 4, width: 36, height: 16, rx: 3, fill: '#c084fc' })
                 )
               )
             ),
@@ -10359,7 +10461,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 React.createElement('div', { className: 'grid grid-cols-3 lg:grid-cols-6 gap-1 rounded-xl border border-slate-400 bg-slate-100 p-1', role: 'group', 'aria-label': __alloT("stem.artstudio.learning_art_studio_tool_groups_f20ca83", "Art Studio tool groups") }, ART_STUDIO_GROUPS.map(function (group) {
                   var groupActive = group.id === activeArtStudioGroup.id;
                   return React.createElement('button', {
-                    type: 'button', key: group.id, 'aria-pressed': groupActive,
+                    type: 'button', key: group.id, id: 'artstudio-group-' + group.id, 'aria-pressed': groupActive,
                     onClick: function () { var firstTab = group.tabs[0]; selectArtStudioTab(firstTab, ART_STUDIO_TAB_LABELS[firstTab] || group.label); },
                     className: 'min-h-[42px] rounded-lg px-2 text-xs font-black transition-all motion-reduce:transition-none ' + (groupActive ? 'bg-slate-900 text-white shadow-md' : 'bg-white text-slate-700 hover:bg-slate-50')
                   }, group.icon + ' ' + group.label);
@@ -11120,6 +11222,33 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               React.createElement('style', null, `
                 .artstudio-pixel-workspace{display:flex;flex-direction:column;gap:12px;min-width:0}
                 .artstudio-pixel-workspace button,.artstudio-pixel-workspace select,.artstudio-pixel-workspace input[type=text],.artstudio-pixel-workspace input[type=color]{min-height:44px}
+                .art-pixel-head,.art-pixel-brush,.art-pixel-tools,.art-pixel-options{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+                .art-pixel-head>button{margin-inline-start:auto}
+                .art-pixel-tools{flex:1 1 100%}
+                .art-pixel-options{justify-content:flex-start}
+                @media(pointer:fine) and (hover:hover){.artstudio-pixel-touch{display:none}}
+                @media(any-pointer:coarse){.artstudio-pixel-touch{display:block}}
+                .art-pixel-brush{gap:10px}
+                .art-pixel-brush input{width:44px;height:44px;padding:2px;border:1px solid #65758d;border-radius:8px;background:#fff;cursor:pointer}
+                .art-pixel-brush output{font:700 12px/1.3 ui-monospace,monospace;color:#34465e}
+                .art-pixel-head :is(button,input,select):focus-visible,.art-pixel-options :focus-visible{outline:3px solid #174ea6;outline-offset:2px}
+                .art-pixel-tools [aria-pressed=true],.art-pixel-options [aria-pressed=true]{background:#a91955;color:white;box-shadow:inset 0 -3px #650c34;text-decoration:underline;text-underline-offset:3px}
+                .art-pixel-footer{display:grid;gap:10px;min-width:0}
+                @media(max-width:639px){
+                  .art-pixel-tools{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+                  .art-pixel-tools button{padding-inline:4px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+                  .art-pixel-tools select{font-size:13px!important;padding-inline:4px 1.1rem;min-width:0;white-space:nowrap;overflow-wrap:normal;background-position:right 3px center}
+                  .art-pixel-tools label{grid-column:span 2}
+                  .art-pixel-head>button{padding-inline:6px;font-size:12px}
+                  .art-pixel-head [data-pixel-layer-badge]{flex:1 1 70px;white-space:normal!important;overflow-wrap:anywhere;line-height:1.2}
+                  .art-pixel-brush>label{display:none}
+                }
+                @media(max-width:375px){
+                  .artstudio-pixel-touch [role=group]>span{position:absolute;clip-path:inset(50%)}
+                  .artstudio-pixel-touch [role=group]>button{flex:1 1 0;min-width:0;padding-inline:4px}
+                  .art-pixel-brush{flex-direction:column}
+                  .art-pixel-tools{grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.1fr)}
+                }
                 .artstudio-pixel-review{color:#0f172a;background:#fff;min-width:0}
                 .artstudio-pixel-preview-stage{display:flex;align-items:center;justify-content:center;width:100%;max-width:192px;height:192px;margin:8px auto;border:1px solid #94a3b8;overflow:hidden;background:#f8fafc}
                 .artstudio-pixel-preview-stage[data-paper=checker]{background-color:#e2e8f0;background-image:conic-gradient(#f8fafc 25%,transparent 0 50%,#f8fafc 0 75%,transparent 0);background-size:16px 16px}
@@ -11128,7 +11257,12 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 .artstudio-pixel-color-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin:8px 0}
                 .artstudio-pixel-color-list button{display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #94a3b8;border-radius:6px;padding:5px}
                 .artstudio-pixel-color-list button[aria-pressed=true]{outline:3px solid #be185d;outline-offset:-3px}
-                .artstudio-pixel-color-list span{width:26px;height:26px;border:1px solid #64748b;border-radius:3px}
+                .artstudio-pixel-color-list span{width:26px;height:26px;border:1px solid #64748b;border-radius:3px;background:var(--art-pixel-chip)}
+                /* Keep the artwork samples true to the canvas while labels and controls use system colors. */
+                @media(forced-colors:active){
+                  .artstudio-pixel-workspace input[type=color]{forced-color-adjust:none!important}
+                  #artstudio-pixel-review .artstudio-pixel-color-list span{forced-color-adjust:none;background:var(--art-pixel-chip)!important}
+                }
                 .artstudio-pixel-review select,.artstudio-pixel-review input{max-width:100%;min-width:0;background:#fff;color:#0f172a;border:1px solid #94a3b8;border-radius:6px}
                 .artstudio-pixel-review button:focus-visible,.artstudio-pixel-review input:focus-visible,.artstudio-pixel-review select:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
                 .artstudio-pixel-layers{background:#fff;color:#0f172a;min-width:0}
@@ -11165,20 +11299,22 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 #pixelFullscreenWorkspace:is(:fullscreen,[data-allo-fullscreen-active="true"]) .artstudio-pixel-viewport{grid-column:1;grid-row:2;height:100%;min-height:0}
                 #pixelFullscreenWorkspace:is(:fullscreen,[data-allo-fullscreen-active="true"]) .artstudio-pixel-touch{grid-column:2;grid-row:2;align-self:end}
                 #pixelFullscreenWorkspace:is(:fullscreen,[data-allo-fullscreen-active="true"])>details{grid-column:2;grid-row:2;align-self:start;max-height:calc(100% - 160px);overflow:auto}
-                #pixelFullscreenWorkspace:is(:fullscreen,[data-allo-fullscreen-active="true"])>p{grid-column:1;grid-row:3;align-self:center}
+                #pixelFullscreenWorkspace:is(:fullscreen,[data-allo-fullscreen-active="true"])>.art-pixel-footer{grid-column:1;grid-row:3;align-self:center}
                 #pixelFullscreenWorkspace:is(:fullscreen,[data-allo-fullscreen-active="true"]) [data-studio-touch-description]{display:none}
-                @media(max-width:700px){#pixelFullscreenWorkspace:is(:fullscreen,[data-allo-fullscreen-active="true"]){display:flex!important;gap:8px}#pixelFullscreenWorkspace:is(:fullscreen,[data-allo-fullscreen-active="true"]) .artstudio-pixel-viewport{flex:1 0 42dvh;min-height:240px}#pixelFullscreenWorkspace:is(:fullscreen,[data-allo-fullscreen-active="true"])>p{display:none}}
+                @media(max-width:700px){#pixelFullscreenWorkspace:is(:fullscreen,[data-allo-fullscreen-active="true"]){display:flex!important;gap:8px}#pixelFullscreenWorkspace:is(:fullscreen,[data-allo-fullscreen-active="true"]) .artstudio-pixel-viewport{flex:1 0 42dvh;min-height:240px}#pixelFullscreenWorkspace:is(:fullscreen,[data-allo-fullscreen-active="true"])>.art-pixel-footer>p{display:none}}
               `),
 
-              React.createElement("div", { className: "flex items-center gap-2 mb-2 flex-wrap" },
-
-                React.createElement("div", { role:'img','aria-label':__alloT('stem.artstudio.pixel_layer_brush_color','Current brush color'),style: { width: 28, height: 28, borderRadius: 6, background: 'hsl(' + pixelColor.h + ',' + pixelColor.s + '%,' + pixelColor.l + '%)', border: '2px solid #fff', boxShadow: '0 2px 4px rgba(0,0,0,0.2)' } }),
-
-                React.createElement("span", { className: "artstudio-pixel-current-label text-[0.6875rem] font-bold text-slate-600" }, __alloT('stem.artstudio.current_color', "Current color")),
+              h('div', { className: 'art-pixel-head' },
+                h('div', { className: 'art-pixel-brush' },
+                  h('input', { id: 'artstudio-pixel-brush', type: 'color', value: pixelBrushHex,
+                    'aria-label': __alloT('stem.artstudio.pixel_layer_brush_color','Current brush color'),
+                    onChange: function(e) { applyStudioScopedColor('pixel', artStudioMixerHSL(e.target.value)); } }),
+                  h('label', { htmlFor: 'artstudio-pixel-brush', className: 'artstudio-pixel-current-label text-xs font-bold text-slate-700' }, __alloT('stem.artstudio.pixel_layer_brush_color','Current brush color')),
+                  h('output', { htmlFor: 'artstudio-pixel-brush', 'aria-live': 'off' }, pixelBrushHex.toUpperCase())
+                ),
                 React.createElement('span',{'data-pixel-layer-badge':true,role:'status',title:pixelActiveLayer.name,style:{maxWidth:160,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'},className:'rounded-lg px-2 py-1 text-xs font-bold '+(pixelLayerEditable?'bg-pink-50 text-pink-900':'bg-amber-100 text-amber-950')},formatArtStudioLearningText(__alloT('stem.artstudio.pixel_layer_badge','{name} · {state}'),{name:pixelActiveLayer.name,state:!pixelActiveLayer.visible?__alloT('stem.artstudio.pixel_layer_hidden','Hidden'):pixelActiveLayer.locked?__alloT('stem.artstudio.pixel_layer_locked','Locked'):__alloT('stem.artstudio.pixel_layer_editable','Editable')})),
-
-                React.createElement("div", { className: "ml-auto flex gap-1 flex-wrap" },
-
+                React.createElement('button', { type:'button', 'aria-label':__alloT('stem.artstudio.pixel_fullscreen','Expand pixel canvas'), 'data-fs-out':__alloT('stem.artstudio.pixel_fullscreen','Expand pixel canvas'), 'data-fs-in':__alloT('stem.artstudio.pixel_exit_fullscreen','Exit expanded canvas (Esc)'), ref:function(button){if(button && window.__alloStemFsBind) window.__alloStemFsBind(button,document.getElementById('pixelFullscreenWorkspace'));}, onClick:function(){toggleFullscreen('pixelFullscreenWorkspace');}, className:'px-3 rounded-lg bg-slate-800 text-white text-xs font-bold' }, React.createElement('span',{'aria-hidden':true},'⛶'), ' ', React.createElement('span',{className:'artstudio-pixel-expand-label'},__alloT('stem.artstudio.pixel_fullscreen_button','Expand canvas')), React.createElement('span',{className:'artstudio-pixel-exit-label'},__alloT('stem.artstudio.pixel_exit_button','Exit canvas'))),
+                h('div', { className: 'art-pixel-tools' },
                   [{ id: 'brush', icon: '\uD83D\uDD8C', label: __alloT('stem.artstudio.brush', 'Brush') }, { id: 'eraser', icon: '\uD83E\uDDFD', label: __alloT('stem.artstudio.eraser', 'Eraser') }, { id: 'fill', icon: '\uD83E\uDEA3', label: __alloT('stem.artstudio.fill', 'Fill') }, { id: 'picker', icon: '⌖', label: __alloT('stem.artstudio.pixel_picker', 'Pick color') }, {id:'select',icon:'▧',label:__alloT('stem.artstudio.pixel_select','Select')}].map(function (t) {
 
                     return React.createElement("button", { type: 'button', "aria-label": t.label, "aria-pressed": (d.pixelTool || 'brush') === t.id, key: t.id, onClick: function () { upd('pixelTool', t.id); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none " + ((d.pixelTool || 'brush') === t.id ? 'bg-pink-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-pink-50') }, t.icon + ' ' + t.label);
@@ -11192,22 +11328,9 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     React.createElement('option',{value:'ellipse'},__alloT('stem.artstudio.pixel_ellipse','Ellipse'))),
                   ['rectangle','ellipse'].indexOf(d.pixelTool)>=0 && React.createElement('label',{className:'flex min-h-[44px] items-center gap-1 px-2 text-xs font-bold'},React.createElement('input',{type:'checkbox',checked:!!d.pixelShapeFilled,onChange:function(e){upd('pixelShapeFilled',e.target.checked);}}),__alloT('stem.artstudio.pixel_shape_filled','Fill shape')),
                   React.createElement('button', {type:'button','aria-label':__alloT('stem.artstudio.pixel_pan','Pan canvas'),'aria-pressed':d.pixelTool==='pan',onClick:function(){upd('pixelTool','pan');},className:'px-3 py-1.5 rounded-lg text-xs font-bold '+(d.pixelTool==='pan'?'bg-pink-600 text-white':'bg-slate-100 text-slate-700')},'✋ '+__alloT('stem.artstudio.pixel_pan_short','Pan')),
-                  React.createElement("button", { type: 'button', disabled:!pixelLayerEditable || !Object.keys(pixelActiveLayer.pixels).length,onClick:clearPixelLayer,'aria-label':__alloT('stem.artstudio.pixel_layer_clear','Clear active layer'),className: "transition-colors motion-reduce:transition-none px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-40" }, __alloT('stem.artstudio.clear_2', "\uD83D\uDDD1 Clear")),
-
-                  React.createElement("button", { type: 'button', onClick: function () { var c = document.getElementById('pixelCanvas'); if (!c) return; var link = document.createElement('a'); link.download = 'pixel-art-' + Date.now() + '.png'; link.href = c._pixelExport ? c._pixelExport() : c.toDataURL('image/png'); link.click(); if (typeof addToast === 'function') addToast(__alloT('stem.artstudio.toast_png_exported', '\uD83D\uDCE5 PNG exported!'), 'success'); }, className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all motion-reduce:transition-none" }, __alloT('stem.artstudio.export_png', "\uD83D\uDCE5 Export PNG")),
-
-                  React.createElement("select", { 'aria-label': __alloT('stem.artstudio.grid_size', 'Grid size'), value: pixelGridSize, onChange: function (e) { resizePixelArtwork(parseInt(e.target.value, 10)); }, className: "px-2 py-1 text-xs border border-slate-400 rounded-lg" },
-
-                    [8, 16, 24, 32, 48, 64].map(function (s) { return React.createElement("option", { key: s, value: s }, s + 'x' + s); })),
                   React.createElement('button', { type:'button', disabled: !pixelHistoryRef.current.undo.length, onClick:function(){changePixelHistory(false);}, className:'px-3 rounded-lg border border-slate-400 bg-white text-slate-700 text-xs font-bold disabled:opacity-40' }, __alloT('stem.artstudio.pixel_undo','Undo')),
-                  React.createElement('button', { type:'button', disabled: !pixelHistoryRef.current.redo.length, onClick:function(){changePixelHistory(true);}, className:'px-3 rounded-lg border border-slate-400 bg-white text-slate-700 text-xs font-bold disabled:opacity-40' }, __alloT('stem.artstudio.pixel_redo','Redo')),
-                  React.createElement('button', { type:'button', 'aria-pressed':d.pixelShowGrid !== false, onClick:function(){upd('pixelShowGrid', d.pixelShowGrid === false);}, className:'px-3 rounded-lg border border-slate-400 text-xs font-bold '+(d.pixelShowGrid!==false?'bg-pink-600 text-white':'bg-white text-slate-700') }, __alloT('stem.artstudio.pixel_grid_lines','Grid lines')),
-                  React.createElement('select', { 'aria-label':__alloT('stem.artstudio.pixel_zoom','Canvas zoom'), value:pixelZoom, onChange:function(e){zoomPixelCanvas(Number(e.target.value));}, className:'px-2 rounded-lg border border-slate-400 text-xs' },
-                    [1,1.5,2,3].map(function(z){return React.createElement('option',{key:z,value:z},z===1?__alloT('stem.artstudio.pixel_fit','Fit canvas'):Math.round(z*100)+'%');})),
-                  React.createElement('button', { type:'button', 'aria-label':__alloT('stem.artstudio.pixel_fullscreen','Expand pixel canvas'), 'data-fs-out':__alloT('stem.artstudio.pixel_fullscreen','Expand pixel canvas'), 'data-fs-in':__alloT('stem.artstudio.pixel_exit_fullscreen','Exit expanded canvas (Esc)'), ref:function(button){if(button && window.__alloStemFsBind) window.__alloStemFsBind(button,document.getElementById('pixelFullscreenWorkspace'));}, onClick:function(){toggleFullscreen('pixelFullscreenWorkspace');}, className:'px-3 rounded-lg bg-slate-800 text-white text-xs font-bold' }, React.createElement('span',{'aria-hidden':true},'⛶'), ' ', React.createElement('span',{className:'artstudio-pixel-expand-label'},__alloT('stem.artstudio.pixel_fullscreen_button','Expand canvas')), React.createElement('span',{className:'artstudio-pixel-exit-label'},__alloT('stem.artstudio.pixel_exit_button','Exit canvas')))
-
+                  React.createElement('button', { type:'button', disabled: !pixelHistoryRef.current.redo.length, onClick:function(){changePixelHistory(true);}, className:'px-3 rounded-lg border border-slate-400 bg-white text-slate-700 text-xs font-bold disabled:opacity-40' }, __alloT('stem.artstudio.pixel_redo','Redo'))
                 )
-
               ),
 
               React.createElement('div', {className:'artstudio-pixel-touch'}, renderCanvasTouchMode({
@@ -11228,8 +11351,11 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                 className: "rounded-xl border-2 border-pink-200 shadow-lg cursor-crosshair mx-auto block focus-visible:ring-4 focus-visible:ring-blue-500 focus-visible:ring-offset-2",
                 style: { '--pixel-side': Math.round(pixelFit * pixelZoom) + 'px', width: Math.round(pixelFit * pixelZoom), height: Math.round(pixelFit * pixelZoom), imageRendering: 'pixelated', touchAction: d.pixelTouchMode === 'draw' ? 'none' : 'pan-y' } })),
 
-              React.createElement("p", { id: "artstudio-pixel-keyboard-help", className: "text-xs text-slate-600 text-center" },
-                "Keyboard: focus the canvas, move the cell cursor with Arrow keys, jump with Home or End, and press Space or Enter to use the selected tool. Shapes: choose a start, move to the opposite corner or line end, then press Enter again. Escape cancels. Ctrl/Cmd+Z undoes. Pan: drag or use Arrow keys; Shift moves farther."
+              h('div', { className: 'art-pixel-footer' },
+                pixelGridControls,
+                React.createElement("p", { id: "artstudio-pixel-keyboard-help", className: "text-xs text-slate-600 text-center" },
+                  "Keyboard: focus the canvas, move the cell cursor with Arrow keys, jump with Home or End, and press Space or Enter to use the selected tool. Shapes: choose a start, move to the opposite corner or line end, then press Enter again. Escape cancels. Ctrl/Cmd+Z undoes. Pan: drag or use Arrow keys; Shift moves farther."
+                )
               ),
 
               React.createElement("details", { open: !isCompactStudio || undefined, 'data-studio-compact-palette': 'pixel', className: "bg-slate-50 rounded-xl p-2 border border-slate-400" },
@@ -11314,7 +11440,7 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   !pixelArtworkColors.length && React.createElement('p',{className:'my-2 text-xs'},__alloT('stem.artstudio.pixel_inventory_empty','Draw a few pixels to build your artwork palette.')),
                   React.createElement('div',{className:'artstudio-pixel-color-list'},pixelArtworkColors.slice(pixelVisibleColorPage*24,pixelVisibleColorPage*24+24).map(function(color){
                     var label=formatArtStudioLearningText(__alloT('stem.artstudio.pixel_inventory_swatch','Select {hex}, used in {count} cells'),{hex:color.hex.toUpperCase(),count:color.count});
-                    return React.createElement('button',{key:color.hex,type:'button','data-pixel-artwork-color':color.hex,'aria-label':label,title:label,'aria-pressed':color.hex===pixelSelectedHex,onClick:function(){setPixelEditColor(color.hex);setPixelHexDraft(null);}},React.createElement('span',{'aria-hidden':true,style:{background:color.hex}}));
+                    return React.createElement('button',{key:color.hex,type:'button','data-pixel-artwork-color':color.hex,'aria-label':label,title:label,'aria-pressed':color.hex===pixelSelectedHex,onClick:function(){setPixelEditColor(color.hex);setPixelHexDraft(null);}},React.createElement('span',{'aria-hidden':true,style:{'--art-pixel-chip':color.hex}}));
                   })),
                   pixelColorPages>1 && React.createElement('div',{className:'flex items-center justify-between gap-1 text-xs'},
                     React.createElement('button',{type:'button',disabled:pixelVisibleColorPage===0,onClick:function(){setPixelColorPage(pixelVisibleColorPage-1);},'aria-label':__alloT('stem.artstudio.pixel_colors_previous','Previous artwork colors'),className:'rounded border border-slate-400 px-3 disabled:opacity-40'},'←'),

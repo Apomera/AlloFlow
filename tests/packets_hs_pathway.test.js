@@ -100,10 +100,12 @@ describe('Pillar 4 — 3-Strand Placement Screener, 18-Unit HS Reading Pathway, 
     expect(s2Unit).toBeTruthy();
     const builtS2 = playlistBuilder.buildPlaylistPacket({
       title: s2Unit.buildConfig.title,
+      weeklyPackId: s2Unit.buildConfig.weeklyPackId,
       stages: s2Unit.buildConfig.stages,
       adaptiveScaffold: true,
       loader,
     });
+    expect(builtS2.lesson.lessonId).toBe('oer_hs_t3_w8');
     const actsInBlocks = new Set(builtS2.lesson.blocks.map((b) => b.activity));
     expect(actsInBlocks.has('morph_model')).toBe(true);
     expect(actsInBlocks.has('gram_model')).toBe(true);
@@ -163,7 +165,7 @@ describe('Pillar 4 — 3-Strand Placement Screener, 18-Unit HS Reading Pathway, 
 
   it('auto-opens the HS Reading Pathway on packets-packs.html#path=path_912_reading in JSDOM and wires DI Triage + Follow-up catNudge', async () => {
     const dom = new JSDOM(read('packets-packs.html'), {
-      url: 'https://packets.test/packets-packs.html#path=path_912_reading',
+      url: 'https://packets.test/packets-packs.html#path=path_912_reading&auto=week&week=4&track=builder',
       runScripts: 'outside-only',
     });
     const w = dom.window;
@@ -175,6 +177,8 @@ describe('Pillar 4 — 3-Strand Placement Screener, 18-Unit HS Reading Pathway, 
       w.eval(read(sc.getAttribute('src')));
     }
     d.dispatchEvent(new w.Event('DOMContentLoaded'));
+    await new Promise(resolve => w.setTimeout(resolve, 10));
+    expect(d.activeElement.getAttribute('data-hs-unit-try')).toBe('oer_hs_t2_w4');
     expect(d.getElementById('scope-pathways').open).toBe(true);
     const panel = d.getElementById('hs-reading-pathway');
     expect(panel).toBeTruthy();

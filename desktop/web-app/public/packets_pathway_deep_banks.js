@@ -58,6 +58,7 @@
       targetWord: cfg.targetWord || '',
       prompt: cfg.prompt,
       stimulus: cfg.stimulus,
+      passage: cfg.passage || null,
       sentenceBefore: cfg.sentenceBefore || '',
       sentenceAfter: cfg.sentenceAfter || '',
       choices: choices,
@@ -159,7 +160,7 @@
       var phKey = r[1];
       var anchorWord = r[2];
       var step = r[6];
-      var soundLabel = phKey ? ('/' + phKey + '/') : '/ks/';
+      var soundLabel = letter === 'q' ? '/kw/' : (phKey ? ('/' + phKey + '/') : '/ks/');
       out.push(makeMcItem({
         id: 'af_letter_' + letter,
         source: 'deep_audio_first',
@@ -171,14 +172,16 @@
         skillCode: 'letter_sound_' + letter,
         skillName: 'Letter sound ' + letter.toUpperCase(),
         targetWord: anchorWord,
-        prompt: 'Listen to the sound ' + soundLabel + ' as in ' + anchorWord.toUpperCase() + '. Which letter spells that sound?',
-        stimulus: soundLabel + ' · ' + anchorWord,
+        prompt: letter === 'x' ? 'Hear the word. Which letter comes last?' : 'Hear the word. Which letter comes first?',
+        stimulus: letter === 'x' ? anchorWord.slice(0, -1) + '_' : '_' + anchorWord.slice(1),
         correct: letter,
         distractors: [r[3], r[4], r[5]],
         visualCue: letter.toUpperCase() + ' / ' + letter + ' -> ' + anchorWord,
         guidedHint: 'Say ' + anchorWord + ' slowly and listen to the letter sound ' + soundLabel + '.',
         ruleTitle: 'Match Letter to Sound',
-        ruleBody: 'The letter ' + letter.toUpperCase() + ' spells the ' + soundLabel + ' sound, as in ' + anchorWord + '.',
+        ruleBody: letter === 'q' ? 'The letters qu work together for /kw/ in quilt.' :
+          (letter === 'x' ? 'The letter X spells two sounds, /k/ and /s/, at the end of box.' :
+          'The letter ' + letter.toUpperCase() + ' spells the ' + soundLabel + ' sound, as in ' + anchorWord + '.'),
       }));
     });
 
@@ -228,98 +231,98 @@
   }
 
   // ==================== 2. HEART-WORD & AUTOMATICITY FLUENCY BANK (80 ITEMS, 8/STEP) ====================
-  // Tuple: [step, targetWord, heartPart, promptCue, distractors[3], ruleBody]
+  // Tuple: [step, targetWord, heartPart, [first sentence, check sentence], distractors[3], ruleBody]
   var FLUENCY_ROWS = [
     // Step 1
-    [1, 'the', 'e', 'Find the Heart Word: THE', ['ten', 'she', 'his'], 'In THE, th makes a steady sound and e says /uh/.'],
-    [1, 'to', 'o', 'Find the Heart Word: TO', ['top', 'do', 'so'], 'In TO, the letter o says /oo/.'],
-    [1, 'of', 'f', 'Find the Heart Word: OF', ['on', 'off', 'for'], 'In OF, the letter f sounds like /v/.'],
-    [1, 'is', 's', 'Find the Heart Word: IS', ['in', 'it', 'as'], 'In IS, the s buzzes like /z/.'],
-    [1, 'my', 'y', 'Find the Heart Word: MY', ['me', 'by', 'may'], 'In MY, y says long /i/.'],
-    [1, 'was', 'a', 'Find the Heart Word: WAS', ['saw', 'has', 'wet'], 'In WAS, a says /u/ and s says /z/.'],
-    [1, 'for', 'or', 'Find the Heart Word: FOR', ['from', 'far', 'fun'], 'In FOR, f is regular and or says /or/.'],
-    [1, 'you', 'ou', 'Find the Heart Word: YOU', ['yes', 'your', 'out'], 'In YOU, ou spells the /oo/ sound.'],
+    [1, 'the', 'e', ["Look at ___ sky.","We went to ___ zoo."], ['ten', 'she', 'then'], 'In THE, th makes a steady sound and e says /uh/.'],
+    [1, 'to', 'o', ["I like ___ run.","We went ___ bed."], ['top', 'do', 'so'], 'In TO, the letter o says /oo/.'],
+    [1, 'of', 'f', ["I see a lot ___ stars.","I want a cup ___ milk."], ['on', 'off', 'for'], 'In OF, the letter f sounds like /v/.'],
+    [1, 'is', 's', ["The sky ___ blue.","My pet ___ a dog."], ['in', 'it', 'as'], 'In IS, the s buzzes like /z/.'],
+    [1, 'my', 'y', ["This is ___ hat.","I can tie ___ shoes."], ['me', 'by', 'may'], 'In MY, y says long /i/.'],
+    [1, 'was', 'a', ["I ___ at home yesterday.","It ___ cold last night."], ['saw', 'has', 'wet'], 'In WAS, a says /u/ and s says /z/.'],
+    [1, 'for', 'or', ["Wait ___ me!","Thank you ___ helping."], ['from', 'far', 'fun'], 'In FOR, f is regular and or says /or/.'],
+    [1, 'you', 'ou', ["Can ___ swim?","I will help ___."], ['yes', 'your', 'out'], 'In YOU, ou spells the /oo/ sound.'],
     // Step 2
-    [2, 'said', 'ai', 'Find the Heart Word: SAID', ['sad', 'sand', 'seed'], 'In SAID, s and d are regular; ai surprises us with short /e/.'],
-    [2, 'are', 'are', 'Find the Heart Word: ARE', ['and', 'art', 'our'], 'In ARE, the whole chunk says /ar/.'],
-    [2, 'they', 'ey', 'Find the Heart Word: THEY', ['them', 'then', 'that'], 'In THEY, ey says long /a/.'],
-    [2, 'from', 'o', 'Find the Heart Word: FROM', ['for', 'frog', 'form'], 'In FROM, o says short /u/.'],
-    [2, 'have', 've', 'Find the Heart Word: HAVE', ['hat', 'hive', 'gave'], 'In HAVE, the silent e keeps v from standing at the end, leaving short /a/.'],
-    [2, 'one', 'o', 'Find the Heart Word: ONE', ['on', 'own', 'once'], 'ONE starts with a hidden /w/ sound and short /u/.'],
-    [2, 'what', 'a', 'Find the Heart Word: WHAT', ['want', 'when', 'that'], 'In WHAT, wh says /w/ and a says short /u/.'],
-    [2, 'come', 'o', 'Find the Heart Word: COME', ['cone', 'some', 'camp'], 'In COME, o says short /u/ and e is silent.'],
+    [2, 'said', 'ai', ["She ___ hello.","He ___ it was time."], ['sad', 'sand', 'seed'], 'In SAID, s and d are regular; ai surprises us with short /e/.'],
+    [2, 'are', 'are', ["We ___ ready.","The pups ___ hungry."], ['and', 'art', 'our'], 'In ARE, the whole chunk says /ar/.'],
+    [2, 'they', 'ey', ["Can ___ come too?","What did ___ see?"], ['them', 'then', 'that'], 'In THEY, ey says long /a/.'],
+    [2, 'from', 'o', ["The sun rose ___ behind a hill.","I walked home ___ school."], ['free', 'frog', 'form'], 'In FROM, o says short /u/.'],
+    [2, 'have', 've', ["We ___ two cats.","Do you ___ a pen?"], ['hat', 'hive', 'gave'], 'In HAVE, the silent e keeps v from standing at the end, leaving short /a/.'],
+    [2, 'one', 'o', ["I need just ___ more.","I can hop on ___ foot."], ['on', 'own', 'once'], 'ONE starts with a hidden /w/ sound and short /u/.'],
+    [2, 'what', 'a', ["I know ___ time it is.","Tell me ___ color you see."], ['want', 'when', 'that'], 'In WHAT, wh says /w/ and a says short /u/.'],
+    [2, 'come', 'o', ["Will you ___ with me?","Please ___ in."], ['cone', 'some', 'camp'], 'In COME, o says short /u/ and e is silent.'],
     // Step 3
-    [3, 'does', 'oe', 'Find the Heart Word: DOES', ['done', 'dogs', 'goes'], 'In DOES, oe spells short /u/ and s says /z/.'],
-    [3, 'done', 'o', 'Find the Heart Word: DONE', ['does', 'down', 'bone'], 'In DONE, o spells short /u/ with a silent e.'],
-    [3, 'some', 'o', 'Find the Heart Word: SOME', ['same', 'come', 'sum'], 'SOME rhymes with come — o spells short /u/.'],
-    [3, 'were', 'ere', 'Find the Heart Word: WERE', ['where', 'we', 'here'], 'In WERE, ere spells /er/.'],
-    [3, 'there', 'ere', 'Find the Heart Word: THERE', ['their', 'where', 'three'], 'THERE names a place (notice HERE inside THERE).'],
-    [3, 'where', 'ere', 'Find the Heart Word: WHERE', ['were', 'there', 'when'], 'WHERE asks about a place (notice HERE inside WHERE).'],
-    [3, 'could', 'oul', 'Find the Heart Word: COULD', ['cold', 'would', 'cloud'], 'COULD, WOULD, and SHOULD share the silent-l heart chunk -ould.'],
-    [3, 'would', 'oul', 'Find the Heart Word: WOULD', ['wood', 'could', 'world'], 'WOULD shares the -ould heart chunk with could and should.'],
+    [3, 'does', 'oe', ["What ___ a bee make?","How ___ it work?"], ['done', 'dogs', 'goes'], 'In DOES, oe spells short /u/ and s says /z/.'],
+    [3, 'done', 'o', ["My work is ___.","Are you ___ yet?"], ['does', 'down', 'bone'], 'In DONE, o spells short /u/ with a silent e.'],
+    [3, 'some', 'o', ["May I have ___ soup?","I found ___ shells."], ['same', 'come', 'sum'], 'SOME rhymes with come — o spells short /u/.'],
+    [3, 'were', 'ere', ["We ___ late.","The stars ___ bright."], ['where', 'we', 'here'], 'In WERE, ere spells /er/.'],
+    [3, 'there', 'ere', ["Is ___ a bus here?","Look over ___!"], ['their', 'where', 'three'], 'THERE names a place (notice HERE inside THERE).'],
+    [3, 'where', 'ere', ["Point to the spot ___ we met.","Mark the place ___ the trail ends."], ['were', 'there', 'when'], 'WHERE asks about a place (notice HERE inside WHERE).'],
+    [3, 'could', 'oul', ["At five, I ___ already swim.","By age two, she ___ count to ten."], ['cold', 'crowd', 'cloud'], 'COULD, WOULD, and SHOULD share the silent-l heart chunk -ould.'],
+    [3, 'would', 'oul', ["I ___ like a pear, please.","We ___ rather walk than ride."], ['wood', 'wide', 'world'], 'WOULD shares the -ould heart chunk with could and should.'],
     // Step 4
-    [4, 'should', 'oul', 'Quick read: SHOULD', ['shout', 'could', 'shell'], 'SHOULD starts with digraph sh and uses heart chunk -ould.'],
-    [4, 'which', 'wh', 'Quick read: WHICH', ['with', 'wish', 'watch'], 'WHICH begins with wh and ends with ch.'],
-    [4, 'their', 'eir', 'Quick read: THEIR', ['there', 'they', 'thin'], 'THEIR shows belonging (their books).'],
-    [4, 'both', 'o', 'Quick read: BOTH', ['bath', 'booth', 'bother'], 'In BOTH, o says its long name before th.'],
-    [4, 'other', 'o', 'Quick read: OTHER', ['otter', 'mother', 'over'], 'In OTHER, o says short /u/ before th-er.'],
-    [4, 'many', 'a', 'Quick read: MANY', ['man', 'money', 'any'], 'In MANY, the letter a says short /e/.'],
-    [4, 'every', 'e', 'Quick read: EVERY', ['ever', 'very', 'even'], 'EVERY means each one without exception.'],
-    [4, 'water', 'a', 'Quick read: WATER', ['waiter', 'winter', 'later'], 'In WATER, the a after w says /aw/.'],
+    [4, 'should', 'oul', ["For safety, you ___ wear a helmet.","You ___ brush twice a day."], ['shout', 'shore', 'shell'], 'SHOULD starts with digraph sh and uses heart chunk -ould.'],
+    [4, 'which', 'wh', ["Tell me ___ bag is yours.","Do you know ___ way to turn?"], ['with', 'wish', 'watch'], 'WHICH begins with wh and ends with ch.'],
+    [4, 'their', 'eir', ["The dogs wag ___ tails.","They put on ___ hats."], ['there', 'they', 'thin'], 'THEIR shows belonging (their books).'],
+    [4, 'both', 'o', ["I can use ___ hands.","I tied ___ shoes."], ['bath', 'booth', 'bother'], 'In BOTH, o says its long name before th.'],
+    [4, 'other', 'o', ["One sock is red. The ___ is blue.","Try the ___ side."], ['otter', 'mother', 'over'], 'In OTHER, o says short /u/ before th-er.'],
+    [4, 'many', 'a', ["How ___ seeds sprouted?","How ___ books fit?"], ['man', 'money', 'any'], 'In MANY, the letter a says short /e/.'],
+    [4, 'every', 'e', ["I read ___ day.","We sing ___ morning."], ['ever', 'very', 'even'], 'EVERY means each one without exception.'],
+    [4, 'water', 'a', ["Fill the cup with ___.","Fish live in ___."], ['waiter', 'winter', 'later'], 'In WATER, the a after w says /aw/.'],
     // Step 5
-    [5, 'friend', 'ie', 'Quick read: FRIEND', ['fried', 'find', 'front'], 'In FRIEND, ie spells short /e/.'],
-    [5, 'front', 'o', 'Quick read: FRONT', ['frost', 'from', 'friend'], 'In FRONT, o says short /u/ after blend fr-.'],
-    [5, 'bring', 'ng', 'Quick read: BRING', ['bright', 'brag', 'ring'], 'BRING pairs initial blend br- with welded -ing.'],
-    [5, 'plant', 'nt', 'Quick read: PLANT', ['plan', 'plate', 'plank'], 'Read both blends smoothly: pl-a-nt.'],
-    [5, 'trust', 'st', 'Quick read: TRUST', ['truth', 'trunk', 'crust'], 'Initial tr- and final -st frame short /u/.'],
-    [5, 'world', 'or', 'Quick read: WORLD', ['word', 'would', 'work'], 'After w, or often says /er/ as in world and work.'],
-    [5, 'great', 'ea', 'Quick read: GREAT', ['greet', 'grate', 'green'], 'In GREAT, ea makes a surprise long /a/ sound.'],
-    [5, 'small', 'all', 'Quick read: SMALL', ['smell', 'smile', 'stall'], 'Welded chunk -all says /awl/ in small.'],
+    [5, 'friend', 'ie', ["I play with my best ___.","A good ___ listens."], ['fried', 'find', 'front'], 'In FRIEND, ie spells short /e/.'],
+    [5, 'front', 'o', ["We stood in ___ of the gate.","She sat in the ___ row."], ['frost', 'from', 'friend'], 'In FRONT, o says short /u/ after blend fr-.'],
+    [5, 'bring', 'ng', ["Please ___ your lunch.","I will ___ a map."], ['bright', 'brag', 'ring'], 'BRING pairs initial blend br- with welded -ing.'],
+    [5, 'plant', 'nt', ["We will ___ a seed.","Each ___ needs sunlight."], ['plan', 'plate', 'plank'], 'Read both blends smoothly: pl-a-nt.'],
+    [5, 'trust', 'st', ["I ___ you to tell the truth.","You can ___ a good friend."], ['truth', 'trunk', 'crust'], 'Initial tr- and final -st frame short /u/.'],
+    [5, 'world', 'or', ["A globe is a model of the ___.","They sailed around the ___."], ['word', 'would', 'work'], 'After w, or often says /er/ as in world and work.'],
+    [5, 'great', 'ea', ["You did a ___ job!","We had a ___ time."], ['greet', 'grate', 'green'], 'In GREAT, ea makes a surprise long /a/ sound.'],
+    [5, 'small', 'all', ["The tiny mouse is very ___.","My shoes are too ___."], ['smell', 'smile', 'stall'], 'Welded chunk -all says /awl/ in small.'],
     // Step 6
-    [6, 'change', 'a', 'Quick read: CHANGE', ['chance', 'charge', 'chase'], 'Silent e makes g soft /j/ and stretches a to long /a/.'],
-    [6, 'place', 'ce', 'Quick read: PLACE', ['plan', 'plate', 'pace'], 'Silent e gives a its long sound and makes c soft /s/.'],
-    [6, 'write', 'wr', 'Quick read: WRITE', ['white', 'right', 'wrist'], 'Silent w in wr- plus long i from silent e.'],
-    [6, 'whole', 'wh', 'Quick read: WHOLE', ['hole', 'while', 'whale'], 'In WHOLE, w is silent and o says long /o/.'],
-    [6, 'move', 'o', 'Quick read: MOVE', ['more', 'mole', 'love'], 'In MOVE, o says /oo/ even with silent e.'],
-    [6, 'prove', 'o', 'Quick read: PROVE', ['proud', 'probe', 'grove'], 'PROVE rhymes with move — o says /oo/.'],
-    [6, 'because', 'au', 'Quick read: BECAUSE', ['become', 'before', 'beside'], 'BECAUSE links an effect to its reason (be-cause).'],
-    [6, 'before', 'ore', 'Quick read: BEFORE', ['behind', 'below', 'between'], 'Read two smooth chunks: be-fore.'],
+    [6, 'change', 'a', ["The leaves ___ color.","Please ___ into dry socks."], ['chance', 'charge', 'chase'], 'Silent e makes g soft /j/ and stretches a to long /a/.'],
+    [6, 'place', 'ce', ["A nest is a safe ___ to rest.","Put the book back in its ___."], ['plan', 'plate', 'pace'], 'Silent e gives a its long sound and makes c soft /s/.'],
+    [6, 'write', 'wr', ["Please ___ your name.","I will ___ a letter."], ['white', 'right', 'wrist'], 'Silent w in wr- plus long i from silent e.'],
+    [6, 'whole', 'wh', ["She ate the ___ apple.","A pair of halves makes one ___."], ['hole', 'while', 'whale'], 'In WHOLE, w is silent and o says long /o/.'],
+    [6, 'move', 'o', ["Can you ___ the chair?","The clouds ___ slowly."], ['more', 'mole', 'love'], 'In MOVE, o says /oo/ even with silent e.'],
+    [6, 'prove', 'o', ["The tracks help ___ a fox came by.","How can you ___ it is true?"], ['proud', 'probe', 'grove'], 'PROVE rhymes with move — o says /oo/.'],
+    [6, 'because', 'au', ["We stayed dry ___ we wore raincoats.","She smiled ___ she won."], ['become', 'before', 'beside'], 'BECAUSE links an effect to its reason (be-cause).'],
+    [6, 'before', 'ore', ["Wash your hands ___ you eat.","Read the label ___ you open it."], ['behind', 'below', 'between'], 'Read two smooth chunks: be-fore.'],
     // Step 7
-    [7, 'through', 'ough', 'Quick read: THROUGH', ['though', 'thought', 'threw'], 'THROUGH means moving from one side to the other (ough = /oo/).'],
-    [7, 'thought', 'ough', 'Quick read: THOUGHT', ['through', 'though', 'taught'], 'THOUGHT ends in t and spells /aw/ with ough.'],
-    [7, 'though', 'ough', 'Quick read: THOUGH', ['thought', 'through', 'tough'], 'In THOUGH, ough spells long /o/.'],
-    [7, 'enough', 'ough', 'Quick read: ENOUGH', ['tough', 'early', 'energy'], 'In ENOUGH, ough spells /uf/.'],
-    [7, 'heart', 'ear', 'Quick read: HEART', ['heard', 'heat', 'earth'], 'In HEART, ear spells /ar/.'],
-    [7, 'earth', 'ear', 'Quick read: EARTH', ['early', 'heart', 'each'], 'In EARTH and EARLY, ear spells /er/.'],
-    [7, 'ocean', 'ce', 'Quick read: OCEAN', ['open', 'often', 'once'], 'In OCEAN, ce says /sh/ before -an.'],
-    [7, 'people', 'eo', 'Quick read: PEOPLE', ['purple', 'pebble', 'paper'], 'In PEOPLE, eo spells long /e/ before -ple.'],
+    [7, 'through', 'ough', ["We walked ___ the tunnel.","Sunlight shone ___ the window."], ['though', 'thought', 'threw'], 'THROUGH means moving from one side to the other (ough = /oo/).'],
+    [7, 'thought', 'ough', ["I ___ of a plan.","She ___ the game was over."], ['through', 'though', 'taught'], 'THOUGHT ends in t and spells /aw/ with ough.'],
+    [7, 'though', 'ough', ["We went out even ___ it rained.","He kept going even ___ he was tired."], ['thought', 'through', 'tough'], 'In THOUGH, ough spells long /o/.'],
+    [7, 'enough', 'ough', ["We have ___ seats for everyone.","Is the soup cool ___ to eat?"], ['tough', 'early', 'energy'], 'In ENOUGH, ough spells /uf/.'],
+    [7, 'heart', 'ear', ["I can feel my ___ beat.","Your ___ pumps blood."], ['heard', 'heat', 'earth'], 'In HEART, ear spells /ar/.'],
+    [7, 'earth', 'ear', ["The roots grew deep into the ___.","The worm dug into the ___."], ['early', 'heart', 'each'], 'In EARTH and EARLY, ear spells /er/.'],
+    [7, 'ocean', 'ce', ["The whale swam across the ___.","The tide pulls water back into the ___."], ['open', 'often', 'once'], 'In OCEAN, ce says /sh/ before -an.'],
+    [7, 'people', 'eo', ["Three ___ took the bus.","Many ___ live in this city."], ['purple', 'pebble', 'paper'], 'In PEOPLE, eo spells long /e/ before -ple.'],
     // Step 8
-    [8, 'answer', 'w', 'Quick read: ANSWER', ['always', 'another', 'anger'], 'ANSWER has a silent w in the middle: an-ser.'],
-    [8, 'island', 's', 'Quick read: ISLAND', ['inland', 'instead', 'idea'], 'ISLAND has a silent s: eye-land.'],
-    [8, 'listen', 't', 'Quick read: LISTEN', ['lesson', 'lifted', 'little'], 'LISTEN has a silent t before -en.'],
-    [8, 'castle', 't', 'Quick read: CASTLE', ['cattle', 'candle', 'coastal'], 'CASTLE has a silent t inside -stle.'],
-    [8, 'science', 'sc', 'Quick read: SCIENCE', ['scene', 'since', 'silence'], 'In SCIENCE, sc spells /s/ before i.'],
-    [8, 'rhythm', 'rh', 'Quick read: RHYTHM', ['rhyme', 'ribbon', 'rather'], 'In RHYTHM, rh spells /r/ and y spells short /i/.'],
-    [8, 'minute', 'u', 'Quick read: MINUTE', ['middle', 'mirror', 'minor'], 'As a unit of time, MINUTE says min-it.'],
-    [8, 'certain', 'c', 'Quick read: CERTAIN', ['curtain', 'center', 'circle'], 'Soft c before e plus r-controlled er: cer-tain.'],
+    [8, 'answer', 'w', ["I know the ___ to that question.","Please ___ the phone."], ['always', 'another', 'anger'], 'ANSWER has a silent w in the middle: an-ser.'],
+    [8, 'island', 's', ["Water surrounds the ___ on all sides.","We took a ferry to the ___."], ['inland', 'instead', 'idea'], 'ISLAND has a silent s: eye-land.'],
+    [8, 'listen', 't', ["Please ___ to the instructions.","Stop and ___ for the birds."], ['lesson', 'lifted', 'little'], 'LISTEN has a silent t before -en.'],
+    [8, 'castle', 't', ["A moat surrounded the ___.","The king lived in a stone ___."], ['cattle', 'candle', 'coastal'], 'CASTLE has a silent t inside -stle.'],
+    [8, 'science', 'sc', ["We tested our idea in ___ class.","She entered a project in the ___ fair."], ['scene', 'since', 'silence'], 'In SCIENCE, sc spells /s/ before i.'],
+    [8, 'rhythm', 'rh', ["Clap the ___ of the song.","The drums set the ___ for the dance."], ['rhyme', 'ribbon', 'rather'], 'In RHYTHM, rh spells /r/ and y spells short /i/.'],
+    [8, 'minute', 'u', ["Sixty seconds make a ___.","One ___ passed on the timer."], ['middle', 'mirror', 'minor'], 'As a unit of time, MINUTE says min-it.'],
+    [8, 'certain', 'c', ["I checked twice to be ___.","Are you ___ this is our turn?"], ['curtain', 'center', 'circle'], 'Soft c before e plus r-controlled er: cer-tain.'],
     // Step 9
-    [9, 'different', 'fer', 'Quick read: DIFFERENT', ['difficult', 'distant', 'directed'], 'Break into syllables: dif-fer-ent.'],
-    [9, 'important', 'por', 'Quick read: IMPORTANT', ['imported', 'impatient', 'improve'], 'Chunk by vowel beats: im-por-tant.'],
-    [9, 'separate', 'par', 'Quick read: SEPARATE', ['several', 'sentence', 'service'], 'Spot a RAT inside sep-a-rate.'],
-    [9, 'calendar', 'len', 'Quick read: CALENDAR', ['calculate', 'capture', 'category'], 'Break smoothly: cal-en-dar.'],
-    [9, 'continue', 'tin', 'Quick read: CONTINUE', ['contain', 'control', 'contrast'], 'Three smooth chunks: con-tin-ue.'],
-    [9, 'describe', 'scrib', 'Quick read: DESCRIBE', ['decide', 'design', 'discover'], 'Prefix de- plus root scrib (write).'],
-    [9, 'material', 'ter', 'Quick read: MATERIAL', ['manual', 'mineral', 'memorial'], 'Read four clear beats: ma-te-ri-al.'],
-    [9, 'schedule', 'sch', 'Quick read: SCHEDULE', ['school', 'scholar', 'scheme'], 'In US English, sch- in schedule says /sk/.'],
+    [9, 'different', 'fer', ["Red and blue are ___ colors.","The twins wore ___ outfits."], ['differ', 'distance', 'directed'], 'Break into syllables: dif-fer-ent.'],
+    [9, 'important', 'por', ["It is ___ to check the facts.","The headline gives the most ___ news."], ['imported', 'impatient', 'improve'], 'Chunk by vowel beats: im-por-tant.'],
+    [9, 'separate', 'par', ["Please ___ the red blocks from the blue ones.","Can you ___ the paper from the cans?"], ['several', 'sentence', 'service'], 'Spot a RAT inside sep-a-rate.'],
+    [9, 'calendar', 'len', ["Mark the date on your ___.","The ___ shows the days of the month."], ['calculate', 'capture', 'category'], 'Break smoothly: cal-en-dar.'],
+    [9, 'continue', 'tin', ["After the pause, ___ reading.","After the break, we will ___ the game."], ['contain', 'control', 'contrast'], 'Three smooth chunks: con-tin-ue.'],
+    [9, 'describe', 'scrib', ["Use three adjectives to ___ the scene.","Use an adjective to ___ the fabric."], ['decide', 'design', 'discover'], 'Prefix de- plus root scrib (write).'],
+    [9, 'material', 'ter', ["Cotton is a soft ___ used for shirts.","The jacket is made of waterproof ___."], ['manual', 'mineral', 'memorial'], 'Read four clear beats: ma-te-ri-al.'],
+    [9, 'schedule', 'sch', ["The bus ___ lists departure times.","Check the class ___ for meeting times."], ['school', 'scholar', 'scheme'], 'Try saying schedule in two beats. Look closely at the sch spelling.'],
     // Step 10
-    [10, 'evidence', 'vid', 'Quick read: EVIDENCE', ['evident', 'everyday', 'evaluate'], 'Prefix e- + root vid (see) + suffix -ence.'],
-    [10, 'analyze', 'lyz', 'Quick read: ANALYZE', ['announce', 'apologize', 'annual'], 'Chunk cleanly: an-a-lyze.'],
-    [10, 'contrast', 'con', 'Quick read: CONTRAST', ['contract', 'contact', 'control'], 'Prefix con- + trast means compare differences.'],
-    [10, 'structure', 'struct', 'Quick read: STRUCTURE', ['strict', 'strategy', 'stretch'], 'Root struct (build) + suffix -ure.'],
-    [10, 'conclusion', 'clus', 'Quick read: CONCLUSION', ['confusion', 'collection', 'condition'], 'Prefix con- + root clus (close) + -ion.'],
-    [10, 'perspective', 'spect', 'Quick read: PERSPECTIVE', ['protective', 'productive', 'preventive'], 'Prefix per- + root spect (look) + -ive.'],
-    [10, 'environment', 'vir', 'Quick read: ENVIRONMENT', ['equipment', 'experiment', 'enjoyment'], 'Watch the silent-feeling n: en-vi-ron-ment.'],
-    [10, 'phenomenon', 'ph', 'Quick read: PHENOMENON', ['photograph', 'philosophy', 'physical'], 'Greek ph says /f/: phe-nom-e-non.'],
+    [10, 'evidence', 'vid', ["The tracks provided ___ of a visit.","Use ___ from the text to support the claim."], ['evident', 'everyday', 'evaluate'], 'Prefix e- + root vid (see) + suffix -ence.'],
+    [10, 'analyze', 'lyz', ["We will ___ the data for patterns.","To ___ a poem, study how its parts fit."], ['announce', 'apologize', 'annual'], 'Chunk cleanly: an-a-lyze.'],
+    [10, 'contrast', 'con', ["The ___ between light and dark was striking.","Put white beside black for a sharp ___."], ['contract', 'contact', 'control'], 'Read con and trast together. A contrast shows a difference.'],
+    [10, 'structure', 'struct', ["The essay has a clear three-part ___.","A frame gives a tent its ___."], ['strict', 'strategy', 'stretch'], 'Root struct (build) + suffix -ure.'],
+    [10, 'conclusion', 'clus', ["The final paragraph states the author's ___.","The results support our ___."], ['confusion', 'collection', 'condition'], 'Prefix con- + root clus (close) + -ion.'],
+    [10, 'perspective', 'spect', ["The narrator tells the story from a child's ___.","Try seeing the issue from her ___."], ['protective', 'productive', 'preventive'], 'Prefix per- + root spect (look) + -ive.'],
+    [10, 'environment', 'vir', ["Pollution can harm the ___.","A cactus survives in a dry ___."], ['equipment', 'experiment', 'enjoyment'], 'Look for both n letters in en-vi-ron-ment.'],
+    [10, 'phenomenon', 'ph', ["An eclipse is a natural ___.","The rainbow was a colorful optical ___."], ['photograph', 'philosophy', 'physical'], 'Greek ph says /f/: phe-nom-e-non.'],
   ];
 
   function buildFluencyItems() {
@@ -338,13 +341,15 @@
         targetWord: word,
         heartPart: heart,
         fluencyTargetMs: targetMs,
-        prompt: r[3],
-        stimulus: 'Listen and spot the exact word smoothly.',
+        prompt: 'Which word completes the sentence?',
+        stimulus: r[3][0],
+        checkPrompt: 'Read a new sentence. Which word fits?',
+        checkStimulus: r[3][1],
         correct: word,
         distractors: r[4],
         visualCue: word.replace(heart, '[' + heart + ']') + '  (tricky part: ' + heart + ')',
         guidedHint: r[5],
-        ruleTitle: 'Heart Word Automaticity',
+        ruleTitle: 'Read the whole word in context',
         ruleBody: r[5],
       });
     });
@@ -849,7 +854,7 @@
       step: 4, form: 'B', title: 'Beth at the Fish Shop',
       passage: 'Beth went with Mom to the fresh fish shop by the dock. A white gull sat on a thin wooden post and watched the ships.',
       questions: [
-        { prompt: 'Where was the fish shop?', choices: ['By the dock', 'On a steep hill', 'Inside a barn'], answer: 0 },
+        { prompt: 'Where was the shop Beth visited?', choices: ['By the dock', 'On a steep hill', 'Inside a barn'], answer: 0 },
         { prompt: 'Which word from the story starts with digraph /sh/?', choices: ['shop', 'thin', 'dock'], answer: 0 },
       ],
     },
@@ -909,11 +914,11 @@
     var opts = options || {};
     var s = Math.round(Number(step) || 9);
     if (!grammarBank || !Array.isArray(grammarBank.UNITS) || s < 7 || s > 10) return [];
-    var zoneWant = s <= 8 ? 'bridge' : (s === 9 ? 'builder' : 'stretch');
+    var zoneWant = s <= 8 ? 'bridge' : (s === 9 ? 'builder' : 'advanced');
     var units = grammarBank.UNITS.filter(function (u) {
-      return u && (u.zone === zoneWant || (s === 7 && u.zone === 'bridge'));
+      return u && (u.zone === zoneWant || (s === 10 && u.zone === 'stretch'));
     });
-    if (!units.length) units = grammarBank.UNITS.slice(0, 6);
+    if (!units.length) return [];
 
     var raw = [];
     units.forEach(function (u) {
@@ -1013,6 +1018,10 @@
 
     var raw = [];
     passages.forEach(function (p) {
+      // A summary cannot support a question about a specific paragraph.
+      // Resolve the source text, including paired texts and Maze passages.
+      var resolved = typeof compBank.resolvePassage === 'function' ? compBank.resolvePassage(p) : p;
+      if (!resolved || !Array.isArray(resolved.paragraphs) || !resolved.paragraphs.length) return;
       (p.items || []).forEach(function (q) {
         if (!q || q.kind !== 'mc' || !Array.isArray(q.choices) || q.choices.length < 3 || typeof q.answerIndex !== 'number') return;
         var corr = q.choices[q.answerIndex];
@@ -1028,11 +1037,16 @@
           skillName: q.skillLabel || 'Reading Comprehension',
           targetWord: '',
           prompt: q.prompt,
-          stimulus: p.title + ': ' + (p.summary || ''),
+          stimulus: p.title,
+          passage: {
+            id: p.id, title: p.title, paragraphs: resolved.paragraphs,
+            sources: resolved.paragraphSources || [],
+            evidenceParagraph: q.evidenceParagraph, evidenceSentence: q.evidenceSentence,
+          },
           correct: corr,
           distractors: wrong,
           visualCue: q.skillLabel || 'Comprehension Focus',
-          guidedHint: q.strategyCue || 'Look back at the key details in the summary.',
+          guidedHint: q.strategyCue || 'Read the marked paragraph again. Which words support your choice?',
           ruleTitle: q.skillLabel || 'Comprehension Strategy',
           ruleBody: q.workedExplanation || q.strategyCue || 'Match the answer directly to text evidence.',
         }));
@@ -1049,10 +1063,56 @@
   var SENTENCE_CLOZE_ITEMS = buildSentenceClozeItems();
   var EXTRA_TACTILE_ITEMS = STEP_1_2_TACTILE.concat(WORD_CHAIN_ITEMS).concat(SENTENCE_CLOZE_ITEMS);
 
+  // Two independent examples per required strand must remain possible even if a
+  // class has no optional language bank. Slashes show phrasing, never speed.
+  var READING_PAIRS = [
+    [4, 'detail', 'Which detail answers the question?', 'Reread the action. Point to the person or thing that did it.',
+      ['A chick hid in a shed. A fish swam in a dish. What hid in the shed?', 'The chick', 'The fish'],
+      ['Beth shut the shop. Josh fed the cat. Who fed the cat?', 'Josh', 'Beth']],
+    [11, 'boundary', 'Which reading keeps the opening clause together?', 'Read to the end of the opening idea before pausing.',
+      ['When the tide turned, the boats returned.', 'When the tide turned / the boats returned.', 'When the tide / turned the boats returned.'],
+      ['After the signal changed, the riders crossed.', 'After the signal changed / the riders crossed.', 'After the / signal changed the riders crossed.']],
+    [12, 'contrast', 'Which transition makes the change in direction clear?', 'Read the two ideas aloud. Signal an unexpected turn with a contrast word.',
+      ['The ground looked dry. ___, water pooled beneath the surface.', 'Yet', 'Therefore'],
+      ['The bag looked light. ___, it weighed as much as a suitcase.', 'However', 'For example']],
+    [13, 'modifier', 'Which reading makes the action clear?', 'Keep an opening phrase together. The noun that follows should name the person doing the action.',
+      ['Who was taking notes?', 'Taking notes, / the guide watched the birds.', 'Taking notes, / the birds flew past the guide.'],
+      ['Who held the camera?', 'Holding the camera, / Anya watched the waves.', 'Holding the camera, / the waves approached Anya.']],
+    [14, 'parallel', 'Which list has a steady parallel rhythm?', 'Listen for matching verb forms. Keep each action and its object together.',
+      ['The volunteers had three tasks.', 'They cleared paths, / moved rocks, / and planted trees.', 'They cleared paths, / moving rocks, / and planted trees.'],
+      ['The scientists described their routine.', 'We weigh seeds, / record results, / and compare samples.', 'We weigh seeds, / recording results, / and compare samples.']],
+    [15, 'concise', 'Read both aloud. Which version removes repetition without losing meaning?', 'Keep each detail once. Listen for words that repeat an earlier idea.',
+      ['Editing a report on migration', 'The flock returned in April.', 'The flock returned back in April.'],
+      ['Editing a report on rainfall', 'The gauges agreed.', 'The gauges were in agreement with one another.']],
+    [16, 'qualified', 'Which phrasing keeps the limit on the claim clear?', 'Read the scope as one group. Keep the qualifier beside the verb it changes.',
+      ['In this sample, practice may reduce errors.', 'In this sample / practice may reduce errors.', 'In this / sample practice may / reduce errors.'],
+      ['Over this month, daily walks appeared to improve sleep.', 'Over this month / daily walks appeared to improve sleep.', 'Over this / month daily walks appeared / to improve sleep.']],
+  ];
+
+  function getReadingPairs(step) {
+    var row = READING_PAIRS.find(function (entry) { return entry[0] === step; });
+    if (!row) return [];
+    return [0, 1].map(function (index) {
+      var example = row[4 + index];
+      var check = row[5 - index];
+      var skill = 'reading_' + row[1];
+      var item = makeMcItem({
+        id: 's' + step + '_' + skill + '_' + index, step: step, source: 'reading_pair',
+        strand: step === 4 ? 'comprehension' : 'fluency',
+        skillCode: skill, skillName: row[2], targetWord: example[0],
+        prompt: row[2], stimulus: example[0], correct: example[1], distractors: [example[2]],
+        visualCue: example[0], guidedHint: row[3], ruleTitle: row[2], ruleBody: row[3],
+        checkPrompt: row[2], checkStimulus: check[0],
+      });
+      item.microLesson.checkChoices = [check[1], check[2]];
+      return item;
+    });
+  }
+
   function getDeepItemsForStep(step, options) {
     var opts = options || {};
     var s = Math.round(Number(step) || 1);
-    var out = [];
+    var out = getReadingPairs(s);
     if (s <= 2) {
       STEP_1_2_AUDIO_FIRST.forEach(function (it) { if (it.step === s) out.push(it); });
     }
@@ -1086,6 +1146,7 @@
     EXTRA_TACTILE_ITEMS: EXTRA_TACTILE_ITEMS,
     EXTRA_CAPSTONES: EXTRA_CAPSTONES,
     getDeepItemsForStep: getDeepItemsForStep,
+    getReadingPairs: getReadingPairs,
     getExtraCapstonesForStep: getExtraCapstonesForStep,
     generateFromGrammarBank: generateFromGrammarBank,
     generateFromCompBank: generateFromCompBank,

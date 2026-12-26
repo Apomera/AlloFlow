@@ -2150,6 +2150,9 @@
       var focusedTile = typeof state.focusedTile === 'string' ? state.focusedTile : '0-0';
       if (!isValidTileKey(focusedTile, width, height)) focusedTile = '0-0';
 
+      // Reserve a pixel for SVG borders and fractional scaling so even the
+      // smallest interactive cell has a full 24 CSS pixels in forced colors.
+      var minCellPixels = 25;
       var MODES = [
         { id: 'explore', icon: '🧱', label: t('stem.areaperimeter.tile_explorer', "Tile Explorer") },
         { id: 'compare', icon: '⚖️', label: t('stem.areaperimeter.compare_shapes', "Compare Shapes") },
@@ -3147,7 +3150,7 @@
           role: 'group',
           'data-ap-explore-svg': true,
           'aria-labelledby': 'ap-explore-title ap-explore-desc',
-          style: { display: 'block', width: '100%', minWidth: Math.ceil(24 * 640 / cell) + 'px', maxWidth: 'none', maxHeight: Math.max(430, Math.ceil(24 * 390 / cell)) + 'px' }
+          style: { display: 'block', width: '100%', minWidth: Math.ceil(minCellPixels * 640 / cell) + 'px', maxWidth: 'none', maxHeight: Math.max(430, Math.ceil(minCellPixels * 390 / cell)) + 'px' }
         }, [
           h('title', { key: 'title', id: 'ap-explore-title' }, fill(t('stem.areaperimeter.explore_title', '{w} by {h} tiled rectangle'), { w: width, h: height })),
           h('desc', { key: 'desc', id: 'ap-explore-desc' }, description),
@@ -5099,8 +5102,11 @@
             var handle = svgEl.querySelector('[data-ap-marker]');
             if (handle && typeof handle.focus === 'function' && global.document && global.document.activeElement !== handle) handle.focus();
           }
+          // The 640-unit drawing can be only 185 CSS pixels wide on a phone.
+          // Extend the touch track to cover the focus pad at both endpoints.
+          var padSize = 96;
           var markerEls = measuring ? [
-            h('rect', { key: 'hit', x: x0 - 10, y: base - 30, width: Math.max(10, ruler.max * scale + 20), height: 72, fill: 'transparent', 'data-ap-ruler-hit': true, style: { cursor: 'ew-resize', touchAction: 'none' },
+            h('rect', { key: 'hit', x: x0 - padSize / 2, y: base - padSize / 2, width: ruler.max * scale + padSize, height: padSize, fill: 'transparent', 'data-ap-ruler-hit': true, style: { cursor: 'ew-resize', touchAction: 'none' },
               onPointerDown: function(event) { if (event.currentTarget.setPointerCapture && event.pointerId != null) { try { event.currentTarget.setPointerCapture(event.pointerId); } catch (e) {} } markerFromPointer(event); },
               onPointerMove: function(event) { if (event.buttons) markerFromPointer(event); },
               onClick: markerFromPointer }),
@@ -5120,8 +5126,7 @@
                 event.preventDefault();
                 moveMarker(next);
               } }, [
-              // An invisible pad keeps the focus target at least 24 px wide on a phone.
-              h('rect', { key: 'pad', x: round1(markerX - 34), y: base - 46, width: 68, height: 70, fill: 'transparent', pointerEvents: 'none' }),
+              h('rect', { key: 'pad', x: markerX - padSize / 2, y: base - padSize / 2, width: padSize, height: padSize, fill: 'transparent', pointerEvents: 'none' }),
               h('line', { key: 'l', x1: markerX, y1: base - 26, x2: markerX, y2: base + 20, stroke: COLORS.ghost, strokeWidth: 2.5, pointerEvents: 'none' }),
               h('path', { key: 'p', d: 'M ' + round1(markerX - 9) + ' ' + (base - 40) + ' L ' + round1(markerX + 9) + ' ' + (base - 40) + ' L ' + round1(markerX) + ' ' + (base - 26) + ' Z', fill: COLORS.ghost, stroke: COLORS.text, strokeWidth: 1, pointerEvents: 'none' })
             ])
@@ -5412,7 +5417,7 @@
         var cellEls = BlobGrid ? [h(BlobGrid, { key: 'cells', sig: blobSig, build: function() { return h('g', { 'data-ap-blob-grid': true }, buildBlobCells()); } })] : buildBlobCells();
         var svgH = gy + blob.rows * cs + 20;
         var gridSvg = h('svg', { key: 'blob-svg', viewBox: '0 0 640 ' + Math.ceil(svgH), role: 'group', 'aria-labelledby': 'ap-blob-title ap-blob-desc', 'data-ap-blob': blob.sig,
-          style: { display: 'block', width: '100%', minWidth: Math.ceil(24 * 640 / cs) + 'px', maxWidth: 'none', maxHeight: '440px' } }, [
+          style: { display: 'block', width: '100%', minWidth: Math.ceil(minCellPixels * 640 / cs) + 'px', maxWidth: 'none', maxHeight: Math.max(440, Math.ceil(minCellPixels * svgH / cs)) + 'px' } }, [
           h('title', { key: 'title', id: 'ap-blob-title' }, t('stem.areaperimeter.blob_title', 'Curved shape on a grid of unit squares')),
           h('desc', { key: 'desc', id: 'ap-blob-desc' }, fill(t('stem.areaperimeter.blob_desc', 'A curved shape drawn over a grid of {cols} by {rows} unit squares. Each square says how much of it is inside the shape.'), { cols: blob.cols, rows: blob.rows })),
           apDefs('blob'),
@@ -5757,9 +5762,10 @@
           .sort(function(a, b) { return Number(byType[b]) - Number(byType[a]); })
           .map(function(id) { return [topicLabel(id), String(Number(byType[id]))]; });
         var waiting = Object.keys(plainMap(state.missedItems)).length;
-        var selectStyle = { minHeight: '40px', padding: '6px 10px', borderRadius: '10px', border: '2px solid ' + COLORS.border, background: COLORS.panel, color: COLORS.text };
+        var selectStyle = { minWidth: 0, maxWidth: '100%', minHeight: '40px', padding: '6px 10px', borderRadius: '10px', border: '2px solid ' + COLORS.border, background: COLORS.panel, color: COLORS.text };
+        var selectLabelStyle = { display: 'flex', flexDirection: 'column', gap: '4px', fontWeight: 700, color: COLORS.text, minWidth: 0, maxWidth: '100%', overflowWrap: 'anywhere' };
         function gradeSelect(id, labelText, value, onChange) {
-          return h('label', { key: id, htmlFor: id, style: { display: 'flex', flexDirection: 'column', gap: '4px', fontWeight: 700, color: COLORS.text } }, [
+          return h('label', { key: id, htmlFor: id, style: selectLabelStyle }, [
             h('span', { key: 's' }, labelText),
             h('select', { key: 'sel', id: id, value: value, onChange: function(event) { onChange(Number(event.target.value)); }, 'aria-describedby': 'ap-teacher-range-note', style: selectStyle },
               RANGE_GRADES.map(function(g) { return h('option', { key: g, value: g }, gradeLabel(g)); }))
@@ -5789,7 +5795,7 @@
           h('div', { key: 'grid', style: { display: 'flex', gap: '16px', flexWrap: 'wrap', marginTop: '12px', alignItems: 'flex-end' } }, [
             gradeSelect('ap-teacher-min', t('stem.areaperimeter.teacher_range_min', 'Lowest grade for this class'), teacherRange.min, function(g) { setRange({ min: g, max: Math.max(g, teacherRange.max) }); }),
             gradeSelect('ap-teacher-max', t('stem.areaperimeter.teacher_range_max', 'Highest grade for this class'), teacherRange.max, function(g) { setRange({ min: Math.min(g, teacherRange.min), max: g }); }),
-            h('label', { key: 'lock', htmlFor: 'ap-teacher-lock', style: { display: 'flex', flexDirection: 'column', gap: '4px', fontWeight: 700 } }, [
+            h('label', { key: 'lock', htmlFor: 'ap-teacher-lock', style: selectLabelStyle }, [
               h('span', { key: 's' }, t('stem.areaperimeter.teacher_lock', 'Keep students in one activity')),
               h('select', { key: 'sel', id: 'ap-teacher-lock', value: lockMode, onChange: function(event) { patch({ teacherLockMode: event.target.value }); }, style: selectStyle },
                 [h('option', { key: 'none', value: '' }, t('stem.areaperimeter.teacher_no_lock', 'No lock: students choose'))].concat(MODES.map(function(item) { return h('option', { key: item.id, value: item.id }, item.label); })))

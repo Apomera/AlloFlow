@@ -17,6 +17,7 @@ const AccessibleHtmlEdit = require('./accessible_html_edit.cjs');
 const FactReview = require('./fact_review_core.cjs');
 const PdfAnnotations = require('./pdf_annotations.cjs');
 const EpubValidation = require('./remediation_epub_validation.cjs');
+const ImageReview = require('./remediation_image_review.cjs');
 const BeforeAfter = require('./remediation_before_after.cjs');
 const BundleExport = require('./remediation_bundle_export.cjs');
 const ChromiumPdf = require('./remediation_chromium_pdf.cjs');
@@ -65,6 +66,7 @@ function createDocumentToolHandlers(deps) {
     resolveOutputDir,
     claimOutputPath,
     claimExplicitOutputPath,
+    pathOccupied,
     htmlOutputPath,
     authorizedReadFileSync,
     authorizedReadBoundedFileSync,
@@ -91,6 +93,11 @@ function createDocumentToolHandlers(deps) {
 
   function resolveStateDir() {
     return typeof stateDir === 'function' ? stateDir() : stateDir;
+  }
+
+  function isPathOccupied(p) {
+    if (typeof pathOccupied === 'function') return pathOccupied(p);
+    return Boolean(fs.lstatSync(p, { throwIfNoEntry: false }));
   }
 
   return {
@@ -196,12 +203,12 @@ function createDocumentToolHandlers(deps) {
       const dest = claimOutputPath(outDir, out.fileName);
       const outBuf = Buffer.from(out.b64, 'base64');
       authorizedWriteFileSync(dest, outBuf);
-      return {
+      return ImageReview.flagDraftOutput({
         input: htmlPath, output: dest, format,
         bytes: outBuf.length,
         counts: out.counts || undefined,
         note: (out.message || '') + ' Structure comes from the HTML, so verify the source HTML is the remediated one, not the original.',
-      };
+      }, html);
     },
 
     async export_alt_format(args, ctx) {
@@ -228,30 +235,58 @@ function createDocumentToolHandlers(deps) {
       const dryRun = args.dry_run === true;
       const title = args.title || path.basename(htmlPath).replace(/\.html?$/i, '');
       const html = authorizedReadFileSync(htmlPath, 'utf8');
+      const validateEpub = (dest) => EpubValidation.validate(dest, {
+        stateDir: resolveStateDir(), resolveChromium: Driver.resolveChromium,
+        claimPath: (name) => claimOutputPath(path.dirname(dest), name), onLog: ctx?.onProgress, signal: ctx?.signal,
+      });
       if (format === 'before_after' || format === 'bundle') {
-        let originalText = '';
+        const reqFormats = args.formats?.map((f) => String(f).toLowerCase()) || ['html', 'brf', 'epub', 'before_after'];
+        let originalPath;
         if (args.original_path !== undefined) {
           if (typeof args.original_path !== 'string' || !args.original_path.trim()) throw invalidParams('arguments.original_path must be a non-empty file path');
-          const origResolved = enforceAllowedRoot(path.resolve(args.original_path), 'arguments.original_path');
-          if (!fs.existsSync(origResolved)) throw invalidParams('No file at arguments.original_path: ' + origResolved);
-          if (/\.(?:txt|md|html?)$/i.test(origResolved)) {
-            originalText = authorizedReadFileSync(origResolved, 'utf8').slice(0, 64000);
+          originalPath = enforceAllowedRoot(path.resolve(args.original_path), 'arguments.original_path');
+          const st = fs.lstatSync(originalPath, { throwIfNoEntry: false });
+          if (!st?.isFile()) throw invalidParams('arguments.original_path must point to an existing regular file.');
+        }
+        if (format === 'bundle' && dryRun) {
+          // resolveOutputDir creates directories. A preview must leave the filesystem alone.
+          if (args.output_dir !== undefined && (typeof args.output_dir !== 'string' || !args.output_dir.trim())) {
+            throw invalidParams('arguments.output_dir must be a non-empty string');
+          }
+          const target = enforceAllowedRoot(path.resolve(args.output_dir || path.dirname(htmlPath)), 'arguments.output_dir');
+          return {
+            input: htmlPath, output: null, format: 'bundle', dryRun: true, bytes: 0, modelFree: true,
+            artifacts: {}, skippedFormats: [], warnings: [], deliveryStatus: 'preview',
+            note: 'Preview only. Would export ' + reqFormats.join(', ') + ' into ' + target + '.',
+          };
+        }
+        let original = BeforeAfter.originalPreview(null);
+        if (originalPath && (format === 'before_after' || reqFormats.includes('before_after'))) {
+          if (/\.(?:txt|md|markdown|csv|tsv|html?)$/i.test(originalPath)) {
+            if (fs.statSync(originalPath).size > 32 * 1024 * 1024) throw invalidParams('Original text exceeds the 32 MB preview limit.');
+            original = BeforeAfter.originalPreview({
+              text: authorizedReadFileSync(originalPath, 'utf8'), kind: /\.html?$/i.test(originalPath) ? 'html' : 'text',
+            });
           } else {
+            const sourceDriver = getDriver();
             try {
-              const extracted = await withSingleFlight('export_alt_format', () => getDriver().extractText({
-                filePath: origResolved, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
+              const extracted = await withSingleFlight('export_alt_format', () => sourceDriver.extractDocumentText({
+                filePath: originalPath, onLog: ctx?.onProgress, signal: ctx?.signal,
               }));
-              originalText = String((extracted && extracted.text) || '').slice(0, 64000);
-            } catch (_) { originalText = ''; }
+              original = BeforeAfter.originalPreview(extracted || { method: 'failed' });
+            } catch (error) {
+              if (ctx?.signal?.aborted || error?.name === 'AbortError' || error?.busy || error?.rpcCode) throw error;
+              original = BeforeAfter.originalPreview({ method: 'failed' });
+            }
           }
         }
-        const findings = Array.isArray(args.original_findings) ? args.original_findings : [];
+        const findings = args.original_findings || [];
         if (format === 'before_after') {
           const afterLines = BeforeAfter.buildAfterScreenReaderLines(html);
           const stats = BeforeAfter.summarizeAfterLines(afterLines);
           const reportHtml = BeforeAfter.generateBeforeAfterHtml({
             title,
-            originalText,
+            ...original,
             originalFindings: findings,
             remediatedHtml: html,
           });
@@ -272,97 +307,36 @@ function createDocumentToolHandlers(deps) {
             bytes: byteCount,
             modelFree: true,
             stats,
-            warnings: [],
-            note: (dryRun ? 'Dry-run only; no file written. ' : '') + 'Deterministic NVDA/VoiceOver before-and-after screen-reader transcript comparison generated offline.',
+            ...BeforeAfter.previewEvidence(original),
+            note: (dryRun ? 'Dry-run only. No file was written. ' : '') + 'Simulated reading preview generated offline. Check the original and remediated files with assistive technology.',
           };
         }
-        // Multi-format accessible bundle export
         const outDir = resolveOutputDir(args, htmlPath);
-        fs.mkdirSync(outDir, { recursive: true });
-        const reqFormats = Array.isArray(args.formats) && args.formats.length
-          ? args.formats.map((f) => String(f).toLowerCase())
-          : ['html', 'brf', 'epub', 'before_after'];
-        if (dryRun) {
-          return {
-            input: htmlPath,
-            output: null,
-            format: 'bundle',
-            dryRun: true,
-            bytes: 0,
-            modelFree: true,
-            artifacts: {},
-            skippedFormats: [],
-            warnings: [],
-            note: 'Dry-run bundle preview only; would export [' + reqFormats.join(', ') + '] into ' + outDir + '.',
-          };
-        }
-        const langM = /<html\b[^>]*\blang\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i.exec(html);
-        const docLang = (langM && (langM[1] || langM[2] || langM[3])) || 'en';
-        const stem = path.basename(htmlPath, path.extname(htmlPath));
+        const docLang = /<html\b[^>]*\blang\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i.exec(html);
+        if (reqFormats.some((f) => f === 'epub' || f === 'brf')) requireCurrentRuntimeBuild();
         const bundleRes = await BundleExport.exportAccessibleBundle({
-          htmlPath,
-          outputDir: outDir,
-          stem,
-          title,
-          lang: docLang,
-          formats: reqFormats,
+          htmlPath, outputDir: outDir, title, lang: docLang?.slice(1).find(Boolean) || 'en', formats: reqFormats,
           includeLowVisionToolbar: args.low_vision_toolbar === true && args.udl_reader_bar !== true,
           includeUdlReaderBar: args.udl_reader_bar === true,
-          originalText,
-          originalFindings: findings,
-          assetsRoot: Driver.ASSETS_ROOT,
-          pdfRenderer: reqFormats.includes('pdfua2')
-            ? async (srcHtml, meta) => {
-                const rendered = await withSingleFlight('export_alt_format', async () => {
-                  const browser = await getDriver().getBrowser(ctx && ctx.signal);
-                  return ChromiumPdf.renderHtmlToTaggedPdf(browser, srcHtml, {
-                    title: meta.title,
-                    lang: meta.lang,
-                    pdfuaPart: 2,
-                    signal: ctx && ctx.signal,
-                  });
-                });
-                authorizedWriteFileSync(meta.dest, rendered.bytes);
-                let verification = null;
-                let verificationError = null;
-                try {
-                  verification = await withPdfUaSlot(ctx && ctx.signal, ctx && ctx.onProgress, () => validatePdfUaLocally(meta.dest, ctx && ctx.onProgress, ctx && ctx.signal, 'ua2'));
-                } catch (err) {
-                  verification = null;
-                  verificationError = String((err && err.message) || err).slice(0, 400);
-                }
-                return { bytes: rendered.bytes, verification, ...(verificationError ? { verificationError } : {}) };
-              }
-            : undefined,
+          ...original, originalFindings: findings, checkPath: enforceAllowedRoot,
+          assetsRoot: Driver.ASSETS_ROOT, signal: ctx?.signal, epubValidator: validateEpub,
+          pdfRenderer: (source, meta) => withSingleFlight('export_alt_format', async () => {
+            const browser = await getDriver().getBrowser(ctx?.signal);
+            return ChromiumPdf.renderHtmlToTaggedPdf(browser, source, {
+              title: meta.title, lang: meta.lang, pdfuaPart: 2, signal: ctx?.signal,
+            });
+          }),
+          pdfValidator: (dest) => withPdfUaSlot(ctx?.signal, ctx?.onProgress,
+            () => validatePdfUaLocally(dest, ctx?.onProgress, ctx?.signal, 'ua2')),
         });
-        const artifacts = bundleRes.manifest.artifacts || {};
-        const skippedFormats = Array.isArray(bundleRes.manifest.skippedFormats) ? bundleRes.manifest.skippedFormats : [];
-        const bundleWarnings = [];
-        if (artifacts.brf && Array.isArray(artifacts.brf.warnings)) {
-          for (const w of artifacts.brf.warnings) if (w) bundleWarnings.push(String(w));
-        }
-        for (const sk of skippedFormats) {
-          if (sk && sk.format) {
-            bundleWarnings.push('Skipped ' + sk.format + (sk.reason ? ' (' + sk.reason + ')' : '') + '.');
-          }
-        }
-        if (artifacts.pdfua2 && artifacts.pdfua2.verificationError) {
-          bundleWarnings.push('PDF/UA-2 verification failed to run: ' + artifacts.pdfua2.verificationError);
-        }
-        const totalBytes = Object.values(artifacts).reduce((sum, a) => sum + (Number(a && a.bytes) || 0), 0);
+        const { artifacts, skippedFormats = [], warnings, reviewRequired, deliveryStatus, humanReviewRequired } = bundleRes.manifest;
         return {
-          input: htmlPath,
-          output: bundleRes.manifestPath,
-          manifestPath: bundleRes.manifestPath,
-          format: 'bundle',
-          bytes: totalBytes,
-          modelFree: true,
-          artifacts,
-          skippedFormats,
-          warnings: bundleWarnings,
-          note: 'Exported multi-format accessible bundle (' + Object.keys(artifacts).join(', ') + ')'
-            + (skippedFormats.length ? '; skipped: ' + skippedFormats.map((s) => s.format + (s.reason ? ' (' + s.reason + ')' : '')).join(', ') : '')
-            + ' with SHA-256 manifest at ' + bundleRes.manifestPath + '.',
+          input: htmlPath, output: bundleRes.manifestPath, manifestPath: bundleRes.manifestPath, format: 'bundle',
+          bytes: Object.values(artifacts).reduce((sum, a) => sum + a.bytes, 0), modelFree: true,
+          artifacts, skippedFormats, warnings, reviewRequired, deliveryStatus, humanReviewRequired,
+          note: 'Exported ' + (Object.keys(artifacts).join(', ') || 'no files') + '. ' +
+            (reviewRequired ? 'Review the warnings and individual reports before sharing. ' : 'Complete a human review before sharing. ') +
+            'SHA-256 manifest saved at ' + bundleRes.manifestPath + '.',
         };
       }
       if (dryRun && format === 'brf' && Driver.NodeExporters && typeof Driver.NodeExporters.inspectBrailleExportNode === 'function' && process.env.ALLOFLOW_MCP_DISABLE_NODE_EXPORTERS !== '1') {
@@ -422,23 +396,9 @@ function createDocumentToolHandlers(deps) {
         warnings: out.warnings || [],
       };
       if (format === 'brf') {
-        const sum = out.omissionSummary || null;
-        const diacriticsSimplified = Number(sum && sum.diacriticsSimplified) || 0;
-        if (diacriticsSimplified > 0 && sum && sum.diacriticsNote && !res.warnings.includes(sum.diacriticsNote)) {
-          res.warnings.push(sum.diacriticsNote);
-        }
-        const needsReview = out.reviewRequired === true || out.droppedCharacters > 0 || diacriticsSimplified > 0;
-        Object.assign(res, {
-          grade: out.grade, code: out.code,
-          droppedCharacters: out.droppedCharacters, sourceCharacters: out.sourceCharacters,
-          diacriticsSimplified,
-          droppedScripts: Array.isArray(out.droppedScripts) ? out.droppedScripts : ((sum && Array.isArray(sum.scripts)) ? sum.scripts : []),
-          nonLatinOmitted: out.nonLatinOmitted === true || Boolean(sum && sum.hasNonLatinOmissions),
-          omissionSummary: sum,
-          recommendedAlternatives: Array.isArray(out.recommendedAlternatives) ? out.recommendedAlternatives : ((sum && Array.isArray(sum.recommendedAlternatives)) ? sum.recommendedAlternatives : []),
-          reviewRequired: needsReview,
-          deliveryStatus: needsReview ? 'review_required' : (dryRun ? 'preview' : (out.deliveryStatus || 'generated')),
-          note: (dryRun ? 'Dry-run only; no .brf file was written. ' : '') + 'Uncontracted (Grade 1) braille. Most experienced braille readers expect contracted UEB (Grade 2), which this connector cannot produce — say so rather than implying this is the finished article. Have a certified transcriber review anything going to a student.',
+        Object.assign(res, BundleExport.brailleEvidence(out, dryRun), {
+          note: (dryRun ? 'Dry-run only. No .brf file was written. ' : '') +
+            'Uncontracted (Grade 1) braille. Most experienced braille readers expect contracted UEB (Grade 2), which this connector cannot produce. Have a certified transcriber review anything going to a student.',
         });
       } else {
         Object.assign(res, {
@@ -451,11 +411,10 @@ function createDocumentToolHandlers(deps) {
         });
       }
       if (format === 'epub' && !dryRun) {
-        const verification = await EpubValidation.validate(dest, { stateDir: resolveStateDir(), resolveChromium: Driver.resolveChromium, claimPath: (name) => claimOutputPath(outDir, name), onLog: ctx?.onProgress, signal: ctx?.signal });
-        res.epubValidation = verification; res.verificationFiles = verification.files; res.reviewRequired = verification.reviewRequired; res.deliveryStatus = verification.status;
+        Object.assign(res, await BundleExport.epubEvidence(dest, out, validateEpub, ctx?.signal));
         res.note = 'The structural self-check and independent EPUBCheck/Ace findings have distinct scopes. Inspect epubValidation and complete human review before distributing.';
       }
-      return res;
+      return ImageReview.flagDraftOutput(res, html);
     },
 
     async fix_contrast(args, ctx) {
@@ -479,17 +438,19 @@ function createDocumentToolHandlers(deps) {
       const cap = optionalBoundedNumber(args, 'cap', 1, 40);
       const dest = htmlOutputPath(args, htmlPath, '-alt.html');
       requireGeminiKey(); // the only HTML operation here that truly needs one
-      const out = await withSingleFlight('describe_images', () => getDriver().describeImages({
-        html: authorizedReadFileSync(htmlPath, 'utf8'), cap: cap || 10,
+      const source = authorizedReadFileSync(htmlPath, 'utf8');
+      const out = await withSingleFlight('describe_images', () => ImageReview.retryDraftImages(source, (html) => getDriver().describeImages({
+        html, cap: cap || 10,
         fileName: path.basename(htmlPath), onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
-      }));
+      })));
       authorizedWriteFileSync(dest, out.html, 'utf8');
-      return {
+      return ImageReview.flagDraftOutput({
         input: htmlPath, output: dest,
         classified: out.classified, equations: out.equations, charts: out.charts,
         visionCalls: out.visionCalls, dedupedCopies: out.dedupedCopies,
+        ...(out.imageRetry ? { imageRetry: out.imageRetry } : {}),
         note: 'Alt text is model-generated and unverified. A person should read it: whether a description is MEANINGFUL is not machine-decidable.',
-      };
+      }, out.html);
     },
 
     async transcribe_media(args, ctx) {
@@ -513,22 +474,38 @@ function createDocumentToolHandlers(deps) {
     },
 
     async translate_accessible_html(args, ctx) {
-      assertAllowedKeys(args, ['file_path', 'target_language', 'output_path'], 'arguments');
+      assertAllowedKeys(args, ['file_path', 'target_language', 'output_path', 'expect_sha256'], 'arguments');
       const htmlPath = requireFileOfType(args, /\.html?$/i, '.html');
       if (typeof args.target_language !== 'string' || !args.target_language.trim()) throw invalidParams('arguments.target_language is required');
       if (args.target_language.length > 120) throw invalidParams('arguments.target_language is too long (max 120 characters)');
       const langSlug = args.target_language.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'translated';
       const dest = htmlOutputPath(args, htmlPath, '-' + langSlug + '.html');
+      const sourceBytes = authorizedReadFileSync(htmlPath);
+      const sourceSha256 = sha256Bytes(sourceBytes);
+      if (args.expect_sha256 !== undefined && args.expect_sha256 !== sourceSha256) throw invalidParams('Source changed. Refresh the review list first.');
+      const source = sourceBytes.toString('utf8');
+      const hold = ImageReview.sourceReview(source);
+      if (hold) throw invalidParams(hold.message);
+      const receipt = enforceAllowedRoot(dest + '.translation.json', 'translation record');
+      if (isPathOccupied(receipt)) throw invalidParams('A translation record already exists. Choose a new output_path.');
       requireGeminiKey();
       return withSingleFlight('translate_accessible_html', async () => {
         const out = await getDriver().translateHtml({
-          html: authorizedReadFileSync(htmlPath, 'utf8'), targetLang: args.target_language,
+          html: source, targetLang: args.target_language,
           fileName: path.basename(htmlPath), onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
         });
         if (!out || typeof out.html !== 'string' || !out.html.trim()) throw new Error('Translation returned no HTML');
+        if (sha256Bytes(authorizedReadFileSync(htmlPath)) !== sourceSha256) throw invalidParams('Source changed during translation. Start again.');
+        if (isPathOccupied(dest) || isPathOccupied(receipt)) throw invalidParams('A translation output was created concurrently. Choose a new output_path.');
         authorizedWriteFileSync(dest, out.html, 'utf8');
+        const record = {
+          schema: 'alloflow.translation.v1', sourceFile: path.basename(htmlPath), sourceSha256,
+          outputFile: path.basename(dest), outputSha256: sha256Bytes(Buffer.from(out.html, 'utf8')),
+          targetLanguage: args.target_language, humanReviewRequired: true,
+        };
+        atomicWriteBytes(receipt, Buffer.from(JSON.stringify(record, null, 2)), 0o600, true);
         return {
-          input: htmlPath, output: dest, targetLanguage: args.target_language,
+          input: htmlPath, output: dest, targetLanguage: args.target_language, translationRecord: receipt,
           bytes: Buffer.byteLength(out.html),
           note: 'Machine translation. Structure is preserved and images are protected during translation, but a fluent speaker should review it before it reaches families — an accessible document in bad language is not accessible.',
         };
@@ -557,13 +534,34 @@ function createDocumentToolHandlers(deps) {
     },
 
     async extract_document_text(args, ctx) {
-      assertAllowedKeys(args, ['file_path', 'output_path'], 'arguments');
+      assertAllowedKeys(args, ['file_path', 'output_path', 'visual_review_path', 'visual_start'], 'arguments');
       const filePath = requireFileOfType(args, /\.(docx|pptx|xlsx|xlsm|xls|xlsb|ods|md|markdown|txt|csv|tsv|pdf)$/i, '.docx, .pptx, .xlsx, .xls, .xlsb, .ods, .md, .txt, .csv, .tsv or .pdf');
-      const out = await withLocalUtilityLane('extract_document_text', () => getDriver().extractDocumentText({ filePath, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal }), ctx && ctx.signal);
-      let dest;
+      const wantPictures = args.visual_review_path !== undefined;
+      if (wantPictures && (!/\.pdf$/i.test(filePath) || typeof args.visual_review_path !== 'string' || !/\.html$/i.test(args.visual_review_path))) {
+        throw invalidParams('Choose a PDF input and an HTML visual_review_path.');
+      }
+      if (args.visual_start !== undefined && (!wantPictures || !Number.isSafeInteger(args.visual_start) || args.visual_start < 1)) {
+        throw invalidParams('Use visual_start with visual_review_path and a positive picture number.');
+      }
+      const visualStart = wantPictures ? (args.visual_start || 1) : undefined;
+      if (wantPictures) {
+        const requested = enforceAllowedRoot(path.resolve(args.visual_review_path), 'arguments.visual_review_path');
+        if (typeof args.output_path === 'string' && requested.toLowerCase() === path.resolve(args.output_path).toLowerCase()) {
+          throw invalidParams('Choose separate paths for text and picture review.');
+        }
+      }
+      const out = await withLocalUtilityLane('extract_document_text', () => getDriver().extractDocumentText({ filePath, visualStart, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal }), ctx && ctx.signal);
+      let dest, visualReview;
       if (args.output_path !== undefined) {
         dest = claimExplicitOutputPath(args.output_path, 'arguments.output_path');
         authorizedWriteFileSync(dest, out.text, 'utf8');
+      }
+      if (wantPictures) {
+        const proof = out.visualReview;
+        const html = ImageReview.pictureReviewPage(proof, out.sourceImages);
+        const target = claimExplicitOutputPath(args.visual_review_path, 'arguments.visual_review_path');
+        authorizedWriteFileSync(target, html, 'utf8');
+        visualReview = { path: target, start: visualStart, count: proof.cards.length, total: proof.total, next: proof.next, failedPages: proof.errors, tablePages: proof.tables.map((t) => t.page), private: true };
       }
       // This tool reads text layers only. A scanned PDF (no layer, or a scan-like page average) and a
       // layer that decodes to unmapped glyph codes both used to come back as a bare character count
@@ -578,6 +576,23 @@ function createDocumentToolHandlers(deps) {
       else if (out.kind === 'pdf' && junk) note = 'The text layer decodes mostly to unmapped glyph codes (' + Math.round(out.unmappedGlyphRatio * 100) + '% control or replacement characters): the fonts carry no ToUnicode map, so this text is not readable by assistive technology. Treat the PDF as image-only; the remediation tools rasterize the pages for the model and OCR them.';
       else if (out.kind === 'pdf' && out.isScanned === true) note = 'The text layer averages fewer than 50 characters per non-blank page across ' + pages + ': most of the content is probably in page images. This tool does not run OCR; the remediation tools do.';
       else if (out.pageErrors) note = out.pageErrors + ' page(s) failed to parse; their text is missing from this result.';
+      if (out.truncated === true) note = 'Partial workbook extraction. Review omitted rows, columns, links or notes in the original file before sharing.';
+      if (out.skippedHiddenSheets) note = (note ? note + ' ' : '') + 'Skipped ' + out.skippedHiddenSheets + ' hidden worksheet(s).';
+      if (out.wordControls?.total) {
+        note = (note ? note + ' ' : '') + 'The Word source contains ' + out.wordControls.total +
+          ' form control(s). Extracted text cannot retain entry fields, selections or signature behavior. Check a fillable version before distribution.';
+      }
+      if (out.sourceImages && (out.sourceImages.paints || out.sourceImages.limited || out.sourceImages.measured < out.pageCount)) {
+        const v = out.sourceImages;
+        note = (note ? note + ' ' : '') + v.paints + ' image placement(s) measured on ' + v.measured + ' of ' + out.pageCount +
+          ' pages. Counts can include repeats and scans. Plain text omits pictures and image-only labels. Check sourceImages.cells against the PDF.' +
+          (v.limited ? ' Some image groups or dense pages were skipped.' : '');
+      }
+      if (out.sourceTables?.tables) {
+        note = (note ? note + ' ' : '') + out.sourceTables.tables + ' source table(s) detected. ' +
+          (out.sourceTables.rowOrderedPages?.length ? 'On rowOrderedPages the cells are separated by tabs. ' : '') +
+          'Verify column headings, blank cells and row labels before reuse.';
+      }
       if (out.hasVectorMath === true && Array.isArray(out.mathDensePages) && out.mathDensePages.length) {
         const mNote = 'Vector/font-rendered equations were detected on page(s) ' + out.mathDensePages.slice(0, 20).join(', ')
           + '. Plain text extraction flattens fractions, scripts, and math glyphs — inspect these pages visually and emit data-allo-latex / MathML during remediation.';
@@ -593,11 +608,23 @@ function createDocumentToolHandlers(deps) {
         input: filePath, output: dest, kind: out.kind,
         characters: out.text.length, method: out.method, error: out.error || undefined,
         mediaImages: out.mediaImages,
+        ...(visualReview ? { visualReview } : {}),
+        ...(out.wordControls?.total ? { wordControls: out.wordControls, reviewRequired: true } : {}),
+        ...(out.sourceImages ? {
+          sourceImages: out.sourceImages, sourceTables: out.sourceTables,
+          reviewRequired: Boolean(out.sourceImages.cells?.some((c) => c.onlyImage) || out.sourceImages.limited ||
+            out.sourceImages.measured < out.pageCount || out.pageErrors || !usable),
+        } : {}),
         pageCount: out.pageCount === undefined ? null : out.pageCount,
         isScanned: out.isScanned === undefined ? null : out.isScanned,
         pageErrors: out.pageErrors === undefined ? null : out.pageErrors,
         unmappedGlyphRatio: out.unmappedGlyphRatio === undefined ? null : out.unmappedGlyphRatio,
         textLayerUsable: usable,
+        ...(Number.isSafeInteger(out.sheetCount) ? {
+          sheetCount: out.sheetCount, skippedHiddenSheets: out.skippedHiddenSheets || 0,
+          truncated: !!out.truncated, truncatedRows: out.truncatedRows || 0, truncatedColumns: out.truncatedColumns || 0,
+          truncatedLinks: out.truncatedLinks || 0, truncatedNotes: out.truncatedNotes || 0, reviewRequired: !!out.truncated,
+        } : {}),
         hasVectorMath: out.hasVectorMath === true,
         mathDensePages: Array.isArray(out.mathDensePages) ? out.mathDensePages : [],
         mathFonts: Array.isArray(out.mathFonts) ? out.mathFonts : [],
@@ -856,9 +883,10 @@ function createDocumentToolHandlers(deps) {
             mode: 'outline', html, payload: { kinds: args.kinds, textContains: args.text_contains, maxItems: args.max_items }, signal: ctx && ctx.signal,
           }), ctx && ctx.signal);
       const skips = out.document && Array.isArray(out.document.headingSkips) ? out.document.headingSkips.length : 0;
+      const imageReview = ImageReview.imageReview(html), layoutReview = ImageReview.layoutReview(html);
       return {
-        input: htmlPath, htmlSha256: sha256, bytes, ...out,
-        note: 'These ids belong to the file with sha-256 ' + sha256.slice(0, 12) + '. Pass htmlSha256 as expect_sha256 to edit_accessible_html so a changed file cannot be edited by stale ids.'
+        input: htmlPath, htmlSha256: sha256, bytes, ...out, ...(layoutReview ? { layoutReview } : {}), ...(imageReview ? { imageReview } : {}),
+        note: (layoutReview ? layoutReview.message + ' ' : '') + (imageReview ? imageReview.message + ' ' : '') + 'These ids belong to the file with sha-256 ' + sha256.slice(0, 12) + '. Pass htmlSha256 as expect_sha256 to edit_accessible_html so a changed file cannot be edited by stale ids.'
           + (skips ? ' ' + skips + ' skipped heading level(s) (for example h2 to h4) are a WCAG 1.3.1 failure; a person decides what the right levels are.' : ''),
       };
     },
@@ -892,8 +920,9 @@ function createDocumentToolHandlers(deps) {
     },
 
     async audit_html(args, ctx) {
-      assertAllowedKeys(args, ['file_path'], 'arguments');
+      assertAllowedKeys(args, ['file_path', 'source_pdf_path'], 'arguments');
       const htmlPath = requireFileOfType(args, /\.html?$/i, '.html');
+      const reference = args.source_pdf_path === undefined ? null : requirePdfPath({ file_path: args.source_pdf_path });
       let auditHtmlContent;
       try {
         auditHtmlContent = typeof authorizedReadBoundedFileSync === 'function'
@@ -927,6 +956,36 @@ function createDocumentToolHandlers(deps) {
             ? `Model backend unavailable (${transportError})`
             : 'No Gemini key on this host';
           out.note = `${reason}: only axe-core and IBM Equal Access ran. The AI content rubric is not-run, so content-level issues (descriptions, reading order, plain language) were not judged. ` + (out.note || '');
+        }
+        const hold = ImageReview.imageReview(auditHtmlContent);
+        if (hold) {
+          out.imageReview = hold;
+          out.verificationState = 'review-required';
+          out.requiresManualReview = true;
+          out.issues = [{ issue: hold.message, severity: 'fail', wcag: '1.1.1' }, ...(out.issues || [])];
+          out.issueCount = (out.issueCount || 0) + 1;
+          out.note = hold.message + ' ' + (out.note || '');
+        }
+        // The optional reference runs through the local, model-free extractor.
+        // Do not forward the source PDF, text layer or pictures to the HTML rubric.
+        if (reference) {
+          const measured = await getDriver().extractDocumentText({ filePath: reference, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal });
+          out.sourceComparison = ImageReview.compareSource(auditHtmlContent, measured);
+          const cautions = out.sourceComparison.notes.filter((n) => n.caution);
+          if (cautions.length) {
+            out.requiresManualReview = true;
+            out.verificationState = 'review-required';
+            out.note = cautions.map((n) => n.msg).join(' ') + ' ' + (out.note || '');
+          }
+        }
+        const layout = ImageReview.layoutReview(auditHtmlContent, out.sourceComparison?.notes);
+        if (layout) {
+          out.layoutReview = layout;
+          out.verificationState = 'review-required';
+          out.requiresManualReview = true;
+          out.issues = [{ issue: layout.message, severity: 'review', wcag: '1.3.1 / 1.3.2' }, ...(out.issues || [])];
+          out.issueCount = (out.issueCount || 0) + 1;
+          out.note = layout.message + ' ' + (out.note || '');
         }
         return out;
       });
@@ -1328,7 +1387,7 @@ function createDocumentToolHandlers(deps) {
         before: quote,
         after: replacement,
         confirmedBy,
-        note: 'Applied one wording correction to a new copy without overwriting the original. Recorded as a human wording edit in the sibling -edits.json log.',
+        note: 'Applied one wording correction to a new copy without overwriting the original. Recorded as a human wording edit in the sibling -edits.json log. Recheck dependent formats and languages in the review hub after finalizing.',
         next: 'When ready to produce a tagged PDF, call pdf_finalize_edited_html with export_mode: "clean_rebuild" (original_layout cannot reflect changed words on a PDF).',
       };
     },

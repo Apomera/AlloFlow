@@ -197,7 +197,7 @@ describe('the teacher-facing accuracy uses the same rule', () => {
     const src = teacherSrc();
     expect(src, 'accuracy must be computed over graded rows')
       .toMatch(/const wsAccuracy = wsGradedTotal > 0/);
-    expect(src, '"Words Practiced" is a volume and keeps the full count')
+    expect(src, 'practice volume keeps the full item count')
       .toMatch(/const wsTotal = wordSoundsHistory\.length \|\| wsGradedTotal;/);
     expect(src, 'graded filter must cover both the flag and the legacy activity id')
       .toMatch(/h\.practiceOnly !== true && h\.activity !== 'letter_tracing'/);
@@ -239,7 +239,7 @@ describe('the teacher-facing accuracy uses the same rule', () => {
     return { host, report };
   }
 
-  it('reports measured first tries, graded answers and words practiced separately on screen and in the device report', () => {
+  it('reports measured first tries, graded answers and items practiced separately on screen and in the device report', () => {
     const timestamp = new Date().toISOString();
     const history = [
       { isCorrect: true }, { correct: true, firstTry: false, wrong: ['pin'] },
@@ -249,6 +249,8 @@ describe('the teacher-facing accuracy uses the same rule', () => {
       rosterKey: { students: { Finch: 'a' }, progressHistory: { Finch: [{ timestamp }] } }
     });
     expect(host.textContent).toContain('Word Sounds Accuracy67%');
+    expect(host.textContent).toContain('Items practiced');
+    expect(host.textContent).not.toContain('Words Practiced');
     expect(host.textContent).toContain('Right First Try0% (0/2)');
     expect(host.textContent).toContain('67%Word Sounds Accuracy');
     expect(host.querySelector('[data-testid="learner-progress-today-words"]').textContent).toContain('2/3');

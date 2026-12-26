@@ -54,6 +54,13 @@ export function saveSeenRewardIds(win, ids) {
 export function ensureStoryTrailAssets(doc) {
   const targetDoc = doc || (typeof document !== 'undefined' ? document : null);
   if (!targetDoc) return Promise.resolve(false);
+  if (targetDoc.head && !targetDoc.querySelector('script[data-story-trail-shards="1"]')) {
+    const loader = targetDoc.createElement('script');
+    loader.src = './packets_story_trail_shard_loader.js';
+    loader.async = false;
+    loader.setAttribute('data-story-trail-shards', '1');
+    targetDoc.head.appendChild(loader);
+  }
   if (typeof window !== 'undefined' && window.AlloPacketStoryTrail) return Promise.resolve(true);
 
   if (!targetDoc.querySelector('link[data-story-trail-css="1"]')) {
@@ -717,7 +724,12 @@ export function WordwrightCottagePanel({
       words: vocabWords || (curRun && curRun.words) || (initialConfig && initialConfig.words),
       seed: (curRun && curRun.seedRaw) || (initialConfig && initialConfig.seed) || 'wordwright-1',
       title: (curRun && curRun.title) || (initialConfig && initialConfig.title) || "Wordwright's Cottage Trail",
-      learner: (curRun && curRun.learner) || (initialConfig && initialConfig.learner) || 'Explorer',
+      learner: 'Explorer',
+      adventure: api.shareAdventure ? api.shareAdventure(liveCfg || initialConfig || {}) : (liveCfg && liveCfg.adventure),
+      skill: curRun && curRun.skill,
+      pathway: curRun && curRun.pathway,
+      step: curRun && curRun.step,
+      phrases: curRun && curRun.phrases,
       homeLang: (curRun && curRun.homeLang) || (initialConfig && initialConfig.homeLang) || '',
       story: (curRun && curRun.visitor && curRun.visitor.id) || (initialConfig && initialConfig.story) || '',
       listening: (liveCfg && liveCfg.listening) || (initialConfig && initialConfig.listening) || '',
@@ -774,8 +786,8 @@ export function WordwrightCottagePanel({
     const input = ev && ev.target;
     const file = input && input.files && input.files[0];
     if (!file || !ctrlRef.current || typeof ctrlRef.current.importBackupJson !== 'function') return;
-    if (file.size > 512 * 1024) {
-      setNotice('Backup file is over 512 KB. Choose a Cottage Backup (.json) file.');
+    if (file.size > (window.AlloPacketStoryTrail.MAX_BACKUP_BYTES || 2 * 1024 * 1024)) {
+      setNotice('Backup file is over 2 MB. Choose a Cottage Backup (.json) file.');
       input.value = '';
       return;
     }

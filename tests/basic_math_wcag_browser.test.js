@@ -1,21 +1,7 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium } from 'playwright';
-import {
-  loadTool,
-  prepareStemBrowserRender,
-  renderTool,
-  resetStemLab,
-} from './helpers/stem_widgets_smoke_harness.js';
+import { axeSource, measureStemReflow, mountStemTool } from './helpers/stem_browser_shell.js';
 import { auditTextSpacingReflow } from './helpers/stem_wcag_browser_checks.js';
-
-const root = process.cwd();
-const axeSource = fs.readFileSync(path.join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
-const cssDirectory = path.join(root, 'app/static/css');
-const cssFile = fs.readdirSync(cssDirectory).find((file) => /^main\.[a-z0-9]+\.css$/i.test(file));
-if (!cssFile) throw new Error('Compiled application stylesheet was not found.');
-const cssSource = fs.readFileSync(path.join(cssDirectory, cssFile), 'utf8');
 
 const CASES = [
   { name: 'arithmetic studio', file: 'stem_lab/stem_tool_arithmetic.js', id: 'arithmeticStudio', state: {} },
@@ -44,13 +30,6 @@ const CASES = [
   { name: 'graphing calculator trace', file: 'stem_lab/stem_tool_graphcalc.js', id: 'graphCalc', state: { graphCalc: { traceMode: true, traceX: 0, showWindow: true, window: { xmin: -10, xmax: 10, ymin: -10, ymax: 10 } } } },
 ];
 
-function renderCase(testCase) {
-  resetStemLab();
-  document.head.querySelectorAll('style').forEach((style) => style.remove());
-  loadTool(testCase.file, testCase.id);
-  return prepareStemBrowserRender(renderTool(testCase.id, testCase.state, testCase.overrides));
-}
-
 describe('Math fundamentals and advanced math WCAG regression in a real browser', () => {
   let browser;
 
@@ -64,17 +43,8 @@ describe('Math fundamentals and advanced math WCAG regression in a real browser'
 
   for (const testCase of CASES) {
     it(testCase.name + ' passes WCAG A/AA, 320px reflow, and text-spacing checks', async () => {
-      const rendered = renderCase(testCase);
-      expect(rendered.html.length, testCase.name + ' rendered an unexpectedly small surface').toBeGreaterThan(500);
       const page = await browser.newPage({ viewport: { width: 320, height: 760 } });
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.setContent(
-        '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>' +
-          cssSource +
-          '</style></head><body><main id="tool-root">' + rendered.html + '</main></body></html>',
-        { waitUntil: 'domcontentloaded' },
-      );
-      for (const css of rendered.cssSheets) await page.addStyleTag({ content: css });
+      await mountStemTool(page, testCase);
       await page.addScriptTag({ content: axeSource });
       await page.evaluate(() => {
         for (const animation of document.getAnimations()) animation.cancel();
@@ -83,9 +53,8 @@ describe('Math fundamentals and advanced math WCAG regression in a real browser'
       const audit = await page.evaluate(async () => axe.run('#tool-root', {
         runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
       }));
-      const reflow = await page.evaluate(() => {
-        const clientWidth = document.documentElement.clientWidth;
-        const scrollWidth = document.documentElement.scrollWidth;
+      const { clientWidth, scrollWidth } = await measureStemReflow(page);
+      const reflow = await page.evaluate(({ clientWidth, scrollWidth }) => {
         const offenders = scrollWidth > clientWidth
           ? [...document.querySelectorAll('#tool-root, #tool-root *')]
               .map((element) => {
@@ -104,7 +73,7 @@ describe('Math fundamentals and advanced math WCAG regression in a real browser'
               .slice(0, 8)
           : [];
         return { scrollWidth, clientWidth, offenders };
-      });
+      }, { clientWidth, scrollWidth });
 
       const textSpacingReflow = await auditTextSpacingReflow(page);
       expect(audit.violations.map((violation) => ({
@@ -136,7 +105,11 @@ describe('Math fundamentals and advanced math WCAG regression in a real browser'
         expect(Math.min(...targets.map((target) => target.height))).toBeGreaterThanOrEqual(24);
       }
 
-      if (testCase.name === 'time schedule') {
+      if (testCase.id === 'timeSchedule' && testCase.state._timeSchedule.tab === 'schedule') {
+        // Only the event table should require horizontal scrolling.
+        const cards = page.locator('#tool-root .ts-schedule-workspace > *');
+        expect(await cards.count()).toBe(2);
+        expect(await cards.evaluateAll(nodes => nodes.map(card => card.scrollWidth - card.clientWidth))).toEqual([0, 0]);
         const region = page.locator('[role="region"][aria-label$="scrollable event schedule"]');
         expect(await region.count()).toBe(1);
         await region.focus();

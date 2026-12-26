@@ -77,6 +77,19 @@ const DATA_MANIFEST = [
 ];
 
 describe('STEM demand-loader dependency ordering', () => {
+  it('resolves the Timeline Studio deep link to its differently named script', async () => {
+    const shell = fs.readFileSync('AlloFlowANTI.txt', 'utf8');
+    const block = shell.match(/var stemToolModules = \[([\s\S]*?)\];/)[1];
+    const files = [...block.matchAll(/['"]([^'"]+\.js)['"]/g)].map(match => match[1]);
+    const { window, history } = createHarness(files);
+    expect(window.__alloEnsureStemPluginLoaded('timelineStudio')).toBe(true);
+    await flushJobs();
+    expect(history.map(modulePath)).toEqual(['stem_lab/stem_tool_timeline.js']);
+    history[0].onload();
+    await flushJobs();
+    expect(window.__alloGetStemPluginState('timelineStudio').status).toBe('loaded');
+  });
+
   it('rejects unknown tools, coalesces cold requests and allows retry after a loader failure', async () => {
     const files = ['stem_lab/stem_tool_test.js', 'stem_lab/stem_tool_second.js'];
     const { window, history } = createHarness(files);

@@ -59,6 +59,9 @@ const ALLOWED_PUBLIC_HEADER_ROUTES = Object.freeze(new Set([
   '/jszip/*',
   '/dompurify/*',
   '/song_library/*',
+  // prepare_versioned_modules.cjs publishes only the public delivery catalog
+  // and integrity-checked static modules here. Cross-origin SRI is anonymous.
+  '/app/module-files/*',
 ]));
 
 // Intentionally public cross-origin worker helper (catalog/cloudflare-worker serves
@@ -436,29 +439,13 @@ function scanHeadersContent(src, relPath = '_headers', { allowlist = true } = {}
   const lines = src.split(/\r?\n/);
   const findings = [];
   let currentRoute = null;
-  let currentRouteSites = [];
-  let currentRouteHasCredentials = false;
-
-  function finalizeRoute() {
-    if (currentRoute && currentRouteHasCredentials) {
-      for (const site of currentRouteSites) {
-        if (site.kind === 'wildcard') {
-          site.severity = 'violation';
-          site.kind = 'wildcard-with-credentials';
-          site.detail = `Route ${currentRoute} pairs wildcard CORS with Access-Control-Allow-Credentials: true.`;
-        }
-      }
-    }
-    currentRouteSites = [];
-    currentRouteHasCredentials = false;
-  }
+  const credentialRoutes = new Set();
 
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i];
     const trimmed = raw.trim();
     if (!trimmed || trimmed.startsWith('#')) continue;
     if (!/^\s/.test(raw)) {
-      finalizeRoute();
       currentRoute = trimmed;
       continue;
     }
@@ -470,7 +457,7 @@ function scanHeadersContent(src, relPath = '_headers', { allowlist = true } = {}
     const headerVal = headerMatch[2].trim();
 
     if (headerName === 'access-control-allow-credentials' && headerVal.toLowerCase() === 'true') {
-      currentRouteHasCredentials = true;
+      credentialRoutes.add(currentRoute);
       continue;
     }
 
@@ -498,10 +485,24 @@ function scanHeadersContent(src, relPath = '_headers', { allowlist = true } = {}
         detail,
       };
       findings.push(site);
-      currentRouteSites.push(site);
     }
   }
-  finalizeRoute();
+
+  // Pages combines headers from matching rules, even in separate blocks.
+  // Check parent splats and narrower paths inside each public asset tree.
+  for (const site of findings) {
+    if (site.kind !== 'wildcard') continue;
+    const prefix = site.route.endsWith('/*') ? site.route.slice(0, -1) : null;
+    for (const route of credentialRoutes) {
+      const pathname = route.replace(/^https?:\/\/[^/]+/i, '');
+      if (route !== site.route && !(prefix && (pathname.startsWith(prefix)
+          || (pathname.endsWith('*') && prefix.startsWith(pathname.slice(0, -1)))))) continue;
+      site.severity = 'violation';
+      site.kind = 'wildcard-with-credentials';
+      site.detail = `Wildcard CORS on ${site.route} overlaps Access-Control-Allow-Credentials: true on ${route}.`;
+      break;
+    }
+  }
 
   return findings;
 }

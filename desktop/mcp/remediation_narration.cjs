@@ -969,6 +969,7 @@ async function narrate(o) {
     const safeLabels=Object.prototype.hasOwnProperty.call(Planner.LABELS,langKey)?Planner.LABELS[langKey]:undefined;
     const player=await page.evaluate(({html,audio,mode,labels})=>{
       const doc=new DOMParser().parseFromString(html,'text/html');
+      (window.AlloNarrationText||window.AlloModules.DocumentNarrationExports).prepareFields(doc,false);
       doc.querySelectorAll('script,iframe,object,embed,base,template,meta[http-equiv="refresh" i],meta[http-equiv="content-security-policy" i],link[href^="http" i],link[href^="//"]').forEach(el=>el.remove());
       doc.querySelectorAll('*').forEach(el=>{
         for(const attr of Array.from(el.attributes)){
@@ -999,36 +1000,7 @@ async function narrate(o) {
         // then sync nav.xhtml links against the exact heading ids present in content.xhtml.
         const bodyDoc=new DOMParser().parseFromString('<!doctype html><html><body>'+plan.bodyHtml+'</body></html>','text/html');
         bodyDoc.querySelectorAll('script,iframe,object,embed,base,template,meta[http-equiv="refresh" i],annotation,annotation-xml').forEach(el=>el.remove());
-        bodyDoc.querySelectorAll('input,select,textarea,button').forEach(el=>{
-          const tag=String(el.tagName||'').toLowerCase();
-          const type=String(el.getAttribute('type')||'').toLowerCase();
-          if(tag==='input'&&type==='hidden'){el.remove();return;}
-          let text='';
-          if(tag==='input'&&(type==='checkbox'||type==='radio')){
-            text=el.hasAttribute('checked')?(type==='checkbox'?'[x]':'(x)'):(type==='checkbox'?'[ ]':'( )');
-          }else if(tag==='select'){
-            const sel=el.querySelector('option[selected]')||el.querySelector('option');
-            text=sel?String(sel.textContent||'').trim():'';
-          }else if(tag==='textarea'){
-            text=String(el.textContent||el.getAttribute('placeholder')||'').trim();
-          }else if(tag==='button'){
-            text=String(el.textContent||el.getAttribute('aria-label')||'').trim();
-          }else{
-            text=String(el.getAttribute('value')||el.getAttribute('placeholder')||'_____').trim();
-          }
-          const span=bodyDoc.createElement('span');
-          span.setAttribute('class','allo-static-control');
-          if(el.getAttribute('id'))span.setAttribute('id',el.getAttribute('id'));
-          span.textContent=text;
-          if(el.parentNode)el.parentNode.replaceChild(span,el);
-        });
-        bodyDoc.querySelectorAll('label').forEach(lbl=>{
-          const span=bodyDoc.createElement('span');
-          span.setAttribute('class','allo-static-label');
-          if(lbl.getAttribute('id'))span.setAttribute('id',lbl.getAttribute('id'));
-          while(lbl.firstChild)span.appendChild(lbl.firstChild);
-          if(lbl.parentNode)lbl.parentNode.replaceChild(span,lbl);
-        });
+        A.AltFormatExports.staticReadAlongControls(bodyDoc);
         bodyDoc.querySelectorAll('*').forEach(el=>{
           for(const attr of Array.from(el.attributes)){
             const n=attr.name.toLowerCase();
@@ -1038,13 +1010,6 @@ async function narrate(o) {
             if(n==='srcset'&&/(?:javascript|vbscript|file):/i.test(attr.value||'')){el.removeAttribute(attr.name);continue;}
             if((n==='href'||n==='src'||n==='poster'||n==='xlink:href'||n==='formaction'||n==='action')&&(/^(?:javascript|vbscript|file):/i.test(norm)||/^data:(?!image\/(?:png|jpeg|jpg|gif|webp|avif);)/i.test(norm)))el.removeAttribute(attr.name);
           }
-        });
-        bodyDoc.querySelectorAll('form').forEach(fm=>{
-          const div=bodyDoc.createElement('div');
-          div.setAttribute('class','allo-static-form');
-          if(fm.getAttribute('id'))div.setAttribute('id',fm.getAttribute('id'));
-          while(fm.firstChild)div.appendChild(fm.firstChild);
-          if(fm.parentNode)fm.parentNode.replaceChild(div,fm);
         });
         bodyDoc.querySelectorAll('svg').forEach(svg=>{
           if((!svg.namespaceURI||svg.namespaceURI==='http://www.w3.org/1999/xhtml')&&!svg.getAttribute('xmlns'))svg.setAttribute('xmlns','http://www.w3.org/2000/svg');

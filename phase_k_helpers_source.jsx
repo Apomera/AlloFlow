@@ -1832,15 +1832,42 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
         };
         setIsGeneratingAudio(true);
         setPlayingContentId(contentId);
+        const inGlossary = generatedContent?.type === 'glossary' || /^fc-/.test(String(contentId || ''));
         if (handleSpeakTtsConfig.provider === 'browser') {
             _pkExplainDeviceProvider(playbackRuntime, selectedVoice, addToast, t);
-            if (!speakDirectViaBrowser('configured-provider')) finishDirect();
+            if (!speakDirectViaBrowser('configured-provider')) {
+                finishDirect();
+                if (inGlossary) return { audioUnavailable: true };
+            }
             return;
         }
         let audioUrl = null;
         const directIsSingleWord = /^[A-Za-z][A-Za-z'-]{0,31}$/.test(String(effectiveText || '').trim());
+        // The glossary warms single US-English terms for af_heart. A card
+        // can open before that warm-up, and uses a different ID from the row.
+        // Reuse the same loader, including its shared in-flight requests.
+        const isGlossaryWord = inGlossary && /^(?:fc-front(?:-term)?|term-.+)$/.test(String(contentId || ''));
+        const useWordClip = isGlossaryWord && directIsSingleWord &&
+            /^af_heart$/i.test(String(selectedVoice || '').trim()) &&
+            /^(?:english|en(?:[-_]us)?)$/i.test(String(ttsLanguage || '').trim()) &&
+            typeof window.getWordShardAudio === 'function';
         try {
-            audioUrl = await callTTS(effectiveText, selectedVoice, 1, {
+            if (useWordClip) {
+                if (isMuted || (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted())) {
+                    finishDirect();
+                    return;
+                }
+                let clip;
+                try { clip = await window.getWordShardAudio(effectiveText.trim(), { signal: directSignal }); } catch (_) {}
+                if (!directIsCurrent()) return;
+                if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) {
+                    finishDirect();
+                    return;
+                }
+                if (typeof clip === 'string' && /^data:audio\/[a-z0-9.+-]+(?:;[a-z0-9=.+-]+)*;base64,/i.test(clip)) audioUrl = clip;
+            }
+            const fromWordBank = !!audioUrl;
+            if (!audioUrl) audioUrl = await callTTS(effectiveText, selectedVoice, 1, {
                 language: ttsLanguage, maxRetries: 1, priority: 'interactive',
                 reason: 'direct-read-aloud', signal: directSignal,
                 allowProviderFallback: !directKokoro,
@@ -1851,13 +1878,13 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
                 if (handleSpeakTtsConfig.browserFallback && speakDirectViaBrowser('null-provider-result')) return;
                 throw new Error('TTS returned no audio (provider unavailable)');
             }
-            addBlobUrl(audioUrl);
+            if (!fromWordBank) addBlobUrl(audioUrl);
             const audio = new Audio(audioUrl);
             audio.volume = _pkClampVolume(voiceVolume);
-            if (contentId && (contentId.startsWith('term-') || contentId.startsWith('def-'))) audio.playbackRate = 0.85;
+            if (fromWordBank || (contentId && (contentId.startsWith('term-') || contentId.startsWith('def-')))) audio.playbackRate = 0.85;
             audioRef.current = audio;
             const finishAudio = () => {
-                releaseBlob(audioUrl);
+                if (!fromWordBank) releaseBlob(audioUrl);
                 if (audioRef.current === audio) audioRef.current = null;
                 finishDirect();
             };
@@ -1873,6 +1900,13 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
             const code = String(err && (err.code || err.error) || '').toLowerCase();
             const requiresBrowser = !!(err && err.useBrowserTts) || code === 'browser-tts-required';
             if (requiresBrowser && speakDirectViaBrowser('provider-contract')) return;
+            // A page error replaces the entire active resource. Let the
+            // glossary report playback failures beside the current controls.
+            if (inGlossary) {
+                finishDirect();
+                if (err?.name !== 'AbortError') return { audioUnavailable: true };
+                return;
+            }
             if (err && err.name !== 'AbortError' && err.name !== 'NotAllowedError') {
                 const ttsErrMsg = directKokoro
                     ? 'The selected Kokoro voice could not read this text. Open Voice Settings to verify the voice download or choose another voice, then try again.'
@@ -1899,6 +1933,11 @@ const _progressResponsesFor = (item, responses) => {
   const key = _projectResponseId(item);
   return responses && Object.prototype.hasOwnProperty.call(responses, key) ? responses[key] || {} : {};
 };
+// Keep student summaries and saved copies aligned with the QuizView and live delivery rules.
+const _quizNeedsTeacherReview = data => {
+  const timing = data?.deliverySettings?.feedbackTiming;
+  return typeof timing === 'string' && timing.trim().toLowerCase().startsWith('teacher');
+};
 const _quizProgress = (history, responses) => {
   let sum = 0, quizCount = 0, quizzesAnswered = 0;
   const grader = window.AlloModules?.QuizLiveAggregators;
@@ -1915,7 +1954,7 @@ const _quizProgress = (history, responses) => {
       : questions.some((_, i) => work[i] != null && String(work[i]).trim());
     if (!attempted) continue;
     quizzesAnswered++;
-    if (quiz.data.answerKeysWithheld || ['teacher-graded', 'teacher-release'].includes(quiz.data.deliverySettings?.feedbackTiming)) continue;
+    if (quiz.data.answerKeysWithheld || _quizNeedsTeacherReview(quiz.data)) continue;
     if (grade?.totalPossible) {
       sum += grade.totalEarned / grade.totalPossible * 100;
     } else if (!grade && !snapshot) {
@@ -2322,7 +2361,7 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
       if (!saveStillCurrent()) return cancelledSave;
       if (!saveFileName.trim()) return { ok: false, reason: 'filename-required', narration: saveLabel('save_dialog.name_needed', 'A filename is required before saving.') };
       let currentLog = [...studentProgressLog];
-      const hasPendingTeacherAssessment = saveType === 'student' && history.some(quiz => quiz?.type === 'quiz' && (['teacher-graded', 'teacher-release'].includes(quiz.data?.deliverySettings?.feedbackTiming) || quiz.data?.answerKeysWithheld === true));
+      const hasPendingTeacherAssessment = saveType === 'student' && history.some(quiz => quiz?.type === 'quiz' && (_quizNeedsTeacherReview(quiz.data) || quiz.data?.answerKeysWithheld === true));
       if (saveType === 'student' && !hasPendingTeacherAssessment) {
         const { quizAverage: avgQuiz, quizCount } = _quizProgress(history, studentResponses);
         const newLogEntry = {
@@ -2694,7 +2733,7 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
                   if (sourceTeacherOnlyTypes.includes(item.type) && item.type !== 'brainstorm' && !(item.type === 'lesson-plan' && item.studentProjection === true && ['study', 'family'].includes(item.config?.generationInputs?.mode))) throw new Error('teacher resource crossed learner boundary');
                   const safe = studentSerializer(item, { sanitizeHistoryForCloud: window.sanitizeHistoryForCloud, stripUndefined: window.stripUndefined });
                   if (!safe || safe.id !== item.id || safe.type !== item.type) throw new Error('resource serialization failed');
-                  if (item.type === 'quiz' && ['teacher-graded', 'teacher-release'].includes(item.data?.deliverySettings?.feedbackTiming) && safe.data?.answerKeysWithheld !== true) throw new Error('graded answer keys were not withheld');
+                  if (item.type === 'quiz' && _quizNeedsTeacherReview(item.data) && safe.data?.answerKeysWithheld !== true) throw new Error('graded answer keys were not withheld');
                   studentHistory.push(safe);
               }
           } catch (_) {

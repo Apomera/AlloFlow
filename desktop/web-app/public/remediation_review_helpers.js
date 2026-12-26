@@ -702,7 +702,144 @@
     if (sourceCandidates.length !== 1 || candidates.length !== 1) return { status: 'ambiguous', node: null };
     return { status: 'matched', node: candidates[0].node, reference: ref };
   }
+  // One interpretation for the browser DOM and parse5's inert MCP tree.
+  // Return locations and counts only. Do not copy source words into logs or receipts.
+  function inspectReadingLayout(tree, sourceVisuals) {
+    var nodes = 0, chars = 0, limited = false, images = 0, long = 0, severe = 0, longest = 0;
+    var tables = [], notes = [], active = [ { node: tree } ];
+    var attr = function (n, key) {
+      if (n.getAttribute) return n.getAttribute(key);
+      var a = (n.attrs || []).find(function (p) { return p.name === key; });
+      return a ? a.value : null;
+    };
+    function checkWords(s) {
+      if (s.length < 24) return;
+      var words = s.split(/\s+/);
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
+        if (w.length < 24 || /[\/@_\\]|^www\.|^data:|[a-f0-9]{32}/i.test(w)) continue;
+        var runs = w.match(/[a-zA-Z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f\u1e00-\u1eff\u0370-\u03ff\u0400-\u04ff]{24,}/g) || [];
+        for (var j = 0; j < runs.length; j++) {
+          var size = runs[j].length;
+          longest = Math.max(longest, size); long++;
+          if (size >= 36) severe++;
+        }
+      }
+    }
+    // The limits bound both work and memory on very large tables and text nodes.
+    while (active.length) {
+      var part = active.pop(), node = part.node;
+      if (!node) continue;
+      if (++nodes > 200000 || chars >= 4000000) { limited = true; break; }
+      var tag = String(node.nodeName || node.tagName || '').toLowerCase();
+      var t = part.table, row = part.row, cell = part.cell;
+      if (tag === '#text') {
+        var s = String(node.nodeValue || node.value || '');
+        if (chars + s.length > 4000000) { limited = true; s = s.slice(0, 4000000 - chars); }
+        chars += s.length;
+        if (!part.skipWords) checkWords(s);
+        if (cell && cell.text.length < 256) cell.text += s.slice(0, 256 - cell.text.length);
+        continue;
+      }
+      if (/^(script|style|template|noscript|code|pre|kbd|samp|nav|textarea|button|math|canvas|audio|video|iframe|select|form-control)$/.test(tag) ||
+          attr(node, 'hidden') != null || attr(node, 'inert') != null || attr(node, 'aria-hidden') === 'true' ||
+          /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!important\s*)?(?:;|$)/i.test(attr(node, 'style') || '')) continue;
+      var role = attr(node, 'role');
+      if (tag === 'table') {
+        if (t) t.complex = true;
+        row = null; cell = null;
+        t = role === 'presentation' || role === 'none' ? null : { rows: [], complex: false };
+        if (t) tables.push(t);
+      } else if (t && tag === 'tr') {
+        row = []; cell = null; t.rows.push(row);
+      } else if (row && (tag === 'td' || tag === 'th')) {
+        cell = { text: '', visual: false, name: !!(attr(node, 'aria-label') || attr(node, 'aria-labelledby')) };
+        if (+attr(node, 'colspan') > 1 || +attr(node, 'rowspan') > 1 || attr(node, 'rowspan') === '0') t.complex = true;
+        row.push(cell);
+      } else if (tag === 'img' || tag === 'svg' || role === 'img') {
+        if (tag === 'img' ? !!String(attr(node, 'src') || attr(node, 'srcset') || '').trim() : (tag === 'svg' || role === 'img')) images++;
+        if (cell) {
+          cell.visual = true;
+          if (String(attr(node, 'alt') || attr(node, 'aria-label') || attr(node, 'aria-labelledby') || '').trim()) cell.name = true;
+        }
+        if (tag === 'svg') continue;
+      }
+      var children = node.childNodes || [];
+      var skip = part.skipWords || tag === 'a' || tag === 'var';
+      var start = Math.min(children.length, 200000 - active.length - nodes);
+      if (start < children.length) limited = true;
+      for (var k = start - 1; k >= 0; k--) active.push({ node: children[k], table: t, row: row, cell: cell, skipWords: skip });
+    }
+    var suspect = [], nameless = [], widths = [];
+    tables.forEach(function (table, index) {
+      var rs = table.rows, head = rs[0], nr = rs.length;
+      if (table.complex || !head || nr < 3 || head.length < 2 || rs.some(function (r) { return r.length !== head.length; })) return;
+      var nc = head.length, empty = 0, headers = 0, pct = 0, orphan = 0, singles = 0, lost = 0, reversed = false;
+      rs.forEach(function (r, rid) {
+        var used = 0;
+        r.forEach(function (c, col) {
+          var value = c.text.trim();
+          if (value || c.name || c.visual) used++;
+          else empty++;
+          if (!rid && (value || c.name)) headers++;
+          if (rid && !col && c.visual && !value && !c.name) lost++;
+          if (rid && /[%٪]/.test(value)) pct++;
+          if (rid && /^(?:%|٪|‰|\$)$/.test(value)) orphan++;
+          if (/\b(?:stneduts|stnedu|fotnuoc|egatnecrep)\b/i.test(value)) reversed = true;
+        });
+        if (rid && used <= 1) singles++;
+      });
+      var ratio = empty / (nr * nc);
+      // A sparse timetable with good headers, a merged heading, or a wide
+      // comparison on its own is not evidence of a failed extraction.
+      var sparse = nc >= 5 && headers < nc * 0.5 && ratio >= 0.52;
+      if ((reversed && nc >= 4 && headers < nc / 2) ||
+          (sparse && ((nc >= 8 && ratio >= 0.65) || pct >= 4 || orphan || singles >= (nr - 1) / 2))) {
+        suspect.push({ table: index + 1, rows: nr, columns: nc, empty: empty, headers: headers });
+      }
+      if (lost && headers === nc) nameless.push(index + 1);
+      widths.push({ rows: nr, columns: nc, cells: rs });
+    });
+    if (suspect.length) notes.push({
+      kind: 'tableLayout', tables: suspect.slice(0, 20),
+      msg: 'Check table ' + suspect.slice(0, 8).map(function (v) { return v.table; }).join(', ') +
+        ' against the original. Blank headings and scattered values can come from a chart or calendar. Rebuild the labels and values together.'
+    });
+    if (severe >= 3 || longest >= 80 || (long >= 6 && longest >= 34)) notes.push({
+      kind: 'wordSpacing', longRuns: long, longest: longest,
+      msg: 'Check word spacing. The reading copy contains ' + long + ' unusually long text run(s), up to ' + longest + ' letters. Compare word boundaries and column order with the original before translation or narration.'
+    });
+    if (nameless.length) notes.push({
+      kind: 'unlabeledRowImage', tables: nameless.slice(0, 20), caution: true,
+      msg: 'Check the first column of table ' + nameless.slice(0, 8).join(', ') + '. An image has no row label. If it identifies a product or category, include its name in text.'
+    });
+    var baseline = sourceVisuals || {};
+    var evidence = Array.isArray(baseline.cells) ? baseline.cells.slice(0, 100) : [];
+    var missing = [];
+    evidence.forEach(function (at) {
+      if (!at || !at.onlyImage || !(at.row > 1) || at.column !== 1) return;
+      var candidates = widths.filter(function (v) { return v.columns === at.columns && v.rows === at.rows; });
+      if (candidates.length > 1) return; // no unambiguous match
+      var cell = candidates.length && candidates[0].cells[at.row - 1] && candidates[0].cells[at.row - 1][0];
+      if (!cell || (!cell.text.trim() && !cell.name)) missing.push({ page: at.page, row: at.row, column: 1 });
+    });
+    if (missing.length) notes.push({
+      kind: 'imageRowLabels', cells: missing.slice(0, 20),
+      msg: 'The source has image-only row labels on page ' + Array.from(new Set(missing.map(function (v) { return v.page; }))).slice(0, 8).join(', ') +
+        '. Check the first column and restore the images or their names next to the correct rows.'
+    });
+    if (Number.isSafeInteger(baseline.candidates) && baseline.candidates > images) {
+      var pages = (Array.isArray(baseline.pages) ? baseline.pages : []).filter(function (v) { return Number.isSafeInteger(v) && v > 0; }).slice(0, 10);
+      notes.push({ kind: 'sourcePictures', caution: true, pages: pages, candidates: baseline.candidates, outputImages: images,
+        msg: 'Compare the original pictures' + (pages.length ? ' on page(s) ' + pages.join(', ') : '') + '. The source has ' + baseline.candidates +
+          ' candidate image region(s) and the reading copy has ' + images + ' image(s). Some may be decorative, repeated or described in text. Check logos, charts and other information before sharing.' });
+    }
+    if (limited) notes.push({ kind: 'readingLayoutLimit', caution: true, msg: 'Only part of this large reading copy could be checked for spacing and table layout. Check the rest against the source.' });
+    return { notes: notes, tables: tables.length, images: images, limited: limited };
+  }
+
   return {
+    inspectReadingLayout: inspectReadingLayout,
     reasons: reasons,
     acknowledgments: acknowledgments,
     evidence: evidence,

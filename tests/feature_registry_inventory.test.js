@@ -43,9 +43,10 @@ describe('feature registry inventory', () => {
         expect(c.selTools).toBeGreaterThanOrEqual(60);
         expect(c.alloPacks).toBeGreaterThanOrEqual(50);
         expect(c.hubCards).toBeGreaterThanOrEqual(10);
-        // 2026-12-14: 7 since 311a3ff572 added apps_script/packets_domain_portal.
-        expect(c.appsScripts).toBe(7);
+        // 2026-12-24: 8 since f951c3780a added apps_script/district_progress_hub alongside packets_domain_portal.
+        expect(c.appsScripts).toBe(8);
         expect(built.json.scripts.map((s) => s.script)).toContain('packets_domain_portal');
+        expect(built.json.scripts.map((s) => s.script)).toContain('district_progress_hub');
         expect(c.modules).toBeGreaterThanOrEqual(200);
         expect(c.langPacks).toBe(63);
         expect(c.unitTestFiles).toBeGreaterThanOrEqual(3000);

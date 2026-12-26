@@ -687,10 +687,26 @@ const TEST_SUITES = [
     framesToWait: 30,
     initialToolData: {},
     clearStorage: ['coaster_lab_design_v2', 'coaster_lab_design_recovery_v1', 'coaster_lab_onboarding_v1', 'coaster_lab_guided_record_v1'],
-    skipHookCalls: ['setCertBank', 'fastRun', 'guidedRun', 'randomize', 'genOnce', 'rideTest', 'setLevel', 'place', 'setCam', 'settleCam', 'setProp', 'importDesign', 'importLabPacket'],
+    // The snapshot reader calls hooks with no arguments. Both camera probes move
+    // the train to a supplied track position, and design helpers rebuild the ride.
+    skipHookCalls: [
+      'setCertBank', 'fastRun', 'guidedRun', 'randomize', 'genOnce', 'rideTest', 'setLevel',
+      'place', 'setCam', 'settleCam', 'setProp', 'importDesign', 'importLabPacket',
+      'cameraClearance', 'thirdPersonClearance', 'loadDesignObject', 'loadTemplate', 'rebuildTiming',
+    ],
     triggerStart: true,
     startHook: 'guidedRun',
     assertions: [
+      {
+        name: 'Guided ride and diagnostics run without browser or hook errors',
+        fn: (state) => {
+          const errors = [].concat(state._errors || [], state._pageErrors || [], state._consoleErrors || []);
+          if (errors.length) return { pass: false, message: errors.map(e => e.message || String(e)).join(' | ') };
+          const failed = Object.keys(state).filter(key => typeof state[key] === 'string' && state[key].startsWith('<error:'));
+          if (failed.length) return { pass: false, message: failed.map(key => key + ' ' + state[key]).join(' | ') };
+          return { pass: true, message: 'No runtime or diagnostic errors' };
+        },
+      },
       {
         name: 'Guided first-run path opens on a compact editable track',
         fn: (state) => {

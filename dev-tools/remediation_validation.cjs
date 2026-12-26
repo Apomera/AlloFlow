@@ -6,7 +6,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..');
 const manifest = require('./remediation_validation.json');
-const { captureIdentity, compareIdentity } = require('./remediation_validation_identity.cjs');
+const { captureIdentity, compareIdentity, withBundleSources } = require('./remediation_validation_identity.cjs');
 const { randomUUID } = require('node:crypto');
 const relative = name => path.relative(ROOT, path.resolve(ROOT, name)).replace(/\\/g, '/');
 
@@ -121,12 +121,12 @@ function resolveMaxWorkers(explicit) {
   return 2;
 }
 
-function executeValidation({ reportDir, maxWorkers, run = runCli, capture = () => captureIdentity(ROOT, [...manifest.unit, ...manifest.browser, ...manifest.identityInputs]) }) {
+function executeValidation({ reportDir, maxWorkers, run = runCli, capture = () => captureIdentity(ROOT, [...manifest.unit, ...manifest.browser, ...withBundleSources(manifest).identityInputs]) }) {
   const workers = resolveMaxWorkers(maxWorkers);
   fs.mkdirSync(reportDir, { recursive: true });
   const unitReport = path.join(reportDir, 'unit.json'), browserReport = path.join(reportDir, 'browser.json');
   const summaryFile = path.join(reportDir, 'summary.json');
-  const summary = { runId: randomUUID(), status: 'running', startedAt: new Date().toISOString(), identityScope: 'Declared manifest inputs, selected suites, tool versions and Git HEAD', identity: {}, phases: { unit: { status: 'not-started' }, browser: { status: 'not-started' } } };
+  const summary = { runId: randomUUID(), status: 'running', startedAt: new Date().toISOString(), identityScope: 'Declared inputs, MCPB sources, selected suites, tool versions and Git HEAD', identity: {}, phases: { unit: { status: 'not-started' }, browser: { status: 'not-started' } } };
   const save = () => {
     const pending = summaryFile + '.' + summary.runId + '.tmp';
     fs.writeFileSync(pending, JSON.stringify(summary, null, 2) + '\n');
@@ -202,7 +202,7 @@ function executeValidation({ reportDir, maxWorkers, run = runCli, capture = () =
 }
 
 function main(args = process.argv.slice(2)) {
-  if (args.length === 1 && args[0] === '--list') { validateManifest(); console.log(JSON.stringify(manifest, null, 2)); return; }
+  if (args.length === 1 && args[0] === '--list') { validateManifest(); console.log(JSON.stringify(withBundleSources(manifest), null, 2)); return; }
   let reportDirArg = null;
   let maxWorkers;
   for (let i = 0; i < args.length; i += 1) {

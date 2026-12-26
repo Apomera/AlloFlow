@@ -80,6 +80,38 @@ describe('assessment review navigation and dialog access', () => {
     await key(first, 'Tab', { shiftKey: true }); expect(document.activeElement).toBe(last);
   });
 
+  it('reveals a keyboard-selected question above review actions without moving the lesson', async () => {
+    await render(Review, props());
+    const dialog = host.querySelector('[role="dialog"]');
+    const actions = host.querySelector('[data-assessment-review-actions]');
+    const [first, second, third] = questionButtons();
+    Object.defineProperty(dialog, 'clientHeight', { value: 260 });
+    dialog.getBoundingClientRect = () => ({ top: 40, bottom: 300 });
+    actions.style.position = 'sticky';
+    actions.getBoundingClientRect = () => ({ top: 224 });
+    const focusAt = (button, top, bottom) => {
+      button.getBoundingClientRect = () => ({ top, bottom, height: bottom - top });
+      button.focus();
+      expect(document.activeElement).toBe(button);
+    };
+    // Center would be under the sticky buttons. Keep the entire row clear.
+    focusAt(third, 210, 282);
+    expect(dialog.scrollTop).toBeGreaterThan(58);
+    expect(host.scrollTop).toBe(0);
+    const afterDown = dialog.scrollTop;
+    focusAt(second, 50, 122);
+    expect(dialog.scrollTop).toBe(afterDown);
+    focusAt(first, 4, 76);
+    expect(dialog.scrollTop).toBeLessThan(afterDown - 36);
+    // In a very short viewport the actions scroll away with the list.
+    actions.style.position = 'static';
+    dialog.scrollTop = 0;
+    focusAt(second, 210, 282);
+    expect(dialog.scrollTop).toBe(0);
+    focusAt(third, 210, 344);
+    expect(dialog.scrollTop).toBeGreaterThan(44);
+  });
+
   it('names answer and flag states explicitly and preserves full question wording', async () => {
     await render(Review, props());
     expect(questionButtons()[0].getAttribute('aria-label')).toBe('Question 1. Answered. Flagged. Explain why roots help a plant.');

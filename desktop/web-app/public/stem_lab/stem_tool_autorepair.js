@@ -67,7 +67,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     st.textContent = [
       '[data-ar-focusable]:focus-visible{outline:3px solid #fbbf24!important;outline-offset:2px!important;border-radius:6px}',
       // Keep the bypass link operable even if React event handling is delayed.
-      'a[href="#ar-menu-categories"]:focus{position:static!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;overflow:visible!important;display:inline-block!important;padding:6px 12px!important;background:#fbbf24!important;color:#0f172a!important;text-decoration:none!important;font-weight:700!important;border-radius:6px!important;margin-bottom:10px!important}'
+      'a[href="#ar-menu-categories"]:focus{position:static!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;white-space:normal!important;min-height:44px!important;display:inline-block!important;padding:6px 12px!important;background:#fbbf24!important;color:#0f172a!important;text-decoration:none!important;font-weight:700!important;border-radius:6px!important;margin-bottom:10px!important}'
     ].join('');
     if (document.head) document.head.appendChild(st);
   })();
@@ -2222,127 +2222,141 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '  .ar-workflow-stage[aria-current="step"], .ar-workflow-step-card[aria-current="step"] { outline: 3px solid Highlight !important; outline-offset: 2px; }',
       '  .ar-score-ring { background: Canvas !important; border: 4px solid Highlight !important; }',
       '}',
-      '.ar-menu-shell {',
-      '  width: 100%;',
-      '  max-width: 1120px;',
-      '  margin: 0 auto;',
-      '  padding: clamp(12px, 3vw, 24px);',
-      '  box-sizing: border-box;',
+      '.ar-menu-shell { width: 100%; max-width: 1120px; margin: 0 auto; padding: min(1%, 10px); box-sizing: border-box; overflow-wrap: anywhere; line-height: 1.45; }',
+      '.ar-menu-shell *, .ar-menu-shell *::before, .ar-menu-shell *::after { box-sizing: border-box; }',
+      '.ar-menu-shell [hidden] { display: none !important; }',
+      '.ar-menu-shell :is(button, summary, input, select) { min-width: 0; max-width: 100%; scroll-margin-block: 16px; line-height: 1.35; }',
+      '.ar-menu-shell button { white-space: normal; }',
+      '.ar-menu-shell :is(button, summary, input, select, #ar-menu-categories):focus-visible { outline: 3px solid var(--ar-menu-focus) !important; outline-offset: 2px !important; }',
+      '.ar-menu-hero { --ar-menu-focus: #ffdc6c; position: relative; isolation: isolate; border-radius: 17px; color: #fff; background: linear-gradient(118deg, #101d32, #122d43 65%, #071929); }',
+      '.ar-menu-hero-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 326px), 1fr)); align-items: center; }',
+      '.ar-menu-hero-copy { min-width: 0; padding: clamp(16px, 3vw, 36px); }',
+      '.ar-menu-hero-title { color: inherit; margin: 0; font-size: clamp(24px, 3vw, 35px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.13; text-wrap: balance; }',
+      '.ar-menu-hero-lede { color: #d3e5f6; font-size: 15px; margin: 9px 0 17px; max-width: 38ch; }',
+      '.ar-menu-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }',
+      '.ar-menu-actions button { min-height: 46px; padding: 10px 15px; display: inline-flex; justify-content: center; align-items: center; gap: 10px; border-radius: 10px; border: 1px solid #829fbd; color: #fff; background: #1c3852; font-size: 15px; font-weight: 700; cursor: pointer; }',
+      '.ar-menu-actions [data-ar-primary-action] { flex-basis: 100%; justify-content: space-between; text-align: start; border-color: #ffce69; color: #142234; background: #ffd06a; font-size: 16px; font-weight: 800; }',
+      '.ar-menu-actions [data-ar-secondary] { flex: 1 1 auto; }',
+      '.ar-menu-actions [data-ar-find-activity] { background: transparent; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }',
+      '.ar-menu-actions svg { flex-shrink: 0; }',
+      '.ar-menu-work { margin: 10px 0 16px; font-size: 14px; color: #e0f0ff; }',
+      '.ar-menu-work select { color: #fff; background: #0d263b; padding: 9px; min-height: 44px; border: 1px solid #96b6d2; border-radius: 8px; font-size: 16px; width: 100%; margin-bottom: 9px; }',
+      '.ar-menu-work .ar-menu-progress-track { display: block; height: 6px; margin-top: 6px; background: #3d5672; }',
+      '.ar-menu-work .ar-menu-progress-fill { display: block; background: #5eead4; }',
+      '.ar-menu-bay { min-width: 0; justify-self: center; width: 100%; padding: 12px; }',
+      '.ar-menu-bay-scene { position: relative; min-height: 290px; isolation: isolate; perspective: 1000px; background: #08192b; border: 1px solid #55728f; border-radius: 12px; container-type: inline-size; }',
+      '.ar-menu-bay-frame { position: relative; width: 100%; aspect-ratio: 520 / 320; overflow: hidden; border-radius: 11px 11px 0 0; transform-style: preserve-3d; transform: rotateX(1deg); }',
+      '.ar-menu-bay-svg { display: block; position: absolute; top: 50%; transform: translateY(-50%); width: 100%; height: 100%; min-height: 290px; }',
+      '.ar-menu-bay-hotspots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px; }',
+      '.ar-menu-bay-hotspot { min-height: 48px; position: static !important; transform: none !important; cursor: pointer; border-radius: 8px; border: 1px solid #658299; background: #18364f; color: #fff; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; padding: 7px 4px; text-align: center; }',
+      '.ar-menu-bay-hotspot-marker, .ar-menu-bay-index { display: inline-grid; place-items: center; border-radius: 50%; font-weight: 900; line-height: 1; }',
+      '.ar-menu-bay-index { width: 22px; height: 22px; font-size: 13px; border: 1px solid #afd5fa; background: #0b243a; }',
+      '.ar-menu-bay-hotspot-marker { display: none; }',
+      '@supports (width: 1cqw) {',
+      '  .ar-menu-bay-hotspot-marker { display: grid; position: absolute; left: var(--ar-map-x); top: var(--ar-map-y); transform: translate(-50%, -50%); z-index: 1; width: 44px; height: 44px; border: 5px solid transparent; background-clip: padding-box !important; font-size: 17px; }',
+      '  .ar-menu-bay-hotspot-marker::after { content: ""; position: absolute; inset: -1px; border: 2px solid #fff; box-shadow: 0 0 0 2px #0a1c30, 0 4px 12px #02061799; border-radius: inherit; }',
       '}',
-      '.ar-menu-hero {',
-      '  position: relative;',
-      '  isolation: isolate;',
-      '  overflow: hidden;',
-      '  border-radius: 18px;',
-      '  padding: clamp(18px, 4vw, 32px);',
-      '}',
-      '.ar-menu-hero::after {',
-      '  content: "";',
-      '  position: absolute;',
-      '  inset: 0 0 0 52%;',
-      '  z-index: -1;',
-      '  opacity: 0.08;',
-      '  pointer-events: none;',
-      '  background-image: linear-gradient(90deg, currentColor 1px, transparent 1px), linear-gradient(currentColor 1px, transparent 1px);',
-      '  background-size: 22px 22px;',
-      '  transform: skewX(-10deg) scale(1.15);',
-      '}',
-      '.ar-menu-hero-top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(min(100%,340px), .78fr); align-items: center; gap: 24px; }',
-      '.ar-menu-hero-copy { max-width: 720px; }',
-      '.ar-menu-hero-title { margin: 8px 0 8px; font-size: clamp(26px, 4vw, 38px); line-height: 1.08; letter-spacing: -0.025em; }',
-      '.ar-menu-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }',
-      '.ar-menu-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }',
-      '.ar-menu-actions > button { min-height: 44px; }',
-      '.ar-bench-presets { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }',
-      '.ar-bench-chip { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 750; cursor: pointer; transition: transform 140ms ease, border-color 140ms ease, background 140ms ease; }',
-      '.ar-bench-chip:hover { transform: translateY(-1px); }',
-      '.ar-bench-chip:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }',
-      '.ar-telemetry-stage { margin-top: 16px; padding: 12px 14px; border-radius: 14px; }',
-      '.ar-telemetry-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }',
-      '.ar-telemetry-title { font-size: 11px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }',
-      '.ar-telemetry-meta { font-size: 11px; font-weight: 700; }',
-      '.ar-menu-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 22px; }',
-      '.ar-menu-stat { min-width: 0; padding: 10px 12px; border-radius: 10px; backdrop-filter: blur(4px); }',
-      '.ar-menu-stat-value { display: block; font-size: 21px; font-weight: 900; line-height: 1; }',
-      '.ar-menu-stat-label { display: block; margin-top: 5px; font-size: 11px; font-weight: 700; line-height: 1.3; }',
-      '.ar-menu-section-heading { margin: 22px 0 10px; }',
-      '.ar-menu-section-heading h2 { margin: 0; font-size: clamp(18px, 2.5vw, 22px); }',
-      '.ar-menu-section-heading p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; }',
-      '.ar-menu-quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }',
-      '.ar-menu-quick-card { min-height: 126px; position: relative; overflow: hidden; }',
-      '.ar-menu-quick-card .ar-menu-card-arrow, .ar-menu-module-card .ar-menu-card-arrow { transition: transform 200ms ease; }',
-      '.ar-menu-category { margin-top: 14px; }',
-      '.ar-menu-category-button { min-height: 76px; position: relative; overflow: hidden; }',
-      '.ar-menu-category-button::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--ar-category-accent); }',
-      '.ar-menu-icon-well { width: 44px; height: 44px; flex: 0 0 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; }',
-      '.ar-menu-module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; margin-top: 10px; }',
-      '.ar-menu-module-card { min-height: 148px; position: relative; overflow: hidden; }',
-      '.ar-menu-progress-track { width: 100%; height: 6px; overflow: hidden; border-radius: 999px; }',
-      '.ar-menu-progress-fill { height: 100%; border-radius: inherit; transition: width 300ms ease; }',
-      '.ar-menu-bay { min-width: 0; padding: 10px; border-radius: 16px; backdrop-filter: blur(8px); box-shadow: 0 18px 38px rgba(15,23,42,.16); }',
-      '.ar-menu-bay-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }',
-      '.ar-menu-bay-head strong { display: block; font-size: 12px; line-height: 1.3; }',
-      '.ar-menu-bay-head span { display: block; margin-top: 2px; font-size: 9px; line-height: 1.35; }',
-      '.ar-menu-bay-chip { flex: 0 0 auto; display: inline-flex !important; align-items: center; min-height: 26px; margin-top: 0 !important; padding: 4px 7px; border-radius: 999px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }',
-      '.ar-menu-bay-scene { position: relative; min-height: 290px; overflow: hidden; border-radius: 13px; isolation: isolate; perspective: 1000px; background: radial-gradient(circle at 50% 8%, rgba(148,163,184,.22), transparent 39%), linear-gradient(180deg, #172033, #020617); }',
-      '.ar-menu-bay-scene::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; box-shadow: inset 0 0 34px rgba(2,6,23,.72); background: linear-gradient(90deg, rgba(255,255,255,.035), transparent 25%, transparent 75%, rgba(255,255,255,.025)); }',
-      '.ar-menu-bay-frame { position: absolute; inset: 0; display: grid; place-items: center; transform-style: preserve-3d; transform: rotateX(2.5deg) rotateY(-2.5deg) translateZ(0); transition: transform 220ms ease; }',
-      '.ar-menu-bay-svg { display: block; width: 100%; height: 100%; min-height: 290px; overflow: visible; filter: drop-shadow(0 20px 18px rgba(0,0,0,.32)); }',
-      '.ar-menu-bay-car, .ar-menu-bay-lift, .ar-menu-bay-cart { transition: transform 220ms ease, opacity 180ms ease, filter 180ms ease; transform-origin: center; }',
-      '.ar-menu-bay-hotspots { position: absolute; inset: 0; z-index: 6; pointer-events: none; }',
-      '.ar-menu-bay-hotspot { position: absolute; min-height: 44px; max-width: 152px; display: flex !important; align-items: center !important; gap: 7px !important; padding: 7px 9px !important; border-radius: 10px !important; text-align: left !important; pointer-events: auto; box-shadow: 0 8px 18px rgba(2,6,23,.42); transition: transform 140ms ease, box-shadow 140ms ease; }',
-      '.ar-menu-bay-hotspot:hover { transform: translateY(-2px) scale(1.015); box-shadow: 0 12px 23px rgba(2,6,23,.5); }',
-      '.ar-menu-bay-hotspot[data-ar-menu-bay-target=underhood] { top: 32%; right: 5%; }',
-      '.ar-menu-bay-hotspot[data-ar-menu-bay-target=tyre] { right: 5%; bottom: 10%; }',
-      '.ar-menu-bay-hotspot[data-ar-menu-bay-target=repairbay] { left: 4%; top: 48%; }',
-      '.ar-menu-bay-hotspot-marker { position: relative; width: 25px; height: 25px; flex: 0 0 25px; display: grid; place-items: center; border-radius: 999px; font-size: 12px; font-weight: 950; }',
-      '.ar-menu-bay-hotspot-marker::after { content: ""; position: absolute; inset: -5px; border: 2px solid currentColor; border-radius: inherit; animation: arMenuBayPulse 1.9s ease-out infinite; }',
       '.ar-menu-bay-hotspot-copy { min-width: 0; }',
-      '.ar-menu-bay-hotspot-copy strong { display: block; font-size: 10px; line-height: 1.25; }',
-      '.ar-menu-bay-hotspot-copy small { display: block; margin-top: 2px; font-size: 8px; font-weight: 800; line-height: 1.25; }',
-      '.ar-menu-bay-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 7px 8px; border-radius: 9px; font-size: 9px; font-weight: 800; line-height: 1.35; }',
+      '.ar-menu-bay-hotspot-copy strong { display: block; font-size: 14px; font-weight: 750; }',
+      '.ar-menu-bay-hotspot-copy small { display: block; margin-top: 2px; color: #d7e8f9; font-size: 12px; font-weight: 600; }',
+      '.ar-menu-bay-hotspot:is(:hover,:focus-visible) .ar-menu-bay-hotspot-marker::after { box-shadow: 0 0 0 3px #071929, 0 0 0 6px #fcd34d; }',
+      '.ar-menu-bay-hotspot:is(:hover,:focus-visible) .ar-menu-bay-index { background: #ffd06a; border-color: #ffd06a; color: #071929; }',
+      '.theme-contrast [data-ar-menu-bay] .ar-menu-bay-hotspot .ar-menu-bay-hotspot-marker { background-color: #000 !important; color: #ff0 !important; -webkit-text-fill-color: #ff0 !important; }',
+      '.ar-menu-bay-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; padding: 1px 10px 10px; font-size: 12px; line-height: 1.4; color: #d3e5f6; }',
       '.ar-menu-bay-live { display: inline-flex; align-items: center; gap: 6px; }',
-      '.ar-menu-bay-live::before { content: ""; width: 7px; height: 7px; flex: 0 0 7px; border-radius: 999px; background: currentColor; box-shadow: 0 0 0 4px rgba(16,185,129,.16); }',
-      '@keyframes arMenuBayPulse { 0% { opacity: .78; transform: scale(.72); } 75%, 100% { opacity: 0; transform: scale(1.42); } }',
+      '.ar-menu-bay-live::before { content: ""; width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #5eead4; }',
+      '.ar-menu-quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 223px), 1fr)); gap: 8px; margin: 12px 0; }',
+      '.ar-menu-quick-card { display: flex; align-items: center; gap: 11px; text-align: start; padding: 11px 12px; font-size: 15px; font-weight: 750; border-radius: 11px; min-height: 52px; cursor: pointer; }',
+      '.ar-menu-quick-card strong { flex: 1; line-height: 1.3; }',
+      '.ar-menu-card-arrow { display: inline-flex; flex-shrink: 0; }',
+      '.ar-menu-shell:dir(rtl) .ar-menu-card-arrow { rotate: 180deg; }',
+      '.ar-menu-disclosure { margin: 9px 0; border-radius: 10px; padding: 0 12px; }',
+      '.ar-menu-disclosure summary { min-height: 46px; padding: 12px 0; cursor: pointer; font-weight: 750; font-size: 15px; }',
+      '.ar-menu-disclosure[open] { padding-bottom: 12px; }',
+      '.ar-bench-presets { display: flex; flex-wrap: wrap; gap: 7px; }',
+      '.ar-bench-chip { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 9px; font-size: 14px; font-weight: 650; cursor: pointer; }',
+      '.ar-menu-search { padding: 14px; margin: 12px 0; border-radius: 13px; }',
+      '.ar-menu-search-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }',
+      '.ar-menu-search-fields select, .ar-menu-search-fields input { border-radius: 9px; width: 100%; min-height: 46px; padding: 10px 12px; font-size: 16px; }',
+      '.ar-menu-shell select { appearance: auto !important; background-image: none !important; cursor: pointer; }',
+      '.ar-menu-search-fields input::placeholder { color: var(--ar-menu-muted) !important; opacity: 1 !important; }',
+      '.ar-menu-search-line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }',
+      '.ar-menu-search-line > * { flex: 1 1 auto; }',
+      '.ar-menu-search-line > button { flex-grow: 0; }',
+      '.ar-menu-search-tips { display: flex; flex-wrap: wrap; gap: 6px; }',
+      '.ar-menu-search-tips button { min-height: 44px; }',
+      '.ar-menu-category { margin-top: 10px; }',
+      '.ar-menu-category-button { min-height: 60px; position: relative; }',
+      '.ar-menu-icon-well { width: 44px; height: 44px; flex: 0 0 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; }',
+      '.ar-menu-shell .ar-menu-icon-well { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 9px; }',
+      '.ar-menu-module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px; margin-top: 8px; }',
+      '.ar-menu-module-card { min-height: 64px; position: relative; }',
+      '.ar-menu-progress-track { width: 100%; height: 6px; overflow: hidden; border-radius: 999px; }',
+      '.ar-menu-progress-fill { height: 100%; border-radius: inherit; transition: width 180ms ease; }',
+      '.ar-menu-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }',
+      '.ar-menu-shell[data-ar-hc] :is(.ar-menu-hero,.ar-menu-bay-scene,.ar-menu-work select,.ar-menu-bay-hotspot,.ar-menu-bay-index,[data-ar-secondary],[data-ar-find-activity]) { color: #fff; background: #000; border: 2px solid #fbbf24; }',
+      '.ar-menu-shell[data-ar-hc] :is(.ar-menu-bay-footer,.ar-menu-hero-lede,.ar-menu-work,.ar-menu-bay-hotspot-copy small) { color: #fff; }',
       '@media (max-width: 900px) {',
       '  .ar-menu-hero-top { grid-template-columns: 1fr; align-items: start; }',
       '  .ar-menu-bay { width: 100%; max-width: 720px; box-sizing: border-box; }',
-      '}',
-      '@media (max-width: 700px) {',
-      '  .ar-menu-hero-top { display: block; }',
-      '  .ar-menu-bay { margin-top: 18px; }',
-      '  .ar-menu-quick-grid { grid-template-columns: 1fr; }',
-      '  .ar-menu-quick-card { min-height: 104px; }',
+      '  .ar-menu-hero-copy { width: 100%; padding-bottom: 0; }',
       '}',
       '@media (max-width: 480px) {',
-      '  .ar-menu-shell { padding: 10px; }',
-      '  .ar-menu-hero { border-radius: 14px; padding: 16px; }',
-      '  .ar-menu-stats { grid-template-columns: 1fr; }',
-      '  .ar-menu-stat { display: flex; align-items: baseline; gap: 8px; }',
-      '  .ar-menu-stat-label { margin-top: 0; }',
-      '  .ar-menu-bay { padding: 8px; border-radius: 12px; }',
+      '  .ar-menu-shell { padding: 0; }',
+      '  .ar-menu-hero { border-radius: 14px; }',
+      '  .ar-menu-hero-lede { margin: 6px 0 12px; font-size: 14px; }',
+      '  .ar-menu-actions { gap: 6px; }',
+      '  .ar-menu-actions button { font-size: 14px; padding: 8px 10px; gap: 5px; }',
+      '  .ar-menu-actions [data-ar-primary-action] { font-size: 15px; }',
+      '  .ar-menu-bay { padding: 10px; border-radius: 12px; }',
       '  .ar-menu-bay-scene, .ar-menu-bay-svg { min-height: 260px; }',
-      '  .ar-menu-bay-hotspot { max-width: 124px; padding: 6px !important; }',
       '  .ar-menu-bay-hotspot-copy small { display: none; }',
-      '  .ar-menu-bay-hotspot[data-ar-menu-bay-target=underhood] { right: 3%; }',
-      '  .ar-menu-bay-hotspot[data-ar-menu-bay-target=tyre] { right: 3%; bottom: 7%; }',
-      '  .ar-menu-bay-hotspot[data-ar-menu-bay-target=repairbay] { left: 3%; top: 50%; }',
+      '  .ar-menu-bay-hotspots { padding: 6px; gap: 5px; }',
+      '  .ar-menu-bay-hotspot { flex-direction: column; gap: 4px; }',
+      '  .ar-menu-bay-hotspot-copy strong { font-size: 13px; }',
+      '  .ar-menu-bay-footer { justify-content: center; text-align: center; }',
+      '  .ar-menu-quick-grid { gap: 6px; }',
+      '  .ar-menu-quick-card { padding: 7px 10px; min-height: 48px; }',
+      '  .ar-menu-search { padding: 10px; }',
       '  .ar-menu-category-button { align-items: flex-start !important; }',
       '  .ar-menu-module-grid { grid-template-columns: 1fr; }',
       '}',
+      '@media (max-width: 365px) {',
+      '  .ar-menu-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }',
+      '  .ar-menu-actions button { padding-inline: 6px; }',
+      '  .ar-menu-actions [data-ar-primary-action] { grid-column: 1 / -1; padding-inline: 10px; }',
+      '  .ar-menu-actions [data-ar-find-activity] svg { display: none; }',
+      '}',
       '@media (prefers-reduced-motion: reduce) {',
-      '  .ar-menu-bay-frame, .ar-menu-bay-car, .ar-menu-bay-lift, .ar-menu-bay-cart, .ar-menu-bay-hotspot { transition: none !important; }',
+      '  .ar-menu-bay-frame, .ar-menu-bay-car, .ar-menu-bay-lift, .ar-menu-bay-cart, .ar-menu-bay-hotspot, .ar-menu-shell button, .ar-menu-progress-fill { transition: none !important; }',
       '  .ar-menu-bay-hotspot-marker::after { animation: none !important; }',
       '  .ar-menu-bay-hotspot:hover { transform: none !important; }',
+      '  .ar-menu-shell button[data-ar-focusable] { transform: none !important; }',
       '}',
       '@media (forced-colors: active) {',
-      '  .ar-menu-hero::after { display: none; }',
-      '  .ar-menu-icon-well, .ar-menu-stat { border: 1px solid CanvasText !important; }',
+      '  .ar-menu-shell :is(button, select, input, summary, #ar-menu-categories):focus-visible { outline: 3px solid Highlight !important; }',
+      '  .ar-menu-bay-hotspot-marker::after { border: 2px solid CanvasText; }',
+      '  .ar-menu-bay-hotspot:is(:focus-visible,:hover) .ar-menu-bay-hotspot-marker { outline: 3px solid Highlight !important; }',
+      '  .ar-menu-progress-fill, .ar-menu-bay-live::before { background: Highlight !important; }',
+      '  .ar-menu-icon-well, .ar-menu-hero { border: 1px solid CanvasText !important; }',
       '  .ar-menu-bay, .ar-menu-bay-scene, .ar-menu-bay-hotspot, .ar-menu-bay-footer { border: 2px solid CanvasText !important; box-shadow: none !important; }',
       '  .ar-menu-bay-hotspot:focus-visible { outline: 3px solid Highlight !important; outline-offset: 3px; }',
-      '  .ar-menu-bay-hotspot-marker { background: Highlight !important; color: HighlightText !important; }',
+      '  .ar-menu-bay-hotspot-marker, .ar-menu-shell [data-ar-menu-bay] .ar-menu-bay-hotspot .ar-menu-bay-hotspot-marker { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; }',
       '  .ar-menu-bay-car path, .ar-menu-bay-car ellipse, .ar-menu-bay-car rect, .ar-menu-bay-lift path, .ar-menu-bay-lift rect, .ar-menu-bay-cart path, .ar-menu-bay-cart rect, .ar-menu-bay-cart circle { fill: Canvas !important; stroke: CanvasText !important; }',
       '}',
+      '.ar-uh-tour { container: ar-underhood / inline-size; overflow-wrap: anywhere; }',
+      '.ar-uh-layout { display:grid; position:relative; grid-template-columns:minmax(0,1fr); gap:14px; align-items:start; --ar-diagram-width:100%; }',
+      '@container ar-underhood (min-width:620px) { .ar-uh-layout { grid-template-columns:repeat(2,minmax(0,1fr)); --ar-diagram-width:calc(50% - 7px); } }',
+      '.ar-uh-layout [data-ar-part] { position:static !important; transform:none !important; min-height:44px; }',
+      '.ar-uh-tag { min-width:24px; font-variant-numeric:tabular-nums; font-size:14px; font-weight:850; text-align:center; }',
+      '.ar-uh-overlay { display:none; }',
+      '@supports (aspect-ratio: 1 / 1) { .ar-uh-overlay { display:block; position:absolute; inset:0 auto auto 0; width:var(--ar-diagram-width); aspect-ratio:440/336; pointer-events:none; } }',
+      '[dir="rtl"] .ar-uh-overlay { left:auto; right:0; }',
+      '.ar-uh-pin { position:absolute; width:clamp(24px,8.8%,36px); aspect-ratio:1; transform:translate(-50%,-50%); display:grid; place-items:center; pointer-events:auto; border:2px solid white; color:white; background:#103954; box-shadow:0 0 0 2px #04121e,0 4px 6px #04121e99; font-size:13px; font-weight:900; line-height:1; border-radius:50%; }',
+      '[data-ar-part]:is([aria-pressed="true"],:hover,:focus-visible) .ar-uh-pin { background:#ffd25e; color:#101820; border-radius:7px; outline:3px solid #101820; }',
+      '.theme-contrast .ar-uh-layout [data-ar-part] .ar-uh-pin { background:#000 !important; color:#ff0 !important; border-color:#ff0 !important; }',
+      '.ar-uh-layout [data-ar-part]:focus-visible .ar-uh-pin { outline:4px solid #ffdc71; outline-offset:3px; }',
+      '@media (forced-colors:active) { .ar-uh-layout .ar-uh-pin { border-color:ButtonText !important; background:ButtonFace !important; color:ButtonText !important; } .ar-uh-layout [data-ar-part]:focus-visible .ar-uh-pin { outline-color:Highlight; } }',
       '.ar-stripe-anim {',
       '  background-image: repeating-linear-gradient(45deg, rgba(245,158,11,0.35) 0 8px, rgba(245,158,11,0.10) 8px 16px);',
       '  background-size: 28px 28px;',
@@ -11408,27 +11422,29 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (viewer && typeof viewer.attach === 'function') {
       var origAttach = viewer.attach;
       var ro = null;
-      viewer.attach = function (node) {
-        if (ro) { try { ro.disconnect(); } catch (_) {} ro = null; }
-        var out = origAttach.call(viewer, node);
-        if (node && typeof ResizeObserver === 'function') {
-          var lastW = node.clientWidth || 0;
-          var lastH = node.clientHeight || 0;
-          ro = new ResizeObserver(function () {
-            var w = node.clientWidth || 0;
-            var h = node.clientHeight || 0;
-            if (w === lastW && h === lastH) return;
-            lastW = w; lastH = h;
-            var cv = node.querySelector && node.querySelector('canvas');
-            if (cv && cv.setAttribute) cv.setAttribute('data-hidpi-dpr', String(_arClampedDpr()));
-            if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof Event === 'function') {
-              try { window.dispatchEvent(new Event('resize')); } catch (_) {}
-            }
-          });
-          try { ro.observe(node); } catch (_) {}
+      return Object.assign(Object.create(viewer), {
+        attach: function (node) {
+          if (ro) { try { ro.disconnect(); } catch (_) {} ro = null; }
+          var out = origAttach.call(viewer, node);
+          if (node && typeof ResizeObserver === 'function') {
+            var lastW = node.clientWidth || 0;
+            var lastH = node.clientHeight || 0;
+            ro = new ResizeObserver(function () {
+              var w = node.clientWidth || 0;
+              var h = node.clientHeight || 0;
+              if (w === lastW && h === lastH) return;
+              lastW = w; lastH = h;
+              var cv = node.querySelector && node.querySelector('canvas');
+              if (cv && cv.setAttribute) cv.setAttribute('data-hidpi-dpr', String(_arClampedDpr()));
+              if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof Event === 'function') {
+                try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+              }
+            });
+            try { ro.observe(node); } catch (_) {}
+          }
+          return out;
         }
-        return out;
-      };
+      });
     }
     return viewer;
   }
@@ -12351,6 +12367,49 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     };
   }
 
+  // Keep the original launch control for this mounted shop only. An activity
+  // can lead to other activities before the learner comes back to the menu.
+  function ArShopFrame(props) {
+    var React = props.react;
+    var root = React.useRef(null);
+    var launch = React.useRef('');
+    var previous = React.useRef({ view: props.view, profile: props.profile });
+    React.useEffect(function() {
+      var last = previous.current;
+      previous.current = { view: props.view, profile: props.profile };
+      if (last.profile !== props.profile) { launch.current = ''; return; }
+      if (last.view === props.view || !root.current) return;
+      var control = null;
+      if (props.view === 'menu') {
+        var match = launch.current;
+        launch.current = '';
+        var actions = root.current.querySelectorAll('[data-ar-launch]');
+        for (var i = 0; i < actions.length; i++) {
+          if (actions[i].getAttribute('data-ar-launch') === match && !actions[i].closest('[hidden]')) {
+            control = actions[i];
+            var details = control.closest('details');
+            if (details) details.open = true;
+            break;
+          }
+        }
+        if (!control) control = root.current.querySelector('[data-ar-primary-action]');
+      } else if (last.view === 'menu' && launch.current) {
+        control = root.current.querySelector('[data-ar-back]');
+      }
+      if (!control) return;
+      control.focus({ preventScroll: true });
+      if (control.scrollIntoView) control.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }, [props.view, props.profile]);
+    return React.createElement('div', {
+      ref: root, 'data-autorepair-root': 'true', style: props.style,
+      onClickCapture: function(event) {
+        if (props.view !== 'menu' || !event.target.closest) return;
+        var button = event.target.closest('[data-ar-launch]');
+        if (button) launch.current = button.getAttribute('data-ar-launch');
+      }
+    }, props.children);
+  }
+
   // Module-scoped AutoRepairLifecycleGuard: keeps render(ctx) 100% hook-free while providing
   // React useEffect unmount cleanup, alloflow-mute-changed listener, post-commit 1x StrictMode
   // onSafetyFlag dispatch, zero-leak p1->p2 profile switching, and strictly 1 theme-aware role="alert" banner.
@@ -13122,6 +13181,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       function resetArProfileDrafts() {
         var patch = {
           menuSearch: '',
+          menuScope: '',
+          menuSearchCollapsed: {},
+          menuLastActivity: '',
+          menuDirectoryOpen: false,
           glossaryQuery: '',
           vinInput: '',
           logDraft: { date: '', odo: '', service: '', cost: '', notes: '' },
@@ -13212,7 +13275,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var onStrongFill = isContrast ? '#000000' : (isDark ? '#000000' : '#ffffff');
 
       var view = (typeof d.view === 'string' && d.view) ? d.view : 'menu';
-      var setView = function(v) { upd('view', v); arAnnounce(__alloFill(__alloT('stem.autorepair.sr_now_showing', 'Now showing: {value1}'), { value1: v })); };
+      var menuModules = {};
+      var setView = function(v, initial) {
+        if (view === 'menu') updMulti(Object.assign({ view: v, menuLastActivity: v }, initial || {}));
+        else upd('view', v);
+        var next = menuModules[v];
+        arAnnounce(__alloFill(__alloT('stem.autorepair.sr_now_showing', 'Now showing: {value1}'), {
+          value1: next ? next.label : (v === 'menu' ? __alloT('stem.autorepair.auto_repair_shop', 'Auto Repair Shop') : v)
+        }));
+      };
 
       var badges = (d.badges && typeof d.badges === 'object' && !Array.isArray(d.badges)) ? d.badges : {};
       var awardBadge = function(id, label) {
@@ -13258,8 +13329,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           'aria-label': navigationLabel || undefined,
           style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 14, paddingBottom: 10, borderBottom: '1px solid ' + T.border }
         },
-          h('button', { type: 'button', 'data-ar-focusable': true, 'data-ar-print-hide': 'true', 'aria-label': __alloT('stem.autorepair.back_to_menu', 'Back to menu'),
-            onClick: function() { setView('menu'); }, style: btnGhost() }, __alloT('stem.autorepair.menu', '← Menu')),
+          h('button', { type: 'button', 'data-ar-focusable': true, 'data-ar-back': true, 'data-ar-print-hide': 'true', 'aria-label': __alloT('stem.autorepair.back_to_menu', 'Back to menu'),
+            onClick: function() { setView('menu'); }, style: btnGhost({ minHeight: 44, fontSize: 14 }) }, __alloT('stem.autorepair.menu', '← Menu')),
           d.shopFrom && view !== 'workshop' && h('button', { type: 'button', 'data-ar-focusable': true, onClick: function () { updMulti({ view: 'workshop', shopFrom: false }); }, style: btnGhost() }, 'Return to workshop'),
           !navigationLabel && h('h1', { style: { margin: 0, fontSize: 18, color: T.text } }, title)
         );
@@ -13457,40 +13528,89 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var badgeCount = Object.keys(badges).length;
         var collapsedCats = d.collapsedCats || {};
         var activityQuery = typeof d.menuSearch === 'string' ? d.menuSearch.slice(0, 120) : '';
-        var activitySearching = !!arActivitySearchText(activityQuery);
-        var activityCategories = arActivitySearch(categories, activityQuery);
-        var activityCount = activityCategories.reduce(function (sum, category) { return sum + category.modules.length; }, 0);
-        function setActivityQuery(value, focus) {
-          updMulti({ menuSearch: value.slice(0, 120), menuSearchCollapsed: {} });
-          if (focus) requestAnimationFrame(function () { var input = document.getElementById('ar-activity-search'); if (input) input.focus({ preventScroll: true }); });
+        var menuScope = categories.some(function(cat) { return cat.id === d.menuScope; }) ? d.menuScope : '';
+        var activitySearching = !!(arActivitySearchText(activityQuery) || menuScope);
+        var directoryOpen = activitySearching || d.menuDirectoryOpen === true;
+        var activityCategories = arActivitySearch(categories.filter(function(cat) { return !menuScope || cat.id === menuScope; }), activityQuery);
+        var activityCount = activityCategories.reduce(function(sum, category) { return sum + category.modules.length; }, 0);
+        function focusMenu(from, selector) {
+          var menu = from && from.closest('[data-ar-menu-dashboard]');
+          var node = menu && menu.isConnected && menu.querySelector(selector);
+          if (!node || node.closest('[hidden]')) return;
+          node.focus({ preventScroll: true });
+          if (node.scrollIntoView) node.scrollIntoView({ block: node.type === 'search' ? 'center' : 'nearest', inline: 'nearest' });
+          return true;
+        }
+        function openDirectory() {
+          var patch = { menuDirectoryOpen: true };
+          if (!d.collapsedCats) {
+            patch.collapsedCats = {};
+            categories.forEach(function(cat) { patch.collapsedCats[cat.id] = true; });
+          }
+          updMulti(patch);
+        }
+        function setActivityQuery(value, scope) {
+          updMulti({ menuSearch: value.slice(0, 120), menuScope: scope, menuSearchCollapsed: {} });
+        }
+        function resetSearch(event) {
+          setActivityQuery('', '');
+          focusMenu(event.currentTarget, '#ar-activity-search');
         }
         function activityFinder() {
-          return h('form', { role: 'search', 'aria-label': __alloT('stem.autorepair.find_an_auto_mechanic_activity','Find an auto mechanic activity'), 'data-ar-activity-finder': true,
-            onSubmit: function (event) {
+          var fieldStyle = { background: T.bg, color: T.text, border: '1px solid ' + T.border };
+          var countText = activitySearching
+            ? (activityCount ? __alloFill(activityCount === 1 ? __alloT('stem.autorepair.shop_one_match', '{value1} matching activity')
+              : __alloT('stem.autorepair.shop_matches', '{value1} matching activities'), { value1: activityCount })
+              : __alloFill(__alloT('stem.autorepair.shop_no_match', 'No activities match “{value1}”.'), { value1: activityQuery }))
+            : __alloFill(__alloT('stem.autorepair.shop_activity_total', '{value1} activities available'), { value1: activityCount });
+          return h('form', { role: 'search', className: 'ar-menu-search', 'aria-label': __alloT('stem.autorepair.find_an_auto_mechanic_activity','Find an auto mechanic activity'), 'data-ar-activity-finder': true,
+            onSubmit: function(event) {
               event.preventDefault();
               var menuCrisis = screenArInput('menuSearch', activityQuery);
               if (menuCrisis && menuCrisis.crisis) return;
+              var form = event.currentTarget;
+              if (!activityCount) { focusMenu(form, '#ar-activity-search'); return; }
               if (activitySearching) upd('menuSearchCollapsed', {});
-              requestAnimationFrame(function () { var result = document.querySelector('#ar-menu-categories [data-ar-module-card]'); if (result) result.focus(); });
-            }, style: { fontFamily: 'system-ui, -apple-system, sans-serif', margin: '12px 0 18px', padding: 16, border: '1px solid ' + T.border, borderRadius: 12, background: T.card } },
-            h('label', { htmlFor: 'ar-activity-search', style: { display: 'block', fontWeight: 800, marginBottom: 8, color: T.text } }, 'Find an activity'),
-            h('div', { style: { display: 'flex', gap: 8, alignItems: 'center' } },
+              else openDirectory();
+              requestAnimationFrame(function() {
+                if (!focusMenu(form, '#ar-menu-categories [data-ar-module-card]')) focusMenu(form, '#ar-menu-categories [data-ar-category-toggle]');
+              });
+            }, style: { border: '1px solid ' + T.borderSoft, background: T.card } },
+            h('div', { className: 'ar-menu-search-line', style: { marginBottom: 8 } },
+              h('label', { htmlFor: 'ar-activity-search', style: { fontSize: 17, fontWeight: 800 } }, __alloT('stem.autorepair.shop_find', 'Find an activity')),
+              (activityQuery || menuScope) && h('button', { type: 'button', 'data-ar-focusable': true, 'data-ar-search-clear': true,
+                onClick: resetSearch, style: btnSecondary({ minHeight: 44, fontSize: 14 }) }, __alloT('stem.autorepair.shop_clear', 'Clear filters'))),
+            h('div', { className: 'ar-menu-search-fields' },
               h('input', { id: 'ar-activity-search', type: 'search', value: activityQuery, maxLength: 120, autoComplete: 'off',
-                placeholder: __alloT('stem.autorepair.try_oil_change_battery_3d_or_costs','Try oil change, battery, 3D, or costs'), 'aria-controls': 'ar-menu-categories', 'aria-describedby': 'ar-activity-search-help ar-activity-search-status',
-                onChange: function (event) { setActivityQuery(event.target.value, false); },
-                onBlur: function (event) { screenArInput('menuSearch', event.target.value); },
-                onKeyDown: function (event) { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Escape') { event.preventDefault(); setActivityQuery('', true); } },
-                style: { flex: 1, minWidth: 0, width: '100%', minHeight: 44, padding: '10px 12px', borderRadius: 8, border: '1px solid ' + T.border, background: T.cardAlt, color: T.text, fontSize: 16 } }),
-              activityQuery && h('button', { type: 'button', 'data-ar-search-clear': true, onClick: function () { setActivityQuery('', true); }, style: btnSecondary({ minHeight: 44 }) }, 'Clear')),
-            h('p', { id: 'ar-activity-search-help', style: { margin: '8px 0', fontSize: 12, color: T.muted } }, 'Search topics, tools, or activity names. Press Enter to reach the first result; Escape clears the search.'),
-            h('div', { role: 'group', 'aria-label': __alloT('stem.autorepair.suggested_activity_searches','Suggested activity searches'), style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
-              ['Oil change', 'Battery', '3D', 'Repair costs', 'Career'].map(function (topic) {
-                return h('button', { key: topic, type: 'button', 'data-ar-search-topic': topic, 'aria-pressed': arActivitySearchText(activityQuery) === arActivitySearchText(topic),
-                  onClick: function () { setActivityQuery(topic, true); }, style: btnSecondary({ minHeight: 44, fontSize: 12, border: (arActivitySearchText(activityQuery) === arActivitySearchText(topic) ? '2px solid ' + T.accentHi : '1px solid ' + T.border) }) }, topic);
-              })),
-            h('p', { id: 'ar-activity-search-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': true, 'data-ar-search-count': activityCount,
-              style: { margin: '12px 0 0', fontWeight: 700, color: T.text } }, activitySearching ? (activityCount ? activityCount + ' matching ' + (activityCount === 1 ? 'activity' : 'activities') : 'No activities match “' + activityQuery + '”.') : activityCount + ' activities available'),
-            !activityCount && h('p', { 'data-ar-search-empty': true, style: { color: T.muted, marginBottom: 0 } }, 'Try fewer words or another topic, or clear the search to browse every activity.'));
+                placeholder: __alloT('stem.autorepair.shop_search_example', 'Try battery or oil change'),
+                'aria-controls': 'ar-menu-categories', 'aria-describedby': 'ar-activity-search-help',
+                onChange: function(event) { setActivityQuery(event.target.value, menuScope); },
+                onBlur: function(event) { screenArInput('menuSearch', event.target.value); },
+                onKeyDown: function(event) {
+                  if (event.isComposing || event.keyCode === 229 || (event.nativeEvent && event.nativeEvent.isComposing)) return;
+                  if (event.key === 'Escape' && (activityQuery || menuScope)) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    resetSearch(event);
+                  }
+                }, style: fieldStyle }),
+              h('select', { id: 'ar-activity-scope', 'aria-controls': 'ar-menu-categories', 'aria-label': __alloT('stem.autorepair.shop_filter', 'Filter by category'),
+                value: menuScope, onChange: function(event) { setActivityQuery(activityQuery, event.target.value); }, style: fieldStyle },
+                h('option', { value: '' }, __alloT('stem.autorepair.shop_all_categories', 'All categories')),
+                categories.map(function(cat) { return h('option', { key: cat.id, value: cat.id }, cat.name); }))
+            ),
+            h('p', { id: 'ar-activity-search-help', className: 'ar-menu-sr' },
+              __alloT('stem.autorepair.shop_search_help', 'Press Enter to reach the first result. Escape clears both filters.')),
+            h('div', { className: 'ar-menu-search-line', style: { marginTop: 8 } },
+              h('span', { id: 'ar-activity-search-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': true,
+                'data-ar-search-count': activityCount, style: { fontSize: 14, fontWeight: 650, color: T.muted } }, countText),
+              !activitySearching && h('button', { type: 'button', 'data-ar-focusable': true, 'data-ar-directory-toggle': true,
+                'aria-controls': 'ar-menu-categories', 'aria-expanded': directoryOpen, style: btnSecondary({ minHeight: 44, fontSize: 14 }),
+                onClick: function() { if (directoryOpen) upd('menuDirectoryOpen', false); else openDirectory(); } },
+                directoryOpen ? __alloT('stem.autorepair.shop_hide_list', 'Hide list') : __alloT('stem.autorepair.shop_browse', 'Browse activities'))
+            ),
+            !activityCount && h('p', { 'data-ar-search-empty': true, style: { color: T.muted, marginBottom: 0 } },
+              __alloT('stem.autorepair.shop_filter_help', 'Try fewer words, another category, or clear both filters.')));
         }
 
         // Progress on the hands-on 3D modules is surfaced on the dashboard so
@@ -13518,13 +13638,30 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         if (roiRequiredReady && menuROI.compareState === 'ready') roiStageCount = 2;
         if (roiStageCount === 2 && menuROI.evidenceCount === 4) roiStageCount = 3;
         var workshopProgress = arShopState(d.shop);
+        // The two guided plans have their own checklists. Count only matching
+        // entries and prefer the stable first-car task key over older week keys.
+        function checklistProgress(weeks, values, firstCar) {
+          if (!values || typeof values !== 'object' || Array.isArray(values)) return null;
+          var count = 0, total = 0;
+          weeks.forEach(function(week) {
+            (firstCar ? week.tasks : week.modules).forEach(function(item, index) {
+              var key = 'w' + week.week + '-' + (firstCar ? index : item.id);
+              if (firstCar && Object.prototype.hasOwnProperty.call(values, 'firstcar-' + item.id)) key = 'firstcar-' + item.id;
+              if (values[key] === true) count++;
+              total++;
+            });
+          });
+          return count > 0 ? count + '/' + total : null;
+        }
         var moduleProgress = {
           workshop: workshopProgress.step ? workshopProgress.step + '/' + arShopJob(workshopProgress.job).tasks.length : null,
           underhood: uhSeenCount > 0 ? uhSeenCount + '/' + UNDER_HOOD_PARTS.length : null,
           repairbay: Object.keys(rbDoneRec).length > 0 ? rbSolved + '/' + REPAIR_CASES.length : null,
           tyre: tcSteps > 0 ? tcSteps + '/' + TIRE_STEPS.length : null,
           walk: walkResolvedCount > 0 ? walkResolvedCount + '/' + WALK_AROUND_STEPS.length : null,
-          roi: roiStarted ? roiStageCount + '/3' : null
+          roi: roiStarted ? roiStageCount + '/3' : null,
+          path: checklistProgress(LEARNING_PATH, d.pathDone, false),
+          firstcar: checklistProgress(FIRST_CAR_PLAN, d.firstCarDone, true)
         };
 
         function parseMenuProgress(value) {
@@ -13555,428 +13692,248 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
         var quickStarts = [
           {
-            id: 'firstcar', icon: '🚗',
-            kicker: __alloT('stem.autorepair.new_driver', 'New driver'),
+            id: 'firstcar',
             label: __alloT('stem.autorepair.i_just_got_a_car', 'I just got a car'),
             desc: __alloT('stem.autorepair.build_a_safe_30_day_ownership_routine', 'Build a safe 30-day ownership routine.'),
             tone: categoryTones.owning
           },
           {
-            id: 'diagnose', icon: '🔍',
-            kicker: __alloT('stem.autorepair.symptom_first', 'Symptom first'),
+            id: 'diagnose',
             label: __alloT('stem.autorepair.something_seems_wrong', 'Something seems wrong'),
             desc: __alloT('stem.autorepair.read_the_clues_before_replacing_parts', 'Read the clues before replacing parts.'),
             tone: categoryTones['diagnose-cat']
           },
           {
-            id: 'roadside', icon: '🚨',
-            kicker: __alloT('stem.autorepair.urgent_safety', 'Urgent safety'),
+            id: 'roadside',
             label: __alloT('stem.autorepair.im_stuck_roadside', 'I’m stuck roadside'),
             desc: __alloT('stem.autorepair.choose_the_safe_first_move', 'Choose the safe first move.'),
             tone: categoryTones['fix-cat']
           }
         ];
 
-        var totalModules = categories.reduce(function (sum, category) { return sum + category.modules.length; }, 0);
-        var activeProgressCount = 0;
-        Object.keys(moduleProgress).forEach(function (id) {
+        categories.forEach(function(category) {
+          category.modules.forEach(function(item) { menuModules[item.id] = item; });
+        });
+        var resumeOptions = ['workshop', 'walk', 'roi', 'underhood', 'repairbay', 'tyre', 'firstcar', 'path'].filter(function(id) {
           var progress = parseMenuProgress(moduleProgress[id]);
-          if (progress && progress.current < progress.maximum) activeProgressCount++;
+          return progress && progress.current < progress.maximum;
         });
-
-        var resumeOptions = [
-          { id: 'workshop', label: 'Full mechanic workshop (3D)' },
-          { id: 'walk', label: __alloT('stem.autorepair.pre_drive_walk_around', 'Pre-drive walk-around') },
-          { id: 'roi', label: __alloT('stem.autorepair.repair_decision_lab', 'Repair Decision Lab') },
-          { id: 'underhood', label: __alloT('stem.autorepair.under_hood_tour_menu', 'Under-hood tour (3D)') },
-          { id: 'repairbay', label: __alloT('stem.autorepair.repair_bay_menu', 'Repair Bay (3D)') },
-          { id: 'tyre', label: __alloT('stem.autorepair.change_a_tyre_menu', 'Change a tyre (3D)') }
-        ];
-        var resumeTarget = null;
-        for (var resumeIndex = 0; resumeIndex < resumeOptions.length; resumeIndex++) {
-          var resumeProgress = parseMenuProgress(moduleProgress[resumeOptions[resumeIndex].id]);
-          if (resumeProgress && resumeProgress.current < resumeProgress.maximum) {
-            resumeTarget = resumeOptions[resumeIndex];
-            break;
-          }
-        }
-        var primaryTarget = resumeTarget ? resumeTarget.id : 'path';
+        var activeProgressCount = resumeOptions.length;
+        var resumeTarget = resumeOptions.indexOf(d.menuLastActivity) >= 0 ? d.menuLastActivity : resumeOptions[0];
+        var primaryTarget = resumeTarget || 'path';
+        var resumeProgress = parseMenuProgress(moduleProgress[primaryTarget]);
         var primaryLabel = resumeTarget
-          ? __alloT('stem.autorepair.continue_learning', 'Continue learning') + ': ' + resumeTarget.label
-          : __alloT('stem.autorepair.start_the_4_week_learning_path', 'Start the 4-week learning path');
+          ? __alloFill(__alloT('stem.autorepair.shop_resume', 'Continue {value1}'), { value1: menuModules[primaryTarget].label })
+          : (resumeProgress ? __alloT('stem.autorepair.shop_revisit_path', 'Review the learning path') : __alloT('stem.autorepair.start_the_4_week_learning_path', 'Start the 4-week learning path'));
+        var secondaryTarget = primaryTarget === 'workshop' ? 'path' : 'workshop';
+        function progressLabel(id, progress) {
+          return __alloFill(id === 'roi' ? __alloT('stem.autorepair.shop_roi_stages', '{value1} of {value2} preparation stages')
+            : __alloT('stem.autorepair.shop_done_count', '{value1} of {value2} complete'), { value1: progress.current, value2: progress.maximum });
+        }
+        function icon(name, size) {
+          var strokes = {
+            arrow: 'M4 12H20 M14 6L20 12L14 18',
+            find: 'M20 20L15.5 15.5 M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10',
+            firstcar: 'M4 10L6 5H18L20 10M3 17V20H6V17M18 17V20H21V17M2 11L4 10H20L22 11V17H2ZM6 13H8M16 13H18',
+            diagnose: 'M2 12H6L9 5L13 19L16 12H22',
+            roadside: 'M12 3L22 20H2ZM12 9V13M12 16V16.2'
+          };
+          return h('svg', { 'aria-hidden': 'true', viewBox: '0 0 24 24', width: size, height: size,
+            fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' },
+            h('path', { d: strokes[name] }));
+        }
 
-        var bayTargets = [
-          { id: 'underhood', icon: '🔎', label: __alloT('stem.autorepair.under_hood_tour_menu', 'Under-hood tour (3D)'), shortLabel: 'Engine bay', tone: categoryTones.owning },
-          { id: 'tyre', icon: '🛞', label: __alloT('stem.autorepair.change_a_tyre_menu', 'Change a tyre (3D)'), shortLabel: 'Wheel station', tone: categoryTones.owning },
-          { id: 'repairbay', icon: '🔧', label: __alloT('stem.autorepair.repair_bay_menu', 'Repair Bay (3D)'), shortLabel: 'Diagnostic cart', tone: categoryTones['diagnose-cat'] }
-        ].map(function(target) {
-          var progress = parseMenuProgress(moduleProgress[target.id]);
-          target.progress = progress;
-          target.status = progress
-            ? (progress.current === progress.maximum ? 'Complete' : progress.current + '/' + progress.maximum + ' complete')
-            : 'Start 3D practice';
-          return target;
-        });
-
+        // The marker positions and the garage share this viewBox. Each marker is
+        // part of its station button so the diagram adds no extra keyboard stops.
         function renderMenuBay() {
-          var bayBodyTop = isContrast ? '#ffffff' : (isDark ? '#64748b' : '#e2e8f0');
-          var bayBodySide = isContrast ? '#000000' : (isDark ? '#1e293b' : '#94a3b8');
-          var bayGlass = isContrast ? '#000000' : '#0f172a';
+          var bayTargets = [
+            { id: 'underhood', shortLabel: __alloT('stem.autorepair.bay_engine', 'Engine'), action: __alloT('stem.autorepair.bay_parts', 'Identify parts'), x: 99, y: 164 },
+            { id: 'tyre', shortLabel: __alloT('stem.autorepair.bay_wheel', 'Wheel'), action: __alloT('stem.autorepair.bay_change', 'Change a tire'), x: 336, y: 223 },
+            { id: 'repairbay', shortLabel: __alloT('stem.autorepair.bay_diagnosis', 'Diagnose'), action: __alloT('stem.autorepair.bay_case', 'Solve a case'), x: 464, y: 144 }
+          ];
+          function ramp(id, colors, vertical) {
+            return h('linearGradient', { id: 'ar-menu-bay-' + id, x2: vertical ? 0 : 1, y2: vertical ? 1 : 0 },
+              colors.map(function(c, i) { return h('stop', { key: i, offset: i / (colors.length - 1), stopColor: c }); }));
+          }
+          function wheel(x) {
+            return h('g', { transform: 'translate(' + x + ' 223)' },
+              h('circle', { r: 35, fill: '#081321', stroke: '#51667c', strokeWidth: 2 }),
+              h('circle', { r: 31, fill: 'none', stroke: '#26374e', strokeWidth: 3, strokeDasharray: '2 3' }),
+              h('circle', { r: 24, fill: '#263a50', stroke: '#bdcdd8', strokeWidth: 3 }),
+              h('circle', { r: 15, fill: '#354960', stroke: '#72889b', strokeWidth: 2 }),
+              h('path', { d: 'M-15 -9 Q-21 0 -15 10 L-9 7 V-6 Z', fill: '#ff783f' }),
+              [0, 60, 120, 180, 240, 300].map(function(a) {
+                return h('path', { key: a, transform: 'rotate(' + a + ')', d: 'M-4 -22 H3 L2 -5 H-3 Z', fill: '#c7dae8' });
+              }),
+              h('circle', { r: 7, fill: '#142940', stroke: '#b1c8d7', strokeWidth: 2 }),
+              h('circle', { r: 3, fill: '#83adc7' }));
+          }
           return h('aside', { className: 'ar-menu-bay', 'data-ar-menu-bay': true, 'data-ar-print-hide': 'true',
-            'aria-label': __alloT('stem.autorepair.a11y_interactive_3d_service_bay_shortcuts', 'Interactive 3D service bay shortcuts'), style: { background: statBackground, border: '1px solid ' + T.borderSoft } },
-            h('div', { className: 'ar-menu-bay-head' },
-              h('div', null,
-                h('strong', { style: { color: T.text } }, 'Interactive service bay'),
-                h('span', { style: { color: T.muted } }, 'Choose a station inside the model.')
-              ),
-              h('span', { className: 'ar-menu-bay-chip', style: { color: T.text, background: T.cardAlt, border: '1px solid ' + T.border } }, '3D practice map')
-            ),
-            h('div', { className: 'ar-menu-bay-scene', 'data-ar-menu-bay-scene': true },
+            'aria-label': __alloT('stem.autorepair.a11y_interactive_3d_service_bay_shortcuts', 'Interactive 3D service bay shortcuts') },
+            h('div', { className: 'ar-menu-bay-scene', 'data-ar-menu-bay-scene': true, dir: 'ltr' },
               h('div', { className: 'ar-menu-bay-frame' },
-                h('svg', { className: 'ar-menu-bay-svg', viewBox: '0 0 520 320', preserveAspectRatio: 'xMidYMid meet', role: 'img',
-                  'aria-labelledby': 'ar-menu-bay-svg-title ar-menu-bay-svg-desc' },
-                  h('title', { id: 'ar-menu-bay-svg-title' }, 'Three-dimensional automotive service bay with a vehicle on a two-post lift'),
-                  h('desc', { id: 'ar-menu-bay-svg-desc' }, 'A perspective garage scene shows an open engine bay, front wheel station, lift, diagnostic screen, and tool cart. Three overlaid buttons open the matching hands-on modules.'),
+                h('svg', { className: 'ar-menu-bay-svg', viewBox: '0 0 520 320', preserveAspectRatio: 'xMidYMid meet',
+                  role: 'img', 'aria-labelledby': 'ar-menu-bay-svg-title', 'aria-describedby': 'ar-menu-bay-svg-desc' },
+                  h('title', { id: 'ar-menu-bay-svg-title' }, __alloT('stem.autorepair.bay_illustration', 'A car in an automotive service bay')),
+                  h('desc', { id: 'ar-menu-bay-svg-desc' }, __alloT('stem.autorepair.bay_diagram', 'Three overlaid buttons mark the open engine compartment, the rear wheel and the diagnostic cart.')),
                   h('defs', null,
-                    h('linearGradient', { id: 'ar-menu-bay-wall', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                      h('stop', { offset: '0%', stopColor: isContrast ? '#000000' : '#334155' }),
-                      h('stop', { offset: '100%', stopColor: isContrast ? '#000000' : '#111827' })
-                    ),
-                    h('linearGradient', { id: 'ar-menu-bay-floor', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                      h('stop', { offset: '0%', stopColor: '#334155' }),
-                      h('stop', { offset: '100%', stopColor: '#020617' })
-                    ),
-                    h('linearGradient', { id: 'ar-menu-bay-body', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
-                      h('stop', { offset: '0%', stopColor: bayBodyTop }),
-                      h('stop', { offset: '62%', stopColor: bayBodySide }),
-                      h('stop', { offset: '100%', stopColor: '#334155' })
-                    ),
-                    h('linearGradient', { id: 'ar-menu-bay-glass', x1: '0%', y1: '0%', x2: '100%', y2: '100%' },
-                      h('stop', { offset: '0%', stopColor: '#bae6fd', stopOpacity: .9 }),
-                      h('stop', { offset: '100%', stopColor: bayGlass, stopOpacity: .98 })
-                    ),
-                    h('radialGradient', { id: 'ar-menu-bay-wheel', cx: '38%', cy: '34%', r: '68%' },
-                      h('stop', { offset: '0%', stopColor: '#64748b' }),
-                      h('stop', { offset: '48%', stopColor: '#1e293b' }),
-                      h('stop', { offset: '100%', stopColor: '#020617' })
-                    )
-                  ),
-                  h('rect', { x: 8, y: 8, width: 504, height: 188, rx: 16, fill: 'url(#ar-menu-bay-wall)', stroke: '#64748b', strokeWidth: 2 }),
-                  h('path', { d: 'M8 183 H512 L520 320 H0 Z', fill: 'url(#ar-menu-bay-floor)' }),
-                  h('g', { opacity: .25, fill: 'none', stroke: '#94a3b8', strokeWidth: 1 },
-                    h('path', { d: 'M35 183 L0 320 M95 183 L67 320 M155 183 L133 320 M215 183 L200 320 M275 183 L267 320 M335 183 L333 320 M395 183 L400 320 M455 183 L467 320' }),
-                    h('path', { d: 'M18 215 H503 M12 252 H509 M6 293 H515' })
-                  ),
-                  h('g', { 'aria-hidden': 'true' },
-                    h('rect', { x: 66, y: 25, width: 150, height: 9, rx: 4.5, fill: '#fef3c7', opacity: .9 }),
-                    h('rect', { x: 304, y: 25, width: 150, height: 9, rx: 4.5, fill: '#fef3c7', opacity: .9 }),
-                    h('path', { d: 'M70 47 H450', stroke: '#475569', strokeWidth: 5 }),
-                    h('path', { d: 'M110 47 V74 M410 47 V74', stroke: '#64748b', strokeWidth: 4 })
-                  ),
+                    ramp('wall', ['#112239', '#29485d', '#182f45'], true),
+                    ramp('floor', ['#425f73', '#203b53', '#0b2136'], true),
+                    ramp('steel', ['#324f65', '#afc0c9', '#54758c', '#243c58']),
+                    ramp('body', ['#8af3ec', '#24b9be', '#04859c', '#02617c', '#053750'], true),
+                    ramp('glass', ['#93c9d8', '#375b72', '#101f35'], true),
+                    ramp('light', ['#ffe1a5', '#ffbe47', '#f78a2f']),
+                    h('pattern', { id: 'ar-menu-bay-hazard', width: 20, height: 12, patternUnits: 'userSpaceOnUse', patternTransform: 'skewX(-32)' },
+                      h('rect', { width: 20, height: 12, fill: '#151f32' }),
+                      h('rect', { width: 10, height: 12, fill: '#f8b547' }))),
+                  h('rect', { width: 520, height: 320, fill: 'url(#ar-menu-bay-wall)' }),
+                  h('path', { d: 'M0 0H520L486 47H35Z', fill: '#0c1d31' }),
+                  h('path', { d: 'M0 0L36 46V211L0 230ZM520 0L486 46V211L520 230Z', fill: '#1b3348' }),
+                  h('rect', { x: 40, y: 46, width: 441, height: 164, rx: 3, fill: '#172e44', stroke: '#4b6c81', strokeWidth: 4 }),
+                  [57, 92, 127, 162].map(function(y) {
+                    return h('path', { key: y, d: 'M41 ' + y + 'H480', stroke: '#38566d', strokeWidth: 2 });
+                  }),
+                  [55, 142, 229, 316, 403].map(function(x) {
+                    return h('g', { key: x },
+                      h('rect', { x: x, y: 63, width: 73, height: 22, rx: 4, fill: '#316080', stroke: '#081929', strokeWidth: 3 }),
+                      h('path', { d: 'M' + x + ' 65h68l-18 14h-50Z', fill: '#b4e3f7', opacity: .26 }));
+                  }),
+                  h('path', { d: 'M0 211H520V320H0Z', fill: 'url(#ar-menu-bay-floor)' }),
+                  h('path', { d: 'M0 243H520 M0 286H520 M94 212L22 320 M185 212L161 320 M280 212L294 320 M383 212L453 320', stroke: '#7898b1', fill: 'none', opacity: .32 }),
+                  h('path', { d: 'M70 222L10 320M405 222L471 320', stroke: '#e3ad57', strokeWidth: 4, opacity: .76 }),
+                  h('path', { d: 'M0 292H520V301H0Z', fill: 'url(#ar-menu-bay-hazard)', opacity: .44 }),
                   h('g', { className: 'ar-menu-bay-lift', 'data-ar-menu-bay-object': 'lift' },
-                    h('rect', { x: 73, y: 57, width: 22, height: 199, rx: 5, fill: '#334155', stroke: '#94a3b8', strokeWidth: 2 }),
-                    h('rect', { x: 425, y: 57, width: 22, height: 199, rx: 5, fill: '#334155', stroke: '#94a3b8', strokeWidth: 2 }),
-                    h('rect', { x: 66, y: 250, width: 36, height: 9, rx: 3, fill: '#475569', stroke: '#94a3b8' }),
-                    h('rect', { x: 418, y: 250, width: 36, height: 9, rx: 3, fill: '#475569', stroke: '#94a3b8' }),
-                    h('path', { d: 'M84 205 L190 232 M436 205 L336 232 M84 205 L185 190 M436 205 L341 190', fill: 'none', stroke: '#64748b', strokeWidth: 8, strokeLinecap: 'round' }),
-                    h('circle', { cx: 190, cy: 232, r: 8, fill: '#111827', stroke: '#94a3b8', strokeWidth: 2 }),
-                    h('circle', { cx: 336, cy: 232, r: 8, fill: '#111827', stroke: '#94a3b8', strokeWidth: 2 }),
-                    h('rect', { x: 431, y: 82, width: 11, height: 28, rx: 3, fill: T.accent, stroke: '#fef3c7' })
-                  ),
+                    h('path', { d: 'M27 47V29H407V47', stroke: '#091d31', strokeWidth: 14, fill: 'none' }),
+                    h('path', { d: 'M28 48V30H406V47', stroke: '#567488', strokeWidth: 4, fill: 'none' }),
+                    [26, 405].map(function(x) {
+                      return h('g', { key: x, transform: 'translate(' + x + ' 0)' },
+                        h('rect', { x: -11, y: 38, width: 24, height: 216, rx: 2, fill: 'url(#ar-menu-bay-light)', stroke: '#1d2a3a', strokeWidth: 2 }),
+                        h('rect', { x: -7, y: 48, width: 8, height: 187, fill: 'url(#ar-menu-bay-steel)' }),
+                        h('rect', { x: -13, y: 148, width: 27, height: 50, rx: 2, fill: '#193751', stroke: '#7b9eb4' }),
+                        h('rect', { x: -17, y: 242, width: 36, height: 14, rx: 2, fill: 'url(#ar-menu-bay-hazard)' }),
+                        h('rect', { x: -19, y: 254, width: 40, height: 6, rx: 2, fill: '#0d2032' }));
+                    }),
+                    h('path', { d: 'M27 188L117 230H346L406 188', stroke: '#0b253b', strokeWidth: 12, fill: 'none' })),
+                  [62, 276].map(function(x) {
+                    return h('g', { key: x, transform: 'translate(' + x + ' 0)' },
+                      h('path', { d: 'M0 22H163L247 250H-83Z', fill: '#c8f3ff', opacity: .055 }),
+                      h('rect', { y: 14, width: 163, height: 10, rx: 5, fill: '#8cd7ed', opacity: .48 }),
+                      h('rect', { x: 3, y: 16, width: 157, height: 5, rx: 3, fill: '#effeff' }));
+                  }),
                   h('g', { className: 'ar-menu-bay-cart', 'data-ar-menu-bay-object': 'diagnostic-cart' },
-                    h('rect', { x: 19, y: 179, width: 50, height: 63, rx: 5, fill: '#7f1d1d', stroke: '#fca5a5', strokeWidth: 2 }),
-                    h('path', { d: 'M24 194 H64 M24 207 H64 M24 220 H64', stroke: '#fca5a5', strokeWidth: 2 }),
-                    h('circle', { cx: 29, cy: 248, r: 6, fill: '#020617', stroke: '#94a3b8' }),
-                    h('circle', { cx: 59, cy: 248, r: 6, fill: '#020617', stroke: '#94a3b8' }),
-                    h('rect', { x: 22, y: 119, width: 45, height: 39, rx: 5, fill: '#0f172a', stroke: '#7dd3fc', strokeWidth: 2 }),
-                    h('path', { d: 'M30 145 L38 136 L46 140 L58 128', fill: 'none', stroke: '#34d399', strokeWidth: 3, strokeLinecap: 'round' }),
-                    h('path', { d: 'M45 158 V179 M34 179 H57 M67 141 C92 145 99 164 123 171', fill: 'none', stroke: '#7dd3fc', strokeWidth: 2 })
-                  ),
+                    h('ellipse', { cx: 463, cy: 263, rx: 50, ry: 7, fill: '#091828', opacity: .75 }),
+                    h('path', { d: 'M467 164V189 M441 173H430V211L381 225', fill: 'none', stroke: '#91c2e5', strokeWidth: 4 }),
+                    h('rect', { x: 430, y: 111, width: 69, height: 58, rx: 5, fill: '#091829', stroke: 'url(#ar-menu-bay-steel)', strokeWidth: 5 }),
+                    h('path', { d: 'M436 144H444L449 124L455 155L468 139L474 149L483 126L487 141H494', fill: 'none', stroke: '#72ffe2', strokeWidth: 2 }),
+                    h('rect', { x: 430, y: 184, width: 70, height: 64, rx: 4, fill: '#ac3940', stroke: '#ff9268', strokeWidth: 2 }),
+                    h('path', { d: 'M426 184H504 M437 205H493 M437 224H493', fill: 'none', stroke: '#4f2534', strokeWidth: 5 }),
+                    h('path', { d: 'M441 192H489 M441 211H489 M441 230H489', fill: 'none', stroke: '#fac3aa', strokeWidth: 2 }),
+                    [442, 489].map(function(x) { return h('circle', { key: x, cx: x, cy: 255, r: 7, fill: '#0a1c31', stroke: '#94adc4', strokeWidth: 2 }); })),
                   h('g', { className: 'ar-menu-bay-car', 'data-ar-menu-bay-object': 'vehicle' },
-                    h('ellipse', { cx: 279, cy: 254, rx: 177, ry: 23, fill: 'rgba(2,6,23,.7)' }),
-                    h('ellipse', { cx: 174, cy: 224, rx: 34, ry: 38, fill: 'url(#ar-menu-bay-wheel)', stroke: '#94a3b8', strokeWidth: 4 }),
-                    h('ellipse', { cx: 385, cy: 224, rx: 34, ry: 38, fill: 'url(#ar-menu-bay-wheel)', stroke: '#94a3b8', strokeWidth: 4 }),
-                    h('ellipse', { cx: 174, cy: 224, rx: 15, ry: 18, fill: '#cbd5e1', stroke: '#475569', strokeWidth: 4 }),
-                    h('ellipse', { cx: 385, cy: 224, rx: 15, ry: 18, fill: '#cbd5e1', stroke: '#475569', strokeWidth: 4 }),
-                    h('path', { d: 'M100 210 C110 178 136 166 181 160 L220 116 C236 98 254 92 282 92 L337 92 C359 93 372 104 386 124 L419 160 C448 165 466 179 473 201 L467 217 L422 222 C417 194 401 181 383 181 C361 181 347 198 344 224 L214 224 C210 198 194 181 174 181 C151 181 135 199 132 223 L105 219 Z', fill: 'url(#ar-menu-bay-body)', stroke: isContrast ? '#ffffff' : '#cbd5e1', strokeWidth: 3 }),
-                    h('path', { d: 'M226 118 C240 102 255 100 281 100 L332 100 C349 101 361 110 372 127 L396 157 L193 157 Z', fill: 'url(#ar-menu-bay-glass)', stroke: '#94a3b8', strokeWidth: 2 }),
-                    h('path', { d: 'M281 101 V158 M193 158 H419 M288 163 V217 M378 161 L369 215', fill: 'none', stroke: 'rgba(226,232,240,.68)', strokeWidth: 2 }),
-                    h('path', { d: 'M411 159 L465 103 L478 108 L433 169 Z', fill: 'url(#ar-menu-bay-body)', stroke: '#cbd5e1', strokeWidth: 3 }),
-                    h('path', { d: 'M420 162 L455 126 M430 164 L467 132', stroke: '#7dd3fc', strokeWidth: 3 }),
-                    h('rect', { x: 408, y: 166, width: 45, height: 24, rx: 6, fill: '#1e293b', stroke: '#7dd3fc', strokeWidth: 2 }),
-                    h('path', { d: 'M416 173 H445 M416 181 H438', stroke: '#fbbf24', strokeWidth: 2 }),
-                    h('path', { d: 'M461 184 L486 188 L483 202 L468 203', fill: '#f8fafc', stroke: '#fbbf24', strokeWidth: 2 })
-                  )
-                )
+                    h('ellipse', { cx: 223, cy: 260, rx: 183, ry: 17, fill: '#031020', opacity: .75 }),
+                    h('path', { d: 'M58 212H381V231H63Z', fill: '#081623' }),
+                    h('path', { d: 'M59 175L135 165L154 151L178 155V190H58Z', fill: '#182e40', stroke: '#7195ad', strokeWidth: 3 }),
+                    h('path', { d: 'M59 166V148H108L131 165H162V181H52Z', fill: '#0f2231', stroke: '#688ca3', strokeWidth: 2 }),
+                    h('rect', { x: 66, y: 150, width: 44, height: 16, rx: 3, fill: 'url(#ar-menu-bay-steel)' }),
+                    h('path', { d: 'M120 162L134 146H150V178M61 159L57 113', fill: 'none', stroke: '#c7d1d7', strokeWidth: 3, strokeLinecap: 'round' }),
+                    h('path', { d: 'M146 155L50 89Q45 85 43 94L45 101L136 158Z', fill: 'url(#ar-menu-bay-body)', stroke: '#77d6da', strokeWidth: 2 }),
+                    h('path', { d: 'M47 210L49 183Q51 173 60 170L139 156L192 117Q211 105 249 105H313Q332 106 348 119L381 150L393 176V208Q395 218 374 220C368 171 303 168 296 223H170C164 171 94 170 89 222H58Z', fill: 'url(#ar-menu-bay-body)', stroke: isContrast ? '#fff' : '#77d7e2', strokeWidth: 2.5 }),
+                    h('path', { d: 'M154 155L199 122Q217 111 246 112H310Q327 112 341 128L361 151Z', fill: 'url(#ar-menu-bay-glass)', stroke: '#c2ebf5', strokeWidth: 2 }),
+                    h('path', { d: 'M245 112V154M308 112L321 152', stroke: '#052e43', strokeWidth: 8 }),
+                    h('path', { d: 'M163 160L179 176V212H292L306 164M244 160V213', fill: 'none', stroke: '#07526b', strokeWidth: 2 }),
+                    h('path', { d: 'M171 165L365 160 M178 215H293 M215 169H231 M285 168H298', fill: 'none', stroke: '#b8ecf3', strokeWidth: 2.5, strokeLinecap: 'round' }),
+                    h('path', { d: 'M161 162Q144 143 162 142H175Q181 151 166 154Z', fill: '#023e58', stroke: '#76d4de', strokeWidth: 2 }),
+                    h('path', { d: 'M52 178L91 174L76 188H47Z', fill: '#fff5cc', stroke: '#edba67', strokeWidth: 2 }),
+                    h('path', { d: 'M386 162L368 163L376 180H394Z', fill: '#ff6255', stroke: '#ffb08b', strokeWidth: 2 }),
+                    h('path', { d: 'M48 201H77L69 214H44ZM381 205H396V214H378Z', fill: '#102739', stroke: '#75b7d0', strokeWidth: 2 }),
+                    wheel(129), wheel(336)))
               ),
               h('div', { role: 'group', className: 'ar-menu-bay-hotspots', 'aria-label': __alloT('stem.autorepair.a11y_service_bay_stations', 'Service bay stations') },
-                bayTargets.map(function(target) {
+                bayTargets.map(function(target, index) {
+                  var progress = parseMenuProgress(moduleProgress[target.id]);
+                  var status = progress ? (progress.current === progress.maximum ? __alloT('stem.autorepair.complete', 'Complete')
+                    : __alloFill(__alloT('stem.autorepair.bay_station_progress', '{value1}/{value2} complete'), { value1: progress.current, value2: progress.maximum }))
+                    : target.action;
+                  var number = index + 1;
                   return h('button', { key: target.id, type: 'button', 'data-ar-focusable': true,
                     className: 'ar-menu-bay-hotspot', 'data-ar-menu-bay-target': target.id,
-                    'data-ar-menu-bay-progress': target.progress ? target.progress.percent : 0,
-                    'aria-label': __alloFill(__alloT('stem.autorepair.a11y_open', 'Open {value1} — {value2}'), { value1: target.label, value2: target.status }),
+                    'data-ar-launch': 'station-' + target.id,
+                    'data-ar-menu-bay-progress': progress ? progress.percent : 0,
+                    'aria-label': __alloFill(__alloT('stem.autorepair.a11y_open', 'Open {value1} — {value2}'),
+                      { value1: number + ' ' + target.shortLabel + ', ' + menuModules[target.id].label, value2: status }),
                     onClick: function() { setView(target.id); },
-                    style: Object.assign({}, btnSecondary(), { background: T.card, color: T.text, border: '2px solid ' + target.tone.accent }) },
-                    h('span', { className: 'ar-menu-bay-hotspot-marker', 'aria-hidden': 'true', style: { background: target.tone.accent, color: isContrast ? '#000000' : (isDark ? '#000000' : '#ffffff') } }, target.icon),
-                    h('span', { className: 'ar-menu-bay-hotspot-copy' },
+                    style: { '--ar-map-x': (target.x / 520 * 100) + '%', '--ar-map-y': (target.y / 520 * 100) + 'cqw' } },
+                    h('span', { className: 'ar-menu-bay-hotspot-marker', 'aria-hidden': 'true', style: { background: isContrast || isDark ? '#ffcf62' : '#0e405c', color: isContrast || isDark ? '#000000' : '#ffffff' } }, number),
+                    h('span', { className: 'ar-menu-bay-index', 'aria-hidden': 'true' }, number),
+                    h('span', { className: 'ar-menu-bay-hotspot-copy', dir: 'auto' },
                       h('strong', null, target.shortLabel),
-                      h('small', { style: { color: T.muted } }, target.status)
-                    )
+                      h('small', null, status))
                   );
                 })
-              )
-            ),
-            h('div', { className: 'ar-menu-bay-footer', 'data-ar-menu-bay-status': true, style: { color: T.muted, background: T.cardAlt, border: '1px solid ' + T.border } },
-              h('span', { className: 'ar-menu-bay-live', style: { color: T.good } }, '3 practice bays ready'),
-              h('span', null, 'Progress saves automatically')
+              ),
+              h('div', { className: 'ar-menu-bay-footer', 'data-ar-menu-bay-status': true, dir: 'auto' },
+                h('span', { className: 'ar-menu-bay-live' }, __alloT('stem.autorepair.bay_ready', '3 practice bays ready')),
+                h('span', null, __alloT('stem.autorepair.bay_progress_saves', 'Progress saves automatically')))
             )
-          );
-        }
-
-        var heroBackground = isContrast
-          ? T.card
-          : (isDark
-            ? 'linear-gradient(135deg, #172033 0%, #1e293b 58%, #302512 100%)'
-            : 'linear-gradient(135deg, #ffffff 0%, #fff7ed 58%, #fef3c7 100%)');
-        var statBackground = isContrast ? T.cardAlt : (isDark ? 'rgba(15,23,42,0.68)' : 'rgba(255,255,255,0.78)');
-
-        function menuStat(value, label, icon) {
-          return h('div', {
-            'data-ar-menu-stat': label,
-            className: 'ar-menu-stat',
-            style: { background: statBackground, border: '1px solid ' + T.borderSoft }
-          },
-            h('span', { 'aria-hidden': 'true', style: { marginRight: 6 } }, icon),
-            h('span', { className: 'ar-menu-stat-value', style: { color: T.text } }, String(value)),
-            h('span', { className: 'ar-menu-stat-label', style: { color: T.muted } }, label)
           );
         }
 
         return h('div', {
-          role: 'main',
-          'aria-label': __alloT('stem.autorepair.auto_repair_shop_main_menu', 'Auto Repair Shop main menu'),
-          'data-ar-menu-dashboard': 'true',
-          className: 'ar-menu-shell',
-          // ★ OWN GROUND. The shell declared T.text and painted no background,
-          // and stem_lab renders every tool on a WHITE card in BOTH themes — so
-          // in dark theme the section headings that organise 35 modules ("What
-          // brings you into the garage?", "Explore the full shop", and both
-          // sub-lines) were light ink on white. The cards inside paint their own
-          // grounds, which is why only the chrome between them disappeared.
-          style: { color: T.text, background: T.bg, borderRadius: 14 }
+          role: 'main', 'aria-label': __alloT('stem.autorepair.auto_repair_shop_main_menu', 'Auto Repair Shop main menu'),
+          'data-ar-menu-dashboard': 'true', 'data-ar-hc': isContrast || undefined,
+          className: 'ar-menu-shell', style: { color: T.text, background: T.bg, '--ar-menu-focus': T.link, '--ar-menu-muted': T.dim, borderRadius: 14 }
         },
-          h('a', { href: '#ar-menu-categories', 'data-ar-focusable': true,
-            style: { position: 'absolute', insetInlineStart: '8px', top: '8px', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' },
-            onFocus: function(e) { Object.assign(e.target.style, { position: 'static', insetInlineStart: 'auto', width: 'auto', height: 'auto', overflow: 'visible', clipPath: 'none', whiteSpace: 'normal', display: 'inline-block', padding: '6px 12px', background: T.accent, color: '#0f172a', textDecoration: 'none', fontWeight: 700, borderRadius: 6, marginBottom: 10 }); },
-            onBlur: function(e) { Object.assign(e.target.style, { position: 'absolute', insetInlineStart: '8px', top: '8px', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }); }
-          }, __alloT('stem.autorepair.skip_to_module_categories', 'Skip to module categories')),
-
-          h('section', {
-            'data-ar-menu-hero': 'true',
-            className: 'ar-menu-hero',
-            'aria-labelledby': 'ar-menu-title',
-            style: {
-              background: heroBackground,
-              border: '1px solid ' + T.border,
-              boxShadow: isContrast ? 'none' : '0 18px 44px rgba(15,23,42,0.16)'
+          h('a', { href: '#ar-menu-categories', 'data-ar-focusable': true, className: 'ar-menu-sr',
+            onClick: function(event) {
+              event.preventDefault();
+              var link = event.currentTarget;
+              if (!directoryOpen) openDirectory();
+              requestAnimationFrame(function() { focusMenu(link, activityCount ? '#ar-menu-categories' : '#ar-activity-search'); });
             }
-          },
+          }, __alloT('stem.autorepair.skip_to_module_categories', 'Skip to module categories')),
+          h('section', { 'data-ar-menu-hero': 'true', className: 'ar-menu-hero', 'aria-labelledby': 'ar-menu-title' },
             h('div', { className: 'ar-menu-hero-top' },
               h('div', { className: 'ar-menu-hero-copy' },
-                h('span', {
-                  className: 'ar-menu-eyebrow',
-                  style: {
-                    color: T.accentHi,
-                    background: isContrast ? '#000000' : (isDark ? 'rgba(245,158,11,0.14)' : 'rgba(180,83,9,0.10)'),
-                    border: '1px solid ' + (isContrast ? '#fbbf24' : T.borderSoft)
-                  }
-                },
-                  h('svg', { viewBox: '0 0 20 20', width: 15, height: 15, 'aria-hidden': 'true' },
-                    h('circle', { cx: 10, cy: 10, r: 7.5, fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeDasharray: '3 2' }),
-                    h('path', { d: 'M7 13 L13 7 M11.5 6.5 A2.5 2.5 0 1 1 13.5 8.5', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' }),
-                    h('circle', { cx: 7, cy: 13, r: 1.8, fill: 'currentColor' })
-                  ),
-                  __alloT('stem.autorepair.garage_learning_dashboard', 'Garage learning dashboard')
-                ),
-                h('h1', { id: 'ar-menu-title', className: 'ar-menu-hero-title', style: { color: T.text } },
-                  h('span', { 'aria-hidden': 'true' }, '🔧 '),
-                  __alloT('stem.autorepair.auto_repair_shop', 'Auto Repair Shop')
-                ),
-                h('p', { style: { margin: 0, maxWidth: 700, fontSize: 14, color: T.muted, lineHeight: 1.6 } },
-                  __alloT('stem.autorepair.diagnose_like_a_tech_repair_like_a_pro', 'Diagnose like a tech, repair like a pro, know when to stop and call a shop. Maine emphasis: oldest fleet in the country, salt + rust everywhere, rural distances. Pairs with '),
-                  h('strong', { style: { color: T.accentHi } }, 'RoadReady'),
-                  __alloT('stem.autorepair.you_drive_a_car_and_maintain_it', ' — you drive a car AND maintain it.')
-                ),
+                h('h1', { id: 'ar-menu-title', className: 'ar-menu-hero-title' },
+                  !ctx.hostOwnsBack ? __alloT('stem.autorepair.auto_repair_shop', 'Auto Repair Shop')
+                    : (resumeTarget ? __alloT('stem.autorepair.shop_pick_up', 'Pick up where you left off') : __alloT('stem.autorepair.shop_station_title', 'Choose a station'))),
+                resumeTarget ? h('div', { className: 'ar-menu-work', 'data-ar-resume': primaryTarget },
+                  activeProgressCount > 1 && h('select', { value: primaryTarget, 'data-ar-resume-picker': true,
+                    'aria-label': __alloT('stem.autorepair.shop_choose_resume', 'Choose an activity to continue'),
+                    onChange: function(event) { upd('menuLastActivity', event.target.value); } },
+                    resumeOptions.map(function(id) { return h('option', { key: id, value: id }, menuModules[id].label); })),
+                  h('span', { role: 'status', 'aria-live': 'polite', 'aria-atomic': true },
+                    (primaryTarget === 'workshop' ? arShopJob(workshopProgress.job).title + ' · ' : ''),
+                    progressLabel(primaryTarget, resumeProgress)),
+                  h('span', { className: 'ar-menu-progress-track', 'aria-hidden': 'true' },
+                    h('span', { className: 'ar-menu-progress-fill', style: { width: resumeProgress.percent + '%' } })))
+                  : h('p', { className: 'ar-menu-hero-lede' },
+                    __alloT('stem.autorepair.shop_station_intro', 'Pick a number to practice in 3D, or follow the guided lessons.')),
                 h('div', { className: 'ar-menu-actions' },
-                  h('button', {
-                    type: 'button',
-                    'data-ar-focusable': true,
-                    'data-ar-primary-action': primaryTarget,
-                    onClick: function() { setView(primaryTarget); },
-                    style: btnPrimary({ minHeight: 44, color: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff') })
-                  }, primaryLabel, h('span', { 'aria-hidden': 'true' }, ' →')),
+                  h('button', { type: 'button', 'data-ar-focusable': true, 'data-ar-launch': 'primary',
+                    'data-ar-primary-action': primaryTarget, onClick: function() { setView(primaryTarget); } },
+                    h('span', null, primaryLabel), h('span', { className: 'ar-menu-card-arrow', 'aria-hidden': 'true' }, icon('arrow', 20))),
+                  h('button', { type: 'button', 'data-ar-focusable': true, 'data-ar-launch': 'secondary',
+                    'data-ar-secondary': secondaryTarget, onClick: function() { setView(secondaryTarget); } },
+                    secondaryTarget === 'workshop' ? __alloT('stem.autorepair.shop_launch_workshop', '3D workshop') : menuModules.path.label),
                   h('button', { type: 'button', 'data-ar-focusable': true, 'data-ar-find-activity': true,
-                    onClick: function () { var input = document.getElementById('ar-activity-search'); if (input) { input.focus({ preventScroll: true }); input.scrollIntoView({ block: 'center', behavior: 'auto' }); } },
-                    style: btnSecondary({ minHeight: 44 }) }, 'Find an activity'),
-                  h('button', {
-                    type: 'button',
-                    'data-ar-focusable': true,
-                    'aria-label': __alloT('stem.autorepair.view_badge_gallery', 'View badge gallery') + ' — ' + badgeCount + ' ' + __alloT('stem.autorepair.badges_earned_lower', 'badges earned'),
-                    onClick: function() { setView('badges'); },
-                    style: btnSecondary({ minHeight: 44, background: statBackground })
-                  },
-                    h('span', { 'aria-hidden': 'true', className: badgeCount > 0 ? 'ar-pulse-ring' : '' }, '🏅 '),
-                    __alloT('stem.autorepair.badge_gallery', 'Badge gallery'),
-                    h('span', { style: { marginLeft: 7, fontWeight: 900, color: T.accentHi } }, String(badgeCount))
-                  )
-                ),
-                h('div', {
-                  className: 'ar-bench-presets',
-                  role: 'group',
-                  'aria-label': __alloT('stem.autorepair.quick_bench_presets', 'Quick diagnostic bench shortcuts')
-                },
-                  [
-                    { id: 'diagnose', icon: '📟', label: __alloT('stem.autorepair.preset_obd_scanner', 'OBD-II Scanner') },
-                    { id: 'underhood', icon: '🔎', label: __alloT('stem.autorepair.preset_3d_underhood', '3D Underhood') },
-                    { id: 'tyre', icon: '🛞', label: __alloT('stem.autorepair.preset_tire_bay', 'Tire Change Bay') },
-                    { id: 'ev', icon: '⚡', label: __alloT('stem.autorepair.preset_ev_safety', 'EV & Hybrid Safety') },
-                    { id: 'roi', icon: '📊', label: __alloT('stem.autorepair.preset_decision_lab', 'Repair Decision Lab') }
-                  ].map(function(bp) {
-                    return h('button', {
-                      key: 'ar-bp-' + bp.id,
-                      type: 'button',
-                      className: 'ar-bench-chip',
-                      'data-ar-focusable': true,
-                      onClick: function() { setView(bp.id); },
-                      'aria-label': __alloT('stem.autorepair.open_bench_prefix', 'Open ') + bp.label,
-                      style: {
-                        background: isContrast ? '#000000' : T.cardAlt,
-                        color: T.text,
-                        border: '1px solid ' + (isContrast ? '#fbbf24' : T.border)
-                      }
-                    }, h('span', { 'aria-hidden': 'true' }, bp.icon), h('span', null, bp.label));
-                  })
+                    onClick: function(event) { focusMenu(event.currentTarget, '#ar-activity-search'); } }, icon('find', 16), __alloT('stem.autorepair.shop_find', 'Find an activity'))
                 )
               ),
               renderMenuBay()
-            ),
-            h('div', { role: 'group', className: 'ar-menu-stats', 'aria-label': __alloT('stem.autorepair.learning_status', 'Learning status') },
-              menuStat(totalModules, __alloT('stem.autorepair.modules_to_explore', 'modules to explore'), '▦'),
-              menuStat(activeProgressCount, __alloT('stem.autorepair.modules_in_progress', 'modules in progress'), '◴'),
-              menuStat(badgeCount, __alloT('stem.autorepair.badges_earned_lower', 'badges earned'), '★')
-            ),
-            h('div', {
-              className: 'ar-telemetry-stage',
-              style: {
-                background: isContrast ? '#000000' : T.cardAlt,
-                border: '1px solid ' + (isContrast ? '#fbbf24' : T.borderSoft)
-              }
-            },
-              h('div', { className: 'ar-telemetry-head' },
-                h('span', { className: 'ar-telemetry-title', style: { color: T.accentHi } }, '🛠️ ' + __alloT('stem.autorepair.shop_bay_telemetry_title', '3D Service Bay & Shop Readiness Telemetry')),
-                h('span', { className: 'ar-telemetry-meta', style: { color: T.muted } }, activeProgressCount + ' ' + __alloT('stem.autorepair.active_stations_label', 'active') + ' · ' + badgeCount + ' ' + __alloT('stem.autorepair.badges_earned_lower', 'badges earned'))
-              ),
-              h('svg', {
-                viewBox: '0 0 480 98',
-                width: '100%',
-                height: 98,
-                role: 'img',
-                'aria-label': __alloT('stem.autorepair.shop_telemetry_svg_aria', 'Service bay readiness gauge chart showing live completion across Under-hood tour, Change a tyre, Repair Bay, and overall active shop modules'),
-                style: {
-                  display: 'block',
-                  borderRadius: 10,
-                  background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff'),
-                  border: '1px solid ' + (isContrast ? '#ffffff' : T.borderSoft)
-                }
-              },
-                [
-                  { label: __alloT('stem.autorepair.gauge_underhood', 'Engine Bay (3D)'), cur: bayTargets[0].progress ? bayTargets[0].progress.current : 0, max: bayTargets[0].progress ? bayTargets[0].progress.maximum : 12, pct: bayTargets[0].progress ? bayTargets[0].progress.percent : 0, color: isContrast ? '#fbbf24' : '#f59e0b' },
-                  { label: __alloT('stem.autorepair.gauge_tyre', 'Wheel Station (3D)'), cur: bayTargets[1].progress ? bayTargets[1].progress.current : 0, max: bayTargets[1].progress ? bayTargets[1].progress.maximum : 13, pct: bayTargets[1].progress ? bayTargets[1].progress.percent : 0, color: isContrast ? '#00ffff' : '#0284c7' },
-                  { label: __alloT('stem.autorepair.gauge_repairbay', 'Repair Bay (3D)'), cur: bayTargets[2].progress ? bayTargets[2].progress.current : 0, max: bayTargets[2].progress ? bayTargets[2].progress.maximum : 7, pct: bayTargets[2].progress ? bayTargets[2].progress.percent : 0, color: isContrast ? '#00ff66' : '#059669' },
-                  { label: __alloT('stem.autorepair.gauge_shop_modules', 'Active Modules'), cur: activeProgressCount, max: Math.max(1, totalModules), pct: Math.min(100, Math.round((activeProgressCount / Math.max(1, totalModules)) * 100)), color: isContrast ? '#ffff00' : '#7c3aed' }
-                ].map(function(row, idx) {
-                  var y = 12 + idx * 21;
-                  var trackW = 248;
-                  var fillW = Math.round((Math.min(100, Math.max(0, row.pct)) / 100) * trackW);
-                  return h('g', { key: 'ar-gauge-' + idx },
-                    h('text', { x: 12, y: y + 10, fill: T.text, fontSize: 10.5, fontWeight: 700 }, row.label),
-                    h('rect', { x: 152, y: y + 1, width: trackW, height: 11, rx: 5, fill: isContrast ? '#111111' : (isDark ? '#1e293b' : '#e2e8f0'), stroke: isContrast ? '#ffffff' : T.borderSoft, strokeWidth: 1 }),
-                    fillW > 0 && h('rect', { x: 152, y: y + 1, width: fillW, height: 11, rx: 5, fill: row.color }),
-                    h('text', { x: 468, y: y + 10, fill: T.text, fontSize: 10.5, fontWeight: 800, textAnchor: 'end' }, row.cur + '/' + row.max + ' (' + row.pct + '%)')
-                  );
-                })
-              )
             )
           ),
-
-          h('section', { 'aria-labelledby': 'ar-quick-start-title' },
-            h('div', { className: 'ar-menu-section-heading' },
-              h('h2', { id: 'ar-quick-start-title', style: { color: T.text } },
-                __alloT('stem.autorepair.what_brings_you_into_the_garage', 'What brings you into the garage?')
-              ),
-              h('p', { style: { color: T.muted } },
-                __alloT('stem.autorepair.pick_your_situation_for_a_fast_start', 'Pick your situation for a fast start, or browse every module below.')
-              )
-            ),
-            h('div', { className: 'ar-menu-quick-grid' },
-              quickStarts.map(function(item) {
-                return h('button', { type: 'button',
-                  key: item.id,
-                  'data-ar-focusable': true,
-                  'data-ar-quick-start': item.id,
-                  'aria-label': item.label + ': ' + item.desc,
-                  onClick: function() { setView(item.id); },
-                  className: 'ar-menu-quick-card',
-                  style: {
-                    padding: 14,
-                    borderRadius: 12,
-                    border: '1px solid ' + item.tone.accent,
-                    background: isContrast ? T.cardAlt : 'linear-gradient(145deg, ' + item.tone.soft + ' 0%, ' + T.card + ' 88%)',
-                    color: T.text,
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 6
-                  }
-                },
-                  h('span', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 } },
-                    h('span', {
-                      'aria-hidden': 'true',
-                      className: 'ar-menu-icon-well',
-                      style: { background: item.tone.soft, border: '1px solid ' + item.tone.accent, fontSize: 22 }
-                    }, item.icon),
-                    h('span', { 'aria-hidden': 'true', className: 'ar-menu-card-arrow', style: { color: item.tone.accent, fontSize: 18, fontWeight: 900 } }, '→')
-                  ),
-                  h('span', { style: { fontSize: 11, fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase', color: item.tone.accent } }, item.kicker),
-                  h('strong', { style: { display: 'block', fontSize: 16, lineHeight: 1.25, color: T.text } }, item.label),
-                  h('span', { style: { display: 'block', marginTop: 'auto', fontSize: 12, lineHeight: 1.5, color: T.muted } }, item.desc)
-                );
-              })
-            )
-          ),
-
-          h('div', { className: 'ar-menu-section-heading' },
-            h('h2', { style: { color: T.text } }, __alloT('stem.autorepair.explore_the_full_shop', 'Explore the full shop')),
-            h('p', { style: { color: T.muted } },
-              __alloT('stem.autorepair.open_a_category_then_choose_your_next_skill', 'Open a category, then choose your next skill.')
-            )
-          ),
-
           activityFinder(),
-
           h('div', {
-            id: 'ar-menu-categories',
+            id: 'ar-menu-categories', hidden: !directoryOpen || !activityCount,
             role: 'group',
             tabIndex: -1,
             'aria-label': __alloT('stem.autorepair.module_categories', 'Auto Repair module categories')
           },
             activityCategories.map(function(cat) {
-              var catIndex = categories.findIndex(function (original) { return original.id === cat.id; });
               var collapsed = activitySearching ? !!(d.menuSearchCollapsed || {})[cat.id] : !!collapsedCats[cat.id];
               var tone = categoryTones[cat.id];
               var panelId = 'ar-category-panel-' + cat.id;
-              var categoryNumber = (catIndex < 9 ? '0' : '') + String(catIndex + 1);
               return h('section', {
                 key: cat.id,
                 'data-ar-category': cat.id,
@@ -13985,7 +13942,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('button', { type: 'button',
                   'data-ar-focusable': true,
                   'data-ar-category-toggle': cat.id,
-                  'aria-label': (collapsed ? __alloT('stem.autorepair.a11y_expand_aria', 'Expand {name}') : __alloT('stem.autorepair.a11y_collapse_aria', 'Collapse {name}')).replace('{name}', function () { return cat.name; }),
+                  'aria-label': cat.name + ' · ' + cat.modules.length,
                   'aria-expanded': collapsed ? 'false' : 'true',
                   'aria-controls': panelId,
                   onClick: function() {
@@ -13995,15 +13952,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   },
                   className: 'ar-menu-category-button',
                   style: {
-                    '--ar-category-accent': tone.accent,
                     width: '100%',
-                    padding: '13px 14px',
+                    padding: '10px 12px',
                     borderRadius: 12,
                     background: isContrast ? T.card : 'linear-gradient(90deg, ' + tone.soft + ' 0%, ' + T.card + ' 74%)',
                     border: '1px solid ' + tone.accent,
                     color: T.text,
                     cursor: 'pointer',
-                    textAlign: 'left',
+                    textAlign: 'start',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 12
@@ -14012,7 +13968,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('span', {
                     'aria-hidden': 'true',
                     className: 'ar-menu-icon-well',
-                    style: { background: tone.soft, border: '1px solid ' + tone.accent, fontSize: 24 }
+                    style: { background: tone.soft, border: '1px solid ' + tone.accent, fontSize: 20 }
                   }, cat.icon),
                   h('span', { style: { flex: 1, minWidth: 0 } },
                     h('span', { style: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 } },
@@ -14024,63 +13980,60 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           background: tone.soft,
                           border: '1px solid ' + tone.accent,
                           color: T.text,
-                          fontSize: 10,
+                          fontSize: 13,
                           fontWeight: 900,
-                          whiteSpace: 'nowrap'
+                          overflowWrap: 'anywhere'
                         }
-                      }, categoryNumber + ' · ' + cat.modules.length + ' ' + __alloT('stem.autorepair.modules_lower', 'modules'))
+                      }, cat.modules.length)
                     ),
-                    h('span', { style: { display: 'block', fontSize: 12, color: T.muted, marginTop: 4, lineHeight: 1.4 } }, cat.desc)
+                    h('span', { style: { display: 'block', fontSize: 14, color: T.muted, marginTop: 4, lineHeight: 1.4 } }, cat.desc)
                   ),
                   h('span', { 'aria-hidden': 'true', style: { fontSize: 15, color: tone.accent, fontWeight: 900 } }, collapsed ? '▶' : '▼')
                 ),
-                !collapsed && h('div', {
+                h('div', { hidden: collapsed,
                   id: panelId,
                   role: 'region',
                   'aria-label': cat.name,
                   className: 'ar-menu-module-grid'
                 },
-                  cat.modules.map(function(m) {
+                  !collapsed && cat.modules.map(function(m) {
                     var progressInfo = parseMenuProgress(moduleProgress[m.id]);
                     var isDecisionLab = m.id === 'roi';
-                    var progressText = progressInfo
-                      ? progressInfo.current + ' of ' + progressInfo.maximum + ' ' + (isDecisionLab ? 'preparation stages' : __alloT('stem.autorepair.complete_lower', 'complete'))
-                      : '';
+                    var progressText = progressInfo ? progressLabel(m.id, progressInfo) : '';
                     return h('button', { type: 'button',
                       'data-ar-focusable': true,
-                      'data-ar-module-card': m.id,
+                      'data-ar-module-card': m.id, 'data-ar-launch': 'module-' + m.id,
                       key: m.id,
-                      'aria-label': progressInfo ? __alloT('stem.autorepair.a11y_open_module_progress_aria', 'Open {label} module \u2014 progress {progress}').replace('{label}', function () { return m.label; }).replace('{progress}', function () { return progressText; }) : __alloT('stem.autorepair.a11y_open_module_aria', 'Open {label} module').replace('{label}', function () { return m.label; }),
+                      'aria-label': progressInfo ? __alloFill(__alloT('stem.autorepair.a11y_open', 'Open {value1} — {value2}'), { value1: m.label, value2: progressText }) : m.label,
                       onClick: function() { setView(m.id); },
                       className: 'ar-menu-module-card',
                       style: {
-                        textAlign: 'left',
+                        textAlign: 'start',
                         padding: 13,
                         borderRadius: 11,
-                        background: T.cardAlt,
+                        background: T.card,
                         border: '1px solid ' + (progressInfo ? tone.accent : T.border),
                         color: T.text,
                         cursor: 'pointer',
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 9,
-                        boxShadow: isContrast ? 'none' : '0 4px 14px rgba(15,23,42,0.08)'
+                        gap: 7
                       }
                     },
                       h('span', { style: { display: 'flex', alignItems: 'center', gap: 9 } },
                         h('span', {
                           'aria-hidden': 'true',
                           className: 'ar-menu-icon-well',
-                          style: { background: tone.soft, border: '1px solid ' + tone.accent, fontSize: 21 }
+                          style: { background: tone.soft, border: '1px solid ' + tone.accent, fontSize: 18 }
                         }, m.icon),
-                        h('strong', { style: { flex: 1, fontWeight: 800, fontSize: 14, lineHeight: 1.3, color: T.text } }, m.label),
+                        h('strong', { style: { flex: 1, fontWeight: 800, fontSize: 15, lineHeight: 1.3, color: T.text } }, m.label),
                         h('span', { 'aria-hidden': 'true', className: 'ar-menu-card-arrow', style: { color: tone.accent, fontSize: 17, fontWeight: 900 } }, '→')
                       ),
-                      h('span', { style: { display: 'block', flex: 1, fontSize: 12, color: T.muted, lineHeight: 1.5 } }, m.desc),
+                      h('span', { style: { display: 'block', flex: 1, fontSize: 14, color: T.muted, lineHeight: 1.5 } }, m.desc),
                       progressInfo && h('span', { style: { display: 'block', marginTop: 2 } },
-                        h('span', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 5, fontSize: 11, fontWeight: 800, color: T.text } },
+                        h('span', { style: { display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 5, marginBottom: 5, fontSize: 13, fontWeight: 800, color: T.text } },
                           h('span', null, progressInfo.current === progressInfo.maximum
-                            ? (isDecisionLab ? 'Worksheet prepared' : __alloT('stem.autorepair.complete', 'Complete'))
+                            ? (isDecisionLab ? __alloT('stem.autorepair.shop_worksheet_ready', 'Worksheet prepared') : __alloT('stem.autorepair.complete', 'Complete'))
                             : __alloT('stem.autorepair.in_progress', 'In progress')),
                           h('span', null, progressText)
                         ),
@@ -14088,7 +14041,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           role: 'progressbar',
                           'data-ar-progress': m.id,
                           'data-ar-progress-kind': isDecisionLab ? 'worksheet' : 'module',
-                          'aria-label': (isDecisionLab ? __alloT('stem.autorepair.a11y_worksheet_prep_aria', '{label} worksheet preparation') : __alloT('stem.autorepair.a11y_module_progress_aria', '{label} progress')).replace('{label}', function () { return m.label; }),
+                          'aria-label': __alloFill(isDecisionLab ? __alloT('stem.autorepair.shop_worksheet_progress', '{value1} worksheet preparation') : __alloT('stem.autorepair.shop_module_progress', '{value1} progress'), { value1: m.label }),
                           'aria-valuemin': 0,
                           'aria-valuemax': progressInfo.maximum,
                           'aria-valuenow': progressInfo.current,
@@ -14108,6 +14061,76 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               );
             })
+          ),
+          h('section', { 'aria-labelledby': 'ar-quick-start-title' },
+            h('h2', { id: 'ar-quick-start-title', style: { margin: '15px 0 0', fontSize: 18, fontWeight: 750, color: T.text } },
+              __alloT('stem.autorepair.what_brings_you_into_the_garage', 'What brings you into the garage?')),
+            h('div', { className: 'ar-menu-quick-grid' },
+              quickStarts.map(function(item) {
+                return h('button', { type: 'button', key: item.id, 'data-ar-focusable': true,
+                  'data-ar-quick-start': item.id, 'data-ar-launch': 'quick-' + item.id,
+                  'aria-label': item.label + '. ' + item.desc,
+                  onClick: function() { setView(item.id); }, className: 'ar-menu-quick-card',
+                  style: { background: T.card, border: '1px solid ' + T.border, color: T.text } },
+                  h('span', { className: 'ar-menu-icon-well', 'aria-hidden': 'true',
+                    style: { background: item.tone.soft, color: item.tone.accent } }, icon(item.id, 22)),
+                  h('strong', null, item.label),
+                  h('span', { className: 'ar-menu-card-arrow', 'aria-hidden': 'true', style: { color: item.tone.accent } }, icon('arrow', 18)));
+              })
+            )
+          ),
+          h('details', { className: 'ar-menu-disclosure', style: { background: T.card, border: '1px solid ' + T.borderSoft } },
+            h('summary', null, __alloT('stem.autorepair.shop_shortcuts', 'More shortcuts')),
+            h('div', { className: 'ar-bench-presets', role: 'group',
+              'aria-label': __alloT('stem.autorepair.quick_bench_presets', 'Quick diagnostic bench shortcuts') },
+              [
+                { id: 'diagnose', label: __alloT('stem.autorepair.preset_obd_scanner', 'OBD-II Scanner'), initial: { dxView: 'obd' } },
+                { id: 'underhood', label: __alloT('stem.autorepair.preset_3d_underhood', '3D Underhood') },
+                { id: 'tyre', label: __alloT('stem.autorepair.preset_tire_bay', 'Tire Change Bay') },
+                { id: 'ev', label: __alloT('stem.autorepair.preset_ev_safety', 'EV & Hybrid Safety'), initial: { evView: 'safety' } },
+                { id: 'roi', label: __alloT('stem.autorepair.preset_decision_lab', 'Repair Decision Lab') }
+              ].map(function(bp) {
+                return h('button', { key: bp.id, type: 'button', className: 'ar-bench-chip',
+                  'data-ar-focusable': true, 'data-ar-launch': 'preset-' + bp.id,
+                  onClick: function() { setView(bp.id, bp.initial); },
+                  style: { background: T.cardAlt, color: T.text, border: '1px solid ' + T.border } }, bp.label);
+              })),
+            h('h3', { style: { margin: '14px 0 8px', fontSize: 15, fontWeight: 750 } },
+              __alloT('stem.autorepair.suggested_activity_searches', 'Suggested activity searches')),
+            h('div', { className: 'ar-menu-search-tips' },
+              [
+                ['Oil change', __alloT('stem.autorepair.shop_topic_oil', 'Oil change')],
+                ['Battery', __alloT('stem.autorepair.shop_topic_battery', 'Battery')],
+                ['3D', '3D'],
+                ['Repair costs', __alloT('stem.autorepair.shop_topic_costs', 'Repair costs')],
+                ['Career', __alloT('stem.autorepair.shop_topic_career', 'Career')]
+              ].map(function(topic) {
+                var selected = arActivitySearchText(activityQuery) === arActivitySearchText(topic[0]) && !menuScope;
+                return h('button', { key: topic[0], type: 'button', 'data-ar-focusable': true,
+                  'data-ar-search-topic': topic[0], 'aria-pressed': selected,
+                  onClick: function(event) { setActivityQuery(selected ? '' : topic[0], ''); focusMenu(event.currentTarget, '#ar-activity-search'); },
+                  style: selected ? btnPrimary() : btnSecondary({ fontSize: 14 }) }, topic[1]);
+              }))
+          ),
+          h('details', { className: 'ar-menu-disclosure', style: { background: T.card, border: '1px solid ' + T.borderSoft } },
+            h('summary', null, __alloT('stem.autorepair.shop_progress', 'My progress'), ' · ', activeProgressCount, ' ', __alloT('stem.autorepair.active_stations_label', 'active')),
+            h('p', { style: { fontSize: 14, margin: '0 0 10px', color: T.muted } },
+              __alloT('stem.autorepair.shop_progress_help', 'Return to modules in progress or revisit a completed activity.')),
+            h('div', { role: 'group', 'aria-label': __alloT('stem.autorepair.learning_status', 'Learning status') },
+              Object.keys(moduleProgress).map(function(id) {
+                var info = parseMenuProgress(moduleProgress[id]);
+                if (!info) return null;
+                return h('button', { type: 'button', key: id, 'data-ar-focusable': true,
+                  'data-ar-launch': 'progress-' + id, onClick: function() { setView(id); },
+                  style: btnSecondary({ display: 'block', width: '100%', textAlign: 'start', minHeight: 44, marginBottom: 8, fontSize: 14 }) },
+                  h('strong', null, menuModules[id].label),
+                  h('span', { style: { display: 'block', margin: '4px 0', color: T.muted } }, progressLabel(id, info)),
+                  h('span', { className: 'ar-menu-progress-track', 'aria-hidden': 'true', style: { display: 'block', background: T.borderSoft } },
+                    h('span', { className: 'ar-menu-progress-fill', style: { display: 'block', width: info.percent + '%', background: T.good } })));
+              }),
+              h('button', { type: 'button', 'data-ar-focusable': true, 'data-ar-launch': 'awards',
+                onClick: function() { setView('badges'); }, style: btnSecondary({ minHeight: 44, fontSize: 14 }) },
+                __alloT('stem.autorepair.badge_gallery', 'Badge gallery'), ' · ', badgeCount))
           ),
 
           h('aside', {
@@ -14139,7 +14162,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('strong', { style: { display: 'block', color: T.text, fontSize: 13, marginBottom: 2 } },
                 __alloT('stem.autorepair.maine_reality', 'Maine reality')
               ),
-              h('span', { style: { fontSize: 12 } }, MAINE_CONTEXT.fleetAge, ' ', MAINE_CONTEXT.salt)
+              h('span', { style: { fontSize: 14 } }, MAINE_CONTEXT.fleetAge, ' ', MAINE_CONTEXT.salt)
             )
           ),
           h(AutoRepairThermoCanvas, {
@@ -22630,6 +22653,26 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         // React update that will never come.
         var st3 = (V.status() === 'failed') ? 'failed' : (d.uh3dStatus || 'idle');
         var note = st3 === 'failed' ? cfg.failText : (st3 === 'loading' ? cfg.loadText : null);
+        // Changing from immersive to panels unmounts the first canvas. Mounting a
+        // second viewer here would report loading, restore immersive mode, and
+        // repeat on every rejected request. Keep all seven stations usable offline.
+        if (d.view === 'workshop' && st3 === 'failed' && d.uh3dStatus !== 'retry-workshop') {
+          return h('div', { className: 'ar-shop-card', 'data-ar-shop-fallback': true },
+            h('p', { role: 'status', style: { margin: 0 } }, note),
+            V !== NULL_VIEWER && h('button', {
+              type: 'button', 'data-ar-retry-shop': true, 'data-ar-focusable': true,
+              style: { minHeight: 44, marginTop: 10, padding: '8px 14px', color: T.text, background: T.cardAlt,
+                borderRadius: 8, border: '1px solid ' + T.border, fontWeight: 700, cursor: 'pointer' },
+              onClick: function (event) {
+                var owner = event.currentTarget.closest('[data-stem-tool-shell]') || document;
+                upd('uh3dStatus', 'retry-workshop');
+                requestAnimationFrame(function () {
+                  var bay = owner.querySelector('#ar-shop-bay');
+                  if (bay && bay.isConnected && document.activeElement === document.body) bay.focus();
+                });
+              }
+            }, __alloT('stem.autorepair.shop_retry_view', 'Try 3D again')));
+        }
         function onKey(e) {
           if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           var k = e.key;
@@ -22844,7 +22887,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return h('section', { 'data-ar-workshop-response': true, 'aria-label': __alloT('stem.autorepair.workshop_response','Workshop response'),
             style: { margin: '10px 0', padding: 12, border: '1px solid ' + T.border, borderLeft: '4px solid ' + T.accentHi, borderRadius: 8, background: T.card, color: T.text, overflowWrap: 'anywhere' } },
             h('h3', { style: { fontSize: 14, margin: '0 0 6px' } }, 'Workshop response'),
-            h('p', { 'data-ar-response-feedback': true, style: { fontSize: 13, lineHeight: 1.5, margin: '6px 0' } }, shop.feedback || (d.shopInteraction === 'inspect' ? 'Inspect a control to learn what it does before using it.' : 'Choose a 3D control or use the labeled work panels. Its result appears here.')),
+            h('p', { 'data-ar-response-feedback': true, style: { fontSize: 13, lineHeight: 1.5, margin: '6px 0' } }, shop.feedback || (workshopOffline ? __alloT('stem.autorepair.shop_panels_help', 'Select a station and use its controls. Your result appears here.') : d.shopInteraction === 'inspect' ? 'Inspect a control to learn what it does before using it.' : 'Choose a 3D control or use the labeled work panels. Its result appears here.')),
             h('p', { 'data-ar-response-task': true, style: { fontSize: 12, lineHeight: 1.5, margin: '6px 0' } }, h('strong', null, task ? 'Current task: ' : 'Work order: '), task ? task.label : completion.complete ? 'Completed' : 'Review saved record'),
             h('p', { style: { fontSize: 12, lineHeight: 1.5, margin: '6px 0' } }, 'In hand: ' + held),
             guide && h('p', { 'data-ar-response-capture': guide.capture ? (guide.capture === 'No current capture' ? 'missing' : guide.captured ? 'current' : 'check-setup') : 'sequence',
@@ -22922,7 +22965,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             SHOP3D.focus(id, { distance: 2.8, target: { x: -1.3, y: (shop.lift === 'locked' ? 1.58 : shop.lift === 'raised' ? 1.68 : 0) + 0.5, z: 0.65 }, immediate: true });
           } else SHOP3D.focus(id, { distance: id === 'lift' ? 5.8 : 3.7 });
         }
-        var immersive = d.shopLayout !== 'panels' && SHOP3D.status() !== 'failed' && d.uh3dStatus !== 'failed';
+        var workshopOffline = d.uh3dStatus !== 'retry-workshop' && (SHOP3D.status() === 'failed' || d.uh3dStatus === 'failed');
+        var immersive = d.shopLayout !== 'panels' && !workshopOffline;
         var objective = arShopObjective(shop);
         var inspectionId = arShopInspectionTarget(shop, d.shopInteraction, d.shopInspectPick) || (immersive && d.shopInteraction !== 'inspect' ? objective.target : '');
         var instrumentKind = arShopInstrumentKind(shop);
@@ -23028,7 +23072,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function workshopShortcuts() {
           return h('nav', { 'data-ar-workshop-shortcuts': true, 'aria-label': __alloT('stem.autorepair.workshop_section_shortcuts','Workshop section shortcuts'), className: 'ar-shop-shortcuts',
             style: { background: T.panel, border: '1px solid ' + T.border, boxShadow: isContrast ? 'none' : '0 3px 12px rgba(0,0,0,.16)' } },
-            [['bay', '3D bay'], ['equipment', 'Equipment'], ['order', 'Work order'], ['notes', 'Handoff']].map(function (item) {
+            [['bay', workshopOffline ? __alloT('stem.autorepair.shop_stations', 'Stations') : '3D bay'], ['equipment', 'Equipment'], ['order', 'Work order'], ['notes', 'Handoff']].map(function (item) {
               return control(item[1], function () { workshopJump(item[0]); }, { key: item[0], 'data-ar-workshop-jump': item[0],
                 'aria-label': __alloFill(__alloT('stem.autorepair.a11y_go_to', 'Go to {value1}'), { value1: item[1].toLowerCase() }), style: btnSecondary({ minHeight: 44, fontSize: 12, padding: '8px 6px', whiteSpace: 'normal' }) });
             }));
@@ -23598,7 +23642,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('section', { className: 'ar-hud ar-hud-ticket', 'aria-label': __alloT('stem.autorepair.job_ticket','Job ticket'), style: glass },
               h('div', { className: 'ar-hud-kicker' }, 'Work order'),
               h('label', { htmlFor: 'ar-shop-hud-job', className: 'ar-sr-only' }, 'Service job'),
-              h('select', { id: 'ar-shop-hud-job', value: job.id, onChange: function (e) { selectJob(e.target.value, false); } }, SHOP_JOBS.map(function (j) { return h('option', { key: j.id, value: j.id }, j.title); })),
+              h('select', { id: 'ar-shop-hud-job', 'aria-label': __alloT('stem.autorepair.shop_service_job', 'Service job'), value: job.id, onChange: function (e) { selectJob(e.target.value, false); } }, SHOP_JOBS.map(function (j) { return h('option', { key: j.id, value: j.id }, j.title); })),
               h('p', { className: 'ar-hud-concern' }, '“' + job.concern + '”'),
               h('ol', { className: 'ar-hud-pips', 'aria-label': __alloFill(__alloT('stem.autorepair.a11y_step_of', 'Step {value1} of {value2}'), { value1: Math.min(shop.step + 1, n), value2: n })}, job.tasks.map(function (jobTask, i) {
                 return h('li', { key: jobTask.id + i, title: (i + 1) + '. ' + jobTask.label, 'data-state': i < shop.step ? 'done' : i === shop.step ? 'now' : 'todo' });
@@ -23671,7 +23715,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             '.ar-shop-card button{white-space:normal}.ar-shop-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
             '@media(max-width:850px){.ar-shop-layout{grid-template-columns:minmax(0,1fr)}.ar-shop-stations{grid-template-columns:repeat(2,minmax(0,1fr))}.ar-shop-viewport .ar-bay-viewport{height:340px!important}}' +
             '@media(forced-colors:active){.ar-shop-card,.ar-shop-metrics span{border-color:CanvasText}.ar-shop-card progress{forced-color-adjust:auto}}' + immersiveCss),
-          backBar('Full mechanic workshop / 3D'),
+          backBar(workshopOffline ? __alloT('stem.autorepair.shop_panels_title', 'Mechanic workshop') : 'Full mechanic workshop / 3D'),
           immersive && immersiveStage(),
           h(immersive ? 'details' : 'div', { className: immersive ? 'ar-shop-clipboard' : undefined, 'data-ar-shop-clipboard': immersive || undefined, style: { '--shop-border': T.border, '--shop-card': T.card } },
           immersive ? h('summary', null, 'Clipboard: work order, service sheet, records and every control') :
@@ -23690,7 +23734,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   label: 'Full vehicle in a mechanic workshop', failText: '3D view unavailable. Use the station buttons and work order below; all tasks and findings remain available.', loadText: 'Loading the full mechanic workshop…' }),
                 workshopResponsePanel(),
                 controlInspector(),
-                bayControls({ viewer: SHOP3D, selected: shop.station, selectedLabel: station.label }),
+                !workshopOffline && bayControls({ viewer: SHOP3D, selected: shop.station, selectedLabel: station.label }),
                 h('div', { className: 'ar-shop-actions' },
                   control('Whole shop', function () { SHOP3D.reset(); }),
                   shop.job === 'alignment' && control(shop.alignmentCutaway ? 'Show vehicle body' : 'Show chassis view', function () { change({ alignmentCutaway: !shop.alignmentCutaway }); }, { 'data-ar-alignment-cutaway': true, 'aria-pressed': !!shop.alignmentCutaway }),
@@ -23719,8 +23763,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('section', { id: 'ar-shop-work-order', tabIndex: -1, className: 'ar-shop-card', 'aria-label': __alloT('stem.autorepair.training_work_order','Training work order') },
               h('h2', { style: { fontSize: 19 } }, 'Your work order'),
               practiceBoardPanel(),
-              h('label', { htmlFor: 'ar-shop-job' }, 'Choose a service job'),
-              h('select', { id: 'ar-shop-job', value: job.id, onChange: function (e) { selectJob(e.target.value, false); } }, SHOP_JOBS.map(function (j) { return h('option', { key: j.id, value: j.id }, j.title); })),
+              h('label', { id: 'ar-shop-job-label', htmlFor: 'ar-shop-job' }, 'Choose a service job'),
+              h('select', { id: 'ar-shop-job', 'aria-labelledby': 'ar-shop-job-label', value: job.id, onChange: function (e) { selectJob(e.target.value, false); } }, SHOP_JOBS.map(function (j) { return h('option', { key: j.id, value: j.id }, j.title); })),
               h('p', null, job.concern),
               h('details', { open: true }, h('summary', { style: { cursor: 'pointer', fontWeight: 700 } }, 'Vehicle service sheet — simulation values'), h('p', null, job.spec)),
               h('progress', { value: shop.step, max: job.tasks.length, 'aria-label': __alloT('stem.autorepair.work_order_progress','Work order progress'), style: { width: '100%', height: 12, accentColor: T.accent } }),
@@ -23730,8 +23774,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('h3', { style: { marginTop: 15, fontSize: 17 } }, (shop.step + 1) + '. ' + task.label),
                 h('p', null, task.why),
                 control('Go to task station', function () { pick(task.station); }, { 'data-ar-shop-go-task': true }),
-                h('label', { htmlFor: 'ar-shop-tool' }, 'Equipment in hand'),
-                h('select', { id: 'ar-shop-tool', value: shop.tool, onChange: function (e) { change({ tool: e.target.value, feedback: '' }); } },
+                h('label', { id: 'ar-shop-tool-label', htmlFor: 'ar-shop-tool' }, 'Equipment in hand'),
+                h('select', { id: 'ar-shop-tool', 'aria-labelledby': 'ar-shop-tool-label', value: shop.tool, onChange: function (e) { change({ tool: e.target.value, feedback: '' }); } },
                   SHOP_TOOLS.map(function (tool) { return h('option', { key: tool[0], value: tool[0] }, tool[1]); })),
                 instrumentPanel(),
                 calculationField('order'),
@@ -23767,10 +23811,92 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }
 
 
+      // Flat map for classrooms without WebGL. Same orientation and part IDs as
+      // the live model. Each pin belongs to its list button, with one tab stop.
+      var enginePins = {
+        engine: [249, 111], oilcap: [183, 117], dipstick: [287, 182],
+        coolant: [74, 64], radiator: [225, 286], brake: [338, 54],
+        washer: [390, 133], battery: [65, 236], belt: [119, 118],
+        alternator: [132, 200], airbox: [357, 225], fusebox: [49, 148]
+      };
+
+      function engineDiagram(inspect) {
+        function slab(x, y, w, ht, radius, fill, stroke) {
+          return h('rect', { x: x, y: y, width: w, height: ht, rx: radius, fill: fill, stroke: stroke || '#050f1c', strokeWidth: 3 });
+        }
+        function disc(x, y, r, fill) {
+          return h('circle', { cx: x, cy: y, r: r, fill: fill, stroke: '#0b1728', strokeWidth: 4 });
+        }
+        function line(path, color, width, dash) {
+          return h('path', { d: path, fill: 'none', stroke: color, strokeWidth: width, strokeDasharray: dash, strokeLinejoin: 'round' });
+        }
+        if (inspect) return h('svg', {
+          'aria-hidden': 'true', 'data-ar-inspection-diagram': inspect, focusable: 'false', viewBox: '0 0 360 115',
+          style: { display: 'block', width: '100%', maxWidth: 400, margin: '0 auto 8px', forcedColorAdjust: 'none' }
+        },
+          slab(2, 2, 356, 111, 10, '#122738'),
+          inspect === 'dipstick'
+            ? h('g', null,
+                slab(44, 52, 292, 20, 9, '#bdccd7'), disc(34, 62, 21, '#ffc547'), disc(34, 62, 10, '#122738'),
+                line('M234 62H332', '#b96b16', 13), line('M210 45V78M271 45V78', '#0b1728', 4),
+                h('text', { x: 210, y: 34, fill: '#fff', fontSize: 18, textAnchor: 'middle' }, 'MAX'),
+                h('text', { x: 271, y: 34, fill: '#fff', fontSize: 18, textAnchor: 'middle' }, 'MIN'))
+            : h('g', null,
+                slab(16, 12, 144, 91, 7, '#2d4152'), slab(27, 23, 122, 69, 4, '#d5d9df'),
+                line('M35 43H144M35 71H144', '#45596c', 15, '21 8'),
+                slab(175, 12, 163, 91, 7, '#435568'), line('M198 84H313', '#142536', 20, '26 16'),
+                slab(187, 21, 27, 16, 3, '#ef4444'), slab(224, 21, 27, 16, 3, '#3b82f6'),
+                slab(261, 21, 27, 16, 3, '#22c55e'), slab(298, 21, 27, 16, 3, '#facc15'),
+                slab(205, 47, 27, 16, 3, '#f8fafc'), slab(251, 47, 27, 16, 3, '#f59e0b'),
+                line('M295 66V47H313V66', '#fff', 5))
+        );
+        return h('svg', { 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 440 336',
+          style: { display: 'block', width: '100%', height: 'auto', borderRadius: 14, forcedColorAdjust: 'none' } },
+          slab(1, 1, 438, 334, 18, '#143247'),
+          slab(10, 12, 420, 304, 16, '#0a1b2c', '#38b1b5'),
+          line('M58 27H382M23 60V240M417 60V240', '#395774', 9),
+          line('M112 34H300', '#48647e', 9, '3 4'),
+          // Plumbing, hoses, wiring and tank caps.
+          line('M76 64Q146 35 178 85M337 61Q274 43 245 106M390 144Q370 98 331 90M105 238Q250 247 300 200', '#536778', 10),
+          slab(44, 37, 59, 55, 12, '#b7e3e2'), slab(46, 70, 55, 20, 7, '#43bba0', '#85f1ce'),
+          disc(57, 47, 10, '#ffc261'), disc(348, 58, 40, '#526479'),
+          slab(313, 34, 60, 46, 9, '#e4dfc8'), disc(360, 43, 10, '#222f42'),
+          slab(364, 102, 50, 59, 13, '#bfe9f1'), disc(379, 112, 10, '#52b4ff'),
+          // Transverse engine, ignition coils, oil cap and dipstick loop.
+          slab(141, 65, 176, 133, 15, '#9fbacc'), slab(149, 76, 160, 112, 12, '#52697e'),
+          line('M162 88H298M162 100H298M162 132H298M162 144H298', '#9cb3c4', 5),
+          line('M159 163H277', '#132637', 18, '19 12'),
+          disc(183, 116, 20, '#f5b943'), disc(289, 188, 15, '#fac948'), disc(289, 188, 5, '#293b4c'),
+          // Accessory drive, fuse box and terminals.
+          line('M131 198L100 146L125 101Z', '#030e1c', 19),
+          disc(125, 102, 16, '#8da3b7'), disc(101, 145, 14, '#718698'),
+          disc(132, 202, 28, '#b2c4d7'), disc(132, 202, 19, '#36455a'),
+          slab(21, 114, 57, 64, 6, '#263f57', '#6b869d'), line('M32 124H68M32 169H68', '#aabece', 3),
+          slab(22, 193, 80, 70, 7, '#394c5c', '#90a7b2'), slab(27, 199, 19, 19, 3, '#d64042'),
+          slab(78, 199, 19, 19, 3, '#142337'), line('M31 209H42M36 204V214M82 209H93', '#fff', 3),
+          // Intake and front cooling pack.
+          line('M318 126Q341 124 342 155T364 190', '#081628', 33),
+          line('M318 126Q341 124 342 155T364 190', '#516177', 26, '4 4'),
+          slab(314, 185, 94, 78, 8, '#22374b', '#7890a7'), line('M326 224H397', '#4f667c', 55, '5 6'),
+          line('M182 199Q184 244 258 238Q294 238 298 280', '#768c9e', 25),
+          line('M182 199Q184 244 258 238Q294 238 298 280', '#23374a', 19),
+          slab(58, 270, 325, 37, 6, '#465c6f', '#9bb1c5'), line('M68 288H374', '#a4c1d2', 25, '2 5'),
+          disc(337, 282, 15, '#dbad76'), line('M113 320H327', '#97d1d5', 7, '15 7')
+        );
+      }
+
       function renderUnderHood() {
         var sel = d.uhSel || null;
         var seen = d.uhSeen || {};
         var st = d.uh3dStatus || 'idle';
+        var flatMap = st === 'failed' || (st === 'idle' && UH3D.status() === 'failed');
+        function focusPartTarget(control, selector) {
+          var scope = control.closest('.ar-uh-tour');
+          var target = scope && scope.isConnected && scope.querySelector(selector);
+          if (!target) return;
+          target.focus({ preventScroll: true });
+          if (target.scrollIntoView) target.scrollIntoView({ block: 'start', behavior: 'auto' });
+        }
         var showAllLabels = !!d.uhAllLabels;
         var openPart = (d.uhOpenPart === 'fusebox' || d.uhOpenPart === 'dipstick')
           ? d.uhOpenPart
@@ -23799,10 +23925,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
         }
 
+        function inspectionSummary(id) {
+          return id === 'fusebox'
+            ? __alloT('stem.autorepair.uh_map_open_fuse', 'Inspection view open: the underside map, relays, fuse puller, and individual blade fuses are exposed.')
+            : __alloT('stem.autorepair.uh_map_open_oil', 'Inspection view open: the metal blade, MIN/MAX marks, and the oil film on the tip are exposed.');
+        }
+
         function toggleServiceInspection(id) {
           var opening = openPart !== id;
           upd('uhOpenPart', opening ? id : null);
-          if (id === 'fusebox') {
+          if (opening && flatMap) {
+            arAnnounce(inspectionSummary(id));
+          } else if (id === 'fusebox') {
             arAnnounce(opening
               ? 'Fuse box opened. The lid map, relays, puller, and fuses are visible in the 3D view.'
               : 'Fuse box closed.');
@@ -23843,7 +23977,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           : st === 'loading' ? __alloT('stem.autorepair.uh_3d_loading', 'Loading the 3D engine bay…')
           : null;
 
-        return h('div', { role: 'main', 'aria-label': __alloT('stem.autorepair.under_hood_tour', 'Under-hood tour'), style: { padding: 20, maxWidth: 1040, margin: '0 auto', color: T.text, background: T.bg, borderRadius: 14 } },
+        return h('div', { role: 'main', className: 'ar-uh-tour', 'aria-label': __alloT('stem.autorepair.under_hood_tour', 'Under-hood tour'), style: { padding: 'clamp(10px, 3vw, 20px)', maxWidth: 1040, margin: '0 auto', color: T.text, background: T.bg, borderRadius: 14 } },
           backBar(__alloT('stem.autorepair.under_hood_tour_title', '🔎 Under-hood tour')),
 
           // Arrived here from a live Repair Bay case? Offer the way back.
@@ -23856,15 +23990,29 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             __alloT('stem.autorepair.uh_back_to_case', '← Back to the case you were working')),
 
           h('p', { style: { margin: '0 0 6px', fontSize: 13, color: T.muted, lineHeight: 1.6 } },
-            __alloT('stem.autorepair.uh_intro', 'Pop the hood and nothing is labelled. This is the map. Drag to spin the bay, tap a part to learn what it is, how to check it, and what it looks like when it goes wrong.')),
+            flatMap ? __alloT('stem.autorepair.uh_map_intro', 'Pick a number on the engine map or choose a part from the list to see its details.')
+              : __alloT('stem.autorepair.uh_intro', 'Pop the hood and nothing is labelled. This is the map. Drag to spin the bay, tap a part to learn what it is, how to check it, and what it looks like when it goes wrong.')),
           h('div', { role: 'note', style: { margin: '0 0 12px', padding: 9, borderRadius: 8, background: T.cardAlt, border: '1px solid ' + T.border, fontSize: 11.5, color: T.dim, lineHeight: 1.55 } },
             h('strong', { style: { color: T.accentHi } }, __alloT('stem.autorepair.uh_caveat_lead', 'Read this first: ')),
             __alloT('stem.autorepair.uh_caveat', 'this is a generic transverse four-cylinder, left-hand drive. Exact positions vary by make, model, and year — always confirm against your own car and its manual. What transfers is what each part LOOKS like and the one rule you can rely on: the brake fluid reservoir sits on the firewall on the driver\'s side, because it bolts to the back of the brake pedal\'s booster.')),
 
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,300px), 1fr))', gap: 14, alignItems: 'start' } },
+          h('div', { className: 'ar-uh-layout' },
+            flatMap && h('div', { 'data-ar-engine-map': true, style: { minWidth: 0 } },
+              engineDiagram(),
+              h('div', { style: { textAlign: 'center', margin: '5px 0', fontWeight: 800, fontSize: 12, color: T.accentHi } },
+                __alloT('stem.autorepair.uh_map_front', 'Front grille')),
+              h('p', { style: { fontSize: 12, margin: '8px 0', color: T.muted, lineHeight: 1.5 } },
+                __alloT('stem.autorepair.uh_map_note', '3D view unavailable. This diagram uses the same parts and locations.')),
+              selPart && h('button', { type: 'button', 'data-ar-focusable': true, style: btnSecondary({ minHeight: 44 }),
+                onClick: function () {
+                  updMulti({ uhSel: null, uhOpenPart: null });
+                  arAnnounce(__alloT('stem.autorepair.sr_selection_cleared_and_the_whole_bay_restored', 'Selection cleared and the whole bay restored'));
+                }
+              }, __alloT('stem.autorepair.uh_clear', '✕ Clear'))),
 
-            // ── 3D viewport (enhancement; the list below is the content path) ──
-            h('div', { className: 'ar-bay-viewer-frame', 'data-ar-bay-frame': 'underhood' },
+            // Keep the host's attach ref mounted so it can still recover from a stale failure.
+            h('div', { className: 'ar-bay-viewer-frame', 'data-ar-bay-frame': 'underhood', hidden: flatMap,
+              style: flatMap ? { display: 'none' } : undefined },
               bayViewport({
                 label: __alloT('stem.autorepair.uh_viewer_label', 'Engine bay, 3D'),
                 height: 340,
@@ -23916,24 +24064,34 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: 11, color: T.dim, marginBottom: 8 } },
                 seenCount + ' / ' + UNDER_HOOD_PARTS.length + __alloT('stem.autorepair.uh_explored', ' explored')),
               h('ul', { style: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 5 } },
-                UNDER_HOOD_PARTS.map(function (p) {
+                UNDER_HOOD_PARTS.map(function (p, index) {
                   var active = p.id === sel;
+                  var pin = flatMap && enginePins[p.id];
                   return h('li', { key: p.id },
-                    h('button', { type: 'button', 'data-ar-focusable': true,
+                    h('button', { type: 'button', 'data-ar-focusable': true, 'data-ar-part': p.id,
                       'aria-pressed': active ? 'true' : 'false',
-                      'aria-label': seen[p.id] ? __alloT('stem.autorepair.a11y_part_already_explored', '{label} — already explored').replace('{label}', p.label) : p.label,
-                      onClick: function () { pick(p.id); },
+                      'aria-label': (pin ? (index + 1) + ' ' : '') + (seen[p.id] ? __alloT('stem.autorepair.a11y_part_already_explored', '{label} — already explored').replace('{label}', p.label) : p.label),
+                      onClick: function (event) {
+                        var button = event.currentTarget;
+                        pick(p.id);
+                        if (flatMap) requestAnimationFrame(function () {
+                          focusPartTarget(button, '[data-ar-part-details="' + p.id + '"]');
+                        });
+                      },
                       style: {
                         width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 8,
                         padding: '8px 10px', borderRadius: 8, cursor: 'pointer',
                         background: active ? T.accent : T.cardAlt,
-                        color: active ? '#0f172a' : T.text,
+                        color: active ? (isDark || isContrast ? '#0f172a' : '#fff') : T.text,
                         border: '1px solid ' + (active ? T.accent : T.border),
                         fontWeight: active ? 800 : 600, fontSize: 13
                       } },
-                      h('span', { 'aria-hidden': 'true', style: { fontSize: 16 } }, p.icon),
+                      pin && h('span', { className: 'ar-uh-overlay', 'aria-hidden': 'true' },
+                        h('span', { className: 'ar-uh-pin', style: { left: (pin[0] / 440 * 100) + '%', top: (pin[1] / 336 * 100) + '%' } }, index + 1)),
+                      pin ? h('span', { className: 'ar-uh-tag', 'aria-hidden': 'true' }, index + 1)
+                        : h('span', { 'aria-hidden': 'true', style: { fontSize: 16 } }, p.icon),
                       h('span', { style: { flex: 1 } }, p.label),
-                      seen[p.id] && h('span', { 'aria-hidden': 'true', style: { fontSize: 11, color: active ? '#0f172a' : T.good } }, '✓')
+                      seen[p.id] && h('span', { 'aria-hidden': 'true', style: { fontSize: 14, color: active ? 'inherit' : T.good } }, '✓')
                     )
                   );
                 })
@@ -23944,7 +24102,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── Detail panel ──
           selPart
             ? h('div', { role: 'region', 'aria-label': __alloT('stem.autorepair.a11y_part_details', '{label} details').replace('{label}', selPart.label),
-                style: { marginTop: 16, padding: 14, borderRadius: 10, background: T.card, border: '1px solid ' + T.accent } },
+                'data-ar-part-details': selPart.id, tabIndex: flatMap ? -1 : undefined,
+                style: { marginTop: 16, padding: 14, borderRadius: 10, background: T.card, border: '1px solid ' + T.accent, scrollMarginTop: 16 } },
+                flatMap && h('button', { type: 'button', 'data-ar-focusable': true, 'data-ar-part-return': true,
+                  style: btnSecondary({ minHeight: 44, marginBottom: 12 }),
+                  onClick: function (event) { focusPartTarget(event.currentTarget, '[data-ar-part="' + selPart.id + '"]'); }
+                }, __alloT('stem.autorepair.uh_map_back', '← Back to parts')),
                 h('h2', { style: { margin: '0 0 2px', fontSize: 17, color: T.accentHi } },
                   h('span', { 'aria-hidden': 'true' }, selPart.icon + ' '), selPart.label),
                 (selPart.id === 'fusebox' || selPart.id === 'dipstick') && h('div', {
@@ -23956,11 +24119,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     border: '1px solid ' + (openPart === selPart.id ? T.good : T.border)
                   }
                 },
+                  flatMap && openPart === selPart.id && engineDiagram(selPart.id),
                   h('div', { style: { fontSize: 11.5, color: T.text, lineHeight: 1.55, marginBottom: 8 } },
                     openPart === selPart.id
-                      ? (selPart.id === 'fusebox'
-                        ? 'Inspection view open: the underside map, relays, fuse puller, and individual blade fuses are exposed.'
-                        : 'Inspection view open: the metal blade, MIN/MAX marks, and the oil film on the tip are exposed.')
+                      ? inspectionSummary(selPart.id)
                       : (selPart.id === 'fusebox'
                         ? 'Lift the lid to reveal the fuse map and the protected circuits underneath.'
                         : 'Pull the dipstick to reveal the actual level marks and oil condition.')),
@@ -23985,7 +24147,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 selPart.safety ? fact('🛡️', __alloT('stem.autorepair.uh_safety', 'Safety'), selPart.safety, 'bad') : null,
                 selPart.maine ? fact('🌲', __alloT('stem.autorepair.uh_maine', 'Maine reality'), selPart.maine) : null
               )
-            : h('div', { style: { marginTop: 16, padding: 14, borderRadius: 10, background: T.cardAlt, border: '1px dashed ' + T.border, fontSize: 12.5, color: T.muted, lineHeight: 1.6 } },
+            : !flatMap && h('div', { style: { marginTop: 16, padding: 14, borderRadius: 10, background: T.cardAlt, border: '1px dashed ' + T.border, fontSize: 12.5, color: T.muted, lineHeight: 1.6 } },
                 __alloT('stem.autorepair.uh_empty', 'Pick a part from the list or tap one in the 3D bay to see where it is, how to check it, and what it looks like when it fails.')),
 
           seenCount >= UNDER_HOOD_PARTS.length && h('div', { style: { marginTop: 12, padding: 11, borderRadius: 8, background: T.cardAlt, border: '1px solid ' + T.good, fontSize: 12.5, color: T.text, lineHeight: 1.55 } },
@@ -26194,7 +26356,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         default:           return renderMenu();
       }
       })();
-      return h('div', { 'data-autorepair-root': 'true', style: { background: T.bg, color: T.text, borderRadius: 14 } },
+      return h(ArShopFrame, { react: React, view: view, profile: activeProfileId, style: { background: T.bg, color: T.text, borderRadius: 14 } },
         h(arLifecycleGuardComponent(React), {
           activeProfileId: activeProfileId,
           liveInputs: liveCrisisInputs,

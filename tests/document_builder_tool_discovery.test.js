@@ -89,7 +89,7 @@ describe('Builder save feedback and backup', () => {
     expect(options).toEqual({ extension: 'html', suffix: '-backup', notifySuccess: false });
     const content = await new Promise(resolve => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.readAsText(blob); });
     expect(content).toBe(html);
-    expect(addToast).toHaveBeenCalledWith(expect.stringContaining('Keep it before closing'), 'success');
+    expect(addToast).toHaveBeenCalledWith(expect.stringContaining('HTML backup requested. Check Downloads before closing'), 'success');
   });
   it('reports unavailable documents and failed downloads without claiming success', () => {
     for (const getCleanBuilderDocument of [() => null, () => ({ html: '<p>Current</p>' })]) {

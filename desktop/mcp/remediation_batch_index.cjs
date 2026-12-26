@@ -10,11 +10,12 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
+const { imageReview, layoutReview, pdfDraftLabels, pdfImageReview } = require('./remediation_image_review.cjs');
 
 const MAX_BATCH_DOCS = 2000;
 const SKIP_DIR_NAMES = new Set(['_work', '.git', 'node_modules', '__pycache__', '.cache', 'tmp']);
-const HUB_FILE_NAMES = new Set(['00_start_here.html', 'index.html', 'readme.txt', '_headers', 'robots.txt']);
-const KNOWN_PORTAL_JSON_RE = /(?:^|\/)(?:showcase_summary\.json|verapdf_batch_certificate\.json|usm_portfolio_manifest\.json|integrity_verification_report\.json|[^/]+_bundle_manifest\.json)$/i;
+const HUB_FILE_NAMES = new Set(['00_start_here.html', 'add_to_website.html', 'review_changes.html', 'index.html', 'readme.txt', '_headers', 'robots.txt']);
+const KNOWN_PORTAL_JSON_RE = /(?:^|\/)(?:REVIEW_CHANGES\.json|[^/]+\.html\.translation\.json|showcase_summary\.json|verapdf_batch_certificate\.json|usm_portfolio_manifest\.json|integrity_verification_report\.json|[^/]+_bundle_manifest\.json)$/i;
 const HUB_GENERATOR = 'AlloFlow pdf_remediate_build_batch_index';
 const HUB_README_MARKER = 'Open 00_START_HERE.html (or index.html)';
 
@@ -266,6 +267,7 @@ function inspectPdfQuick(filePath) {
     isSlide16x9,
     landscapePages,
     pageDims: boxes.slice(0, 3),
+    draftPdfLabels: pdfDraftLabels(combined),
   };
 }
 
@@ -298,7 +300,7 @@ function parseWebHtmlMeta(webPath) {
   const visible = html.replace(/<script[\s\S]*?<\/script>/gi, '');
   const prematureSignoff = /Reviewed by a person/i.test(visible);
 
-  return { title, lang, dir, hasRtl, prematureSignoff };
+  return { title, lang, dir, hasRtl, prematureSignoff, imageReview: imageReview(html), layoutReview: layoutReview(html) };
 }
 
 function parseReportHtml(reportPath) {
@@ -420,6 +422,7 @@ function pickDeliverablesFromFileList(files) {
   const webHtml = findFirst([
     (l) => l === '01_accessible_html_preferred.html',
     (l) => l === '03_accessible_web_version.html',
+    (l) => l === '03_remediated_accessible.html' || l === '03_accessible_web.html',
     (l) => l.endsWith('-reviewed-accessible.html'),
     (l) => l.endsWith('-accessible.html'),
     (l) => l.endsWith('_accessible.html'),
@@ -522,6 +525,30 @@ function parseReportJson(jsonPath) {
   };
 }
 
+// A bare <stem>.html needs an AlloFlow bundle. Early docs/<id> collections
+// can identify a probable source by their complete set of companion names,
+// but that is enough for private inspection only. Never call it a release.
+function attachBundle(files, picked, stem, baseDir) {
+  if (picked.webHtml || !files.includes(stem + '.html')) return;
+  const nested = path.basename(baseDir) === stem && path.basename(path.dirname(baseDir)).toLowerCase() === 'docs';
+  if (nested && picked.taggedPdf === stem + '_TRIFOLD_UA2.pdf' && files.includes(stem + '_UA2.pdf')) {
+    picked.taggedPdf = stem + '_UA2.pdf';
+  }
+  if (files.includes(stem + '_bundle_manifest.json')) {
+    const manifest = require('./remediation_website_kit.cjs').readMetadata(baseDir, stem + '_bundle_manifest.json');
+    if (manifest?.schema === 'alloflow.accessible_bundle.v1' && /^[a-f0-9]{64}$/i.test(manifest.artifacts?.html?.sha256 || '')) {
+      picked.webHtml = stem + '.html';
+      picked.bundleHtmlSha256 = manifest.artifacts.html.sha256.toLowerCase();
+      return;
+    }
+  }
+  const evidence = ['05_ACCESSIBILITY_CHECK_REPORT.html', stem + '.epub', stem + '.brf'];
+  if (nested && files.includes('04_HUMAN_REVIEW_COPY_UNSIGNED.html') && files.includes(stem + '_UA2.pdf') &&
+      evidence.filter(name => files.includes(name)).length >= 2) {
+    picked.reviewSourceHtml = stem + '.html';
+  }
+}
+
 function discoverBatchUnits(dirPath, rootReal) {
   const units = [];
   const jsonFiles = [];
@@ -543,16 +570,26 @@ function discoverBatchUnits(dirPath, rootReal) {
   }
   collectJson(dirPath, 0);
 
-  // Check Layout 1: nested remediated_documents/<doc_folder>
-  const nestedRemDir = path.join(dirPath, 'remediated_documents');
-  const subdirBase = (isRegularDirectoryNoFollow(nestedRemDir) && isInsideRoot(rootReal, nestedRemDir))
-    ? nestedRemDir
-    : dirPath;
-
-  const subdirs = fs.readdirSync(subdirBase, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && !e.name.startsWith('.') && !SKIP_DIR_NAMES.has(e.name))
-    .map((e) => path.join(subdirBase, e.name))
-    .filter((p) => isInsideRoot(rootReal, p));
+  // Native MCP folders, traditional showcase packages, and docs/<id>
+  // bundles. Only descend into recognized collections, never follow links.
+  function folders(parent) {
+    return fs.readdirSync(parent, { withFileTypes: true })
+      .filter(e => e.isDirectory() && !e.isSymbolicLink() && !e.name.startsWith('.') && !SKIP_DIR_NAMES.has(e.name))
+      .map(e => path.join(parent, e.name)).filter(p => isInsideRoot(rootReal, p));
+  }
+  const subdirs = [];
+  for (const folder of folders(dirPath)) {
+    if (/^(?:remediated_documents|docs)$/i.test(path.basename(folder))) subdirs.push(...folders(folder));
+    else if (!/^(?:multilingual(?:_emerging_pilot)?|tools)$/i.test(path.basename(folder))) {
+      subdirs.push(folder);
+      for (const name of ['remediated_documents', 'docs']) {
+        const collection = path.join(folder, name);
+        if (isRegularDirectoryNoFollow(collection) && isInsideRoot(rootReal, collection)) {
+          subdirs.push(...folders(collection));
+        }
+      }
+    }
+  }
 
   for (const sub of subdirs) {
     const files = fs.readdirSync(sub, { withFileTypes: true })
@@ -560,6 +597,7 @@ function discoverBatchUnits(dirPath, rootReal) {
       .map((e) => e.name)
       .sort();
     const picked = pickDeliverablesFromFileList(files);
+    attachBundle(files, picked, path.basename(sub), sub);
     if (picked.reportHtml || picked.reportJson || picked.webHtml || picked.taggedPdf) {
       units.push({
         id: path.basename(sub),
@@ -598,6 +636,7 @@ function discoverBatchUnits(dirPath, rootReal) {
 
     for (const [stem, files] of groups.entries()) {
       const picked = pickDeliverablesFromFileList(files);
+      attachBundle(files, picked, stem, dirPath);
       if (picked.reportHtml || picked.reportJson || picked.webHtml || picked.taggedPdf) {
         units.push({
           id: stem,
@@ -665,7 +704,7 @@ function classifyDoc(doc) {
   return { cats: Array.from(cats), tags, langLabel };
 }
 
-function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
+function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles, websiteKeys, freshness }) {
   const catCounts = {
     all: docs.length,
     needs_review: 0,
@@ -678,7 +717,7 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
     policies: 0,
   };
 
-  const rowsHtml = docs.map((doc) => {
+  const rowsHtml = docs.map((doc, index) => {
     const { cats, tags, langLabel } = classifyDoc(doc);
     for (const c of cats) if (catCounts[c] !== undefined) catCounts[c]++;
 
@@ -732,6 +771,8 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
     if (doc.picked.beforeAfterHtml) pills.push(`<a class="pill" href="${mkHref(doc.picked.beforeAfterHtml)}">Screen-Reader Diff${srDocSuffix}</a>`);
     if (doc.picked.markdownFile) pills.push(`<a class="pill" href="${mkHref(doc.picked.markdownFile)}">Markdown${srDocSuffix}</a>`);
 
+    if (websiteKeys) pills.push(`<a class="pill" href="ADD_TO_WEBSITE.html#${websiteKeys[index]}">Website options${srDocSuffix}</a>`);
+    if (doc.changeKey) pills.push(`<a class="pill" href="REVIEW_CHANGES.html#${doc.changeKey}">Review changes${srDocSuffix}</a>`);
     const searchTokens = [
       doc.title,
       doc.id,
@@ -1094,6 +1135,8 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
       <span class="eyebrow">AlloFlow Batch Remediation Review Hub</span>
       <h1>${escHtml(title)}</h1>
       <p>${escHtml(heroSubtitle)}</p>
+      ${websiteKeys ? '<p><a class="pill" href="ADD_TO_WEBSITE.html" style="background:#fff;color:#153e55">Add to website</a> · Choose approved versions and copy links or download a ZIP.</p>' : ''}
+      ${freshness ? '<p><a class="pill" href="REVIEW_CHANGES.html" style="background:#fff;color:#153e55">Review changes</a> · ' + fmtNum(freshness.reviewCount) + ' versions to check. Download a list or request a rebuild.</p>' : ''}
       <div class="kpi-grid" aria-label="Batch verification summary">
         <div class="kpi-card"><span class="kpi-val">${fmtNum(totals.totalDocs)} ${totals.totalDocs === 1 ? 'Document' : 'Documents'}</span><span class="kpi-lbl">${fmtNum(totals.uniqueOriginalShaCount)} unique source file(s) &middot; ${fmtNum(totals.totalSourcePages)} source pages</span></div>
         <div class="kpi-card"><span class="kpi-val">${totals.hasBeforeCounts ? `${fmtNum(totals.totalBeforeFailed)} &rarr; ${fmtNum(totals.totalAfterFailed)}` : `${fmtNum(totals.totalAfterFailed)} failed`}</span><span class="kpi-lbl">PDF/UA validator checks (${fmtNum(totals.totalAfterPassed)} passed)</span></div>
@@ -1421,7 +1464,8 @@ function buildBatchReviewIndex(options = {}) {
     const { picked, baseDir } = unit;
     const origPath = picked.originalPdf ? path.join(baseDir, picked.originalPdf) : null;
     const taggedPath = picked.taggedPdf ? path.join(baseDir, picked.taggedPdf) : null;
-    const webPath = picked.webHtml ? path.join(baseDir, picked.webHtml) : null;
+    const readingCopy = picked.webHtml || picked.reviewSourceHtml;
+    const webPath = readingCopy ? path.join(baseDir, readingCopy) : null;
     const revPath = picked.reviewHtml ? path.join(baseDir, picked.reviewHtml) : null;
     const repPath = picked.reportHtml ? path.join(baseDir, picked.reportHtml) : null;
 
@@ -1461,6 +1505,10 @@ function buildBatchReviewIndex(options = {}) {
     if (revPath && !prematureSignoff) unsignedReviewCount++;
 
     const reviewReasons = [];
+    if (picked.reviewSourceHtml) reviewReasons.push('Legacy web source inferred from companion files. Confirm the source and supply a verified reading copy before website delivery.');
+    if (webMeta.imageReview) reviewReasons.push(webMeta.imageReview.message);
+    if (webMeta.layoutReview) reviewReasons.push(webMeta.layoutReview.message);
+    if (remPdfInfo.draftPdfLabels) reviewReasons.push(pdfImageReview(remPdfInfo.draftPdfLabels).message);
     if (rep.present) {
       if (rep.aiComplete) aiCompleteCount++;
       else {
@@ -1530,6 +1578,9 @@ function buildBatchReviewIndex(options = {}) {
       prematureSignoff,
       needsReview,
       reviewReasons,
+      ...(webMeta.imageReview ? { imageReview: webMeta.imageReview } : {}),
+      ...(webMeta.layoutReview ? { layoutReview: webMeta.layoutReview } : {}),
+      ...(taggedPath ? { draftPdfLabels: remPdfInfo.draftPdfLabels || 0 } : {}),
       picked,
       origSha,
     });
@@ -1567,7 +1618,8 @@ function buildBatchReviewIndex(options = {}) {
   const writeIndexHtml = options.writeIndexHtml !== false;
   const writeReadme = options.writeReadme !== false;
 
-  const html = buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles });
+  const websiteEnabled = options.includeWebsiteKit === true ||
+    (fs.existsSync(path.join(outputDir, 'ADD_TO_WEBSITE.html')) && fs.existsSync(path.join(outputDir, 'REVIEW_CHANGES.json')));
 
   // Only replace a file this tool wrote earlier. A folder's own index.html or README.txt
   // (a site home page, a district's notes) is left alone and reported in skippedExisting.
@@ -1593,6 +1645,45 @@ function buildBatchReviewIndex(options = {}) {
   if (!isOwnHtml(startHerePath)) {
     throw new Error('00_START_HERE.html already exists in ' + outputDir + ' and was not written by this tool. Pass output_dir to write the review hub somewhere else.');
   }
+  let websiteKit, websiteKeys, freshness, selected, versions;
+  const hasDistributions = docs.some(d => d.picked.audioFile) ||
+    ['multilingual', 'multilingual_emerging_pilot'].some(name => fs.lstatSync(path.join(dirPath, name), { throwIfNoEntry: false })?.isDirectory());
+  if (websiteEnabled || (options.checkFreshness ?? hasDistributions) || options.reviewedVersions || options.rebuildVersion !== undefined ||
+      fs.existsSync(path.join(outputDir, 'REVIEW_CHANGES.json'))) {
+    const Website = require('./remediation_website_kit.cjs');
+    if (websiteEnabled) Website.publicFolder(options.websiteBaseUrl);
+    versions = Website.discoverVersions(dirPath, outputDir, docs);
+    const checks = require('./remediation_freshness.cjs').checkVersions({
+      dirPath, outputDir, versions,
+      reviewedVersions: options.reviewedVersions, rebuildVersion: options.rebuildVersion,
+    });
+    freshness = checks.summary;
+    selected = checks.selected;
+    const counts = new Map();
+    for (const item of checks.items) if (item.status !== 'current') {
+      counts.set(item.doc, (counts.get(item.doc) || 0) + 1);
+    }
+    for (const [index, row] of versions.entries()) {
+      const count = counts.get(row.key);
+      if (!count) continue;
+      const doc = docs[index];
+      if (!doc.needsReview) totals.needsReviewCount++;
+      doc.needsReview = true;
+      doc.changeKey = row.key;
+      doc.reviewReasons.push(count + ' version check(s) pending. Open Review changes.');
+    }
+    if (selected) {
+      return { ok: true, startHerePath, linksChecked: 0, brokenLinksCount: 0, summary: totals, freshness, selected };
+    }
+  }
+  if (websiteEnabled) {
+    const { documentKeys, ...summary } = require('./remediation_website_kit.cjs').buildWebsiteKit({
+      outputDir, title, versions, baseURL: options.websiteBaseUrl,
+    });
+    websiteKit = summary;
+    websiteKeys = documentKeys;
+  }
+  const html = buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles, websiteKeys, freshness });
   writeFileAtomic(startHerePath, html);
 
   let indexPath = null;
@@ -1633,6 +1724,8 @@ function buildBatchReviewIndex(options = {}) {
 
   return {
     ok: brokenLinks.length === 0,
+    ...(websiteKit ? { websiteKit } : {}),
+    ...(freshness ? { freshness } : {}),
     startHerePath,
     indexPath,
     readmePath,
@@ -1659,6 +1752,9 @@ function buildBatchReviewIndex(options = {}) {
       isSlide16x9: d.isSlide16x9,
       needsReview: d.needsReview,
       reviewReasons: d.reviewReasons,
+      ...(d.imageReview ? { imageReview: d.imageReview } : {}),
+      ...(d.layoutReview ? { layoutReview: d.layoutReview } : {}),
+      ...(d.draftPdfLabels ? { draftPdfLabels: d.draftPdfLabels } : {}),
       picked: d.picked,
     })),
   };

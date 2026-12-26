@@ -125,10 +125,48 @@ describe('STEM hub catalog: one field for search and for the AI picker', () => {
     expect(search().compareDocumentPosition(suggest()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(suggest().getAttribute('type')).toBe('button');
     expect(suggest().closest('form')).toBeNull();
-    expect(suggest().textContent).toBe('AISuggest tools');
-    expect(suggest().getAttribute('aria-label')).toBe('Suggest tools — with AI');
+    expect(suggest().textContent).toBe('Suggest tools');
+    expect(suggest().getAttribute('aria-label')).toBe('Suggest tools');
     expect(panel()).toBeNull();
     expect(host.querySelectorAll('[data-stem-suggest-tools="true"]').length).toBe(1);
+  });
+
+  it('leads with a single exact title, then drops its preview when categories or queries change', async () => {
+    await mountHub();
+    const region = search().closest('[data-stem-scroll-region]');
+    expect(host.querySelector('.stem-lab-topbar [data-stem-voice-slot]')).toBeTruthy();
+    region.scrollTop = 550;
+    await type(search(), '  Water Cycle  ');
+    expect(region.scrollTop).toBe(0);
+    expect(cards()[0].dataset.stemToolId).toBe('waterCycle');
+    expect(cards().filter((card) => card.dataset.stemToolId === 'waterCycle')).toHaveLength(1);
+    expect(host.querySelectorAll('[data-stem-exact]')).toHaveLength(1);
+    expect(cards()[0].querySelector('svg[aria-hidden=true]')).toBeTruthy();
+    await click(host.querySelector('[aria-label="Filter by stem.tools_menu.math"]'));
+    expect(search().value).toBe('');
+    expect(cards().some((card) => card.dataset.stemToolId === 'waterCycle')).toBe(false);
+    expect(host.querySelector('[data-stem-exact]')).toBeNull();
+    await type(search(), 'water');
+    expect(cards().some((card) => card.dataset.stemToolId === 'waterCycle')).toBe(true);
+    expect(host.querySelector('[data-stem-exact]')).toBeNull();
+  });
+
+  it('keeps an exact translated title outside a restricted station until the learner leaves it', async () => {
+    const title = 'دورة المياه';
+    await mountHub({
+      activeStation: { id: 'math', name: 'Number practice', tools: ['numberline'] },
+      t: (key, fallback) => key === 'stem.tools_menu.water_cycle' ? title : (typeof fallback === 'string' ? fallback : key),
+    });
+    expect(cards().map(card => card.dataset.stemToolId)).toEqual(['numberline']);
+    await type(search(), title);
+    expect(cards()).toHaveLength(0);
+    expect(host.querySelector('[data-stem-exact]')).toBeNull();
+    expect(suggest()).toBeNull();
+    await click(host.querySelector('[aria-label="Exit Station"]'));
+    expect(cards()[0].dataset.stemToolId).toBe('waterCycle');
+    expect(host.querySelectorAll('[data-stem-exact]')).toHaveLength(1);
+    await click(suggest());
+    expect(picks()[0].textContent).toContain(title);
   });
 
   it('asks the picker about the words in the search field, shows it thinking, then its picks, and drops them when the words change', async () => {
@@ -148,6 +186,7 @@ describe('STEM hub catalog: one field for search and for the AI picker', () => {
     await act(async () => { finish(JSON.stringify([{ id: first, reason: 'It fits the topic.', starter: 'Press Start.' }])); });
     expect(suggest().disabled).toBe(false);
     expect(suggest().textContent).toBe('AISuggest tools');
+    expect(suggest().getAttribute('aria-label')).toBe('Suggest tools — with AI');
     expect(picks()).toHaveLength(1);
     expect(picks()[0].textContent).toContain('It fits the topic.');
     expect(picks()[0].textContent).toContain('Try: Press Start.');
@@ -190,6 +229,7 @@ describe('STEM hub catalog: one field for search and for the AI picker', () => {
     await click(suggest());
     expect(picks().length).toBeGreaterThan(0);
     expect(host.querySelector('#stem-tool-suggest-panel [role="group"]').getAttribute('aria-label')).toBe('Suggested STEM tools');
+    expect(panel().getAttribute('aria-label')).toBe('Catalog suggestions');
     // The picks come with the note that says where they are from.
     expect(panel().querySelector('[role="status"]').textContent).toBe('AI suggestions are unavailable right now; showing closest catalog matches.');
   });

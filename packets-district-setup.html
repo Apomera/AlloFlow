@@ -224,7 +224,175 @@
       <p id="ds-out-status" class="hint" role="status" aria-live="polite"></p>
     </section>
 
+    <section class="strand" id="ds-gws-hub-section" aria-labelledby="ds-gws-hub-title">
+      <h2 id="ds-gws-hub-title">4. Google Workspace $0/yr Deployment Helper</h2>
+      <p class="sheet-intro">Compare all four <a href="packets-district-console.html">District Progress Console</a> deployment paths and generate strong, cryptographically random Google Apps Script properties offline in this browser tab — zero network, zero hand-written JSON, zero weak tokens.</p>
+
+      <h3>Compare all 4 District Progress Console deployment paths</h3>
+      <div id="ds-hub-paths" class="ds-mode-grid" role="region" aria-label="District Progress Console deployment paths comparison">
+        <div class="ds-mode-card" id="ds-path-offline">
+          <strong>1. Offline Local ($0 · Zero Server)</strong>
+          <span>Drop saved student CSV or JSON files directly into <code>packets-district-console.html</code> (or load the built-in Sample School Demo). Nothing leaves this browser tab.</span>
+        </div>
+        <div class="ds-mode-card" id="ds-path-mailbox">
+          <strong>2. Existing Full Class Mailbox ($0 · Google Drive)</strong>
+          <span>Reuse your existing <code>packets-class.html</code> Full Class Mailbox <code>/exec</code> URL and admin token directly inside District Console. <em>Honest note on Mailbox Lite:</em> Mailbox Lite is end-to-end encrypted (E2EE) strictly to your <code>packets-class.html</code> browser tab and uses a 6-hour script cache, so save files locally from <code>packets-class.html</code> to view them offline in District Console.</span>
+        </div>
+        <div class="ds-mode-card" id="ds-path-gws-hub">
+          <strong>3. Google Workspace District Hub ($0/yr · Google Sheets)</strong>
+          <span>Deploy <code>apps_script/district_progress_hub/Code.gs</code> inside your own district Google Sheet (100–3,000 students): multi-school RBAC, OneRoster CSV import, 1-scan student QR sync with hashed tokens, and zero external servers.</span>
+        </div>
+        <div class="ds-mode-card" id="ds-path-docker">
+          <strong>4. Self-Hosted Docker Hub (District-Wide Scale)</strong>
+          <span>Run the SQLite + Docker container in <code>district-hub/</code> on district infrastructure for high-concurrency, district-wide rollouts using the same client contract.</span>
+        </div>
+      </div>
+
+      <h3>1-Click Script Properties Generator (100% client-side)</h3>
+      <div id="ds-gws-security-warn" class="ds-warn-box" role="note">
+        <p><strong>Tab memory only — tokens are never saved to localStorage or sessionStorage.</strong></p>
+        <p class="small">Generated <code>ADMIN_TOKEN</code> and educator tokens are created locally with <code>crypto.getRandomValues</code> and live only in this browser tab until you close, refresh, or clear them. Paste them directly into Apps Script <strong>Project Settings → Script Properties</strong> and store your downloaded handout in your IT password vault.</p>
+      </div>
+
+      <div class="field">
+        <label for="ds-gws-district-name">District or school name (<code>DISTRICT_NAME</code>)</label>
+        <input type="text" id="ds-gws-district-name" maxlength="120" autocomplete="off" placeholder="Sample School District">
+        <p class="hint">Leave blank to reuse the district or school name entered in Step 2.</p>
+      </div>
+      <div class="field">
+        <label for="ds-gws-school-id">Optional default School ID (used when a row omits <code>schoolId</code>)</label>
+        <input type="text" id="ds-gws-school-id" maxlength="48" autocomplete="off" spellcheck="false" placeholder="sch_east">
+      </div>
+      <div class="field">
+        <label for="ds-gws-educators">Teacher and principal definitions (pipe <code>role | id | classId | schoolId</code> or CSV <code>role,id,classId,schoolId</code>)</label>
+        <textarea id="ds-gws-educators" rows="4" autocomplete="off" spellcheck="false" placeholder="teacher | t_rm104 | cls_rm104 | sch_east&#10;principal | prin_east | | sch_east"></textarea>
+        <p class="hint">Paste pipe-delimited rows or copy-paste CSV / spreadsheet columns directly from Google Sheets or Excel (optional <code>role,id,classId,schoolId</code> header row is skipped automatically). Roles: <code>teacher</code>, <code>specialist</code>, <code>principal</code>, or <code>district_admin</code>.</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="ds-gws-generate">Generate Strong Tokens &amp; Script Properties</button>
+      </div>
+      <p id="ds-gws-status" class="hint" role="status" aria-live="polite"></p>
+
+      <div id="ds-gws-output" hidden>
+        <ul class="ds-preflight-list" aria-label="Generated Apps Script base properties">
+          <li class="ds-pf-item ds-pf-pass"><strong>DISTRICT_NAME:</strong> <code id="ds-gws-district-val"></code></li>
+          <li class="ds-pf-item ds-pf-pass"><strong>PSEUDONYMOUS_ONLY:</strong> <code id="ds-gws-pseudo-val">1</code></li>
+        </ul>
+        <div class="field">
+          <label for="ds-gws-admin-token">Generated <code>ADMIN_TOKEN</code> (48-hex district admin secret — keep in IT vault)</label>
+          <textarea id="ds-gws-admin-token" class="ds-code-box" rows="2" readonly spellcheck="false"></textarea>
+        </div>
+        <div class="field">
+          <label for="ds-gws-teacher-json">Generated <code>TEACHER_TOKENS_JSON</code> (paste into Apps Script Script Properties)</label>
+          <textarea id="ds-gws-teacher-json" class="ds-code-box" rows="8" readonly spellcheck="false"></textarea>
+        </div>
+        <div class="field">
+          <label for="ds-gws-bootstrap-snippet">1-Click Apps Script bootstrap helper (<code>setupDistrictProperties()</code> — run once, then delete)</label>
+          <textarea id="ds-gws-bootstrap-snippet" class="ds-code-box" rows="10" readonly spellcheck="false"></textarea>
+          <p class="hint">Paste temporarily into your Apps Script editor, run <code>setupDistrictProperties</code> once to set all four Script Properties in one step, then delete this helper function so tokens live only in Script Properties.</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="ds-gws-copy-admin">Copy ADMIN_TOKEN</button>
+          <button type="button" class="btn" id="ds-gws-copy-teachers">Copy TEACHER_TOKENS_JSON</button>
+          <button type="button" class="btn" id="ds-gws-copy-bootstrap">Copy setupDistrictProperties()</button>
+          <button type="button" class="btn" id="ds-gws-download-bootstrap" disabled>Download setupDistrictProperties.gs</button>
+          <button type="button" class="btn" id="ds-gws-download-handout">Download Teacher Token Handout (.txt)</button>
+          <button type="button" class="btn" id="ds-gws-clear-tokens">Clear tokens from tab memory</button>
+        </div>
+      </div>
+
+      <h3>Minimal-Scope <code>appsscript.json</code> Manifest (Single-Sheet OAuth Only)</h3>
+      <p class="sheet-intro">In the Apps Script editor, enable <strong>Project Settings → Show &ldquo;appsscript.json&rdquo; manifest file in editor</strong> and paste this manifest so Google requests access strictly to this single District Hub Google Sheet (<code>spreadsheets.currentonly</code> — never full Drive or other spreadsheets).</p>
+      <div class="field">
+        <label for="ds-gws-manifest-snippet">Minimal-scope <code>appsscript.json</code> manifest (<code>spreadsheets.currentonly</code>, V8 runtime)</label>
+        <textarea id="ds-gws-manifest-snippet" class="ds-code-box" rows="13" readonly spellcheck="false"></textarea>
+        <p class="hint">Defaults to <code>&quot;access&quot;: &quot;DOMAIN&quot;</code> for Google Workspace domains. If student Chromebooks scan 1-scan QR codes outside Google sign-in, switch <code>access</code> to <code>&quot;ANYONE_ANONYMOUS&quot;</code> (all Hub routes remain protected by educator tokens and SHA-256 hashed student <code>SyncTokens</code>).</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="ds-gws-copy-manifest">Copy appsscript.json</button>
+        <button type="button" class="btn" id="ds-gws-download-manifest">Download appsscript.json</button>
+      </div>
+      <p id="ds-gws-manifest-status" class="hint" role="status" aria-live="polite"></p>
+
+      <h3>Offline Deployment &amp; Token Preflight Validator (Zero Network)</h3>
+      <p class="sheet-intro">Verify your deployed Web App URL and <code>TEACHER_TOKENS_JSON</code> locally before staff rollout. Runs 100% offline in this tab (<code>connect-src 'none'</code>) and clears inputs automatically when you leave the page.</p>
+      <div class="field">
+        <label for="ds-preflight-url">Deployed Web App or District Hub URL to validate</label>
+        <input type="text" id="ds-preflight-url" maxlength="512" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+      <div class="field">
+        <label for="ds-preflight-json"><code>TEACHER_TOKENS_JSON</code> to audit offline</label>
+        <textarea id="ds-preflight-json" rows="5" autocomplete="off" spellcheck="false" placeholder='{"<48-hex-token>":{"id":"t_rm104","role":"teacher","classId":"cls_rm104","classIds":["cls_rm104"],"schoolId":"sch_east"}}'></textarea>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="ds-preflight-run">Run Offline Preflight Check</button>
+        <button type="button" class="btn" id="ds-preflight-load-generated" disabled>Load Generated Tokens into Preflight Validator</button>
+        <button type="button" class="btn" id="ds-preflight-clear">Clear validator inputs</button>
+      </div>
+      <p id="ds-preflight-status" class="hint" role="status" aria-live="polite"></p>
+      <ul id="ds-preflight-report" class="ds-preflight-list" hidden aria-label="Deployment and token preflight findings"></ul>
+
+      <h3>Chromebook Fleet Deployment (Google Admin Console Managed Bookmarks &amp; Allowlist)</h3>
+      <p class="sheet-intro">Generate valid Chrome Enterprise <strong>ManagedBookmarks</strong> policy JSON and a minimal firewall allowlist for your Chromebook OU (<strong>Devices → Chrome → Settings → Users &amp; browsers → Managed bookmarks</strong>). Zero third-party analytics, ads, CDNs, or AI/LLM domains.</p>
+      <div class="field">
+        <label for="ds-chromebook-origin">Hosted Packets HTTPS origin for Chromebook bookmarks (defaults to <code>https://alloflow.dev</code>)</label>
+        <input type="text" id="ds-chromebook-origin" maxlength="256" autocomplete="off" spellcheck="false" placeholder="https://alloflow.dev">
+      </div>
+      <div class="field">
+        <label for="ds-chromebook-bookmarks-json">Chrome Enterprise <code>ManagedBookmarks</code> policy JSON (paste into Google Admin Console)</label>
+        <textarea id="ds-chromebook-bookmarks-json" class="ds-code-box" rows="11" readonly spellcheck="false"></textarea>
+      </div>
+      <ul id="ds-chromebook-allowlist" class="ds-preflight-list" aria-label="Minimal Chromebook firewall and content filter allowlist"></ul>
+      <div class="actions">
+        <button type="button" class="btn" id="ds-copy-chromebook-bookmarks">Copy ManagedBookmarks JSON</button>
+        <button type="button" class="btn" id="ds-download-chromebook-policy">Download Chromebook Rollout Spec (.json)</button>
+      </div>
+      <p id="ds-chromebook-status" class="hint" role="status" aria-live="polite"></p>
+
+      <h3>OneRoster v1.1 Starter Templates, IT Privacy Brief, Staff Rollout &amp; Family Notice</h3>
+      <p class="sheet-intro">Download ready-to-edit pseudonymous OneRoster v1.1 CSV templates for <code>packets-district-console.html</code>, a 1-page printable FERPA / COPPA / DPA Architecture Brief, a 1-page Staff Rollout Quick-Start Card, or a 7-language Family Privacy &amp; Reading Program Notice tailored to your district (contains zero tokens or secrets).</p>
+      <div class="field">
+        <label for="ds-gws-hosting-path">District Progress Console hosting path (tailors the IT Privacy Brief, Staff Rollout Card &amp; Family Notice)</label>
+        <select id="ds-gws-hosting-path">
+          <option value="apps_script">Google Workspace District Hub ($0/yr · Google Sheets)</option>
+          <option value="offline">Offline Local ($0 · Zero Server)</option>
+          <option value="class_mailbox">Existing Full Class Mailbox ($0 · Google Drive)</option>
+          <option value="self_hosted">Self-Hosted Docker Hub (District-Wide Scale · SQLite)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ds-family-notice-lang">Family Privacy &amp; Reading Program Notice language (7 languages, Arabic RTL)</label>
+        <select id="ds-family-notice-lang">
+          <option value="en">English (en)</option>
+          <option value="es">Español (es)</option>
+          <option value="fr">Français (fr)</option>
+          <option value="zh">中文 (zh)</option>
+          <option value="ar">العربية (ar · RTL)</option>
+          <option value="vi">Tiếng Việt (vi)</option>
+          <option value="pt">Português (pt)</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="ds-download-oneroster-kit">Download OneRoster v1.1 Starter Templates (.zip)</button>
+        <button type="button" class="btn" id="ds-download-it-brief">Download IT &amp; Data Privacy Architecture Brief (.html)</button>
+        <button type="button" class="btn" id="ds-download-rollout-guide">Download Staff Rollout Quick-Start Card (.html)</button>
+        <button type="button" class="btn" id="ds-download-family-privacy-notice">Download Family Privacy &amp; Reading Notice (.html)</button>
+      </div>
+      <p id="ds-gws-kit-status" class="hint" role="status" aria-live="polite"></p>
+
+      <h3>5-Minute Google Apps Script Setup Checklist</h3>
+      <ol id="ds-gws-checklist">
+        <li>Create a new blank Google Sheet in a district-controlled Shared Drive (e.g., <em>AlloFlow Reading Progress Hub</em>). All required tabs (<code>Schools</code>, <code>Classes</code>, <code>Roster</code>, <code>Sessions</code>, <code>Backpacks</code>, <code>Overrides</code>, <code>SyncTokens</code>, <code>AuditLog</code>) are created automatically on first use.</li>
+        <li>Open <strong>Extensions → Apps Script</strong>, paste <code>apps_script/district_progress_hub/Code.gs</code>, and save the project.</li>
+        <li>Open <strong>Project Settings → Script Properties</strong> and add the four generated properties above: <code>DISTRICT_NAME</code>, <code>PSEUDONYMOUS_ONLY</code> (<code>1</code>), <code>ADMIN_TOKEN</code>, and <code>TEACHER_TOKENS_JSON</code>.</li>
+        <li>Click <strong>Deploy → New deployment → Web app</strong> with <strong>Execute as: Me</strong> and <strong>Who has access: Anyone within your Google Workspace domain</strong> (or per IT policy), then copy the <code>/exec</code> Web App URL.</li>
+        <li>Open <a href="packets-district-console.html">District Progress Console (<code>packets-district-console.html</code>)</a>, choose <strong>Google Workspace District Hub (Apps Script + Sheets, $0/yr)</strong>, paste the <code>/exec</code> URL and a role token, and click <strong>Connect &amp; Load Live Hub</strong>. To reuse an existing Full Class Mailbox instead, select <strong>Existing Full Class Mailbox</strong> and paste your <code>packets-class.html</code> <code>/exec</code> URL and admin token.</li>
+      </ol>
+    </section>
+
     <p class="actions">
+      <a class="btn" href="packets-district-console.html">District Progress Console</a>
       <a class="btn" href="packets-drive.html">Send to Google Drive &amp; Readiness Check</a>
       <a class="btn" href="packets-verify.html">Look inside a file</a>
       <a class="btn" href="packets-it.html">Guide for school IT</a>

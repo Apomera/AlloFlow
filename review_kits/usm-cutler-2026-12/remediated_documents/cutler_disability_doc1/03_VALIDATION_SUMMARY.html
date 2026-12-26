@@ -1,37 +1,58 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Validation Summary: Long-Term Services and Supports (LTSS): Older Adults and Adults with Physical Disabilities 4-Year Report (Spring 2025)</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Review findings for Maine’s Spring 2025 LTSS report | AlloFlow</title>
 <style>
-  body { font-family: system-ui, -apple-system, sans-serif; color: #111827; background: #f8fafc; max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem; line-height: 1.55; }
-  h1, h2 { color: #0b2545; }
-  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
-  table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
-  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
-  thead th { background: #eef2ff; color: #0b2545; }
-</style>
-</head>
-<body>
-  <main>
-    <h1>Accessibility Validation Summary (Unsigned Working Draft)</h1>
-    <p><strong>Document:</strong> <em>Long-Term Services and Supports (LTSS): Older Adults and Adults with Physical Disabilities 4-Year Report (Spring 2025)</em> (Catherine Cutler Institute, University of Southern Maine)</p>
-    <div class="card">
-      <h2>Before vs. After Verification</h2>
-      <table>
-        <thead><tr><th scope="col">Check</th><th scope="col">Original Public PDF</th><th scope="col">AlloFlow Clean-Rebuild PDF/UA-2 &amp; HTML</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">veraPDF PDF/UA-2 Failed Checks</th><td>179 failed (15 rules)</td><td><strong>0 failed</strong> (76,748 checks passed; compliant: true)</td></tr>
-          <tr><th scope="row">axe-core WCAG 2.2 AA (Web HTML)</th><td>Untagged / partially tagged PDF</td><td><strong>0 violations</strong> (38 automated checks passed)</td></tr>
-          <tr><th scope="row">Stage 1 &amp; Stage 2 Comprehensive QA</th><td>Not verified</td><td><strong>0 Stage 1 fails</strong>, <strong>0 Stage 2 findings</strong></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="card">
-      <h2>Honest Scope &amp; Human Review Notes</h2>
-      <p>This package is intentionally <strong>unsigned</strong>. Automated checks (veraPDF PDF/UA-2, axe-core, and Chromium AXTree speech dry-run) verify machine-checkable structure only and do not replace human accessibility review.</p>
-    </div>
-  </main>
-</body>
-</html>
+*{box-sizing:border-box}
+body{margin:0;background:#eff5f2;color:#172f3a;font:1.08rem/1.58 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+main{max-width:52rem;margin:auto;background:white;padding:clamp(1.25rem,5vw,3.6rem)}
+h1,h2{font:500 2.65rem/1.13 Georgia,serif;color:#103947;text-wrap:balance;margin:.45em 0}
+h2{font-size:1.86rem;margin-top:1.25em}
+h3{font-size:1.15rem;margin:1em 0 .3em}
+p,ul,ol{margin:.6rem 0 1rem}
+ul,ol{padding-left:1.25rem}
+li+li{margin-top:.5em}
+a{color:#005369;text-underline-offset:.2em}
+a:focus-visible{outline:3px solid #973800;outline-offset:4px}
+nav{display:flex;gap:.8em 1.25em;flex-wrap:wrap;font-weight:650;font-size:.95em}
+.eyebrow{font-weight:bold;color:#035e56;font-size:.88em;letter-spacing:.05em;text-transform:uppercase;border-top:2px solid;padding-top:1rem;margin-top:1.2rem}
+.callout,.caution{padding:.8em 1.1em;background:#e9f5f0;border-left:4px solid #035e56}
+.caution{background:#fff4de;border-color:#803b10}
+.small{font-size:.92em;color:#3d5860}
+@page{size:letter;margin:.65in}
+@media print{body,main{font-size:11.5pt;line-height:1.45;background:white;margin:0;padding:0}h1{font-size:26pt}h2{font-size:19pt}h2,h3{break-after:avoid}nav{display:none}.review{break-before:page}.eyebrow{margin:0}}
+</style></head>
+<body><main>
+<nav aria-label="Review kit"><a href="../../index.html">Cutler collection</a><a href="01_ACCESSIBLE_HTML_PREFERRED.html">Open reading draft</a><a href="00_ORIGINAL_SOURCE.pdf">Original PDF</a></nav>
+<p class="eyebrow">Maine &nbsp; / &nbsp; Long-term services and supports &nbsp; / &nbsp; Spring 2025</p>
+<h1>Can readers trace a program back to its source?</h1>
+<p class="caution"><strong>Independent review is pending.</strong> AlloFlow prepared this draft of the Maine DHHS report. The original credits the Catherine Cutler Institute at USM. No partnership or endorsement is implied.</p>
+<h2>Two comparisons to try</h2>
+<p>The earlier conversion ran program values together in Table 7 and omitted Section 62 from Table 9. That PDF had passed the automated structure check. The examples below show why the words and numbers need their own review.</p>
+<ol>
+<li><strong>Find a federal-year total.</strong> In <a href="01_ACCESSIBLE_HTML_PREFERRED.html#table-7">Table 7</a>, the Family Caregiver Support Program served <strong>2,382</strong> people in FFY 2023. The <strong>$602,110</strong> is total spending. Compare <a href="00_ORIGINAL_SOURCE.pdf#page=21">source page 21</a>.</li>
+<li><strong>Find a monthly measure.</strong> In <a href="01_ACCESSIBLE_HTML_PREFERRED.html#table-9">Table 9</a>, Independent Housing with Services averaged <strong>92</strong> people per month in SFY 2023. It cost <strong>$516</strong> per person per month. The <a href="01_ACCESSIBLE_HTML_PREFERRED.html#table-9-services">coverage table</a> connects it to Section 62. Compare <a href="00_ORIGINAL_SOURCE.pdf#page=24">source page 24</a> and <a href="00_ORIGINAL_SOURCE.pdf#page=25">page 25</a>.</li>
+</ol>
+<p class="callout"><strong>Try a harder case.</strong> <a href="01_ACCESSIBLE_HTML_PREFERRED.html#table-8">Table 8</a> has two Adult Day Services rows. Section 26, funded by the Medicaid state plan, averaged 40 people per month. Section 61, funded by the state, averaged 33. Check both the program and its funding before reporting a number.</p>
+<h2>Two questions for the source owner</h2>
+<p><a href="00_ORIGINAL_SOURCE.pdf#page=21">Page 21</a> prints the SHIP start date as “0/4/01/2022” and the respite program name with “Disease of Related Dementia.” The draft keeps both. The <a href="../../caregiver.html">caregiver exercise</a> uses “or” in the name. Confirm the intended wording and date before release.</p>
+<div class="review">
+<h2>What the checks covered</h2>
+<p>AlloFlow compared these specific drafts on December 26, 2026. The 51 original pages reflow to 43 tagged PDF pages. Follow the original page labels when checking the source.</p>
+<ul>
+<li><strong>Content.</strong> All 12 tables and four figures are represented in 21 reading tables. Five split the program measures from coverage details. The comparison includes 83 rows, 221 data cells, 24 abbreviations and 256 narrative blocks. Of the cells, 217 match printed source text by position. Four counts in <a href="01_ACCESSIBLE_HTML_PREFERRED.html#figure-2">Figure 2</a> have no printed labels.</li>
+<li><strong>PDF structure.</strong> The original had 179 failed checks across 15 rules. The revised PDF passed 336,096 checks with zero failures in veraPDF 1.30.2 under the PDF/UA-2 profile. A simulated reading check covered every page.</li>
+<li><strong>Browser.</strong> axe-core reported zero violations in the selected WCAG 2.2 A and AA rules at 1280 and 320 pixels. Chromium exposed all 83 row headers and 221 data cells at each width.</li>
+<li><strong>Other formats.</strong> Word and EPUB retain all 21 tables. EPUBCheck 5.3.0 found no errors or warnings. Markdown and uncontracted Braille repeat field labels. A separate check read back 827 numbers from the Braille draft, including 45 dollar amounts and 40 percentages. A specialist must review the 40-cell draft.</li>
+</ul>
+<h2>What still needs a person</h2>
+<p>With a reader’s preferred technology, ask them to find the program, state the year and explain what one amount covers. Check reading order, table announcements, the source jump and a return to the original task. Record assistance and unresolved barriers before deciding whether a format can be released.</p>
+<p class="small">The worked answers above are for reviewers. Keep them out of an independent participant test. No reader performance, grant award or accessibility certification is reported here.</p>
+<nav aria-label="Reading choices"><a href="01_ACCESSIBLE_HTML_PREFERRED.html">HTML</a><a href="02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">Tagged PDF</a><a href="06_ACCESSIBLE_WORD_OMML.docx">Word</a><a href="07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB</a><a href="08_ACCESSIBLE_MARKDOWN.md">Markdown</a><a href="09_BRAILLE_DRAFT.brf">Braille draft</a></nav>
+<p class="small"><a href="03_VALIDATION_SUMMARY.json">Validation record (JSON)</a> · <a href="../../ltss_source_facts.json">Reference cells (JSON)</a> · <a href="../../caregiver-pilot.html">Proposed caregiver pilot</a></p>
+</div></main></body></html>

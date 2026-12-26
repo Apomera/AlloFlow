@@ -506,7 +506,14 @@
               "0.60"
             ],
             "correctAnswer": "0.60",
-            "conceptLabel": "equivalent values"
+            "conceptLabel": "equivalent values",
+            "optionFeedback": [
+              "Find the 6 in 0.06. How many places is it to the right of the point? Compare its place with the 6 in 0.6.",
+              "A thousandth is a tiny part of one. Would six thousandths reach the halfway point on a number line? Would six tenths?",
+              "Mark 0 and 1 on a number line. Which side of 1 does each number belong on?",
+              "Six tenths covers sixty hundredths of the same strip. Splitting each tenth into ten pieces leaves the mark in place."
+            ],
+            "transferPrompt": "A runner covers 0.8 km. A sign says 0.80 km. Draw one number line and explain where you would put each mark."
           },
           {
             "type": "mcq",
@@ -518,7 +525,14 @@
               "0.06 = 0.45"
             ],
             "correctAnswer": "0.6 > 0.45",
-            "conceptLabel": "compare places"
+            "conceptLabel": "compare places",
+            "optionFeedback": [
+              "The tenths decide the comparison. Six tenths is farther along the same unit strip than four tenths and five hundredths.",
+              "Compare equal-sized pieces. How many hundredths would cover six tenths of one strip?",
+              "Line up the decimal points. Which digit is in each tenths place? Could the hundredths make up that gap?",
+              "Read the tenths first. How many complete tenths fit in each number?"
+            ],
+            "transferPrompt": "Which ribbon is longer, 0.7 meter or 0.68 meter? Use one place-value unit to explain your answer."
           },
           {
             "type": "mcq",
@@ -530,7 +544,14 @@
               "Seven whole units"
             ],
             "correctAnswer": "Seven hundredths",
-            "conceptLabel": "compare places"
+            "conceptLabel": "compare places",
+            "optionFeedback": [
+              "Look at the first place just after the point. Which digit is already holding that place?",
+              "The 0 holds the tenths place. The 7 sits in the next place, so it contributes 0.07.",
+              "Read one digit at a time after the point. Which digit is third? Where is the 7 compared with that digit?",
+              "Which digit is just to the left of the point? That digit counts whole units."
+            ],
+            "transferPrompt": "Write 5.084 as a sum of place values. Explain the value of its 8."
           },
           {
             "type": "mcq",
@@ -542,7 +563,14 @@
               "34.70"
             ],
             "correctAnswer": "3.470",
-            "conceptLabel": "equivalent values"
+            "conceptLabel": "equivalent values",
+            "optionFeedback": [
+              "Write both numbers in a place-value chart. Did the 4 keep its place when a zero went before it?",
+              "Compare the hundredths digits. What happens to the 7 when a zero comes between the 4 and the 7?",
+              "The extra zero adds zero thousandths. The 3, 4 and 7 still have their original values.",
+              "Estimate first. Is each number between 3 and 4, or between 34 and 35?"
+            ],
+            "transferPrompt": "A measuring tool shows 1.90 m. Compare it with 1.9 m and 1.09 m. Explain where a zero changes a digit’s value."
           },
           {
             "type": "mcq",
@@ -554,7 +582,14 @@
               "The size of the whole unit"
             ],
             "correctAnswer": "The size of the whole unit",
-            "conceptLabel": "compare places"
+            "conceptLabel": "compare places",
+            "optionFeedback": [
+              "Shade half of a long strip and half of a short strip in the same color. Do the shaded lengths match?",
+              "A decimal can have extra zeros at the end. What must the drawings count as one before you compare the shaded amounts?",
+              "Imagine two classmates swap their drawings. What would you measure on the page to check whether the pictures use the same scale?",
+              "Using equal whole units makes the sizes of the shaded parts comparable. Half of a large strip can exceed half of a smaller strip."
+            ],
+            "transferPrompt": "One person shades 0.4 of a small rectangle. Another shades 0.3 of a large rectangle. What must you know to decide who shaded more area?"
           },
           {
             "type": "shortAnswer",

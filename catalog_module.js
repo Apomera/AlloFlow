@@ -214,7 +214,7 @@ function _alloE2T(key, fallback, params) {
   var _selfSrc = '';
   try {
     if (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) {
-      _selfSrc = document.currentScript.src;
+      _selfSrc = document.currentScript.alloAssetUrl || document.currentScript.src;
     }
   } catch (_e) { /* no-op */ }
 

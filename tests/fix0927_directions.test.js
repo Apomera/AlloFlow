@@ -95,14 +95,31 @@ describe('lesson plans and directions have distinct labels', () => {
 });
 
 describe('directions i18n: the view has its own keys', () => {
-  it('shows "Your goals" and the device note, never the command palette strings', () => {
+  it('shows "Your goals" and the checkbox instructions, never the command palette strings', () => {
     const text = textOf(React.createElement(View, { t, title: 'Homework', bodyHtml: '',
       goalViews: [{ id: 'g1', label: 'Read', kind: 'manual', done: true }, { id: 'g2', label: 'Write', kind: 'manual', done: false }] }));
     expect(text).toContain('Your goals · 1/2');
     expect(text).not.toContain('Check assignment progress');
     expect(text).not.toContain('Hear how many assignment goals');
-    expect(text).toContain(String(STRINGS.directions.goals_device_note));
+    expect(text).toContain(String(STRINGS.directions.goals_manual_note));
+    expect(text).not.toContain('earn XP');
     expect(t('directions.your_goals')).toBe('Check assignment progress');
+  });
+  it('explains how the available goals are checked and ignores missing activities', () => {
+    const manual = { id: 'read', label: 'Read aloud', kind: 'manual' };
+    const activity = { id: 'visit', label: 'Open the quiz', kind: 'visited' };
+    const missing = { ...activity, id: 'gone', missing: true };
+    const render = goalViews => textOf(React.createElement(View, { t, title: 'Homework', bodyHtml: '', goalViews }));
+    const { goals_manual_note, goals_automatic_note, goals_device_note } = STRINGS.directions;
+    for (const [goals, note] of [
+      [[manual, missing], goals_manual_note], [[activity], goals_automatic_note],
+      [[manual, activity], goals_device_note], [[missing], null],
+    ]) {
+      const text = render(goals);
+      for (const label of [goals_manual_note, goals_automatic_note, goals_device_note]) {
+        expect(text.includes(label), label).toBe(note === label);
+      }
+    }
   });
   it('registers every key the result view asks for, and every quest-map station type, in both string files', () => {
     const viewSource = read('view_directions_result_source.jsx');

@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
 
 const require = createRequire(import.meta.url);
@@ -123,6 +124,174 @@ afterEach(async () => {
 });
 
 describe('Phase 1 Assessment Enhancements', () => {
+  const pilotPacks = [
+    'photosynthesis_grade7', 'decimal_place_value_grade5', 'point_of_view_grade4',
+    'scarcity_choice_grade7', 'rhetorical_analysis_grade9_10',
+  ];
+  function pilotQuiz(name) {
+    const pack = JSON.parse(readFileSync('allopacks/current/' + name + '.allopack.json', 'utf8'));
+    return pack.history.find(item => item.type === 'quiz');
+  }
+
+  it('keeps one distinct clue per wrong choice, a rationale and a new task on all five pilots', () => {
+    const questions = pilotPacks.flatMap(name => pilotQuiz(name).data.questions).filter(q => q.type === 'mcq');
+    expect(questions).toHaveLength(26);
+    const followUps = new Set();
+    for (const q of questions) {
+      expect(q.options.filter(option => option === q.correctAnswer)).toHaveLength(1);
+      expect(q.optionFeedback).toHaveLength(q.options.length);
+      expect(new Set(q.optionFeedback).size).toBe(q.options.length);
+      q.optionFeedback.forEach((text, i) => {
+        expect(typeof text).toBe('string');
+        expect(text.trim().length).toBeGreaterThan(20);
+        expect(text).not.toMatch(/correct answer is|option [a-d]\b|choice [a-d]\b/i);
+        if (q.options[i] === q.correctAnswer) expect(text).not.toContain('?');
+      });
+      expect(q.transferPrompt.length).toBeGreaterThan(30);
+      expect(q.transferPrompt).not.toBe(q.question);
+      followUps.add(q.transferPrompt);
+    }
+    expect(followUps.size).toBe(questions.length);
+  });
+
+  it('shows only the selected clue, preserves the first answer on retry, and reopens the unscored example', async () => {
+    const generatedContent = pilotQuiz(pilotPacks[0]);
+    const q = generatedContent.data.questions[0];
+    const data = { ...generatedContent.data, questions: [q], deliverySettings: { feedbackTiming: 'immediate' } };
+    const p = quizProps({ generatedContent: { ...generatedContent, data } });
+    const Quiz = window.AlloModules.QuizView;
+    await mount(React.createElement(Quiz, p));
+    const item = () => host.querySelector('#assessment-question-0');
+    const choices = () => item().querySelectorAll('[role="button"]');
+    const practice = () => item().querySelector('[data-assessment-transfer]');
+    expect(item().textContent).not.toContain(q.optionFeedback[0]);
+    await click(choices()[1]);
+    expect(item().textContent).toContain(q.optionFeedback[1]);
+    expect(item().textContent).not.toContain('review the question and try another choice');
+    expect(item().textContent).not.toContain(q.optionFeedback[0]);
+    expect(practice()).toBeNull();
+    await click(item().querySelector('[aria-label="Listen to feedback"]'));
+    expect(p.callTTS).toHaveBeenCalledWith(q.optionFeedback[1]);
+    await click(choices()[0]);
+    expect(item().textContent).toContain(q.optionFeedback[0]);
+    expect(item().textContent).not.toContain(q.optionFeedback[1]);
+    expect(practice().textContent).toContain(q.transferPrompt);
+    await click(practice().querySelector('summary'));
+    await click(practice().querySelector('[aria-label="Listen to the new example"]'));
+    expect(p.callTTS).toHaveBeenCalledWith(q.transferPrompt);
+    const field = practice().querySelector('textarea');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(field, 'From the air through the leaves.');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    // Navigate immediately, before the autosave timer normally fires.
+    await act(async () => { window.dispatchEvent(new Event('pagehide')); });
+    const saved = Object.keys(localStorage).filter(k => k.startsWith('alloflow_assess_draft_v1:'))
+      .map(k => JSON.parse(localStorage.getItem(k))).find(d => d.items?.['q-0']?.practiceAttempts);
+    expect(saved.items['q-0'].practiceAttempts.map(a => a.response)).toEqual([q.options[1], q.options[0]]);
+    expect(saved.items['q-0'].practiceAttempts[0].feedbackOffered).toBe(true);
+    const evidence = Quiz.keyQuality.responseSnapshot(data, saved.items, {});
+    expect(evidence.answered).toBe(1);
+    expect(evidence.items[0]).toMatchObject({
+      answer: { optionText: q.correctAnswer }, transferScored: false,
+      transferPrompt: q.transferPrompt, transferResponse: 'From the air through the leaves.',
+    });
+    expect(JSON.stringify(evidence)).not.toContain(q.optionFeedback[0]);
+    await mount(null);
+    await mount(React.createElement(Quiz, p));
+    expect(practice().querySelector('textarea').value).toBe('From the air through the leaves.');
+    expect(host.querySelector('[data-assessment-answered-count]').textContent).toBe('1 / 1');
+  });
+
+  it('checks the visible example locally and keeps earlier writing separate when a practice task changes', async () => {
+    const generatedContent = pilotQuiz(pilotPacks[0]);
+    const q = { ...generatedContent.data.questions[0], transferCriteria: [
+      'Name the source', ' ', null, { text: 'Private scoring note' }, 'Explain the change.',
+    ] };
+    const data = { ...generatedContent.data, questions: [q], deliverySettings: { feedbackTiming: 'immediate' } };
+    const p = quizProps({ generatedContent: { ...generatedContent, id: 'practice-edit-1', data } });
+    const Quiz = window.AlloModules.QuizView;
+    const practice = () => host.querySelector('[data-assessment-transfer]');
+    const boxes = () => [...practice().querySelectorAll('input[type="checkbox"]')];
+    const write = async value => act(async () => {
+      const field = practice().querySelector('textarea');
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(field, value);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const flush = async () => {
+      await act(async () => { window.dispatchEvent(new Event('pagehide')); });
+      return Object.keys(localStorage).filter(k => k.startsWith('alloflow_assess_draft_v1:'))
+        .map(k => JSON.parse(localStorage.getItem(k))).find(d => d.items?.['q-0']?.practiceAttempts);
+    };
+    await mount(React.createElement(Quiz, p));
+    expect(host.textContent).not.toContain('Name the source');
+    await click(host.querySelectorAll('#assessment-question-0 [role="button"]')[0]);
+    await click(practice().querySelector('summary'));
+    expect(boxes().map(el => el.labels[0].textContent)).toEqual(['Name the source', 'Explain the change.']);
+    expect(host.textContent).not.toContain('Private scoring note');
+    await click(practice().querySelector('[aria-label="Listen to the checklist"]'));
+    expect(p.callTTS).toHaveBeenCalledWith('Name the source. Explain the change.');
+    await write('From the air.');
+    const before = await flush();
+    await click(boxes()[0]);
+    expect(practice().textContent).toContain('1 of 2 checked');
+    expect((await flush()).items).toEqual(before.items);
+    await write('Carbon from the air.');
+    expect(boxes().every(el => !el.checked)).toBe(true);
+    const saved = await flush();
+    const revised = { ...data, questions: [{ ...q, transferPrompt: 'Now describe the water source.' }] };
+    const newChecklist = { ...data, questions: [{ ...q, transferCriteria: ['Compare two cases.'] }] };
+    for (const changed of [revised, newChecklist, { ...data, answerKeysWithheld: true },
+      { ...data, questions: [{ ...q, keyWithheld: true }] },
+      { ...data, deliverySettings: { feedbackTiming: 'teacher-release' } },
+      { ...data, deliverySettings: { feedbackTiming: 'immediate', quickCheckMode: true } }]) {
+      const record = Quiz.keyQuality.responseSnapshot(changed, saved.items, {}).items[0];
+      expect(record.answer.optionText).toBe(q.correctAnswer);
+      expect(record).not.toHaveProperty('transferPrompt');
+      expect(record).not.toHaveProperty('transferResponse');
+    }
+    await mount(null);
+    await mount(React.createElement(Quiz, { ...p, generatedContent: { ...p.generatedContent, data: revised } }));
+    expect(host.querySelector('[data-assessment-answered-count]').textContent).toBe('1 / 1');
+    expect(practice().querySelector('[data-assessment-earlier-example]').textContent).toContain('Carbon from the air.');
+    expect(practice().querySelector('textarea').value).toBe('');
+    await write('The roots absorb water.');
+    expect(practice().querySelector('[data-assessment-earlier-example]').textContent).toContain('Carbon from the air.');
+    const next = Quiz.keyQuality.responseSnapshot(revised, (await flush()).items, {}).items[0];
+    expect(next).toMatchObject({ transferPrompt: revised.questions[0].transferPrompt,
+      transferResponse: 'The roots absorb water.', transferScored: false });
+    expect(JSON.stringify(next)).not.toContain('Carbon from the air.');
+  });
+
+  it('lets the teacher edit the new example independently from its choices and key', async () => {
+    const generatedContent = pilotQuiz(pilotPacks[0]);
+    const q = { ...generatedContent.data.questions[0], transferCriteria: ['Find the source.', 'Explain the change.'] };
+    const patch = vi.fn();
+    await mount(React.createElement(window.AlloModules.QuizView, quizProps({
+      generatedContent: { ...generatedContent, data: { ...generatedContent.data, questions: [q] } },
+      isTeacherMode: true, isEditingQuiz: true, handleQuizQuestionAction: patch,
+    })));
+    const field = host.querySelector('[data-quiz-transfer-input]');
+    expect(field.value).toBe(q.transferPrompt);
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(field, 'A floating fern doubles in mass. Explain its carbon source.');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(patch).toHaveBeenCalledWith(0, 'patch', { transferPrompt: 'A floating fern doubles in mass. Explain its carbon source.' });
+    const criteria = host.querySelector('[data-quiz-transfer-criteria]');
+    expect(criteria.labels[0].textContent).toContain('Student self-check');
+    expect(criteria.value).toBe('Find the source.\nExplain the change.');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(criteria, 'Name the source.\nShow how it enters.');
+      criteria.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(patch).toHaveBeenLastCalledWith(0, 'patch', { transferCriteria: ['Name the source.', 'Show how it enters.'] });
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(criteria, '');
+      criteria.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(patch).toHaveBeenLastCalledWith(0, 'patch', { transferCriteria: [] });
+  });
   it('places MCQ confidence above choices and shows immediate correctness + explanation on tap', async () => {
     const p = quizProps({
       generatedContent: {
@@ -183,23 +352,32 @@ describe('Phase 1 Assessment Enhancements', () => {
     }
   });
 
-  it('unifies student top chrome into one sticky bar with an interactive question stepper', async () => {
+  it('keeps progress and the question stepper in the normal scroll flow', async () => {
     const p = quizProps();
     await mount(React.createElement(window.AlloModules.QuizView, p));
 
     const stickyBar = host.querySelector('[data-assessment-student-view]');
     expect(stickyBar).toBeTruthy();
+    expect(stickyBar.classList.contains('sticky')).toBe(false);
     expect(stickyBar.querySelector('[data-assessment-feedback-note]')).toBeTruthy();
     expect(stickyBar.querySelector('[data-assessment-draft-status]')).toBeTruthy();
     expect(stickyBar.querySelector('[data-assessment-answered-count]').textContent).toBe('0 / 9');
 
     const stepperButtons = stickyBar.querySelectorAll('[data-assessment-stepper] button');
     expect(stepperButtons).toHaveLength(9);
+    const jump = stickyBar.querySelector('details[data-assessment-jump]');
+    expect(jump.open).toBe(false);
+    expect(jump.contains(stepperButtons[0])).toBe(true);
+    expect(jump.contains(stickyBar.querySelector('[data-assessment-draft-status]'))).toBe(false);
+    expect(jump.contains(stickyBar.querySelector('[aria-haspopup="dialog"]'))).toBe(false);
+    await click(jump.querySelector('summary'));
+    expect(jump.open).toBe(true);
 
     // Answer Q1 and check live answered counter + stepper checkmark update
     const co2Opt = [...host.querySelectorAll('[id="assessment-question-0"] [role="button"]')].find(el => el.textContent.includes('Carbon dioxide'));
     await click(co2Opt);
     expect(stickyBar.querySelector('[data-assessment-answered-count]').textContent).toBe('1 / 9');
+    expect(host.querySelector('[data-assessment-progress-line]').value).toBe(1);
     expect(stickyBar.querySelectorAll('[data-assessment-stepper] button')[0].getAttribute('aria-label')).toContain('answered');
   });
 

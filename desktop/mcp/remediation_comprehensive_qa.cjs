@@ -31,6 +31,7 @@
 const fs = require('fs');
 const TranslationKit = require('./multilingual_translation_kit.cjs');
 const SpeechDryRun = require('./accessibility_tree_speech_dryrun.cjs');
+const ImageReview = require('./remediation_image_review.cjs');
 const PdfCore = require('./remediation_pdf_core.cjs');
 
 const GENERIC_ALT_RE = /^(?:image|img|photo|picture|graphic|figure|chart|graph|map|diagram|table|screenshot|icon|banner|slide|page|untitled|dsc_?\d+|img_?\d+|\d+\.(?:png|jpe?g|gif|webp|svg))$/i;
@@ -236,31 +237,27 @@ function extractSignificantNumbers(text) {
 }
 
 function auditAltTextPillar(html) {
-  const findings = [];
-  const imgRe = /<img\b([^>]*)>/gi;
-  let totalImages = 0;
+  const { images, issues, counts } = ImageReview.scanImages(html);
+  const findings = issues.map(({ code, field, index }) => ({
+    severity: 'fail', code, field, index,
+    detail: field === 'heading' ? 'The recovered visuals section still requests human alt text review.'
+      : field === 'caption'
+      ? 'Figure caption ' + index + ' contains draft review instructions. Check it against the source.'
+      : 'Image ' + index + ' has an unfinished description in ' + field + '. Check its purpose and meaning against the source.',
+  }));
+  const totalImages = images.length;
   let decorativeImages = 0;
-  let m;
-  while ((m = imgRe.exec(html)) !== null) {
-    totalImages += 1;
-    const attrs = m[1] || '';
-    const altM = /\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
-    const roleM = /\brole\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
-    const ariaHidden = /\baria-hidden\s*=\s*(?:"true"|'true')/i.test(attrs);
-    if (!altM) {
+  for (const alt of images) {
+    if (alt === null) {
       findings.push({ severity: 'fail', code: 'missing-alt-attribute', detail: 'Image is missing an alt attribute.' });
-      continue;
-    }
-    const alt = (altM[1] !== undefined ? altM[1] : altM[2] || '').trim();
-    if (alt === '' && (ariaHidden || (roleM && /presentation|none/i.test(roleM[1] || roleM[2] || '')))) {
-      decorativeImages += 1;
       continue;
     }
     if (alt === '') {
       decorativeImages += 1;
       continue;
     }
-    if (GENERIC_ALT_RE.test(alt) || /\.(?:png|jpe?g|gif|webp|svg|bmp)$/i.test(alt)) {
+    if (ImageReview.isDraftDescription(alt)) continue;
+    if (GENERIC_ALT_RE.test(alt) || /^(?:figure|image|photo|graphic|visual)\s*#?\s*\d+[.:]?$/i.test(alt) || /\.(?:png|jpe?g|gif|webp|svg|bmp)$/i.test(alt)) {
       findings.push({ severity: 'fail', code: 'generic-or-filename-alt', detail: `Non-descriptive alt text: "${alt.slice(0, 80)}"` });
     } else if (/^(?:image|picture|photo|graphic)\s+of\b/i.test(alt)) {
       findings.push({ severity: 'warn', code: 'redundant-alt-prefix', detail: `Alt text starts with a redundant prefix ("image of" / "photo of"): "${alt.slice(0, 80)}"` });
@@ -296,6 +293,8 @@ function auditAltTextPillar(html) {
       totalImages,
       decorativeImages,
       informativeImages: totalImages - decorativeImages,
+      draftAlternatives: counts.alternatives,
+      draftCaptions: counts.captions,
       emptyAltCaptionedFigures,
       lowInlineContrastCount: inlineContrast.lowCount,
     },
@@ -464,6 +463,9 @@ function extractTopLevelTables(html) {
 
 function auditScreenReaderAndTablesPillar(html) {
   const findings = [];
+  for (const issue of ImageReview.inspectLayout(html)) {
+    findings.push({ severity: issue.caution ? 'warn' : 'fail', code: issue.kind, detail: issue.msg });
+  }
   const tableBodies = extractTopLevelTables(html);
   let tableCount = 0;
   let wideTables = 0;

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { webcrypto } from 'node:crypto';
 
 const artifact = readFileSync('host_handlers_module.js', 'utf8');
 const script = new vm.Script(artifact, { filename: 'host_handlers_module.js' });
@@ -12,13 +13,13 @@ function response({ a }) {
   if (a === 'mysessions') return { sessions: [] };
   throw Error('Unexpected local fixture request: ' + a);
 }
-function harness({ pasted = 'pasted-token', stored = '', cleaned = GOOD_URL, call = response, mbLive = null } = {}) {
-  const cache = new Map(stored ? [['admin-key', stored]] : []);
+function harness({ pasted = 'pasted-token', stored = '', cleaned = GOOD_URL, call = response, mbLive = null, remember = true, crypto = webcrypto } = {}) {
+  const cache = new Map(stored ? [['admin-key', stored], ['url-key', GOOD_URL]] : []);
   const localStorage = { getItem: key => cache.get(key) || null, setItem: (key, value) => cache.set(key, value) };
-  const window = { React: {}, AlloModules: {} };
+  const window = { React: {}, AlloModules: {}, crypto };
   script.runInContext(vm.createContext({ window, localStorage, Date, console: { log() {}, warn() {}, error() {} } }));
   const deps = {
-    mbUrlInput: GOOD_URL, mbAdminInput: pasted, mbLive,
+    mbUrlInput: GOOD_URL, mbAdminInput: pasted, mbLive, mbRemember: remember,
     ALLO_MB_ADMIN_KEY: 'admin-key', ALLO_MB_URL_KEY: 'url-key', ALLO_MB_VERSION_KEY: 'version-key',
     _alloCleanMailboxUrl: vi.fn(() => cleaned), _alloMailboxCall: vi.fn(async (_url, payload) => call(payload)),
     setMbBusy: vi.fn(), setMbStatus: vi.fn(), alloPersistMailboxConfig: vi.fn(), setMbAdminInput: vi.fn(),
@@ -45,8 +46,36 @@ describe('actual mailbox connection result', () => {
     expect(Number.isFinite(result.latencyMs)).toBe(true);
     expect(h.deps._alloMailboxCall.mock.calls.map(([, payload]) => payload.a)).toEqual(actions);
     expect(h.deps.alloPersistMailboxConfig).toHaveBeenCalledWith({ url: GOOD_URL, admin, v: 23 });
-    expect(h.cache.get('url-key')).toBe(GOOD_URL); expect(h.cache.get('admin-key')).toBe(admin); expect(h.cache.get('version-key')).toBe('23');
+    expect(h.cache.get('admin-key')).toBe(options.stored);
+    expect(h.cache.has('version-key')).toBe(false); // the one persistence helper owns the cache
     expect(h.deps.setMbBusy).toHaveBeenLastCalledWith(false);
+  });
+
+  it('checks the private folder after auth and can connect without saving on a shared device', async () => {
+    const h = harness({ remember: false, call: req => req.a === 'hello' ? { v: 36, driveCheck: 1 }
+      : req.a === 'checkdrive' ? { drive: true, forms: false } : response(req) });
+    expect(await h.connect()).toMatchObject({ driveVerified: true, forms: false, remembered: false });
+    expect(h.deps._alloMailboxCall.mock.calls.map(([, p]) => p.a)).toEqual(['hello', 'auth', 'checkdrive', 'mysessions']);
+    expect(h.deps.alloPersistMailboxConfig).not.toHaveBeenCalled();
+    expect(h.cache.size).toBe(0);
+  });
+
+  it.each([['old Lite', { v: 35, lite: true }, webcrypto], ['no browser crypto', { v: 36, lite: true, liteCrypto: 1 }, {}]])(
+    'rejects %s before sending the token', async (_label, hello, crypto) => {
+      const h = harness({ pasted: 'lite1_' + 'a'.repeat(40), crypto, call: () => hello });
+      expect(await h.connect()).toBeFalsy();
+      expect(h.deps._alloMailboxCall.mock.calls.map(([, p]) => p)).toEqual([{ a: 'hello' }]);
+      expect(h.deps.setMbConfig).not.toHaveBeenCalled();
+    });
+
+  it('keeps the current connection when a restored file fails Drive verification', async () => {
+    const h = harness({ call: req => req.a === 'hello' ? { v: 36, driveCheck: 1 }
+      : req.a === 'checkdrive' ? { drive: false } : response(req) });
+    const admin = 'b'.repeat(40);
+    expect(await h.connect({ url: GOOD_URL, admin, v: 500 })).toBeFalsy();
+    expect(h.deps._alloMailboxCall.mock.calls.map(([, p]) => p)).toEqual([{ a: 'hello' }, { a: 'auth', admin }, { a: 'checkdrive', admin }]);
+    expect(h.deps.setMbConfig).not.toHaveBeenCalled();
+    expect(h.deps.alloPersistMailboxConfig).not.toHaveBeenCalled();
   });
 
   it('settles only after session recovery finishes, retaining existing session filtering', async () => {

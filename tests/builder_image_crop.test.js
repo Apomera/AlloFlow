@@ -115,8 +115,8 @@ describe('anti-drift: builder crop shipped with its privacy + chrome-sweep invar
   });
   it('the export shim sweeps live crop chrome before the module serializes the iframe', () => {
     const host = readFileSync(resolve(process.cwd(), 'host_handlers_source.jsx'), 'utf8');
-    const shim = host.slice(host.indexOf('const executeExportFromPreview = async () => {'));
-    const firstChunk = shim.slice(0, 300);
+    const shim = host.slice(host.indexOf('const executeExportFromPreview = async ('));
+    const firstChunk = shim.slice(0, shim.indexOf('return _m.executeExportFromPreview('));
     expect(firstChunk).toContain('__d._removeBuilderCropUi();');
   });
   it('applying or resetting a crop arms the edit-loss guard (data-allo-user-edited)', () => {

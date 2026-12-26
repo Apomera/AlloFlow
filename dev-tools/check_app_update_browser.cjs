@@ -26,6 +26,7 @@ let browser;
 let sharedContext;
 let base;
 let origin;
+let moduleOrigin;
 let caseNumber = 0;
 const records = [];
 
@@ -61,6 +62,7 @@ function worker() {
   const integrity = bytes => ({ sha384: createHash('sha384').update(bytes).digest('hex'), bytes: Buffer.byteLength(bytes) });
   const digests = { './index.html': integrity(shell(true)), './alloflow_update.js': integrity(fs.readFileSync(managerPath)) };
   let body = fs.readFileSync(workerPath, 'utf8');
+  if (moduleOrigin) body = body.replace('https://alloflow-cdn.pages.dev/app/module-files/', moduleOrigin + '/app/module-files/');
   body = body.replace(/alloflow-v/g, 'alloflow-case-' + caseNumber + '-v')
     .replace(/__BUILD_TS__/g, String(deployment.builtAt))
     .replace(/__RELEASE_ID__/g, deployment.id)
@@ -249,6 +251,65 @@ async function scenario(name, run) {
       await activateFromOtherTab(page);
       await installed(page);
       return { waiting, activated: await quiet(page, 'same release controllerchange') };
+    });
+
+    await scenario('Reopen a visited activity across releases without mixing module versions', async context => {
+      // A separate localhost port exercises CORS and the actual script element's
+      // SRI metadata without making a request to the public CDN.
+      const files = new Map();
+      const requested = [];
+      const script = version => {
+        const body = 'window.fixtureModule = ' + JSON.stringify(version) + ';';
+        const digest = createHash('sha384').update(body).digest();
+        const pathname = '/app/module-files/' + digest.toString('base64url') + '/lesson_module.js';
+        files.set(pathname, body);
+        return { url: moduleOrigin + pathname, integrity: 'sha384-' + digest.toString('base64') };
+      };
+      const load = (page, input) => page.evaluate(({ url, integrity }) => new Promise(resolve => {
+        window.fixtureModule = null;
+        const tag = document.createElement('script');
+        tag.crossOrigin = 'anonymous';
+        tag.integrity = integrity;
+        tag.src = url;
+        tag.onload = () => resolve(window.fixtureModule);
+        tag.onerror = () => resolve('unavailable');
+        document.head.appendChild(tag);
+      }), input);
+      const cdn = http.createServer((req, res) => {
+        requested.push(req.url);
+        res.writeHead(files.has(req.url) ? 200 : 404, {
+          'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/javascript',
+          'Cache-Control': 'public, max-age=0, must-revalidate'
+        });
+        res.end(files.get(req.url) || '');
+      });
+      try {
+        await new Promise(resolve => cdn.listen(0, '127.0.0.1', resolve));
+        moduleOrigin = 'http://127.0.0.1:' + cdn.address().port;
+        const a = script('A'), b = script('B');
+        const page = await open(context);
+        await installed(page);
+        assert.equal(await load(page, a), 'A');
+        assert(await page.evaluate(async url => !!await caches.match(url), a.url), 'No verified copy for offline reopen');
+        await update(page, 'B');
+        await ready(page, 'B');
+        await apply(page, 'B');
+        assert.equal(await load(page, b), 'B');
+        assert.equal(requested.length, 2);
+        files.clear();
+        await context.setOffline(true);
+        const again = await open(context);
+        await installed(again);
+        assert.equal(await load(again, a), 'A');
+        assert.equal(await load(again, b), 'B');
+        assert.equal(requested.length, 2, 'A visited activity should not require the previous server tree');
+        return { visitedVersions: 2, distinctDownloads: requested.length, shell: 'B' };
+      } finally {
+        await context.setOffline(false);
+        moduleOrigin = undefined;
+        cdn.closeAllConnections();
+        await new Promise(resolve => cdn.close(resolve));
+      }
     });
 
     await scenario('Genuine waiting update appears and Refresh now loads it', async context => {

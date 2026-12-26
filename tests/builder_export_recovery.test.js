@@ -37,7 +37,7 @@ function exportDeps(html) {
 }
 
 function popup() {
-  const result = { document: { write: vi.fn(), close: vi.fn() }, print: vi.fn() };
+  const result = { document: { doctype: {}, replaceChild: vi.fn() }, print: vi.fn() };
   vi.spyOn(window, 'open').mockReturnValue(result);
   return result;
 }
@@ -48,8 +48,13 @@ describe('Builder export content preservation', () => {
     const win = popup();
     await expect(window.AlloModules.ExportHandlers.executeExportFromPreview(d)).resolves.toBe(true);
     expect(d.generateFullPackHTML).not.toHaveBeenCalled();
-    expect(win.document.write).toHaveBeenCalledWith(expect.stringContaining(d.exportPreviewRef.current.contentDocument.body.innerHTML));
-    expect(win.document.write).not.toHaveBeenCalledWith(expect.stringContaining('OLD HISTORY'));
+    const expected = d.exportPreviewRef.current.contentDocument.body.cloneNode(true);
+    expected.querySelectorAll('img').forEach(img => {
+      img.setAttribute('loading', 'eager');
+      img.setAttribute('fetchpriority', 'high');
+    });
+    expect(win.document.replaceChild.mock.calls[0][0].querySelector('body').innerHTML).toBe(expected.innerHTML);
+    expect(win.document.replaceChild.mock.calls[0][0].outerHTML).not.toContain('OLD HISTORY');
   });
 
   it.each(['', '<main></main>', '<style>body { color: red; }</style><span class="a11y-inspect-badge">Heading</span>', '<main data-allo-preview-error="1">Failure</main>'])('stops empty or failed previews without reviving old history: %s', async html => {
@@ -57,7 +62,7 @@ describe('Builder export content preservation', () => {
     if (html.includes('data-allo-preview-error')) d.exportPreviewRef.current.contentDocument.body.setAttribute('data-allo-preview-error', '1');
     const win = popup();
     await expect(window.AlloModules.ExportHandlers.executeExportFromPreview(d)).resolves.toBe(false);
-    expect(win.document.write).not.toHaveBeenCalled();
+    expect(win.document.replaceChild).not.toHaveBeenCalled();
     expect(d.generateFullPackHTML).not.toHaveBeenCalled();
     expect(d.setShowExportPreview).not.toHaveBeenCalled();
   });
@@ -66,15 +71,15 @@ describe('Builder export content preservation', () => {
     const d = exportDeps('<p>Keep editing</p>');
     d.exportPreviewRef.current.contentDocument.designMode = 'off';
     const win = popup();
-    win.document.write.mockImplementation(() => { throw new Error('write failed'); });
-    // A failed write is now reported (popup notice) and returns false instead of throwing.
+    win.document.replaceChild.mockImplementation(() => { throw new Error('print document failed'); });
+    // Reject the failed print transfer if there is no safe file download available.
     // fec534c0da added a download-a-printable-HTML fallback; take it away so the export truly fails.
     const createObjectURL = URL.createObjectURL;
     URL.createObjectURL = undefined;
     try {
       await expect(window.AlloModules.ExportHandlers.executeExportFromPreview(d)).resolves.toBe(false);
     } finally { URL.createObjectURL = createObjectURL; }
-    expect(win.document.write).toHaveBeenCalled();
+    expect(win.document.replaceChild).toHaveBeenCalled();
     expect(d.setShowExportPreview).not.toHaveBeenCalled();
     expect(d.exportPreviewRef.current.contentDocument.designMode).toBe('off');
   });
@@ -114,7 +119,10 @@ describe('Builder recovery and export coordination', () => {
       t: () => '', // host translator read by builderText; no pack loaded, so the English fallback is used
     });
     await run('ims');
-    expect(handleExportIMS).toHaveBeenCalledWith({ liveHtml: '<p>Latest edit</p>', liveTitle: 'Draft' });
+    expect(handleExportIMS).toHaveBeenCalledOnce();
+    const [{ liveHtml, liveTitle }] = handleExportIMS.mock.calls[0];
+    expect(liveTitle).toBe('Draft');
+    expect(new DOMParser().parseFromString(liveHtml, 'text/html').body.innerHTML).toBe('<p>Latest edit</p>');
     expect(onExportSuccess).not.toHaveBeenCalled();
     expect(b.exportActionLockRef.current).toBe(false);
   });

@@ -1,0 +1,614 @@
+{
+  "documentId": "cutler_disability_doc1",
+  "title": "Long-Term Services and Supports (LTSS): Older Adults and Adults with Physical Disabilities 4-Year Report (Spring 2025)",
+  "sourceUrl": "https://legislature.maine.gov/doc/11733",
+  "sourceSha256": "09d4d768897d106e9f01625ce5df3174aacb88e093a8eae31a1c108bffe346b0",
+  "sourcePages": 51,
+  "sourceNote": "Independent transcription from the Spring 2025 Maine report. Locations refer to the archived PDF. Recheck the source before changing any reference value. No endorsement or acceptance is recorded.",
+  "readingNotes": [
+    "Four figures are transcribed as tables. The chart on page 9 prints counts only for 2025 and 2040. Unlabeled means no count was printed.",
+    "Tables 7 through 11 have two parts with identical program keys. One shows utilization and spending, the other shows funding, policy and services. Table 7 uses FFY 2023. Tables 8 through 11 use SFY 2023 and monthly averages.",
+    "Page 21 prints “Disease of Related Dementia” and “0/4/01/2022”. The reading edition preserves both and requests confirmation. The caregiver example uses “or” in the program name.",
+    "The two Adult Day Services rows include their source policy section. The two nursing facility room types in Table 5 distinguish the row keys.",
+    "Named links were added beside ten printed web addresses. The publisher link on page 51 uses the displayed HHS URL. The tracking wrapper has been removed. The original split phone numbers are rejoined."
+  ],
+  "narrative": {
+    "blocks": 256,
+    "sha256": "fc9296d70264b0f59d22af6c939266b471553e8fb13dca236f8fd8b899d024c2",
+    "rule": "Archive-derived headings and text in reading order, including lists, notes and source lines. Join blocks with LF after collapsing whitespace. Exclude table content, page furniture, navigation, reading notes and added note labels. Tables and abbreviations are checked separately."
+  },
+  "glossary": [
+    ["AAA", "Area Agency on Aging"],
+    ["ACL", "Administration for Community Living"],
+    ["ACS", "American Community Survey"],
+    ["ADRC", "Aging & Disability Resource Center"],
+    ["ARP", "American Rescue Plan"],
+    ["CDC", "Maine Center for Disease Control & Prevention"],
+    ["CIL", "Center for Independent Living"],
+    ["CMS", "Centers for Medicare & Medicaid Services"],
+    ["DHHS", "Maine Department of Health and Human Services"],
+    ["DLC", "Maine Division of Licensing and Certification"],
+    ["DOL", "Maine Department of Labor"],
+    ["FPL", "Federal Poverty Level"],
+    ["HCBS", "Home and Community-Based Services"],
+    ["HPRD", "Hours per Resident Day"],
+    ["LSE", "Legal Services for Maine Elders"],
+    ["LTCOP", "Long-term Care Ombudsman Program"],
+    ["LTSS", "Long-term Services and Supports"],
+    ["OAA", "Older Americans Act"],
+    ["OADS", "Maine Office of Aging and Disability Services"],
+    ["OMS", "Maine Office of MaineCare Services"],
+    ["PMPM", "Per-Member/Per-Month"],
+    ["PNMI", "Private Non-Medical Institution"],
+    ["SHIP", "State Health Insurance Assistance Program"],
+    ["SCSEP", "Senior Community Service Employment Program"]
+  ],
+  "citations": [
+    {
+      "label": "View Census table S0101",
+      "url": "https://data.census.gov/table/ACSST5Y2022.S0101?g=040XX00US23_050XX00US23001,23003,23005,23007,23009,23011,23013,23015,23017,23019,23021,23023,23025,23027,23029,23031",
+      "sourcePage": 8
+    },
+    {
+      "label": "Open the population projections",
+      "url": "https://doi.org/10.7927/dv72-s254",
+      "sourcePage": 9
+    },
+    {
+      "label": "View Census table S1810",
+      "url": "https://data.census.gov/table/ACSST5Y2022.S1810?q=Disability%20type&g=040XX00US23,23$0500000&tp=false",
+      "sourcePage": 10
+    },
+    {
+      "label": "View Census table S1810",
+      "url": "https://data.census.gov/table/ACSST5Y2022.S1810?q=Disability%20type&g=040XX00US23,23$0500000&tp=false",
+      "sourcePage": 10
+    },
+    {
+      "label": "View Census table S1810",
+      "url": "https://data.census.gov/table/ACSST5Y2022.S1810?q=Disability%20type&g=040XX00US23,23$0500000&tp=false",
+      "sourcePage": 11
+    },
+    {
+      "label": "Open the population projections",
+      "url": "https://doi.org/10.7927/dv72-s254",
+      "sourcePage": 11
+    },
+    {
+      "label": "2024 MaineCare eligibility guidelines",
+      "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/2024%20MaineCare%20Eligibility%20Guidelines_0.pdf",
+      "sourcePage": 11
+    },
+    {
+      "label": "View Census table B17024",
+      "url": "https://data.census.gov/table/ACSDT5Y2022.B17024?q=poverty&g=040XX00US23,23$0500000",
+      "sourcePage": 12
+    },
+    {
+      "label": "ACS 5 Year Public Use Microdata Sample",
+      "url": "https://data.census.gov/mdat/#/search?ds=ACSPUMS5Y2022&vv=AGEP(1:99),POVPIP(501,0:500)&cv=ucgid,AGEP_RC1&rv=DIS,POVPIP_RC1&wt=PWGTP&g=0400000US23&AGEP_RC1=%7B%22S%22%3A%22Age%20recode%22%2C%22R%22%3A%22AGEP%22%2C%22W%22%3A%22PWGTP%22%2C%22V%22%3A%5B%5B%221%3A17%22%2C%22Not%20Elsewhere%20Classified%22%5D%2C%5B%2218%3A34%22%2C%2218-34%22%5D%2C%5B%2235%3A64%22%2C%2235-64%22%5D%2C%5B%2265%3A74%22%2C%2265-74%22%5D%2C%5B%2275%3A99%22%2C%2275%2B%22%5D%5D%7D&POVPIP_RC1=%7B%22S%22%3A%22Income-to-poverty%20ratio%20recode%20recode%22%2C%22R%22%3A%22POVPIP%22%2C%22W%22%3A%22PWGTP%22%2C%22V%22%3A%5B%5B%22151%3A500%2C501%22%2C%22Not%20Elsewhere%20Classified%22%5D%2C%5B%220%3A150%22%2C%220-150fpl%22%5D%5D%7D",
+      "sourcePage": 12
+    },
+    {
+      "label": "View Census table S0101",
+      "url": "https://data.census.gov/table/ACSST5Y2022.S0101?g=040XX00US23_050XX00US23001,23003,23005,23007,23009,23011,23013,23015,23017,23019,23021,23023,23025,23027,23029,23031",
+      "sourcePage": 13
+    },
+    {
+      "label": "Open the Cost of Care Survey",
+      "url": "https://www.genworth.com/aging-and-you/finances/cost-of-care",
+      "sourcePage": 14
+    },
+    {
+      "label": "P.L. 2023, Ch. 309",
+      "url": "https://www.mainelegislature.org/legis/bills/getPDF.asp?paper=HP0413&item=3&snum=131",
+      "sourcePage": 29
+    },
+    {
+      "label": "State Plan on Aging",
+      "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/2025-2028_Maine_State_Plan_on_Aging_Final.pdf",
+      "sourcePage": 30
+    },
+    {
+      "label": "workgroups",
+      "url": "https://www.maine.gov/dhhs/oads/about-us/initiatives/long-term-care-system-reform",
+      "sourcePage": 30
+    },
+    {
+      "label": "Home and Community-Based Services Improvement Plan",
+      "url": "https://www.maine.gov/dhhs/oads/about-us/initiatives/home-community-fmap-plan",
+      "sourcePage": 31
+    },
+    {
+      "label": "Maine Access Navigator Tool",
+      "url": "https://me.accessgov.com/oads/Forms/Page/me-access-navigator/self-screening/1",
+      "sourcePage": 32
+    },
+    {
+      "label": "P.L. 2023, Ch. 412",
+      "url": "https://lldc.mainelegislature.org/Open/Laws/2023/2023_PL_c412.pdf",
+      "sourcePage": 33
+    },
+    {
+      "label": "Needs Assessment Report",
+      "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/SPOA-Final-Report-2024.pdf",
+      "sourcePage": 33
+    },
+    {
+      "label": "2025-2028 Maine State Plan on Aging",
+      "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/2025-2028_Maine_State_Plan_on_Aging_Final.pdf",
+      "sourcePage": 33
+    },
+    {
+      "label": "OADS website",
+      "url": "https://www.maine.gov/dhhs/oads/about-us/policy-planning",
+      "sourcePage": 33
+    },
+    {
+      "label": "Act Relating to Delegation of Nursing Activities and Tasks to Unlicensed Assistive Personnel by Registered Professional Nurses",
+      "url": "https://legislature.maine.gov/legis/bills/getPDF.asp?paper=HP1350&item=3&snum=131",
+      "sourcePage": 34
+    },
+    {
+      "label": "MaineCare Benefits Manual",
+      "url": "https://www.maine.gov/sos/cec/rules/10/ch101.htm",
+      "sourcePage": 34
+    },
+    {
+      "label": "OMS website",
+      "url": "https://www.maine.gov/dhhs/oms/providers/mainecare-rate-system-reform",
+      "sourcePage": 34
+    },
+    {
+      "label": "Ensuring Access to Medicaid Services Final Rule (CMS-2442-F)",
+      "url": "https://www.cms.gov/newsroom/fact-sheets/ensuring-access-medicaid-services-final-rule-cms-2442-f",
+      "sourcePage": 35
+    },
+    {
+      "label": "2024 Older Americans Act (OAA) Final Rule",
+      "url": "https://acl.gov/news-and-events/announcements/final-rule-update-regulations-older-americans-act-programs",
+      "sourcePage": 35
+    },
+    {
+      "label": "status update",
+      "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/NF-RCF-Innovation-Quality-Council-Report.pdf",
+      "sourcePage": 36
+    },
+    {
+      "label": "Nursing Facility Rate Reform Framework",
+      "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/LTC%20Reform%20Framework%20%2002-22-2024%20%28002%29.pdf",
+      "sourcePage": 37
+    },
+    {
+      "label": "new staffing regulations",
+      "url": "https://www.cms.gov/newsroom/fact-sheets/medicare-and-medicaid-programs-minimum-staffing-standards-long-term-care-facilities-and-medicaid",
+      "sourcePage": 38
+    },
+    {
+      "label": "The most recent report of all efforts is available here",
+      "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/AAAA-Annual-Report-February-2023.pdf",
+      "sourcePage": 40
+    },
+    {
+      "label": "Workforce Commission Report",
+      "url": "https://legislature.maine.gov/doc/3852",
+      "sourcePage": 40
+    },
+    {
+      "label": "More information on the bonus payments can be found here",
+      "url": "https://www.maine.gov/dhhs/blog/bonuses-help-stabilize-and-grow-maines-home-and-community-based-service-workforce-2023-06-15",
+      "sourcePage": 41
+    },
+    {
+      "label": "2025-2028 Maine State Plan on Aging",
+      "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/2025-2028_Maine_State_Plan_on_Aging_Final.pdf",
+      "sourcePage": 44
+    },
+    {
+      "label": "Evaluation of the Respite for ME Grants Pilot",
+      "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/Respite-for-ME-Evaluation-Report-2022-2023.pdf",
+      "sourcePage": 44
+    },
+    {
+      "label": "2025-2028 Maine State Plan on Aging",
+      "url": "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/2025-2028_Maine_State_Plan_on_Aging_Final.pdf",
+      "sourcePage": 45
+    },
+    {
+      "label": "Cabinet on Aging",
+      "url": "https://www.maine.gov/future/aging",
+      "sourcePage": 47
+    },
+    {
+      "label": "Maine’s Age-Friendly State Plan",
+      "url": "https://www.maine.gov/dhhs/oads/about-us/major-initiatives/maines-age-friendly-state-plan",
+      "sourcePage": 47
+    },
+    {
+      "label": "Community Connections Pilot",
+      "url": "https://www.lifelongmaine.org/resources/community-connections",
+      "sourcePage": 47
+    },
+    {
+      "label": "ADA-CivilRights.DHHS@maine.gov",
+      "url": "mailto:ADA-CivilRights.DHHS@maine.gov",
+      "sourcePage": 51
+    },
+    {
+      "label": "the HHS civil rights complaint portal",
+      "url": "https://ocrportal.hhs.gov/ocr/portal/lobby.jsf",
+      "sourcePage": 51
+    }
+  ],
+  "noticeNumbers": [
+    "207-287-1877",
+    "207-215-5980",
+    "207-287-3707",
+    "800-368-1019",
+    "800-537-7697"
+  ],
+  "requiredText": [
+    "Independent reading draft. Human review pending.",
+    "This historical report describes Maine’s programs as of spring 2025.",
+    "The four intermediate counts have not been estimated.",
+    "FFY means federal fiscal year.",
+    "SFY means state fiscal year.",
+    "Both are reproduced as printed. Ask the source owner to confirm them.",
+    "SHIP budget note.",
+    "Section 63 note.",
+    "The caregiver exercise uses “or” for readability.",
+    "No endorsement is implied."
+  ],
+  "tables": [
+    {
+      "id": "figure-1",
+      "sourcePage": 8,
+      "caption": "Figure 1. Maine’s population by age group",
+      "columns": [
+        "Age group",
+        "People",
+        "Share"
+      ],
+      "rows": [
+        ["p. 8", "Under 18", "250,816", "18%"],
+        ["p. 8", "18–44", "435,165", "32%"],
+        ["p. 8", "45–64", "387,480", "28%"],
+        ["p. 8", "65–74", "175,847", "13%"],
+        ["p. 8", "75–84", "83,723", "6%"],
+        ["p. 8", "85+", "33,918", "2%"]
+      ]
+    },
+    {
+      "id": "figure-2",
+      "sourcePage": 9,
+      "caption": "Figure 2. Projected number of older adults in Maine",
+      "columns": [
+        "Year",
+        "Ages 65–74",
+        "Ages 75+"
+      ],
+      "rows": [
+        ["p. 9", "2025", "185,672", "138,427"],
+        ["p. 9", "2030", "Unlabeled", "Unlabeled"],
+        ["p. 9", "2035", "Unlabeled", "Unlabeled"],
+        ["p. 9", "2040", "149,189", "203,103"]
+      ]
+    },
+    {
+      "id": "figure-3",
+      "sourcePage": 10,
+      "caption": "Figure 3. Percent of Maine adults with a disability by age",
+      "columns": [
+        "Difficulty",
+        "18–34",
+        "35–64",
+        "65–74",
+        "75+"
+      ],
+      "rows": [
+        ["p. 10", "Self-care", "1%", "2%", "3%", "8%"],
+        ["p. 10", "Cognitive", "7%", "7%", "5%", "12%"],
+        ["p. 10", "Independent living", "5%", "5%", "5%", "19%"],
+        ["p. 10", "Ambulatory", "1%", "7%", "12%", "27%"]
+      ]
+    },
+    {
+      "id": "table-1",
+      "sourcePage": 10,
+      "caption": "Table 1. Number of Maine adults with disabilities by type",
+      "columns": [
+        "Disability type",
+        "18–34",
+        "35–64",
+        "65–74",
+        "75+"
+      ],
+      "rows": [
+        ["p. 10", "Ambulatory", "3,680", "36,904", "20,880", "29,580"],
+        ["p. 10", "Cognitive", "19,881", "36,314", "8,552", "12,651"],
+        ["p. 10", "Independent Living", "12,537", "27,424", "9,431", "20,336"],
+        ["p. 10", "Self-care", "2,078", "12,124", "5,614", "9,238"]
+      ]
+    },
+    {
+      "id": "table-2",
+      "sourcePage": 11,
+      "caption": "Table 2. Projected number of adults 75+ with a disability by type",
+      "columns": [
+        "Disability type",
+        "2025",
+        "2030",
+        "2035",
+        "2040"
+      ],
+      "rows": [
+        ["p. 11", "Ambulatory", "37,375", "44,329", "50,801", "54,838"],
+        ["p. 11", "Cognitive", "15,919", "18,881", "21,637", "23,357"],
+        ["p. 11", "Independent Living", "25,747", "30,537", "34,996", "37,777"],
+        ["p. 11", "Self-care", "11,628", "13,791", "15,805", "17,061"]
+      ]
+    },
+    {
+      "id": "table-3",
+      "sourcePage": 12,
+      "caption": "Table 3. Number of Maine adults by percent of FPL and age",
+      "columns": [
+        "Percent FPL",
+        "18–34",
+        "35–64",
+        "65–74",
+        "75+"
+      ],
+      "rows": [
+        ["p. 12", "<100%", "34,411", "52,745", "13,329", "12,275"],
+        ["p. 12", "100%–149%", "19,751", "32,097", "13,511", "12,190"],
+        ["p. 12", "150–199%", "23,843", "36,199", "14,854", "13,149"],
+        ["p. 12", "200–299%", "48,448", "79,894", "29,216", "23,296"],
+        ["p. 12", "300+%", "129,954", "344,210", "103,112", "48,712"]
+      ]
+    },
+    {
+      "id": "table-4",
+      "sourcePage": 12,
+      "caption": "Table 4. Maine adults living at or below 150% of the poverty level",
+      "columns": [
+        "Age group",
+        "Adults without disabilities",
+        "Adults with disabilities",
+        "Percent with a disability"
+      ],
+      "rows": [
+        ["p. 12", "18–34", "44,139", "10,941", "20%"],
+        ["p. 12", "35–64", "52,371", "35,196", "40%"],
+        ["p. 12", "65–74", "15,404", "10,943", "42%"],
+        ["p. 12", "75+", "9,908", "13,381", "57%"]
+      ]
+    },
+    {
+      "id": "figure-4",
+      "sourcePage": 13,
+      "caption": "Figure 4. Adults ages 15–64 per adult 65+",
+      "columns": [
+        "Location",
+        "Ratio"
+      ],
+      "rows": [
+        ["p. 13", "Maine", "2.96"],
+        ["p. 13", "United States", "3.95"]
+      ]
+    },
+    {
+      "id": "table-5",
+      "sourcePage": 14,
+      "caption": "Table 5. Annual median costs of formal LTSS in Maine, 2023",
+      "columns": [
+        "Service",
+        "Duration or type",
+        "Cost"
+      ],
+      "rows": [
+        ["p. 14", "Homemaker Services", "44 hours/week", "$86,944"],
+        ["p. 14", "Home Health Aide", "44 hours/week", "$96,096"],
+        ["p. 14", "Adult Day Health Care", "4 days/week", "$20,800"],
+        ["p. 14", "Assisted Living Facility", "12 months", "$104,547"],
+        ["p. 14", "Nursing Facility, semi-private", "Semi-private room/12 months", "$146,365"],
+        ["p. 14", "Nursing Facility, private", "Private room/12 months", "$157,863"]
+      ]
+    },
+    {
+      "id": "table-6",
+      "sourcePage": "16–17",
+      "caption": "Table 6. Public payers of LTSS in Maine",
+      "columns": [
+        "Funder",
+        "Description"
+      ],
+      "rows": [
+        ["p. 16", "Federal Funding including the Older Americans Act (OAA)", "As the State Unit on Aging, OADS administers federal funding under the OAA that includes a range of LTSS primarily delivered through Maine’s Area Agencies on Aging. Services funded through the OAA serve individuals age 60 and older and their care partners regardless of income, though services are targeted to those with the highest social and economic needs. In some cases, services provided under the OAA are supplemented with other federal, state, and community dollars to expand eligibility and service delivery. For example, Maine has dedicated a portion of Social Services Block grant funds to support home-delivered meals."],
+        ["p. 16", "Medicaid State Plan", "Federal regulations specify the range of services that may be funded under the Medicaid state plan, some of which are required Medicaid services and others which may be offered at the option of the State. The State receives federal matching dollars for these services. Federal match is based on a formula set by federal regulations: Maine receives one of the higher federal match rates (62.65%, note 2) for most services. Eligibility for Medicaid services is based on financial criteria and functional needs."],
+        ["pp. 16–17", "Medicaid 1915(c) Home and Community-Based Services Waiver", "To provide states with more options for serving people with disabilities in home and community-based settings, the federal government allows states to request a “waiver” of Medicaid state plan requirements. Authorized under §1915(c) of the Social Security Act, the waiver targets home and community-based services to persons who would otherwise need nursing facility services and offers a broad array of covered benefits. The State receives federal matching dollars for these services. Waiver programs have federal limitations on the cost of delivering services and the number of eligible people who can receive services."],
+        ["p. 17", "State Funds (Non-Medicaid)", "Maine uses all state dollars to provide a range of services, including but not limited to in-home personal care, nursing, therapies, homemaker, adult day, respite, and some supported living services. The State does not receive federal matching dollars for these services as it does for Medicaid State Plan and Medicaid Waiver services. Individuals must meet financial and functional eligibility criteria for these services, primarily intended for those who cannot meet more stringent financial eligibility criteria required for Medicaid services."]
+      ]
+    },
+    {
+      "id": "table-7",
+      "sourcePage": "20–21",
+      "caption": "Table 7. Community support, FFY 2023",
+      "columns": [
+        "Program",
+        "People served",
+        "Total expenditures"
+      ],
+      "rows": [
+        ["p. 20", "Outreach and Referral Services", "307,462 and 58,165 calls answered", "$1,333,565"],
+        ["p. 20", "Nutrition Services", "13,154", "$10,225,468"],
+        ["p. 21", "Family Caregiver Support Program", "2,382", "$602,110"],
+        ["p. 21", "State Health Insurance Assistance Program (SHIP)*", "8,229", "$363,686"],
+        ["p. 21", "Respite Care Services for Adults with Alzheimer’s Disease of Related Dementia", "252", "$682,209"]
+      ]
+    },
+    {
+      "id": "table-7-services",
+      "sourcePage": "20–21",
+      "caption": "Table 7. Community support — coverage",
+      "columns": [
+        "Program",
+        "Funding",
+        "Policy",
+        "Key covered services"
+      ],
+      "rows": [
+        ["p. 20", "Outreach and Referral Services", "OAA", "OADS Policy Manual Section 67", "Outreach, public education, intake, and information services for linking older adults and their families to needed services"],
+        ["p. 20", "Nutrition Services", "OAA", "OADS Policy Manual Chapter 6, Section 5", "Home-delivered meals and meals provided in congregate meal sites"],
+        ["p. 21", "Family Caregiver Support Program", "OAA", "OADS Policy Manual Section 75", "Information and access assistance to family care partners, respite care, supplemental services, counseling, support groups, and training for care partners"],
+        ["p. 21", "State Health Insurance Assistance Program (SHIP)*", "OAA", "Federal regulations with oversight by OADS", "Provides free, independent, one-on-one health insurance counseling and assistance to Medicare beneficiaries, their families, and care partners. This service also assists people with limited income to apply for Medicaid and other programs that help pay for or reduce healthcare costs"],
+        ["p. 21", "Respite Care Services for Adults with Alzheimer’s Disease of Related Dementia", "State funds", "OADS Policy Manual Section 68", "Respite services provided in the home, adult day program, or an institutional setting"]
+      ]
+    },
+    {
+      "id": "table-8",
+      "sourcePage": "22–23",
+      "caption": "Table 8. In-home supports and services, SFY 2023",
+      "columns": [
+        "Program",
+        "Average served per month",
+        "Total expenditures",
+        "Average monthly cost per person"
+      ],
+      "rows": [
+        ["p. 22", "Consumer Directed Attendant Services", "297", "$6,473,011", "$1,815"],
+        ["p. 22", "Private Duty Nursing and Personal Care Services", "3,232", "$55,904,401", "$1,441"],
+        ["p. 22", "Adult Day Services, Section 26", "40", "$506,176", "$1,052"],
+        ["p. 23", "Home and Community Benefits for the Elderly and Adults with Disabilities", "2,301", "$116,500,937", "$4,220"],
+        ["p. 23", "Home-Based Supports and Services for Older and Disabled Adults", "1,041", "$15,705,727", "$1,257"],
+        ["p. 23", "Independent Support Services (Home-maker)", "1,427", "$1,647,953", "$96"],
+        ["p. 23", "Adult Day Services, Section 61", "33", "$239,729", "$605"]
+      ]
+    },
+    {
+      "id": "table-8-services",
+      "sourcePage": "22–23",
+      "caption": "Table 8. In-home supports and services — coverage",
+      "columns": [
+        "Program",
+        "Funding",
+        "Policy",
+        "Key covered services"
+      ],
+      "rows": [
+        ["p. 22", "Consumer Directed Attendant Services", "Medicaid state plan", "MaineCare Benefits Manual Section 12", "Personal care services, care coordination, skills training, and financial management services"],
+        ["p. 22", "Private Duty Nursing and Personal Care Services", "Medicaid state plan", "MaineCare Benefits Manual Section 96", "Personal care services, nursing, care coordination"],
+        ["p. 22", "Adult Day Services, Section 26", "Medicaid state plan", "MaineCare Benefits Manual Section 26", "Center-based services that include supervision and activities, health monitoring, and nursing in some cases"],
+        ["p. 23", "Home and Community Benefits for the Elderly and Adults with Disabilities", "Medicaid 1915(c) HCBS", "MaineCare Benefits Manual Section 19", "Personal care services, nursing, therapies, home modifications, assistive technology, home-delivered meals, care coordination"],
+        ["p. 23", "Home-Based Supports and Services for Older and Disabled Adults", "State funds", "OADS Policy Manual Section 63*", "Personal care services, nursing, therapies, home modifications, assistive technology, care coordination"],
+        ["p. 23", "Independent Support Services (Home-maker)", "State funds", "OADS Policy Manual Section 69", "Routine housekeeping, laundry, grocery shopping, and other related tasks"],
+        ["p. 23", "Adult Day Services, Section 61", "State funds", "State Funded Section 61", "Center-based services that include supervision and activities"]
+      ]
+    },
+    {
+      "id": "table-9",
+      "sourcePage": "24–25",
+      "caption": "Table 9. Independent housing and assisted living, SFY 2023",
+      "columns": [
+        "Program",
+        "Average served per month",
+        "Total expenditures",
+        "Average monthly cost per person"
+      ],
+      "rows": [
+        ["p. 24", "Independent Housing with Services Program", "92", "$569,240", "$516"],
+        ["p. 25", "Affordable Assisted Living Program", "169", "$2,949,691", "$1,454"]
+      ]
+    },
+    {
+      "id": "table-9-services",
+      "sourcePage": "24–25",
+      "caption": "Table 9. Independent housing and assisted living — coverage",
+      "columns": [
+        "Program",
+        "Funding",
+        "Policy",
+        "Key covered services"
+      ],
+      "rows": [
+        ["p. 24", "Independent Housing with Services Program", "State funds", "OADS Policy Manual Section 62", "Personal care, meals, care coordination homemaker services, emergency response system, transportation, room and board"],
+        ["p. 25", "Affordable Assisted Living Program", "State funds", "DHHS contract", "Personal care, meals, service coordination, medication administration, homemaker and chore services, room and board"]
+      ]
+    },
+    {
+      "id": "table-10",
+      "sourcePage": 26,
+      "caption": "Table 10. Medicaid residential care, SFY 2023",
+      "columns": [
+        "Program",
+        "Average served per month",
+        "Total expenditures",
+        "Average monthly cost per person"
+      ],
+      "rows": [
+        ["p. 26", "Private Non-Medical Institutions, Appendix C", "2,950", "$107,962,499", "$3,120"],
+        ["p. 26", "Adult Family Care Homes", "342", "$14,054,229", "$3,429"]
+      ]
+    },
+    {
+      "id": "table-10-services",
+      "sourcePage": 26,
+      "caption": "Table 10. Medicaid residential care — coverage",
+      "columns": [
+        "Program",
+        "Funding",
+        "Policy",
+        "Key covered services"
+      ],
+      "rows": [
+        ["p. 26", "Private Non-Medical Institutions, Appendix C", "Medicaid state plan", "MaineCare Benefits Manual Section 97", "Personal care, nursing, room and board, diversional and motivational activities, and other services"],
+        ["p. 26", "Adult Family Care Homes", "Medicaid state plan", "MaineCare Benefits Manual Section 2", "Personal care, nursing, room and board, diversional and motivational activities, and other services"]
+      ]
+    },
+    {
+      "id": "table-11",
+      "sourcePage": 27,
+      "caption": "Table 11. Medicaid nursing facility services, SFY 2023",
+      "columns": [
+        "Program",
+        "Average served per month",
+        "Total expenditures",
+        "Average monthly cost per person"
+      ],
+      "rows": [
+        ["p. 27", "Nursing Facility Services", "3,832", "$371,621,309", "$8,082"]
+      ]
+    },
+    {
+      "id": "table-11-services",
+      "sourcePage": 27,
+      "caption": "Table 11. Medicaid nursing facility services — coverage",
+      "columns": [
+        "Program",
+        "Funding",
+        "Policy",
+        "Key covered services"
+      ],
+      "rows": [
+        ["p. 27", "Nursing Facility Services", "Medicaid state plan", "MaineCare Benefits Manual Section 67", "Room and board, nursing, therapies, personal care, and other services are provided to individuals living in licensed nursing facilities"]
+      ]
+    },
+    {
+      "id": "table-12",
+      "sourcePage": 50,
+      "caption": "Table 12. ACS definitions of disability by type",
+      "columns": [
+        "Disability",
+        "Definition"
+      ],
+      "rows": [
+        ["p. 50", "Hearing difficulty", "Deaf or having serious difficulty hearing"],
+        ["p. 50", "Vision difficulty", "Blind or having serious difficulty seeing, even when wearing glasses"],
+        ["p. 50", "Cognitive difficulty", "Because of a physical, mental, or emotional problem, having difficulty remembering, concentrating, or making decisions"],
+        ["p. 50", "Ambulatory difficulty", "Having serious difficulty walking or climbing stairs"],
+        ["p. 50", "Self-care difficulty", "Having difficulty bathing or dressing"],
+        ["p. 50", "Independent living difficulty", "Because of a physical, mental, or emotional problem, having difficulty doing errands alone such as visiting a doctor’s office or shopping"]
+      ]
+    }
+  ]
+}

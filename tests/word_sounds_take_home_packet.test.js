@@ -421,6 +421,110 @@ describe('the learner label', () => {
     expect(open({ html, storage: a.storageDump() }).d.getElementById('learner-name').value).toBe('');
     expect(open({ html, storage: a.storageDump(), hash: '#learner=Ben' }).d.getElementById('learner-name').value).toBe('Ben');
   });
+  it('keeps an unfinished return with its learner when another code is typed or picked, including Enter', () => {
+    const html = build();
+    const a = open({ html });
+    a.start('Blue Heron');
+    a.pick(0);
+    a.next(0);
+    const stored = a.storageDump();
+    const original = JSON.parse(Object.values(stored)[0]);
+    const b = open({ html, storage: stored });
+    b.d.querySelector('[data-name-mode]').click();
+    const name = b.d.getElementById('learner-name');
+    name.value = 'Star Finch';
+    name.dispatchEvent(new b.w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    const warning = b.d.querySelector('[data-different-learner]');
+    expect(warning?.hidden).toBe(false);
+    expect(b.d.activeElement).toBe(warning);
+    expect(JSON.parse(Object.values(b.storageDump())[0])).toMatchObject({
+      name: original.name, sessionId: original.sessionId, items: original.items,
+    });
+    b.d.querySelector('[data-name-mode]').click();
+    for (const id of ['learner-adj', 'learner-animal']) {
+      const picker = b.d.getElementById(id);
+      picker.selectedIndex = 1;
+      picker.dispatchEvent(new b.w.Event('change'));
+    }
+    expect(warning.hidden).toBe(true);
+    b.d.querySelector('[data-continue]').click();
+    expect(b.d.activeElement).toBe(warning);
+    // The original learner returns. Case or whitespace must not change the saved spelling.
+    b.d.querySelector('[data-name-mode]').click();
+    name.value = '  BLUE HERON  ';
+    b.d.querySelector('[data-continue]').click();
+    b.pick(1);
+    b.next(1);
+    expect(b.saveJson()).toMatchObject({ learner: 'Blue Heron', sessionId: original.sessionId });
+    expect(parseCsv(b.saveCsv().body.slice(1))[1][6]).toBe('Blue Heron');
+  });
+  it('requires a separate start to change learner and keeps a response on the first question until confirmed', () => {
+    const html = build();
+    const a = open({ html });
+    a.start('Blue Heron');
+    a.pick(0, false);
+    const saved = a.storageDump();
+    const original = JSON.parse(Object.values(saved)[0]);
+    const b = open({ html, storage: saved });
+    const startOver = b.d.querySelector('[data-start-over]');
+    expect(startOver).toBeTruthy();
+    b.d.getElementById('learner-name').value = 'Star Finch';
+    startOver.click();
+    b.d.querySelector('[data-start-over-keep]').click();
+    expect(JSON.parse(Object.values(b.storageDump())[0])).toMatchObject({ name: original.name, items: original.items });
+    startOver.click();
+    b.d.querySelector('[data-start-over-yes]').click();
+    b.pick(0);
+    b.next(0);
+    b.pick(1);
+    b.next(1);
+    const next = b.saveJson();
+    expect(next.sessionId).not.toBe(original.sessionId);
+    expect(next.learner).toBe('Star Finch');
+    expect(next.items[0]).toMatchObject({ attempts: 1, firstTry: true });
+    expect(parseCsv(b.saveCsv().body.slice(1))[1][6]).toBe('Star Finch');
+  });
+  it('blocks opening another code’s results, respects a translated message and forgets it on correction', () => {
+    const html = build({ labels: { different_learner: 'Usa el código anterior.' } });
+    const a = open({ html });
+    a.finish('Blue Heron');
+    const b = open({ html, storage: a.storageDump() });
+    const name = b.d.getElementById('learner-name');
+    name.value = 'Star Finch';
+    b.d.querySelector('[data-see-results]').click();
+    expect(b.d.activeElement.textContent).toBe('Usa el código anterior.');
+    expect(b.d.querySelector('[data-save-csv]')).toBeNull();
+    name.value = '   ';
+    name.dispatchEvent(new b.w.Event('input'));
+    expect(b.d.querySelector('[data-different-learner]').hidden).toBe(true);
+    b.d.querySelector('[data-see-results]').click();
+    expect(b.saveJson().learner).toBe('Blue Heron');
+  });
+  it('rechecks the displayed attempt before continuing or clearing a session another tab just replaced', () => {
+    const html = build();
+    const a = open({ html });
+    a.start('Blue Heron');
+    a.pick(0);
+    a.next(0);
+    const another = open({ html });
+    another.start('Star Finch');
+    another.pick(0, false);
+    const [key, raw] = Object.entries(another.storageDump())[0];
+    for (const next of ['resume', 'replace', 'removed']) {
+      const b = open({ html, storage: a.storageDump() });
+      if (next === 'replace') b.d.querySelector('[data-start-over]').click();
+      if (next === 'removed') b.w.localStorage.removeItem(key);
+      else b.w.localStorage.setItem(key, raw);
+      b.d.querySelector(next === 'replace' ? '[data-start-over-yes]' : '[data-continue]').click();
+      if (next === 'removed') {
+        expect(b.d.querySelector('[data-continue]')).toBeNull();
+        expect(b.w.localStorage.getItem(key)).toBeNull();
+      } else {
+        expect(b.d.querySelector('[data-continue-name]')?.textContent).toContain('Star Finch');
+        expect(JSON.parse(b.w.localStorage.getItem(key))).toMatchObject({ name: 'Star Finch', items: JSON.parse(raw).items });
+      }
+    }
+  });
   it('keeps each code name its own progress, so students sharing a device never resume each other', () => {
     const html = build();
     const base = 'alloflow-take-home:' + JSON.parse(/var lesson=(.*);\nvar labels=/.exec(html)[1]).lessonId + ':';
@@ -744,6 +848,45 @@ describe('personalized connected practice', () => {
     expect(reopened.d.querySelector('#app').textContent).toContain('received your work');
     expect(reopened.sent).toEqual([]);
     t.w.close(); reopened.w.close();
+  });
+
+  it('uses only the encrypted Lite host, distinguishes temporary storage from teacher pickup, and keeps Save', async () => {
+    const origin = 'https://lesson.test';
+    expect(() => connected({ secret: 'lite' })).toThrow(/encrypted Lite/);
+    const snapshot = { kind: 'alloflow-packet-store', parentOrigin: origin, items: {} };
+    const html = connected({ lite: true, secret: 'lite' }).replace('</head>',
+      '<script id="packet-store-snapshot" type="application/json">' + JSON.stringify(snapshot) + '</script></head>');
+    expect(html).not.toContain('putsubmission');
+    expect(html).toContain("connect-src 'none'");
+    const messages = [];
+    const host = { postMessage: (data, target) => messages.push({ data, target }) };
+    const t = open({ html, beforeParse(w) { Object.defineProperty(w, 'parent', { value: host }); } });
+    try {
+      t.finish();
+      await settle();
+      const requests = messages.filter(item => item.data.kind === 'alloflow-packet-lite-submit');
+      expect(requests).toHaveLength(1);
+      const { data, target } = requests[0];
+      expect(target).toBe(origin);
+      expect(JSON.parse(data.payload).takeHomeResult.learner).toBe('BlueFox');
+      const send = (kind, source, from) => t.w.dispatchEvent(new t.w.MessageEvent('message', {
+        source, origin: from, data: { kind: 'alloflow-packet-lite-' + kind, ok: true, reqId: data.reqId, filename: 'lite-' + data.sid + '.json' },
+      }));
+      const app = t.d.querySelector('#app');
+      send('submit-reply', t.w, origin);
+      send('submit-reply', host, 'https://different.test');
+      await settle();
+      expect(app.textContent).not.toContain('Sent to the temporary mailbox');
+      send('submit-reply', host, origin);
+      await settle();
+      expect(app.textContent).toContain('Sent to the temporary mailbox');
+      expect(app.textContent).not.toContain('tab received your work');
+      send('collected', host, origin);
+      await settle();
+      expect(app.textContent).toContain('tab received your work');
+      expect(t.d.querySelector('[data-save-json]').closest('[hidden]')).toBeNull();
+      expect(t.sent).toEqual([]);
+    } finally { t.w.close(); }
   });
 
   it('keeps the file fallback and retries unconfirmed uploads with the same id, even after reopening', async () => {

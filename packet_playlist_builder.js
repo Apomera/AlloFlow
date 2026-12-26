@@ -1707,7 +1707,11 @@
       stationMode: !!cfg.stationMode,
     });
     var rev = 'p' + fnv1a(basis);
-    var lessonId = slug(title, 34) + '-playlist-' + rev.slice(0, 5);
+    // A weekly unit keeps its catalog ID through both CSV and JSON. Different
+    // school tracks share learner-facing titles. The revision still distinguishes versions.
+    var lessonId = typeof cfg.weeklyPackId === 'string' && /^oer_(hs|ms)_t[123]_w(1[0-2]|[1-9])$/.test(cfg.weeklyPackId)
+      ? cfg.weeklyPackId
+      : slug(title, 34) + '-playlist-' + rev.slice(0, 5);
 
     var lesson = {
       schema: 'alloflow-take-home-lesson/v2',

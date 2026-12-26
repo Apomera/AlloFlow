@@ -782,6 +782,13 @@ no retry grind); 429s are classified per-minute (throttle, retried/deferred) vs 
 
 ## Packaging (MCPB bundle for Claude Desktop)
 
+After building the full archive, run `npm run verify:mcpb-documents` with local
+Chromium installed. To test a specific archive, pass `-- path/to/file.mcpb`.
+This checks source bytes and calls the installed server over standard I/O with
+synthetic worksheets, text, scans and forms. The test supplies a missing Java
+executable to check how exports report unavailable validation. Run the normal
+artifact check and local Java validators separately for positive evidence.
+
 ```bash
 node desktop/mcp/build_mcpb.cjs          # → desktop/dist/mcpb/alloflow-remediation.mcpb
 ```
@@ -946,5 +953,76 @@ node desktop/mcp/verify_mcpb_artifact.cjs path/to/alloflow-remediation.mcpb.
 - **PDF/UA-1, PDF/UA-2 (`pdfua_part: 1 | 2`), WTPDF 1.0 (`wt1a` / `wt1r`), `export_mode`, & PAC 2024 / Matterhorn tag-tree hardening:** Remediation and finalize tools accept optional `pdfua_part` (`1` default, `2` for ISO 14289-2:2024 with PDF 2.0 `/Version /2.0`, `http://iso.org/pdf2/ssn` namespace, `/SD` structure destinations on outlines and internal links, and MathML `/AF`) and optional `export_mode` (`"original_layout"` default, `"clean_rebuild"` for Chromium HarfBuzz/BiDi + MathML re-typesetting across PDF and non-PDF inputs). Both HTML and PDF outputs enforce table header `scope`, 2D WCAG 1.3.1 H43 `id`/`headers` + PDF `StructTreeRoot /IDTree` + `/TD /Headers` for complex spanning tables, `/Tabs /S` page tab order, link `/F 4` Print flags, incremental Matterhorn post-patching for `original_layout` exports, and an offline 11-checkpoint Matterhorn tag-tree audit (Stage 1B inside comprehensive QA, plus `inspectPdfStructureLimits` and `wtpdfReady` advisory diagnostics). `pdf_validate_ua` accepts `profile: "ua1"` (default), `"ua2"`, `"wt1a"` (WTPDF 1.0 Accessibility), or `"wt1r"` (WTPDF 1.0 Reuse) using the bundled offline veraPDF 1.30.2 CLI.
 - **Compliance exports, starter narration lexicon, & review-kit audit tooling:** `generate_conformance_report` accepts optional `format: "html"` (default), `"earl"` (W3C EARL 1.0 JSON-LD), `"sarif"` (OASIS SARIF 2.1.0), or `"openacr"` (conservative draft OpenACR JSON). `remediation_narration_plan.cjs` exports opt-in `getStarterEduStemLexicon(lang)` (`lexicon: "edu-stem"` shorthand in `buildSsmlSnippet`). Maintainers can verify `review_kits/` integrity, link hygiene, and `SHA256SUMS.txt` coverage via `node dev-tools/audit_review_kits.cjs [--json] [--kit <name>] [--fix-checksums <name>]`.
 - **Large-document chunk planning, split-table merging, & benign active-content sanitization:** `extract_document_text` and `pdf_audit` return a balanced `chunkPlan` for PDFs >15 pages, and `stitchRemediatedHtmlSections` (`edited_html_parts`) automatically injects `<th>` `scope` attributes and merges consecutive split tables across chunk boundaries. Passing `sanitize_active_content: true` walks the indirect PDF object graph to strip benign InDesign/Acrobat viewer triggers (`/OpenAction`, `/AA`, `/JavaScript`, `/JS`, `/Screen`, `/Movie`, `/Sound`, `/Rendition`) into a separate `<stem>-sanitized.pdf` working copy while continuing to refuse high-risk triggers (`/Launch`, `/SubmitForm`, `/ImportData`, `/EmbeddedFiles`, `/RichMedia`, `/GoToE`).
-- **Before/After transcripts, multi-format bundles, showcase portals, public Google intake, & opt-in Gemini TTS:** `export_alt_format` adds `format: "before_after"` (side-by-side screen-reader transcript comparison) and `format: "bundle"` (one-shot HTML + optional low-vision toolbar, tagged PDF/UA-2, UEB Grade-1 `.brf`, EPUB 3, and SHA-256 manifest); `pdf_remediate_build_batch_index` supports `include_showcase_extras: true` (`BEFORE_AFTER_DEMO.html`, `REQUEST_ACCESSIBLE_COPY.html`, `showcase_summary.json`); `pdf_remediate_agent_start` accepts public `google_url` links (Docs/Sheets/Slides/Drive with trusted-host SSRF and size bounds); and narration supports opt-in `narration_provider: "gemini"` (with user API key) while `auto` remains strictly local Kokoro/Piper.
+- **Workbook privacy and coverage.** Hidden and very hidden worksheets are excluded by default. `extract_document_text` returns the skipped-sheet count and separate omission counts for rows, columns, links and notes. A partial workbook needs review against the original. The text sent to the agent contains the included sheets and their supported links. It omits the conversion notices. Hiding cells or rows within a visible sheet is not a privacy control. Check visible formulas, notes and links before sharing.
+- **Converted text.** TXT, Markdown, delimited files and workbooks use text requests. Check the cell relationships and link destinations in the final report even when all words matched.
+- **Before and after.** Use `export_alt_format` with `format: "before_after"` and a local `original_path` for a simulated reading preview. `originalStatus` distinguishes readable text from partial, absent, unavailable, empty or likely image-only source material. Check both versions with assistive technology.
+- **Multi-format bundles.** Use `format: "bundle"` for HTML, Grade 1 BRF, EPUB 3 and the comparison. Request `large_print` or `pdfua2` in `formats` for those editions. Bundle runs use a free group of sibling filenames, including the manifest. A bundle `dry_run` creates no folder or files. Follow the returned paths and review the SHA-256 manifest, `warnings` and `reviewRequired`. Individual and bundled editions share EPUBCheck/Ace review and BRF character warnings. PDF copies keep a `-review-required.pdf` suffix until independent PDF/UA-2 evidence passes for those exact bytes.
+- **Additional options.** `pdf_remediate_build_batch_index` supports `include_showcase_extras: true` (`BEFORE_AFTER_DEMO.html`, `REQUEST_ACCESSIBLE_COPY.html`, `showcase_summary.json`). `pdf_remediate_agent_start` accepts public `google_url` links (Docs/Sheets/Slides/Drive with trusted-host SSRF and size bounds). Narration supports opt-in `narration_provider: "gemini"` with a user API key while `auto` remains strictly local Kokoro/Piper.
 - **Offline Stage 7 substitute fonts:** Full builds bundle 16 open-licensed TrueType substitute fonts (`LiberationSans`, `Tinos`, `DejaVuSerif`, `DejaVuSansMono`) under `assets/vendor/fonts/substitutes/` so Standard-14 font embedding runs 100% offline with zero CDN fetches.
+
+## Review changes and prepare a website handoff
+
+Ask the MCPB to “Check this showcase for changes, make a list for reviewers, and prepare a private website editor.” For an existing showcase, point `dir_path` at the entire batch and choose a separate private directory for the output. Keep using the same two directories. No model or voice service is needed for a scan.
+
+```json
+{
+  "dir_path": "/path/to/showcase",
+  "output_dir": "/path/to/private-review",
+  "check_freshness": true,
+  "include_website_kit": true
+}
+```
+
+Call `pdf_remediate_build_batch_index` with these arguments. The website editor is also enabled by default with `include_showcase_extras`. A scan also runs for a known change record and, by default, for recognized audio or multilingual batches. A previously generated editor in that output folder is refreshed with its change record. Check the returned counts, skipped files and truncation flags. A hub contains up to 2,000 documents and the website inventory accepts up to 25,000 associated files. Split larger collections into separate batches.
+
+### Work through the change list
+
+From `00_START_HERE.html`, open **Review changes**. Filter by document, language, format or status, open the source and its dependent copy, and download the matching CSV. The HTML report and `REVIEW_CHANGES.json` are private. Keep the JSON for future comparisons. Moving the whole batch to a new location needs a new record. Copying an old report into a different batch is rejected.
+
+The scan hashes complete files, including image descriptions. For older `alloflow.tts_provenance.v1` records it also checks the normalized reading text against the recorded SHA-256. Headings and encoding changes can produce a mismatch, so compare before regenerating. A matching text hash cannot confirm a recording or detect an alt-only edit on the first scan. It follows the accessible HTML to each language copy, that language's audio and read-along editions, and a timed caption file to its matching track. A change to one translation affects that language's derivatives. Recognized sibling edits stay separate until resolved. It checks standard connector and showcase names, including `remediated_documents/<id>`, `docs/<id>` and `multilingual/<id>`. It cannot infer arbitrary renamed files, monitor other directories or listen to recordings. An absent match is never a quality guarantee.
+
+Some older `docs/<id>` folders lack a bundle manifest. The connector can suggest a matching reading copy privately if an unsigned review copy, a named tagged PDF and at least two of the expected report, Braille and EPUB files are present. Compare it against the original before relying on it. This inference never makes it eligible for website export. Supply a verified named reading copy or a new bundle for that purpose. Folded editions and short audio excerpts need manual attention because a standard export would change their layout or scope.
+
+| Status | What to do |
+| --- | --- |
+| Changed | Check this file or a separate edit. Resolve the source first. |
+| Stale | Compare against the new source or request a replacement. Even a markup edit can trigger a conservative check. |
+| Draft | Resolve unfinished image text, broken tables or joined words against the original before regenerating other versions. |
+| Blocked | Finish the source or translation review first. |
+| Unknown | Compare a legacy copy, check ambiguous names or inspect an unsupported file separately. A spoken-text fingerprint alone cannot verify image or markup edits. |
+| Missing | Look for an earlier file that has moved, changed names or been removed. Acknowledge a confirmed removal to retire the reminder only. |
+| Current | The tracked bytes match or the file is the starting source. Accessibility, language accuracy, privacy and authorization still need review. |
+
+1. **Check the source.** `audit_html` and `outline_accessible_html` identify known placeholder phrases in image labels and captions, including older extraction notes. The hub also looks for direct PDF image labels, e-book markup and specific review instructions in text or uncontracted BRF. These bounded checks can miss compressed, indirect, translated or unfamiliar wording. A PDF validator cannot establish whether a label describes the right image. Compare fragments with the full page, confirm decorative images individually, and provide meaningful chart data in accessible text.
+2. **Fix the right field.** Use `edit_accessible_html` with `set_alt_text` and the latest `expect_sha256`. For visible captions use the separate human-confirmed `apply_text_correction` workflow. An explicitly requested `describe_images` can retry eligible embedded placeholders. Check the resulting description in context. Finalize and audit the edited HTML. Do not delete an editorial warning until its underlying issue has been reviewed.
+3. **Review or regenerate.** The report copies a request for your MCPB chat. It never invokes a provider itself. After a real comparison, pass the exact token in `reviewed_versions` (up to 500 specific comparisons). This records the compared bytes only. A new change invalidates an old request. Start with the source and work outward. Do not record comparisons as a substitute for a required sign-off.
+4. **Use a separate draft.** A single `rebuild_version` token requests a new PDF, large-print HTML, EPUB or BRF in a private draft folder when supported. Check validation, character warnings and skipped formats. For translation or TTS the response supplies a guarded `nextToolCall`. Translation requires the normal model authorization. Check voice support before narration. Have a fluent reviewer check each translation and listen to the appropriate tracks before retiming captions. Retain previous files until the replacements have been reviewed. After adopting replacements, rerun the hub. Unsupported copies stay on the manual list.
+
+### Compare a reading copy with its source pictures and tables
+
+For an existing HTML file, run `audit_html` with `file_path` and the matching `source_pdf_path`. The reference PDF stays in the local extractor. The normal HTML audit can still use the configured AI rubric. Inspect `sourceComparison` for counts, partial coverage and page numbers. A smaller image count is a reason to compare the pages. Repeated logos, diagrams made of several layers, and text alternatives can all explain the difference.
+
+Run `extract_document_text` on the original to inspect the source without a model. Supply distinct, new output names in an allowed private folder. For example, use this input on Windows.
+
+```json
+{
+  "file_path": "C:/Review/original.pdf",
+  "output_path": "C:/Review/source.txt",
+  "visual_review_path": "C:/Review/pictures-1.html"
+}
+```
+
+- Open the private review page locally. On simple rectangular tables with verifiable reading order, the page can place a crop back in its measured cell. Other pictures appear separately. Use the download links to inspect the visible crops. Check edges and captions, keep related layers together, and compare the source before reusing an image. The review page itself is held from release.
+- `sourceImages.paints` counts supported placements, including repeats. `sourceImages.cells` uses one-based row and column numbers, including the heading row. A cell marked `onlyImage` needs a visual check. A logo may supply the only name for a row. Keep the name beside its values, including in translated copies. A repeated icon can be silent if the text already conveys its full meaning. Never guess a name from a link.
+- The optional page is bounded by image count, data size and rendered pages. If `visualReview.next` is present, pass that number as `visual_start` with a fresh file name and omit the previous text output path. Inspect `failedPages`, `sourceImages.limited` and `measured` versus `pageCount`. Check vector art, full-page scans, tiny marks, complex groups and pages beyond the measurement limit separately.
+- On `sourceTables.rowOrderedPages`, tab-delimited cells preserve row order and empty entries. Compare charts to their statements, axes, units, legend and dates. A calendar needs the right weekday and date for each entry. Confirm missing values in the source before assigning them any number.
+- For Word files, `wordControls` reports counts of recognized legacy fields and content controls. The counts omit field values and defaults. A text export cannot establish fillable form behavior. Keep the authorized fillable route available and check the controls separately.
+- `layoutReview` flags severe joined words, broken grids or missing image-only row labels when source evidence is available. Correct the reading copy first, then repeat the comparison and check affected translations, narration, captions and downloads. These checks do not certify content or accessibility.
+
+### Give the organization a link, HTML or files
+
+Keep `ADD_TO_WEBSITE.html` and the hub private. Select the approved documents, languages and formats. The editor omits held, unresolved and reviewer-only versions. An authorized person confirms the selected files and rights. Changing the selection resets confirmation.
+
+- **Upload a folder.** Select the original batch folder when working locally. The browser checks the selected bytes and upstream files before building a ZIP (128 MB of selected files maximum). Upload only the unzipped visitor page and its files, preserving their relative paths. A link to that page stays the same when its contents are replaced.
+- **Already online.** Enter an HTTPS folder or an individual CMS URL for each approved copy. The optional MCPB setting `website_base_url` prefills the folder. Copy a native expandable menu or a simple list for a custom HTML block, or download a stand-alone page. The visitor selector needs no JavaScript. Check all hosted URLs and permissions separately.
+- **After changes.** Rebuild the hub, redo affected comparisons and refresh published files yourself. Replace pasted menus when choices or addresses change. The tool does not monitor or update a live site. Use separately hosted links for forms or files that depend on scripts or companion resources the ZIP cannot safely include.

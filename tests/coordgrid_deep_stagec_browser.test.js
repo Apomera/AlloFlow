@@ -7,6 +7,7 @@
 // a border, padding or the wrong scale lands on a neighbour and fails.
 // Also: a real touch tap plots once, the page does not scroll sideways at 320 px.
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium } from 'playwright';
@@ -86,6 +87,27 @@ const TAB = { type: 'table', ctx: 'plant', m: 2, b: 3, xstep: 2, xs: [0, 2, 4, 6
 const MISSION = { type: 'mission', lo: 0, hi: 10, T: P(4, 6), lms: [{ id: 'well', p: P(4, 2) }, { id: 'palm', p: P(8, 6) }], clues: [{ kind: 'same_x', lm: 0 }, { kind: 'same_y', lm: 1 }], digs: [], marks: [], tries: 0, hint: 0, done: false };
 
 for (const width of [320, 1280]) {
+  it('plots signed coordinates typed one key at a time at ' + width + ' px', async () => {
+    const { page, context, errors } = await livePage(width, { cgTab: 'explore', cgLevel: 'g6' });
+    try {
+      const fields = page.locator('input[aria-describedby="coordgrid-coordinate-entry-help"]');
+      const plot = page.getByRole('button', { name: /Plot or remove point/ });
+      for (const [i, digit] of [[0, '3'], [1, '5']]) {
+        const field = fields.nth(i);
+        await field.selectText();
+        await field.press('Minus');
+        expect(await plot.isDisabled()).toBe(true);
+        await field.press(digit);
+        expect(await field.inputValue()).toBe('-' + digit);
+      }
+      await plot.press('Enter');
+      expect((await live(page)).gridPoints).toEqual([P(-3, -5)]);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }, 30000);
+
   describe('pointer clicks map to the right coordinate at ' + width + ' px', () => {
     it('explore grid, four quadrants (-10..10): each click plots the point it was aimed at', async () => {
       const { page, context, errors } = await livePage(width, { cgTab: 'explore', cgLevel: 'g6' });
@@ -168,7 +190,7 @@ for (const width of [320, 1280]) {
 
 // The stage C surfaces: the Start-here path, the band-ordered tabs, the closed
 // item with its Show the answer button, and the judge choices.
-const axeSource = fs.readFileSync(path.join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
+const axeSource = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const JUDGE = { type: 'judge', A: TRI, B: [P(-1, -4), P(-4, -4), P(-1, -2)], proposed: [{ kind: 'reflect', line: 'x', a: 0 }, { kind: 'translate', dx: 0, dy: -5 }], maps: false, wrongStep: 0, slip: 'wrong_mirror', fixStep: { kind: 'reflect', line: 'y', a: 0 }, similar: false, tries: 1, hint: 0, stage: 'pick', excluded: ['none'] };
 const AXE_CASES = [
   ['grade 5 path, explore', { cgTab: 'explore', cgLevel: 'g5', plotsSolved: 3 }, 'data-coordgrid-path-step="name5"'],

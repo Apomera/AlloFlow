@@ -38,7 +38,7 @@ const mockZip = () => {
   return state;
 };
 const pictureQuiz = () => ({ type: 'quiz', title: 'Pictures', data: { questions: [
-  { type: 'mcq', question: 'Which leaf is a maple?', imageUrl: PNG, imageAltText: 'Two leaves', options: ['', ''], optionImageUrls: [PNG, 'blob:teacher-only'], optionImageAltTexts: ['Maple leaf', 'Oak leaf'], correctAnswer: '' },
+  { type: 'mcq', question: 'Which leaf is a maple?', imageUrl: PNG, imageAltText: 'Two leaves', options: ['', ''], optionImageUrls: [PNG, 'blob:teacher-only'], optionImageAltTexts: ['Maple leaf', 'Oak leaf'], correctIndex: 0 },
 ] } });
 
 describe('QTI and IMS report failure instead of counting as delivered', () => {
@@ -63,6 +63,17 @@ describe('QTI and IMS report failure instead of counting as delivered', () => {
 });
 
 describe('QTI keeps question and choice pictures', () => {
+  it('does not infer which of two picture-only choices a blank key represents', async () => {
+    const state = mockZip();
+    const quiz = pictureQuiz();
+    const q = quiz.data.questions[0];
+    delete q.correctIndex;
+    q.correctAnswer = '';
+    const addToast = vi.fn();
+    expect(await createExport({ addToast, t: k => k }).handleExportQTI({ generatedContent: quiz })).toBe(false);
+    if (state.zip) expect(state.zip.generateAsync).not.toHaveBeenCalled();
+    expect(addToast).not.toHaveBeenCalledWith(expect.any(String), 'success');
+  });
   it('packages inline pictures as matimage files and reports the ones that cannot travel', async () => {
     const state = mockZip();
     const addToast = vi.fn();

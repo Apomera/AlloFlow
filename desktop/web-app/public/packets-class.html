@@ -381,7 +381,7 @@
           <summary>Set up your Class Mailbox, or update it (about 5 minutes)</summary>
           <p class="small">A Class Mailbox is a small script that you put in your own school Google account. AlloFlow never hosts your files or sees your token. There are two kinds, and this page works with either:</p>
           <ul class="plain-list small">
-            <li><strong>Mailbox Lite</strong>: for work done the same day (links stay open up to 6 hours). It needs no Google Drive permission. Set it up under &ldquo;Collect finished work live during class&rdquo; below. The same address and token work here.</li>
+            <li><strong>Mailbox Lite</strong> works during class. Set it up under &ldquo;Collect finished work live during class&rdquo; below. Keep this tab open, check the returns and save them locally. Encrypted links last up to 6 hours, and temporary storage can clear early. Older scripts are limited to 30 minutes.</li>
             <li><strong>Full Class Mailbox</strong>: for work over 1 to 14 days, and for sentence recordings. It keeps files in a private folder in your Google Drive, so Google asks you to approve Drive access. Set it up with these steps.</li>
           </ul>
           <ol class="steps-list small">
@@ -392,17 +392,20 @@
               </div>
             </li>
             <li><strong>Put it in Google.</strong> Signed in with your school Google account, open <a href="https://script.new" target="_blank" rel="noopener">a new Apps Script project</a>. Select all the starter code (Ctrl+A, or Cmd+A on a Mac), paste your script over it (Ctrl+V or Cmd+V), and save (Ctrl+S or Cmd+S). Name the project &ldquo;AlloFlow Class Mailbox&rdquo;.</li>
+            <li><strong>Add the required Full settings.</strong> In Project Settings, turn on &ldquo;Show appsscript.json manifest file in editor&rdquo;. Replace that file with the settings below and save. Keep your project private.
+              <div class="actions actions-file">
+                <button type="button" class="btn" id="mb-copy-manifest" disabled>Copy the settings file (appsscript.json)</button>
+              </div>
+            </li>
             <li><strong>Deploy it.</strong> Choose <strong>Deploy &rarr; New deployment</strong>, then the gear beside &ldquo;Select type&rdquo;, then <strong>Web app</strong>. Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, then choose <strong>Deploy</strong>. Students open private links without signing in, so they need <strong>Anyone</strong>. If your school does not offer it or has not approved it, stop and ask your school IT (see the option for signed-in school accounts below).</li>
-            <li><strong>Allow it.</strong> Google asks you to authorize the script so it can keep a private folder in your Google Drive. Choose <strong>Authorize access</strong>, then your school account. If Google says it has not verified the app, that is because this is your own script, not a published app: choose <strong>Advanced</strong>, then <strong>Go to AlloFlow Class Mailbox</strong>, then <strong>Allow</strong>. If you are unsure, ask your school IT first.</li>
+            <li><strong>Review access.</strong> The default Full settings request your account email, access to files used by this app and permission to make external requests. If Google shows a warning or asks for unexpected permissions, stop and check with school IT. Connecting tests the private folder with a temporary file that the script writes, reads and removes.</li>
             <li><strong>Copy the web app address</strong> that Google shows (it ends in <code>/exec</code>; a school address with <code>/a/macros/your-domain/</code> in it works too), paste it below, and choose <strong>Connect to my mailbox</strong>. Lost it? Find it again under <strong>Deploy &rarr; Manage deployments</strong>.</li>
           </ol>
-          <p class="small"><strong>Updating a mailbox you already have?</strong> Fill in your address and token first (open your connection file, or let this computer remember them), so Make my script keeps your token. Paste the script over Code.gs in the same project and save. Then choose <strong>Deploy &rarr; Manage deployments</strong>, the pencil (Edit), <strong>Version: New version</strong>, and <strong>Deploy</strong>. Your address and token stay the same.</p>
+          <p class="small"><strong>Updating a mailbox you already have?</strong> Use the current <code>admin</code> token from Project Settings &rarr; Script properties. Make my script keeps the token you enter. Update Code.gs and the Full settings in that same project. Keep any school-approved Forms permission. Set <code>mailbox_folder_id</code> to the ID of your existing private Drive folder and run <code>testMailboxDrive</code> as its owner. Use <code>startNewMailboxFolder</code> only to start empty. Then choose <strong>Deploy &rarr; Manage deployments</strong>, the pencil (Edit), <strong>Version: New version</strong>, and <strong>Deploy</strong>. Reconnect and check your older files.</p>
           <details>
-            <summary>Optional for school IT: narrower permissions, or links for signed-in school accounts only</summary>
-            <p class="small">In the Apps Script project, open Project Settings and turn on &ldquo;Show appsscript.json manifest file&rdquo;. Replace that file with this settings file and save. To restrict student links to signed-in school accounts (<code>DOMAIN</code> access, no public web app), see <code>apps_script/packets_domain_portal/README.md</code> in the district playbook.</p>
-            <div class="actions actions-file">
-              <button type="button" class="btn" id="mb-copy-manifest" disabled>Copy the settings file (appsscript.json)</button>
-            </div>
+            <summary>Recover a teacher token or use school sign-in</summary>
+            <p class="small">The current <code>admin</code> value in Script properties takes priority over the original script or backup. If a new Full project has no token, run <code>setupMailboxOwner</code> as the deploying account. It keeps an existing or prefilled token. Only the owner can choose to save a private recovery note in Drive with <code>saveMailboxRecoveryNote</code>.</p>
+            <p class="small">These links open without sign-in. A school address alone cannot verify a student. If school sign-in is required, ask IT about the <a href="packets-drive.html#domain-portal-wizard">School Portal</a> or use offline files.</p>
           </details>
         </details>
         <p class="small" id="mb-wizard-status" role="status"></p>
@@ -443,10 +446,10 @@
           </div>
         </li>
         <li><strong>Put it in Google.</strong> Signed in with your school Google account, open <a href="https://script.new" target="_blank" rel="noopener">a new Apps Script project</a>. Select all the starter code (Ctrl+A, or Cmd+A on a Mac), paste your script over it (Ctrl+V or Cmd+V), and save (Ctrl+S or Cmd+S). Name the project &ldquo;AlloFlow Mailbox Lite&rdquo;.</li>
-        <li><strong>Deploy it.</strong> Choose <strong>Deploy &rarr; New deployment</strong>, then the gear beside &ldquo;Select type&rdquo;, then <strong>Web app</strong>. Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, then choose <strong>Deploy</strong>. Students send work without signing in, so they need <strong>Anyone</strong>. If your school does not offer it or has not approved it, stop and ask your school IT. Mailbox Lite needs no Drive or email access: if Google asks for either, or warns that the app is unverified, stop, because a different script was pasted.</li>
+        <li><strong>Deploy it.</strong> Choose <strong>Deploy &rarr; New deployment</strong>, then <strong>Web app</strong>. Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong> only if your school permits links without sign-in. Lite needs no Google permissions. If Google shows a warning, requests access, or the setting is unavailable, stop and check with school IT.</li>
         <li><strong>Copy the web app address</strong> that Google shows (it ends in <code>/exec</code>) and paste it in the first box below. Then choose <strong>Test connection</strong>. Lost it? Find it again under <strong>Deploy &rarr; Manage deployments</strong>.</li>
         </ol>
-        <p class="small"><strong>Updating a Mailbox Lite you already have?</strong> End any live turn-in first. Fill in your address and token (open your connection file, or let this computer remember them), so Make my script keeps your token. Paste the script over Code.gs in the same project and save. Then choose <strong>Deploy &rarr; Manage deployments</strong>, the pencil (Edit), <strong>Version: New version</strong>, and <strong>Deploy</strong>. Your address and token stay the same.</p>
+        <p class="small"><strong>Updating a Mailbox Lite you already have?</strong> Save your returns and end the live room first. Enter the current <code>admin</code> from Project Settings &rarr; Script properties. Make my script keeps that token. Replace Code.gs in the same Lite project and save. Choose <strong>Deploy &rarr; Manage deployments</strong>, the pencil (Edit), <strong>Version: New version</strong>, and <strong>Deploy</strong>. Test the connection again.</p>
       <details>
         <summary>Optional for school IT: lock the script to zero permissions</summary>
         <p class="small">In the Apps Script project, open Project Settings and turn on &ldquo;Show appsscript.json manifest file&rdquo;. Replace that file with this settings file, which declares no permissions at all (<code>"oauthScopes": []</code>), and save. Mailbox Lite never uses Google Drive, Gmail or outside requests.</p>
@@ -487,7 +490,7 @@
           <option value="packets-open.html">Offline packet file (Manipulatives, Phonics, Vocab, Math Facts)</option>
           <option value="packets-pathway.html">Guided Reading Pathway (K–12)</option>
           <option value="packets-math-pathway.html">Guided Math Pathway (K–8 CRA)</option>
-          <option value="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</option>
+          <option id="lite-story-target" value="packets-story-trail.html" disabled hidden>Wordwright&#39;s Cottage (Story Trail)</option>
         </select>
         <input id="lite-student-link" type="text" readonly aria-label="Student live turn-in link">
         <div class="actions">
@@ -495,13 +498,20 @@
           <button type="button" class="btn" id="lite-copy-class-links" hidden>Copy per-student class links</button>
           <button type="button" class="btn" id="lite-copy-kiosk-link" hidden>Copy Chromebook Kiosk link</button>
           <button type="button" class="btn" id="lite-check-now">Check now</button>
-          <button type="button" class="btn" id="lite-open-received" disabled>Open received in Add up results</button>
-          <button type="button" class="bare" id="lite-download-all" disabled>Download all collected</button>
           <button type="button" class="bare" id="lite-stop">End live turn-in</button>
         </div>
+      </div>
+      <div id="lite-received-box" hidden>
         <p class="small" id="lite-received-count" role="status"></p>
+        <p class="small" id="lite-storage-note"></p>
+        <div class="actions">
+          <button type="button" class="btn" id="lite-open-received" disabled>Open received in Add up results</button>
+          <button type="button" class="btn" id="lite-download-all" disabled>Download all collected (.zip)</button>
+          <button type="button" class="bare" id="lite-save-pending" hidden>Save remaining files to folder</button>
+        </div>
         <ul id="lite-received-list" class="small"></ul>
       </div>
+      <div id="lite-previous-rooms" class="actions"></div>
     </details>
     <p class="small">Want to copy saved files into Google Drive, Docs, Slides, Sheets, or Forms? Open <a href="packets-drive.html" target="_blank" rel="noopener">Send to Google Drive</a> (optional, uses your own school Class Mailbox).</p>
     <button type="button" class="bare" id="return">Back</button>
@@ -520,6 +530,8 @@
       <button type="button" class="btn" id="progress-returns" hidden>Review progress</button>
       <button type="button" class="btn" id="track">Save tracking file</button>
       <button type="button" class="bare" id="refresh">Check now</button>
+      <button type="button" class="btn" id="results" hidden>Save mailbox results (.zip)</button>
+      <span id="lite-download-note" class="small" role="status" hidden></span>
       <details id="return-more" hidden>
         <summary>More options</summary>
         <p id="keep" class="small">Share each private link or QR code before you leave. The tracking file lets you check returns later, but it cannot reopen links.</p>
@@ -527,7 +539,6 @@
           <button type="button" class="bare" id="import-fallback">Add saved results</button>
           <button type="button" class="bare" id="download-link-slips" hidden>Print QR link slips (.html)</button>
           <button type="button" class="bare" id="download-link-csv" hidden>Save open links (.csv)</button>
-          <button type="button" class="bare" id="results" hidden>Save mailbox results (.zip)</button>
           <button type="button" class="bare" id="open-in-results" hidden>Open in Add up results</button>
         </div>
       </details>
@@ -558,6 +569,7 @@
     <div class="actions"><button type="button" class="btn" id="retry" hidden>Make remaining links</button><button type="button" class="bare" id="disconnect">Disconnect and close</button></div>
     <p id="poll-note" class="small">Checks for new work every minute while this tab is visible. Open saved results in <a href="packets-results.html">Add up results</a> to plan follow-up practice.</p>
   </section>
+  <p id="mb-storage-status" role="status" class="small" aria-live="polite"></p>
   <p id="notice" role="status" aria-live="polite"></p>
   <p id="problem" role="alert" tabindex="-1"></p>
   <div id="resume" hidden>

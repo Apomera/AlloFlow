@@ -122,6 +122,174 @@ function makeMemoryAidRecallExport() {
 }
 
 describe('quiz parity across HTML and printable worksheet exports', { timeout: 60000 }, () => {
+  const pilot = require('../allopacks/current/photosynthesis_grade7.allopack.json').history.find(h => h.type === 'quiz');
+  const sourceQuestion = pilot.data.questions[0];
+  function pilotFile({ timing = 'immediate', worksheet = false, assessmentMode = false, quick = false, patch = {} } = {}) {
+    const order = [1, 3, 0, 2];
+    const q = { ...sourceQuestion, options: order.map(j => sourceQuestion.options[j]),
+      optionFeedback: order.map(j => sourceQuestion.optionFeedback[j]),
+      transferCriteria: ['CRITERIA_ONLY_IN_PRACTICE'], teacherNotes: 'PRIVATE_STAFF_NOTE', ...patch };
+    const data = { questions: [q], deliverySettings: { feedbackTiming: timing, quickCheckMode: quick } };
+    return pipeline.generateFullPackHTML([{ ...pilot, data }], 'Plant practice', worksheet, {},
+      { includeTeacherKey: false, assessmentMode, annotations: [] });
+  }
+
+  async function openPractice(html, saved = {}, nickname = 'TestLearner') {
+    const errors = [];
+    const virtualConsole = new VirtualConsole();
+    virtualConsole.on('jsdomError', err => {
+      if (/SyntaxError|Uncaught/i.test(String(err.stack || err.message))) errors.push(err.message);
+    });
+    const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole,
+      url: 'https://example.test/plant-practice.html?nickname=' + nickname,
+      beforeParse(win) { for (const [key, value] of Object.entries(saved)) win.localStorage.setItem(key, value); },
+    });
+    await new Promise(resolve => {
+      if (dom.window.document.readyState === 'complete') dom.window.setTimeout(resolve, 0);
+      else dom.window.addEventListener('DOMContentLoaded', () => dom.window.setTimeout(resolve, 0), { once: true });
+    });
+    expect(errors).toEqual([]);
+    return dom;
+  }
+
+  it('rebinds Check and Reset in a saved copy of an already initialized preview', async () => {
+    const preview = await openPractice(pilotFile());
+    const original = preview.window.document;
+    expect(original.querySelector('.quiz-box').hasAttribute('data-allo-runtime-bound')).toBe(false);
+    const html = original.documentElement.outerHTML;
+    preview.window.close();
+    const dom = await openPractice(html);
+    try {
+      const doc = dom.window.document;
+      const inputs = doc.querySelectorAll('.quiz-box .mcq-label input');
+      inputs[0].click();
+      doc.querySelector('.quiz-check-btn').click();
+      expect(doc.querySelector('.alloflow-quiz-feedback').textContent).toContain(sourceQuestion.optionFeedback[1]);
+      expect(doc.querySelector('[data-quiz-practice-history]').value).toBe('A');
+      inputs[2].click();
+      doc.querySelector('.quiz-check-btn').click();
+      expect(doc.querySelector('.quiz-results').textContent).toContain('1 of 1 correct');
+      expect(doc.querySelector('[data-quiz-practice-history]').value).toBe('A → C');
+      const reset = doc.querySelector('.quiz-reset-btn');
+      reset.click();
+      expect(inputs[2].checked).toBe(true);
+      reset.click();
+      expect(inputs[2].checked).toBe(false);
+      expect(doc.querySelector('[data-quiz-practice-history]').value).toBe('');
+      expect(doc.querySelector('.alloflow-quiz-feedback').hidden).toBe(true);
+      expect(doc.querySelector('[data-quiz-new-example]').hidden).toBe(true);
+    } finally {
+      dom.window.close();
+    }
+  });
+
+  it('pairs each clue with the displayed choice after reordering, preserves retries on reopen, and keeps the new example optional', async () => {
+    const html = pilotFile();
+    expect(html).not.toContain('PRIVATE_STAFF_NOTE');
+    const dom = await openPractice(html);
+    const doc = dom.window.document;
+    const radios = doc.querySelectorAll('.quiz-box .mcq-label input');
+    const feedback = doc.querySelector('.alloflow-quiz-feedback');
+    const example = doc.querySelector('[data-quiz-new-example]');
+    const history = doc.querySelector('[data-quiz-practice-history]');
+    expect(feedback.hidden).toBe(true);
+    expect(example.hidden).toBe(true);
+    radios[0].click();
+    expect(feedback.textContent).toContain(sourceQuestion.optionFeedback[1]);
+    expect(feedback.textContent).not.toContain(sourceQuestion.optionFeedback[0]);
+    expect(example.hidden).toBe(true);
+    expect(history.value).toBe('A');
+    doc.querySelector('.quiz-check-btn').click();
+    expect(feedback.textContent).toContain(sourceQuestion.optionFeedback[1]);
+    expect(history.value).toBe('A');
+    radios[2].click();
+    expect(feedback.textContent).toContain(sourceQuestion.optionFeedback[0]);
+    expect(feedback.textContent).not.toContain(sourceQuestion.optionFeedback[1]);
+    expect(history.value).toBe('A → C');
+    expect(example.hidden).toBe(false);
+    doc.querySelector('.quiz-check-btn').click();
+    expect(doc.querySelector('.quiz-results').textContent).toContain('1 of 1 correct');
+    example.open = true;
+    await new Promise(resolve => dom.window.setTimeout(resolve, 10));
+    expect(feedback.hidden).toBe(true);
+    const work = example.querySelector('textarea');
+    const descriptions = work.getAttribute('aria-describedby').split(/\s+/).map(id => doc.getElementById(id));
+    expect(descriptions.every(Boolean)).toBe(true);
+    expect(descriptions.map(el => el.textContent)).toContain(sourceQuestion.transferPrompt);
+    work.value = 'A gas from air supplied the carbon.';
+    work.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    await new Promise(resolve => dom.window.setTimeout(resolve, 350));
+    expect(doc.querySelector('.quiz-results').textContent).toContain('1 of 1 correct');
+    const manifest = dom.window.__alloflowSubmissionResponseContract.collectManifest();
+    expect(manifest.entries.find(row => row.key.endsWith(':transfer'))).toMatchObject({
+      question: sourceQuestion.transferPrompt, scored: false, manualReview: true,
+    });
+    expect(manifest.entries.find(row => row.key.endsWith(':practice'))).toMatchObject({ scored: false, manualReview: true });
+    expect(JSON.stringify(manifest)).not.toContain(sourceQuestion.optionFeedback[0]);
+    const saved = { ...dom.window.localStorage };
+    dom.window.close();
+    const again = await openPractice(html, saved);
+    const reopened = again.window.document;
+    expect(reopened.querySelector('[data-quiz-practice-history]').value).toBe('A → C');
+    expect(reopened.querySelector('[data-quiz-new-example]').hidden).toBe(false);
+    expect(reopened.querySelector('[data-quiz-new-example] textarea').value).toBe('A gas from air supplied the carbon.');
+    reopened.querySelector('.quiz-reset-btn').click();
+    reopened.querySelector('.quiz-reset-btn').click();
+    expect(reopened.querySelector('[data-quiz-practice-history]').value).toBe('');
+    expect(reopened.querySelector('[data-quiz-new-example]').hidden).toBe(true);
+    expect(reopened.querySelector('.alloflow-quiz-feedback').hidden).toBe(true);
+    again.window.close();
+    const other = await openPractice(html, saved, 'SecondLearner');
+    expect(other.window.document.querySelector('[data-quiz-practice-history]').value).toBe('');
+    expect(other.window.document.querySelector('[data-quiz-new-example] textarea').value).toBe('');
+    other.window.close();
+  });
+
+  it('excludes the key, clues, new prompt, criteria and teacher notes from delayed or graded downloads', () => {
+    for (const config of [{ timing: 'teacher-graded' }, { timing: 'teacher-release' },
+      { timing: 'after-submit' }, { timing: 'after-submission' }, { timing: ' Teacher-Release ' },
+      { timing: 'unsupported' }, { timing: null }, { timing: ' ' }, { timing: false },
+      { assessmentMode: true }, { quick: true }, { timing: 'teacher-graded', worksheet: true }]) {
+      const html = pilotFile(config);
+      for (const value of [...sourceQuestion.optionFeedback, sourceQuestion.transferPrompt, 'PRIVATE_STAFF_NOTE', 'CRITERIA_ONLY_IN_PRACTICE']) {
+        expect(html.includes(value), JSON.stringify(config) + ' includes ' + value).toBe(false);
+      }
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      expect(doc.querySelector('[data-correct]:not([data-correct=""]), .quiz-check-btn, [data-choice-feedback], .alloflow-quiz-transfer')).toBeNull();
+    }
+    expect(pilotFile({ timing: ' IMMEDIATE ' })).toContain('data-choice-feedback=');
+    const printable = new DOMParser().parseFromString(pilotFile({ worksheet: true }), 'text/html');
+    expect(printable.querySelector('[data-choice-feedback], [data-correct]:not([data-correct=""])')).toBeNull();
+  });
+
+  it('treats feedback as text and suppresses stale or mismatched clues', async () => {
+    const text = 'Look at "C" & compare <strong>two</strong> leaves.';
+    const dom = await openPractice(pilotFile({ patch: { optionFeedback: [text, 'b', 'c', 'd'] } }));
+    const doc = dom.window.document;
+    doc.querySelector('.mcq-label input').click();
+    expect(doc.querySelector('.alloflow-quiz-feedback').textContent).toContain(text);
+    expect(doc.querySelector('.alloflow-quiz-feedback strong')).toBeNull();
+    dom.window.close();
+    for (const patch of [{ keyCheck: { status: 'disputed' } }, { keyWithheld: true }, { optionFeedback: ['stale'] }]) {
+      const doc = new DOMParser().parseFromString(pilotFile({ patch }), 'text/html');
+      expect(doc.querySelector('[data-choice-feedback]')).toBeNull();
+      if (patch.keyWithheld || patch.keyCheck) {
+        expect(doc.querySelector('.quiz-check-btn:not([hidden]),.quiz-check-btn:not([disabled])')).toBeNull();
+        expect(doc.querySelector('[data-correct]:not([data-correct=""])')).toBeNull();
+      }
+    }
+  });
+
+  it.each([false, true])('gives quiz and private answer key distinct section IDs (worksheet %s)', worksheet => {
+    const html = pipeline.generateFullPackHTML([{ ...pilot, data: { questions: [sourceQuestion] } }],
+      'Plant practice', worksheet, {}, { includeTeacherKey: true, annotations: [] });
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const sections = [...doc.querySelectorAll('.quiz-box')].map(el => el.closest('.section').id);
+    expect(sections).toEqual([pilot.id, pilot.id + '-teacher-key']);
+    expect(doc.getElementById(sections[1]).closest('.teacher-view')).toBeTruthy();
+    expect(doc.getElementById(sections[0]).closest('.teacher-view')).toBeNull();
+  });
+
   it.each([false, true])('preserves enhanced Assess task directions and response space (worksheet: %s)', (isWorksheet) => {
     const enhanced = structuredClone(quizItem);
     enhanced.data.questions[2].fillBlankPolicy = 'exact';

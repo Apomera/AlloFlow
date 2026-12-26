@@ -180,6 +180,21 @@ th[aria-sort="descending"] .sort-name::after { content: " \2193"; content: " \21
 .followup-actions .btn { background: var(--surface); border-color: var(--accent); }
 .followup-actions .btn:hover { background: var(--accent-soft); }
 .followup-note { margin-top: 0.5rem; }
+.return-next-step { margin-block: .85rem; padding: .75rem 1rem; background: var(--note); border-inline-start: 4px solid var(--accent); border-radius: var(--radius); }
+.return-next-step p { margin: .35rem 0 0; }
+.return-reason, #returns-only, .return-next-step { overflow-wrap: anywhere; }
+.ticket-review { margin-block: 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--ink); background: var(--surface); }
+.ticket-review summary { cursor: pointer; font-weight: 700; padding: .875rem 1rem; }
+.ticket-review[open] .ticket-review-panel { padding: 0 1rem 1rem; }
+.ticket-review label, .ticket-review select { display: block; width: 100%; min-width: 0; }
+.ticket-review select { max-width: 100%; min-height: 44px; margin-block-start: .35rem; font: inherit; }
+.ticket-review ol { padding-inline-start: 1.5rem; margin-block: 0; }
+.ticket-review li { overflow-wrap: anywhere; border-block-start: 1px solid var(--line); padding-block: .75rem; }
+.ticket-review li p { margin-block: .25rem 0; }
+.ticket-score { font-weight: 700; }
+.ticket-response { background: var(--note); border-inline-start: .25rem solid var(--accent); padding: .6rem .75rem; }
+@media print { .ticket-review { display: none !important; } }
+#returns-activity, #returns-packet, #returns-dates, #returns-from { min-width: 0; max-width: 100%; }
 .return-practice { margin-top: .75rem; background: var(--accent-soft); border-radius: var(--radius); }
 .return-practice[open] { padding: 0 1rem .6rem; }
 .return-practice[open] > summary { padding-inline: 0; }

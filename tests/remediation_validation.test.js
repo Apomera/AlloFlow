@@ -21,7 +21,8 @@ describe('maintained remediation validation', () => {
       'pure_helpers_module.js', 'document_runtime_integrity.json', 'runtime_assets/document',
       'desktop/mcp/remediation_narration.cjs', 'piper_tts_loader.js', 'kokoro_tts_loader.js',
       'desktop/web-app/src/App.jsx', 'desktop/web-app/postbuild.js', 'browser_delivery_policy.js',
-      'catalog/pd/approved/accessible-documents-judgment-calls.json',
+      'catalog/pd/approved/accessible-documents-judgment-calls.json', 'catalog/pd/index.json',
+      'desktop/web-app/node_modules/react', 'desktop/web-app/node_modules/react-dom', 'app/static/css',
     ]));
     for (const file of ['doc_pipeline_browser_module.js', 'pdf_remediation_module.js', 'pdf_tagging_module.js']) {
       expect(manifest.identityInputs).toContain(file);

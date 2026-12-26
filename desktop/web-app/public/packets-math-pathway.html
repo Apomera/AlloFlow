@@ -14,13 +14,17 @@
 <link rel="stylesheet" href="packets-math-pathway.css">
 <script src="packets-page.js" defer></script>
 <script src="word_sounds_take_home_loader.js" defer></script>
+<script src="packets_results_reader.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
 <script src="packet_manipulative_builder.js" defer></script>
 <script src="packets_math_pathway_bank.js" defer></script>
+<script src="packets_pathway_returns.js" defer></script>
 <script src="packets_math_pathway_engine.js" defer></script>
 <script src="packets_district_sync.js" defer></script>
+<script src="packets_zip.js" defer></script>
 <script src="packets_mailbox_lite_turnin.js" defer></script>
+<script src="packets_pathway_speech.js" defer></script>
 <script src="packets-math-pathway.js" defer></script>
 </head>
 <body>
@@ -110,7 +114,7 @@
   </div>
 <details class="proof">
   <summary class="wrap">
-    <span class="proof-line">This page runs without AI. No account. Everything stays in this browser tab.</span>
+    <span class="proof-line">Math practice runs in your browser. No account or AI is required.</span>
     <span class="proof-open proof-open-closed">See the details</span>
     <span class="proof-open proof-open-opened">Hide the details</span>
   </summary>
@@ -118,8 +122,8 @@
     <ul>
       <li>This page runs without AI. Placement, progressive CRA scaffold fading, visual worked models, and teacher alerts use deterministic local rules in this tab.</li>
       <li>By default, nothing leaves this browser tab. Connections stay dormant unless you explicitly supply your own school District Hub, Google Class Mailbox, or Google Mailbox Lite turn-in link (<code>script.google.com</code>).</li>
-      <li>Nothing is kept on this device unless you turn on <strong>Remember my progress on this device</strong>. On a shared computer, leave it off and save a portable backpack file instead.</li>
-      <li>This page loads <span id="file-count">fifteen</span> files from this site: the page itself, three stylesheets (<code>packets.css</code>, <code>packets-pathway.css</code>, <code>packets-math-pathway.css</code>), ten scripts (<code>packets-page.js</code>, <code>word_sounds_take_home_loader.js</code>, <code>packets_handoff.js</code>, <code>packets_station_bilingual.js</code>, <code>packet_manipulative_builder.js</code>, <code>packets_math_pathway_bank.js</code>, <code>packets_math_pathway_engine.js</code>, <code>packets_district_sync.js</code>, <code>packets_mailbox_lite_turnin.js</code>, <code>packets-math-pathway.js</code>), and the tab icon.</li>
+      <li><strong>Remember my progress on this device</strong> saves a learner profile in this browser. Leave it off on shared computers. A shared station keeps work in this tab across reloads. Clear the station when your group finishes.</li>
+      <li>This page loads <span id="file-count">nineteen</span> files from this site: the page itself, three stylesheets (<code>packets.css</code>, <code>packets-pathway.css</code>, <code>packets-math-pathway.css</code>), fourteen scripts (<code>packets-page.js</code>, <code>word_sounds_take_home_loader.js</code>, <code>packets_results_reader.js</code>, <code>packets_handoff.js</code>, <code>packets_station_bilingual.js</code>, <code>packet_manipulative_builder.js</code>, <code>packets_math_pathway_bank.js</code>, <code>packets_pathway_returns.js</code>, <code>packets_math_pathway_engine.js</code>, <code>packets_district_sync.js</code>, <code>packets_zip.js</code>, <code>packets_mailbox_lite_turnin.js</code>, <code>packets_pathway_speech.js</code>, <code>packets-math-pathway.js</code>), and the tab icon.</li>
       <li>There are no cookies and nothing to sign in to.</li>
     </ul>
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
@@ -148,7 +152,7 @@
         <div class="pw-hero-copy">
           <h1 id="mpw-title">Guided Math Pathway</h1>
           <p>Self-paced K–8 visual math practice across 13 milestones (10 foundational steps + 3 secondary bridge steps) with live CRA manipulatives, automatic progressive scaffold fading (anti-spoiler &rarr; guided visual cues &rarr; 30-second worked model), and anti-frustration links straight into live Math Teach Studios.</p>
-          <p class="pw-disclaimer" id="mpw-disclaimer">Informal math practice guide only — not a standardized test, diagnostic evaluation, or school grade. Everything stays in this browser tab.</p>
+          <p class="pw-disclaimer" id="mpw-disclaimer">Informal math practice. Use these results to guide teaching. They do not establish a grade or diagnosis.</p>
         </div>
       </div>
 
@@ -159,9 +163,13 @@
         </div>
         <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-large" aria-pressed="false">Larger text</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-hc" aria-pressed="false">High contrast</button>
-        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-autoread" aria-pressed="false">Auto-read prompts</button>
-        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-natural-voice" aria-pressed="false">Heart Fast voice</button>
-        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-slow" aria-pressed="false">Calm pace (0.8×)</button>
+        <div class="pw-speech-controls" id="mpw-speech-controls" role="group" aria-label="Listening options">
+          <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-autoread" aria-pressed="false">Auto-read prompts</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-slow" aria-pressed="false">Calm pace (0.8×)</button>
+          <label class="pw-speech-choice" hidden>Voice <select class="pw-inline-select" id="mpw-speech-voice"></select></label>
+          <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-natural-voice" aria-pressed="false" hidden>Heart Fast voice</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="mpw-speech-stop">Stop audio</button>
+        </div>
         <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-untimed" aria-pressed="false">Untimed mode</button>
         <div class="pw-learner-box">
           <label for="mpw-home-lang">Directions</label>
@@ -219,30 +227,40 @@
       </div>
     </section>
 
+    <p id="mpw-storage-warning" class="pw-feedback is-pivot pw-no-print" role="alert" hidden>Station work could not be saved in this tab. Keep it open and save the group’s results before leaving.</p>
     <section id="mpw-roster-kiosk" class="pw-card pw-kiosk-card pw-no-print" aria-label="Classroom Quick Picker" hidden></section>
 
     <div id="mpw-zen-bar" class="pw-zen-bar pw-no-print" hidden>
       <span class="pw-zen-meta" id="mpw-zen-meta">MathExplorer1 · Step 1</span>
-      <span class="pw-zen-actions">
-        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-read">Read aloud</button>
-        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-scratchpad" aria-expanded="false">Scratchpad</button>
-        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-strategy" aria-expanded="false">Strategy Wall</button>
+      <div class="pw-zen-actions">
         <button type="button" class="pw-btn pw-btn-primary pw-zen-turnin-pill" id="mpw-zen-turnin" hidden>Turn in session</button>
-        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-switch" hidden>Switch student</button>
-        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-chimes" aria-pressed="true">Soft chimes</button>
-        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-zen" aria-expanded="false">Teacher Tools</button>
-      </span>
+        <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-switch" hidden aria-label="Switch student">Switch</button>
+        <details class="pw-zen-tools" id="mpw-zen-tools">
+          <summary>Tools</summary>
+          <div class="pw-zen-options">
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-read">Read aloud</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-scratchpad" aria-expanded="false">Scratchpad</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-zen-strategy" aria-expanded="false">Strategy Wall</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-chimes" aria-pressed="true">Soft chimes</button>
+            <button type="button" class="pw-btn pw-btn-quiet" id="mpw-toggle-zen" aria-expanded="false">Teacher Tools</button>
+          </div>
+        </details>
+      </div>
     </div>
 
     <section id="mpw-stage-section" class="pw-card pw-stage-card pw-no-print" aria-labelledby="mpw-stage-heading">
       <div class="pw-stage-head">
-        <h2 id="mpw-stage-heading">Interactive Visual Math Stage</h2>
-        <span class="pw-pill" id="mpw-phase-pill">Step 1 · Standard (Anti-Spoiler)</span>
+        <h2 id="mpw-stage-heading">Guided Math</h2>
+        <span class="pw-pill" id="mpw-phase-pill">Step 1 · Practice</span>
       </div>
       <div id="mpw-celebration-host" class="pw-celebration-host" role="status" aria-live="polite" hidden></div>
       <div id="mpw-world-scene" class="pw-world-scene" aria-label="Milestone visual lantern progress"></div>
-      <div id="mpw-step-units" class="pw-step-units" aria-label="Problems in this math milestone"></div>
+      <details class="pw-unit-progress" id="mpw-unit-progress" open>
+        <summary>Problems in this step</summary>
+        <div id="mpw-step-units" class="pw-step-units" aria-label="Problems in this math milestone"></div>
+      </details>
       <div id="mpw-bilingual-note" class="pw-bilingual-note" hidden></div>
+      <p id="mpw-speech-status" class="hint" role="status" hidden></p>
       <div id="mpw-phase-banner" class="mpw-phase-banner" hidden></div>
       <div id="mpw-feedback" class="pw-feedback" role="status" aria-live="polite" hidden></div>
       <div id="mpw-stage-host" class="mpw-stage-wrap"></div>
@@ -308,7 +326,8 @@
         <button type="button" class="pw-btn" id="mpw-print-family">Preview &amp; Print Bilingual Family Note</button>
         <a class="pw-btn" id="mpw-current-studio-link" href="packets-math-teach.html">Open Live Teach Studio for Current Step</a>
         <a class="pw-btn" id="mpw-current-manip-link" href="packets-manipulatives.html">Build Custom Manipulatives for Current Step</a>
-        <a class="pw-btn" id="mpw-story-trail-link" href="packets-story-trail.html#subject=math">Play Step in Math Story Trail</a>
+        <a class="pw-btn" id="mpw-story-trail-link" href="packets-story-trail.html#subject=math" target="_blank" rel="noopener noreferrer" hidden>Practice these facts in Story Trail</a>
+        <button type="button" class="pw-btn" id="mpw-story-problems" hidden>Try this step’s story problems</button>
         <a class="pw-btn" href="packets-district-console.html">District Progress Console</a>
       </div>
       <p class="hint" id="mpw-export-status" role="status"></p>

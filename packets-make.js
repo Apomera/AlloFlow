@@ -221,6 +221,10 @@
   var core, dictionary, wordlist, loader, builder;
   var strands = [], order = [], heldBack = [], recordedOnly = [], stageRows = [], otherStageGroups = [], otherStagesOn = false;
   var state = null;
+  var lessonTab = null;
+  // Resetting the linked draft detaches the lesson but should never turn
+  // this tab into a writer for a teacher's separate saved maker choices.
+  var lessonDraftTab = false;
   var picked = null, pickTimer = 0, pickRun = 0;
   var ownRows = [], ownTimer = 0;
   var step = 1;
@@ -796,6 +800,8 @@
     try { return typeof fileWords === 'function' ? fileWords() : []; } catch (_) { return []; }
   }
   function remember() {
+    // A draft brought from a lesson belongs to this tab. Preserve the maker's own saved draft.
+    if (lessonDraftTab) return;
     try {
       var shapesNow = activeShapes(), stagesNow = cleanStages(state.stages);
       var payload = { v: 1, activities: state.activities, mode: state.mode, sound: state.sound, position: state.position,
@@ -6855,6 +6861,7 @@
     link.click();
     doc.body.removeChild(link);
     if (temporaryUrl) window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+    if (lessonTab && lastManifest) lessonTab.prepared([lastManifest.packet], 1);
     show('after-save', true);
     $('after-save').focus();
   }
@@ -6977,7 +6984,7 @@
     var canReuseCurrent = !!(built && built.baseHtml);
     var needBuild = needed.filter(function (version) {
       if (canReuseCurrent && version === state.version) {
-        bases[version] = { html: built.baseHtml, manifest: { words: { used: plans[version].words } } };
+        bases[version] = { html: built.baseHtml, manifest: { packet: lastManifest && lastManifest.packet, words: { used: plans[version].words } } };
         return false;
       }
       return true;
@@ -7035,6 +7042,7 @@
       // The .zip's name: the title, without its version when the files have several.
       var zipTitle = needed.length > 1 ? titleNow().replace(TITLE_VERSION, '') : plans[needed[0]].title;
       batchFile = { parts: parts, name: fileName(zipTitle, '', '__' + names.length + '-students.zip'), bytes: zip.bytes, count: names.length, url: '',
+        packets: needed.map(function (version) { return bases[version].manifest.packet; }),
         note: short.length ? ' Some words are left out of version ' + listed(short) + '. Make one file of that version above to see which, and why.' : '' };
       batchDone();
       saveBatch();
@@ -7052,6 +7060,7 @@
     if (!batchFile.url) { try { batchFile.url = URL.createObjectURL(new Blob(batchFile.parts, { type: 'application/zip' })); } catch (_) { batchFile.url = ''; } }
     if (!batchFile.url) { setText('batch-problem', 'This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.'); return; }
     saveBlob(batchFile.url, batchFile.name);
+    if (lessonTab) lessonTab.prepared(batchFile.packets, batchFile.count);
     setText('batch-said', 'Saved ' + batchFile.name + ' (' + count(batchFile.count, 'file') + ', ' + fileSize(batchFile.bytes) + ').' + batchFile.note + ' Open it to see the files. Each file\'s name ends with the student\'s code name.');
   }
   function batchNamesChanged() {
@@ -8451,7 +8460,8 @@
       });
     });
     $('forget').addEventListener('click', function () {
-      try { window.localStorage.removeItem(STORE_KEY); } catch (_) {}
+      if (!lessonDraftTab) { try { window.localStorage.removeItem(STORE_KEY); } catch (_) {} }
+      lessonTab = null;
       resetPreview(true);
       previewNoPicture = Object.create(null);
       previewOwnPic = {};
@@ -8861,7 +8871,14 @@
       soundGroups: SOUND_GROUPS, soundName: soundName, bankClip: bankClip, bankNote: bankNote, phonemeClip: phonemeClip,
       getLabelMode: getBankLabelMode, setLabelMode: setBankLabelMode, playable: toWav, picturesPage: PICTURES_PAGE }) : null;
     drawPickControls();
-    state = recall();
+    lessonTab = window.AlloPacketHandoff && window.AlloPacketHandoff.takeLessonTab
+      ? window.AlloPacketHandoff.takeLessonTab('maker') : null;
+    lessonDraftTab = !!lessonTab;
+    state = lessonDraftTab ? defaults() : recall();
+    if (lessonTab) {
+      if (lessonTab.words) { state.mode = 'own'; state.own = lessonTab.words; }
+      state.homeLanguages = cleanHomeLanguages(lessonTab.languages);
+    }
     var initialHash = String(window.location && window.location.hash ? window.location.hash : '');
     var rehearseWords = applyRehearseHash(initialHash, true);
     var preselectedActivities = applyActivitiesHash(initialHash, true);
@@ -8895,6 +8912,10 @@
     if (soundHelp.l1Wanted) soundHelp.l1 = applyHomeLanguage(soundHelp.l1Wanted);
     show('loading', false);
     goTo(rehearseWords.length || soundHelp.sound ? 2 : 1, true);
+    if (lessonTab) showReopen('From Lesson Map. Check the words in step 2 and download in step 3.', [
+      'These choices stay in this tab. Save the file before leaving.',
+      'Keep Lesson Map open to see the packet version. Downloading does not confirm that a student received it.'
+    ], null);
     // 2026-12-07 / 2026-12-13 (Wave 17): a link that asks for the Teacher script goes on to step 3 when the words
     // are ready there (including #rehearse=... missed-word reteach links with script mode; goTo stays on step 2, and says why,
     // when they are not). The script opens when the file is made (never in Check mode).

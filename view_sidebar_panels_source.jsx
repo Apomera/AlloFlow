@@ -2931,7 +2931,7 @@ function SourceView(props) {
     t, inputText, setInputText, sourceRecord, setSourceRecord, sourceReplacement, setSourceReplacement,
     history, handleGenerate, isProcessing, isGeneratingSource, generationStep, isExtracting, setIsExtracting,
     setGenerationStep, callGeminiVision, addToast, checkAccuracyWithSearch, setCheckAccuracyWithSearch,
-    handleFormatText, refineSourceSuggestion, openAnalysis, onRecheckAnalysis, aiTextAvailable, isDraftSaving, isCanvas,
+    handleFormatText, refineSourceSuggestion, openAnalysis, onRecheckAnalysis, aiTextAvailable, isDraftSaving, draftSaveStatus, retryDraftSave, isStorageDisabled, isCanvas,
     focusRequest, onShowResources, setSourceTopic, handleSpeak, isPlaying, playingContentId, sourceCheckText, onSourceCheckChange, activeUnitId,
     onSendToReadAlongPacket, uploadedAudioSegments, onClearUploadedAudioSegments
   } = props;
@@ -3310,7 +3310,16 @@ function SourceView(props) {
               data-help-key="input_area"
               className="block h-[50vh] min-h-[240px] w-full resize-y border-0 bg-white p-4 text-sm leading-relaxed focus:outline-none focus:ring-0"
             />
-            {(isDraftSaving || (text && !isCanvas)) && <div className="flex justify-end border-t border-slate-100 px-4 py-1.5 text-xs font-medium text-slate-600">{isDraftSaving ? say('status.saving_draft', 'Saving draft…') : say('status.saved_device', 'Saved on this device')}</div>}
+            {(draftSaveStatus === 'error' || isDraftSaving || (text && !isCanvas && (isStorageDisabled || draftSaveStatus === 'saved'))) && (
+              <div data-source-draft-state={draftSaveStatus} role={isCanvas ? 'status' : undefined} className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 px-4 py-1.5 text-xs font-medium text-slate-600">
+                {isStorageDisabled ? say('toasts.storage_disabled', 'Local storage is disabled or unavailable.')
+                  : draftSaveStatus === 'error' ? <>
+                      <span className="font-bold text-red-800">{say('status.work_save_failed', 'Save failed. Keep this page open.')}</span>
+                      {retryDraftSave && <button type="button" onClick={retryDraftSave} className="min-h-11 rounded-lg border border-red-700 px-3 py-2 font-bold text-red-800 focus-visible:ring-2 focus-visible:ring-red-700">{say('studio_response.retry_save', 'Try saving again')}</button>}
+                    </>
+                  : isDraftSaving ? say('status.saving_draft', 'Saving draft…') : say('status.saved_device', 'Saved on this device')}
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -14,6 +14,7 @@
   var SHARED_MEDIA_KEYS = ['audio', 'images', 'classReading'];
   var BAD_LINK = 'This practice link is incomplete. Ask your teacher for a new link.';
   var CLOSED = 'This link is closed. Ask your teacher for a new link.';
+  var LOST_PART = 'Some parts of this temporary lesson are no longer available. Ask your teacher for a new link or an offline file.';
   var RETRY = 'Could not reach the Class Mailbox. Check your connection and try again.';
   var INVALID = 'The Class Mailbox returned incomplete data. Try again.';
   var AUTH = 'Check the mailbox address and your private teacher token.';
@@ -129,6 +130,22 @@
     return code;
   }
 
+  // Size the JSON string on the wire. Escaping, UTF-8 and encryption all add
+  // bytes. Leave space for the envelope and base64 in the 90 KiB message.
+  function liteChunks(text) {
+    var parts = [], encoder = new TextEncoder();
+    for (var at = 0; at < text.length;) {
+      var end = Math.min(at + LITE_PART, text.length);
+      while (encoder.encode(JSON.stringify(text.slice(at, end))).length > 64 * 1024) {
+        end = at + Math.floor((end - at) * 0.75);
+      }
+      parts.push(text.slice(at, end));
+      at = end;
+    }
+    check(parts.length <= 16, 'This file is too large for temporary turn-in. Save a copy and give it to your teacher.');
+    return parts;
+  }
+
   async function post(url, body) {
     for (var attempt = 0; attempt < 2; attempt++) {
       var controller = new AbortController();
@@ -148,6 +165,15 @@
       if (reason === 'no-pack' || reason === 'no-session' || reason === 'expired' || reason === 'denied') throw new Error(CLOSED);
       if (reason === 'not-admin') throw new Error(AUTH);
       if (reason === 'live-only') throw new Error(LITE_ENDPOINT);
+      if (reason === 'pending-returns') throw new Error('New work arrived. The link is still open. Check returns, save the results and try closing again.');
+      if (reason === 'drive-migration') throw new Error('Teacher token accepted. Set mailbox_folder_id to your existing private folder ID in Apps Script. For an empty mailbox, run startNewMailboxFolder.');
+      if (reason === 'drive-folder') throw new Error('Check that the mailbox folder is private, owned by the deploying teacher and accessible to this script.');
+      if (reason === 'drive-index') throw new Error('The submission index could not be read. Keep it and review the original submission files in your private Drive folder.');
+      if (reason === 'drive-disabled') throw new Error('The Drive API is disabled for this project. Ask school IT to check access.');
+      if (reason === 'drive-cleanup') throw new Error('The Drive test left a temporary alloflow-check file. Check the folder and permissions before trying again.');
+      if (reason === 'drive-full') throw new Error('This Google Drive has no space left. Free space before collecting work.');
+      if (/^drive-/.test(reason || '')) throw new Error('Drive access failed. Check the Full manifest and permissions, then run testMailboxDrive in Apps Script.');
+      if (reason === 'stale-cursor') throw new Error('The submission list changed. Check again to refresh it.');
       if (reason === 'rate-limited') throw new Error('The Class Mailbox is busy. Try again in a minute.');
       if (reason === 'no-file' && body.a === 'getsubmission') return null;
       if (reason && reason !== 'busy') throw new Error(INVALID);
@@ -194,7 +220,7 @@
     var key = await liteImportKey(roomKey);
     var docReply = await post(url, { a: 'dget', c: code, uid: uid, pt: pt, ps: [{ p: 's' }] });
     var manifest = docReply && Array.isArray(docReply.docs) && docReply.docs[0] && docReply.docs[0].d;
-    check(manifest && manifest.kind === 'packets-lite/1' && manifest.packId === id && manifest.expiresAt === expiresAt, CLOSED);
+    check(manifest && manifest.kind === 'packets-lite/1' && manifest.packId === id && manifest.expiresAt === expiresAt, LOST_PART);
     var text = '';
     if (typeof manifest.blob === 'string') {
       text = await liteUnseal(key, manifest.blob, 'packets-lite:lesson:' + code + ':' + id);
@@ -208,12 +234,12 @@
         try {
           var plain = await liteUnseal(key, env.v, 'packets-lite:lesson-part:' + code + ':' + id);
           var chunk = parse(plain);
-          if (chunk && chunk.packId === id && Number.isInteger(chunk.part) && chunk.of === manifest.parts && typeof chunk.data === 'string') {
+          if (chunk && chunk.packId === id && Number.isInteger(chunk.part) && chunk.part >= 1 && chunk.part <= manifest.parts && chunk.of === manifest.parts && typeof chunk.data === 'string') {
             byPart.set(chunk.part, chunk.data);
           }
         } catch (_) {}
       }
-      check(byPart.size === manifest.parts, CLOSED);
+      check(byPart.size === manifest.parts, LOST_PART);
       for (var p = 1; p <= manifest.parts; p++) text += byPart.get(p);
     } else {
       throw new Error(CLOSED);
@@ -225,19 +251,40 @@
     check(Date.parse(expiresAt) > Date.now(), CLOSED);
     payload.lesson.lessonId = id;
 
-    async function submitLite(sid, submissionText) {
+    // A mailbox receipt only confirms temporary storage. Wait separately for
+    // the teacher tab to decrypt, validate and accept this exact submission.
+    async function watchCollection(sid, onCollected) {
+      var cursor = Number(manifest.parts) || 0;
+      for (var delay of [5000, 10000, 15000, 20000, 25000, 30000]) {
+        await new Promise(function (resolve) { setTimeout(resolve, delay); });
+        if (Date.parse(expiresAt) <= Date.now()) return;
+        var reply = await post(url, { a: 'recv', c: code, uid: uid, pt: pt, box: 'down', since: String(cursor) });
+        var down = reply.b && reply.b.down;
+        if (!down || !Array.isArray(down.m)) return;
+        for (var pair of down.m) {
+          var ack = parse(await liteUnseal(key, pair[1].v, 'packets-lite:received:' + code + ':' + id));
+          if (ack && ack.sid === sid && ack.packId === id) { onCollected(); return; }
+        }
+        cursor = down.n;
+      }
+    }
+
+    async function submitLite(sid, submissionText, onCollected) {
       check(typeof sid === 'string' && /^[A-Za-z0-9_-]{4,80}$/.test(sid), INVALID);
       check(typeof submissionText === 'string' && submissionText.length > 0 && submissionText.length <= LITE_MAX, INVALID);
       check(Date.parse(expiresAt) > Date.now(), CLOSED);
-      var total = Math.ceil(submissionText.length / LITE_PART);
+      var parts = liteChunks(submissionText), total = parts.length;
       for (var part = 1; part <= total; part++) {
+        check(Date.parse(expiresAt) > Date.now(), CLOSED);
         var chunk = JSON.stringify({
           kind: 'packets-lite-submit/1', packId: id, sid: sid, part: part, of: total,
-          data: submissionText.slice((part - 1) * LITE_PART, part * LITE_PART)
+          data: parts[part - 1]
         });
         var sealed = await liteSeal(key, chunk, 'packets-lite:submit:' + code + ':' + id);
-        await post(url, { a: 'send', c: code, uid: uid, pt: pt, box: 'up', v: sealed });
+        var sent = await post(url, { a: 'send', c: code, uid: uid, pt: pt, box: 'up', v: sealed });
+        check(Number.isSafeInteger(sent.i) && sent.i > 0, 'Turn-in was not confirmed. Save your work and try again.');
       }
+      if (typeof onCollected === 'function') watchCollection(sid, onCollected).catch(function () { /* Keep the save-copy prompt. */ });
       return { ok: true, filename: 'lite-' + sid + '.json' };
     }
 
@@ -334,11 +381,21 @@
     var hello = await post(url, { a: 'hello' });
     if (hello.lite === true) {
       check(admin.startsWith('lite1_'), LITE_ENDPOINT);
-      check(Number(hello.liteCrypto) >= 1, 'Update your Mailbox Lite deployment before creating links.');
+      check(hello.liteCrypto === 1 && Number.isSafeInteger(Number(hello.v)) && Number(hello.v) >= 8, 'Update your Mailbox Lite deployment before creating links.');
       check((await post(url, { a: 'auth', admin: admin })).admin === true, AUTH);
 
       var liteSessions = new Map();
-      var liteLobbyCode = null;
+      var liteLobby = null;
+      var maxHours = hello.packetWindow === 1 ? LITE_MAX_HOURS : 0.5;
+
+      function windowSeconds(date) {
+        var seconds = Math.ceil((date.getTime() - Date.now()) / 1000);
+        check(seconds > 0, 'Choose a closing time in the future.');
+        check(seconds <= maxHours * 3600, maxHours === 0.5
+          ? 'This older Mailbox Lite script supports 30-minute links here. Update the script for up to 6 hours.'
+          : 'Mailbox Lite links stay open for up to 6 hours. Choose a shorter window or connect a Full Class Mailbox.');
+        return seconds;
+      }
 
       async function publishClassRoster(entries, expiresAt, options) {
         check(Array.isArray(entries) && entries.length > 0 && entries.length <= 60, 'Create student links first.');
@@ -348,10 +405,7 @@
           return { code: e.code, fragment: e.fragment };
         });
         var date = new Date(expiresAt);
-        var now = Date.now();
-        check(date.getTime() > now, 'Choose a closing time in the future.');
-        check(date.getTime() - now <= LITE_MAX_HOURS * 3600000 + 60000,
-          'Mailbox Lite links stay open for up to 6 hours.');
+        windowSeconds(date);
         expiresAt = date.toISOString();
         var pin = options && options.pin ? String(options.pin).trim() : '';
         if (pin) check(/^[0-9]{4,8}$/.test(pin), 'Use a 4 to 8 digit class PIN.');
@@ -363,29 +417,25 @@
         var hash = await digest(text);
         var joinHash = await liteJoinHash(code, roomKey);
         var key = await liteImportKey(roomKey);
-        await post(url, { a: 'open', c: code, admin: admin, k: joinHash });
         var blob = await liteSeal(key, text, 'packets-lite:class:' + code);
         check(blob.length <= LITE_DOC_MAX, 'This class roster is too large for a single class QR. Share individual student links instead.');
+        await post(url, { a: 'open', c: code, admin: admin, k: joinHash, packetSeconds: windowSeconds(date) });
         await post(url, { a: 'dset', c: code, admin: admin, p: 's', d: { kind: 'packets-lite-class/1', expiresAt: expiresAt, blob: blob } });
-        liteLobbyCode = code;
+        liteLobby = { code: code, k: joinHash };
         var token = btoa(JSON.stringify([url, code, roomKey, expiresAt, hash])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         return { lobbyCode: code, fragment: '#practice_class=' + token, expiresAt: expiresAt, count: cleaned.length, pin: pin };
       }
 
       async function revokeClassRoster() {
-        if (!liteLobbyCode) return;
-        var code = liteLobbyCode;
-        liteLobbyCode = null;
-        await post(url, { a: 'end', c: code, admin: admin });
+        if (!liteLobby) return;
+        await post(url, { a: 'end', c: liteLobby.code, admin: admin, k: liteLobby.k });
+        liteLobby = null;
       }
 
       async function publishLite(lesson, expiresAt) {
         checkLesson(lesson);
         var date = new Date(expiresAt);
-        var now = Date.now();
-        check(date.getTime() > now, 'Choose a closing time in the future.');
-        check(date.getTime() - now <= LITE_MAX_HOURS * 3600000 + 60000,
-          'Mailbox Lite links stay open for up to 6 hours. Choose a shorter window or connect a Full Class Mailbox.');
+        windowSeconds(date);
         expiresAt = date.toISOString();
         var id = 'PK-' + cryptoApi().randomUUID();
         var code = makeLiteSessionCode();
@@ -396,20 +446,21 @@
         var hash = await digest(text);
         var joinHash = await liteJoinHash(code, roomKey);
         var key = await liteImportKey(roomKey);
-        await post(url, { a: 'open', c: code, admin: admin, k: joinHash });
+        await post(url, { a: 'open', c: code, admin: admin, k: joinHash, packetSeconds: windowSeconds(date) });
         var singleBlob = await liteSeal(key, text, 'packets-lite:lesson:' + code + ':' + id);
         if (singleBlob.length <= LITE_DOC_MAX) {
           await post(url, { a: 'dset', c: code, admin: admin, p: 's', d: { kind: 'packets-lite/1', packId: id, expiresAt: expiresAt, blob: singleBlob } });
         } else {
-          var total = Math.ceil(text.length / LITE_PART);
+          var parts = liteChunks(text), total = parts.length;
           for (var part = 1; part <= total; part++) {
-            var chunk = JSON.stringify({ packId: id, part: part, of: total, data: text.slice((part - 1) * LITE_PART, part * LITE_PART) });
+            var chunk = JSON.stringify({ packId: id, part: part, of: total, data: parts[part - 1] });
             var sealed = await liteSeal(key, chunk, 'packets-lite:lesson-part:' + code + ':' + id);
-            await post(url, { a: 'send', c: code, admin: admin, box: 'down', v: sealed });
+            var sent = await post(url, { a: 'send', c: code, admin: admin, box: 'down', v: sealed });
+            check(sent.i === part);
           }
           await post(url, { a: 'dset', c: code, admin: admin, p: 's', d: { kind: 'packets-lite/1', packId: id, expiresAt: expiresAt, parts: total } });
         }
-        liteSessions.set(id, { code: code, key: key, expiresAt: expiresAt });
+        liteSessions.set(id, { code: code, key: key, joinHash: joinHash, receivedThrough: 0, expiresAt: expiresAt });
         var token = btoa(JSON.stringify([url, code, id, roomKey, expiresAt, hash])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         return { packId: id, fragment: '#practice_lite=' + token, expiresAt: expiresAt, mode: 'lite' };
       }
@@ -418,8 +469,16 @@
         check(validId(id), BAD_LINK);
         var entry = liteSessions.get(id);
         if (!entry) return;
-        await post(url, { a: 'end', c: entry.code, admin: admin });
+        await post(url, { a: 'end', c: entry.code, admin: admin, k: entry.joinHash, receivedThrough: entry.receivedThrough });
         liteSessions.delete(id);
+      }
+
+      async function acknowledge(id, name) {
+        var entry = liteSessions.get(id);
+        var match = /^lite-([A-Za-z0-9_-]{4,80})\.json$/.exec(name);
+        if (!entry || !match) return;
+        var sealed = await liteSeal(entry.key, JSON.stringify({ packId: id, sid: match[1] }), 'packets-lite:received:' + entry.code + ':' + id);
+        await post(url, { a: 'send', admin: admin, c: entry.code, box: 'down', v: sealed });
       }
 
       async function collectLite(packIds, skip) {
@@ -431,26 +490,40 @@
           var id = packIds[i];
           var entry = liteSessions.get(id);
           if (!entry) continue;
-          var recv;
+          var msgs = [], cursor = 0, latest = 0, pages = 0;
           try {
-            recv = await post(url, { a: 'recv', c: entry.code, admin: admin, box: 'up', since: '0' });
+            do {
+              var recv = await post(url, { a: 'recv', c: entry.code, admin: admin, box: 'up', since: String(cursor) });
+              var up = recv.b && recv.b.up;
+              check(up && Array.isArray(up.m) && Number.isSafeInteger(up.n) && up.n >= cursor
+                && Number.isSafeInteger(up.latest) && up.latest >= up.n && (up.n > cursor || up.n === up.latest));
+              if (up.n - cursor !== up.m.length || up.latest < entry.receivedThrough) rows.incomplete = true;
+              msgs = msgs.concat(up.m);
+              cursor = up.n;
+              latest = up.latest;
+            } while (cursor < latest && ++pages < 8);
+            if (cursor < latest) rows.incomplete = true;
+            entry.receivedThrough = Math.max(entry.receivedThrough, cursor);
           } catch (err) {
-            if (err && err.message === CLOSED) continue;
             rows.incomplete = true;
-            continue;
           }
-          var msgs = recv && recv.b && recv.b.up && Array.isArray(recv.b.up.m) ? recv.b.up.m : [];
           var bySid = new Map();
           for (var m = 0; m < msgs.length; m++) {
             var env = msgs[m] && msgs[m][1];
-            if (!env || typeof env.v !== 'string') continue;
+            if (!env || typeof env.v !== 'string') { rows.incomplete = true; continue; }
             try {
               var plain = await liteUnseal(entry.key, env.v, 'packets-lite:submit:' + entry.code + ':' + id);
               var chunk = parse(plain);
               if (!chunk || chunk.kind !== 'packets-lite-submit/1' || chunk.packId !== id
                 || typeof chunk.sid !== 'string' || !Number.isInteger(chunk.part) || !Number.isInteger(chunk.of)
-                || chunk.of < 1 || chunk.of > 16 || typeof chunk.data !== 'string') continue;
+                || !/^[A-Za-z0-9_-]{4,80}$/.test(chunk.sid) || chunk.part < 1 || chunk.part > chunk.of
+                || chunk.of < 1 || chunk.of > 16 || typeof chunk.data !== 'string') { rows.incomplete = true; continue; }
               var rec = bySid.get(chunk.sid) || { of: chunk.of, parts: new Map(), at: 0 };
+              if (rec.of !== chunk.of || (rec.parts.has(chunk.part) && rec.parts.get(chunk.part) !== chunk.data)) {
+                rows.incomplete = true;
+                rec.conflict = true;
+                continue;
+              }
               rec.parts.set(chunk.part, chunk.data);
               if (Number(env.t) > rec.at) rec.at = Number(env.t);
               bySid.set(chunk.sid, rec);
@@ -461,7 +534,8 @@
           for (var pair of bySid.entries()) {
             var sid = pair[0], rec = pair[1];
             var name = 'lite-' + sid + '.json';
-            if (seen.has(name) || rec.parts.size !== rec.of) continue;
+            if (seen.has(name)) continue;
+            if (rec.conflict || rec.parts.size !== rec.of) { rows.incomplete = true; continue; }
             var assembled = '';
             for (var p = 1; p <= rec.of; p++) assembled += rec.parts.get(p) || '';
             var submission = parse(assembled);
@@ -486,11 +560,13 @@
 
       return {
         mode: 'lite',
-        maxHours: LITE_MAX_HOURS,
+        maxHours: maxHours,
+        guarded: hello.closeCursor === 1,
         publish: publishLite,
         publishClassRoster: publishClassRoster,
         revokeClassRoster: revokeClassRoster,
         revoke: revokeLite,
+        acknowledge: acknowledge,
         collect: collectLite
       };
     }
@@ -498,6 +574,9 @@
     check(!admin.startsWith('lite1_'), LITE_TOKEN);
     check(Number(hello.v) >= 29, 'This needs a full Class Mailbox, version 29 or newer.');
     check((await post(url, { a: 'auth', admin: admin })).admin === true, AUTH);
+    var verified = hello.driveCheck === 1;
+    if (verified) check((await post(url, { a: 'checkdrive', admin: admin })).drive === true, 'Drive storage could not be verified.');
+    else check(Number(hello.v) < 36, 'Update your Full mailbox script to verify Drive access.');
 
     async function uploadPackText(id, secret, text, expiresAt, date) {
       check(text.length <= MAX, 'This lesson is too large for a link. Shorten it or use an offline file.');
@@ -581,12 +660,30 @@
       check(Array.isArray(packIds) && packIds.every(validId), BAD_LINK);
       var wanted = new Set(packIds), seen = new Set(skip || []), rows = [];
       if (!wanted.size) return rows;
-      var list = await post(url, { a: 'listsubmissions', admin: admin, all: true, srcs: packIds.slice(0, 300) });
-      check(Array.isArray(list.items) && list.items.length <= 300);
+      var items = [], ids = Array.from(wanted);
+      rows.more = 0;
+      rows.incomplete = false;
+      for (var start = 0; start < ids.length; start += 300) {
+        var request = { a: 'listsubmissions', admin: admin, all: true, srcs: ids.slice(start, start + 300) };
+        var cursors = new Set();
+        do {
+          var list = await post(url, request);
+          check(Array.isArray(list.items) && list.items.length <= 300);
+          items = items.concat(list.items);
+          if (list.complete === false) rows.incomplete = true;
+          if (!list.more) break;
+          if (hello.submissionPages !== 1 || !fileName.test(list.next) || cursors.has(list.next) || cursors.size >= 16) {
+            rows.incomplete = true;
+            rows.more += Number(list.more) || 0;
+            break;
+          }
+          cursors.add(list.next);
+          request.before = list.next;
+        } while (true);
+        if (hello.submissionPages !== 1) break; // Older servers list every source together.
+      }
       // Never retrieve unrelated submissions, including old unindexed files with no source.
-      rows.more = Number(list.more) || 0;
-      rows.incomplete = list.complete === false;
-      for (var item of list.items) {
+      for (var item of items) {
         if (!item || item.kind !== 'homework' || !wanted.has(item.src) || seen.has(item.n)
           || typeof item.n !== 'string' || !fileName.test(item.n)) continue;
         // A moved file can remain in the mailbox index. Keep the rest of the class available.
@@ -605,7 +702,7 @@
       return rows;
     }
 
-    return { mode: 'full', publish: publish, publishSharedAsset: publishSharedAsset, revoke: revoke, collect: collect };
+    return { mode: 'full', driveVerified: verified, publish: publish, publishSharedAsset: publishSharedAsset, revoke: revoke, collect: collect };
   }
 
   var api = { connect: connect, open: open };

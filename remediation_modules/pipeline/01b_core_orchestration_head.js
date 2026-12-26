@@ -3522,7 +3522,9 @@ var createDocPipeline = function(deps) {
           try { out.numericEvidence = _alloValueEvidence(lostVals, _comparedValues); } catch (_) {} // evidence is extra: never costs the warning
           out.numericWarn =lostVals.length + ' source numeric value(s) not found unchanged in the output (' + vsample + '). A remediation should never change numbers — review the Diff to confirm scores, dates, and percentages are intact.' + _alloAxisSeriesHint(lostVals);
         }
-      } catch (_) {}
+      } catch (_) {
+        out.numericWarn = 'The numeric comparison could not run. Compare the values against the original before sharing.';
+      }
       // M12: the re-fix lane must measure links against the SAME baseline the primary pass used.
       // 'links' is a RECOMPUTABLE note kind, so a recompute that fell back to counting markdown in
       // a pdf.js source text would read 0 source links and silently CLEAR a real dropped-link
@@ -3553,7 +3555,7 @@ var createDocPipeline = function(deps) {
   };
   // The note kinds _recomputeContentFidelity can re-derive — the host replaces these per round and
   // carries every other kind forward from the original run.
-  const _RECOMPUTABLE_FIDELITY_KINDS = { links: 1, tables: 1, tablesFlattened: 1, refusal: 1, placement: 1, numeric: 1, addedLinkText: 1, addedCaptionText: 1, linkDestination: 1, tableAssociation: 1, sourceCheckIncomplete: 1 };
+  const _RECOMPUTABLE_FIDELITY_KINDS = { links: 1, tables: 1, tablesFlattened: 1, tableLayout: 1, wordSpacing: 1, imageRowLabels: 1, sourcePictures: 1, unlabeledRowImage: 1, readingLayoutLimit: 1, refusal: 1, placement: 1, numeric: 1, addedLinkText: 1, addedCaptionText: 1, linkDestination: 1, tableAssociation: 1, sourceCheckIncomplete: 1 };
   // C1 (audit 2026-07-26): the SINGLE rule for how a follow-up pass updates fidelity notes.
   // Notes come in two flavours. Recomputable ones (links/tables/refusal/placement/numeric, plus
   // reading-order for the re-fix lanes) are a property of the CURRENT html and must be replaced.

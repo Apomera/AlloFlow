@@ -1178,7 +1178,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         const blankPictureIdx = [];
         for (let i = 0; i < src.length; i++) {
             const rawItem = src[i];
-            const txt = rawItem && typeof rawItem === 'object' ? toText(rawItem.text ?? rawItem.label ?? rawItem.value ?? rawItem) : toText(rawItem);
+            const txt = rawItem && typeof rawItem === 'object' ? toText(rawItem.text ?? rawItem.label ?? rawItem.value ?? '') : toText(rawItem);
             rawStrings.push(txt);
             const pictureOnly = !txt && typeof pics[i] === 'string' && !!pics[i].trim();
             if (txt || pictureOnly) {
@@ -1200,17 +1200,22 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         return -1;
     };
     const _resolveCleanedMcqIdx = (q, cleaned) => {
-        if (!q || !cleaned) return -1;
+        if (!q || !cleaned || new Set(cleaned.options).size !== cleaned.options.length) return -1;
+        // Resolve against the original positions exactly once. Re-trying the
+        // same numeric index after removing a blank can change the answer.
+        if (q.correctIndex != null && /^\d+$/.test(String(q.correctIndex).trim())) {
+            return cleaned.origToClean.get(Number(q.correctIndex)) ?? -1;
+        }
         const rawIdx = _resolveExportMcqIdx(q, cleaned.rawStrings);
-        if (rawIdx >= 0 && cleaned.origToClean.has(rawIdx)) return cleaned.origToClean.get(rawIdx);
+        if (rawIdx >= 0) return cleaned.origToClean.get(rawIdx) ?? -1;
         const directIdx = _resolveExportMcqIdx(q, cleaned.options);
         if (directIdx >= 0) return directIdx;
         if (cleaned.isTf && cleaned.options.length === 2) {
             const boolCand = [q.correctIndex, q.correct, q.correctAnswer, q.answer].find((v) => typeof v === 'boolean');
             if (typeof boolCand === 'boolean') return boolCand ? 0 : 1;
         }
-        // The quiz grades by text, so an empty key names the first picture-only choice.
-        if (cleaned.blankPictureIdx && cleaned.blankPictureIdx.length) {
+        // Only a single picture-only choice can be identified by a blank label.
+        if (cleaned.blankPictureIdx && cleaned.blankPictureIdx.length === 1) {
             const keyCand = [q.correctIndex, q.correct, q.correctAnswer, q.answer].find((v) => v !== undefined && v !== null);
             if (typeof keyCand === 'string' && !keyCand.trim()) return cleaned.origToClean.get(cleaned.blankPictureIdx[0]);
         }
@@ -1221,21 +1226,22 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         if (!raw.length) return null;
         const seen = new Set();
         const out = [];
-        for (let i = 0; i < raw.length; i++) {
-            const idx = _resolveExportChoiceIdx(opts, raw[i]);
-            if (idx < 0) return null;
-            if (!seen.has(idx)) { seen.add(idx); out.push(idx); }
+        const byIndex = raw === q.correctIndices;
+        for (const key of raw) {
+            const value = byIndex && /^\d+$/.test(String(key).trim()) ? Number(key) : key;
+            const idx = _resolveExportChoiceIdx(opts, value);
+            if (idx < 0 || seen.has(idx)) return null;
+            seen.add(idx);
+            out.push(idx);
         }
         return out.length ? out : null;
     };
     const _resolveCleanedMultiIndices = (q, cleaned) => {
-        if (!q || !cleaned) return null;
+        if (!q || !cleaned || new Set(cleaned.options).size !== cleaned.options.length) return null;
         const rawIndices = _resolveExportMultiIndices(q, cleaned.rawStrings);
-        if (rawIndices) {
-            const mapped = Array.from(new Set(rawIndices.map((i) => cleaned.origToClean.get(i)).filter((v) => Number.isInteger(v) && v >= 0)));
-            if (mapped.length === rawIndices.length) return mapped;
-        }
-        return _resolveExportMultiIndices(q, cleaned.options);
+        if (!rawIndices) return null;
+        const mapped = rawIndices.map((i) => cleaned.origToClean.get(i));
+        return mapped.every(Number.isInteger) ? mapped : null;
     };
     const _resolveExportAnswerEvidenceIdx = (q, answers, evidence) => {
         const resolveFirst = (list, cands) => {
@@ -1252,9 +1258,13 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
     };
     const _resolveCleanedAnswerEvidenceIdx = (q, ansCleaned, evCleaned) => {
         const resolveCleanedFirst = (cleaned, cands) => {
+            if (new Set(cleaned.options).size !== cleaned.options.length) return -1;
             for (let i = 0; i < cands.length; i++) {
+                if (i === 0 && cands[i] != null && /^\d+$/.test(String(cands[i]).trim())) {
+                    return cleaned.origToClean.get(Number(cands[i])) ?? -1;
+                }
                 const ri = _resolveExportChoiceIdx(cleaned.rawStrings, cands[i]);
-                if (ri >= 0 && cleaned.origToClean.has(ri)) return cleaned.origToClean.get(ri);
+                if (ri >= 0) return cleaned.origToClean.get(ri) ?? -1;
                 const ci = _resolveExportChoiceIdx(cleaned.options, cands[i]);
                 if (ci >= 0) return ci;
             }
@@ -1579,14 +1589,39 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
     };
     // Export formats do not share AlloFlow's policy engine. Preserve the task
     // as an explicitly ungraded response when automatic scoring would differ.
+    // Validate the stored order before converting any positions into text.
+    // A filtered array would give an existing index a different meaning.
+    const _quizOrderForExport = (q, clean) => {
+        const items = Array.isArray(q.items) ? q.items.map(clean) : [];
+        if (items.length < 2 || !items.every(Boolean)) return null;
+        const fromPositions = (order) => {
+            if (order.length !== items.length || new Set(order).size !== items.length ||
+                order.some(i => !Number.isInteger(i) || i < 0 || i >= items.length)) return null;
+            return order.map(i => items[i]);
+        };
+        const order = Array.isArray(q.correctOrder) && q.correctOrder.length ? q.correctOrder : null;
+        let expected = order ? order.map(clean) : items;
+        if (order && JSON.stringify(expected.slice().sort()) !== JSON.stringify(items.slice().sort())) {
+            expected = fromPositions(order);
+            if (!expected) return null;
+        }
+        let shown = null;
+        if (Array.isArray(q.presentedOrder) && q.presentedOrder.length) {
+            shown = fromPositions(q.presentedOrder);
+            if (!shown) return null;
+        }
+        return { items, expected, shown };
+    };
+
     const _assessmentManualPolicyAdaptation = (q, index = '', shuffleChoices = false) => {
         const type = _normExportQuizType(q.type);
         const prompt = String(q.question || '').trim();
         if (!prompt) return null;
-        if (type === 'fill-blank' && ['normalized', 'review-variants'].includes(q.fillBlankPolicy) && String(q.expectedFill || '').trim()) {
+        const fillKey = q.expectedFill ?? q.correctAnswer ?? q.answer;
+        if (type === 'fill-blank' && ['normalized', 'review-variants'].includes(q.fillBlankPolicy) && String(fillKey ?? '').trim()) {
             const wordBank = _exportWordBankPromptSuffix(q, 'qti:wb:' + (index !== '' ? index : prompt));
             return { prompt: prompt + (wordBank ? '\n\n' + wordBank : '') + '\n\nTeacher review: enter the missing answer.',
-                guide: 'Accepted answers: ' + [q.expectedFill].concat(q.acceptableAlternatives || []).join('; ') + '\nMatching policy: ' + (q.fillBlankPolicy === 'normalized' ? 'ignore capitalization, spacing, Unicode composition and surrounding punctuation; preserve conceptual distinctions.' : 'other wording requires teacher review.'),
+                guide: 'Accepted answers: ' + [fillKey].concat(q.acceptableAlternatives || []).join('; ') + '\nMatching policy: ' + (q.fillBlankPolicy === 'normalized' ? 'ignore capitalization, spacing, Unicode composition and surrounding punctuation; preserve conceptual distinctions.' : 'other wording requires teacher review.'),
                 reason: 'The selected answer-matching policy requires teacher review in this export.' };
         }
         if (type === 'numeric-response' && _hasExportNumericKey(q.correctValue)) {
@@ -1640,7 +1675,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 q,
                 index,
                 itemType: type,
-                acceptedAnswers: [q.expectedFill || q.correctAnswer || q.answer].concat(Array.isArray(q.acceptableAlternatives) ? q.acceptableAlternatives : [])
+                acceptedAnswers: [q.expectedFill ?? q.correctAnswer ?? q.answer].concat(Array.isArray(q.acceptableAlternatives) ? q.acceptableAlternatives : [])
             });
         }
         if (type === 'short-answer') {
@@ -1651,7 +1686,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         }
         if (type === 'matching') {
             const pairs = Array.isArray(q.pairs) ? q.pairs.filter((p) => p && String(p.left || p.prompt || '').trim() && String(p.right || p.match || p.answer || '').trim()) : [];
-            if (pairs.length < 2) return null;
+            if (pairs.length < 2 || pairs.length !== q.pairs.length) return null;
             const rawChoices = pairs.map((p) => String(p.right || p.match || p.answer || '').trim());
             const choices = _exportShuffleList(rawChoices, 'qti:match:' + index + ':' + rawChoices.join('|'));
             const promptText = String(q.question || 'Match each item.') + '\n\nItems:\n' + pairs.map((p, idx) => (idx + 1) + '. ' + String(p.left || p.prompt || '').trim() + ' -> ____').join('\n') + '\n\nMatch choices:\n' + choices.map((c, idx) => String.fromCharCode(65 + idx) + '. ' + c).join('\n') + _assessmentExportReasoningPrompt(q) + _assessmentExportCriteriaPrompt(q);
@@ -1659,12 +1694,10 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             return _qtiManualTextItemXml({ q, index, itemType: type, prompt: promptText, scoringGuide: guideText });
         }
         if (type === 'ordering') {
-            const items = Array.isArray(q.items) ? q.items.map((it) => String(it == null ? '' : it).trim()).filter(Boolean) : [];
-            if (items.length < 2) return null;
-            const expectedOrder = Array.isArray(q.correctOrder) && q.correctOrder.length ? q.correctOrder.map((it) => String(it == null ? '' : it).trim()).filter(Boolean) : items;
-            const shownItems = (Array.isArray(q.presentedOrder) && q.presentedOrder.length === items.length)
-                ? q.presentedOrder.map((idx) => items[idx]).filter(Boolean)
-                : _exportShuffleList(items, 'qti:ord:' + index + ':' + items.join('|'));
+            const order = _quizOrderForExport(q, (it) => String(it == null ? '' : it).trim());
+            if (!order) return null;
+            const { items, expected: expectedOrder } = order;
+            const shownItems = order.shown || _exportShuffleList(items, 'qti:ord:' + index + ':' + items.join('|'));
             const promptText = String(q.question || 'Put the items in order.') + '\n\nItems to order:\n' + shownItems.map((it, idx) => (idx + 1) + '. ' + it).join('\n') + _assessmentExportReasoningPrompt(q) + _assessmentExportCriteriaPrompt(q);
             const guideText = 'Expected order:\n' + expectedOrder.map((it, idx) => (idx + 1) + '. ' + it).join('\n');
             return _qtiManualTextItemXml({ q, index, itemType: type, prompt: promptText, scoringGuide: guideText });
@@ -1741,7 +1774,8 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
     const tr = (t, key, fallback, count) => {
         let text = fallback;
         try { const translated = typeof t === 'function' ? t(key) : ''; if (translated && translated !== key) text = String(translated); } catch (_) {}
-        return text.split('{count}').join(String(count));
+        const params = count && typeof count === 'object' ? count : { count };
+        return text.replace(/\{([^{}]+)\}/g, (match, key) => Object.prototype.hasOwnProperty.call(params, key) ? String(params[key]) : match);
     };
 
     const handleExportQTI = async (options = {}) => {
@@ -1823,6 +1857,19 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             })
             .filter(Boolean);
 
+        const positions = questionItems.flatMap((item, i) => item ? [] : [i + 1]);
+        const reflections = Array.isArray(generatedContent.data?.reflections) ? generatedContent.data.reflections : [];
+        reflections.forEach((entry, i) => {
+            if (!String(typeof entry === 'string' ? entry : (entry?.text || entry?.prompt || entry?.question || '')).trim()) positions.push(rawQuestions.length + i + 1);
+        });
+        const isGraded = options.assessmentMode === true || effQtiCfg.assessmentMode === true;
+        if (positions.length) {
+            const msg = isGraded
+                ? tr(t, 'export.assessment_package_blocked', '{format} export stopped. Review questions {positions} for missing prompts, choices or keys. No graded package was downloaded.', { format: 'QTI', positions: positions.join(', ') })
+                : tr(t, 'export.assessment_package_skipped', '{format} skipped questions {positions}. Check the prompts, choices and answer keys before importing.', { format: 'QTI', positions: positions.join(', ') });
+            addToast(msg, isGraded ? 'error' : 'warning');
+            if (isGraded) return false;
+        }
         if (!validQuestionItems.length && !reflectionEntries.length) {
             addToast(_alloW2T("export.ui.no_valid_assessment_questions_or_reflections", "No valid assessment questions or reflections are ready for QTI export."), "error");
             return false;
@@ -1859,9 +1906,12 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         const assessmentXmlContent = assessmentXmlHeader + itemsXml + assessmentXmlFooter;
         zip.file("imsmanifest.xml", manifestXml.replace('<file href="assessment.xml"/>', '<file href="assessment.xml"/>' + media.files.map(file => '\n      <file href="' + file.path + '"/>').join('')));
         zip.file("assessment.xml", assessmentXmlContent);
-        if (policyAdaptations.length) {
-            zip.file('alloflow-assessment-compatibility.json', JSON.stringify({ version: 1, format: 'QTI', adaptations: policyAdaptations }, null, 2));
-            addToast(policyAdaptations.length + (" " + _alloW2T("export.ui.assessment_item_s_retain_their_selected", "assessment item(s) retain their selected policies as ungraded responses requiring teacher review. See alloflow-assessment-compatibility.json.")), 'warning');
+        if (policyAdaptations.length || positions.length) {
+            zip.file('alloflow-assessment-compatibility.json', JSON.stringify({
+                version: 1, format: 'QTI', adaptations: policyAdaptations, skipped: positions,
+                sourceItems: rawQuestions.length + reflections.length, emitted: validQuestionItems.length + reflectionEntries.length
+            }, null, 2));
+            if (policyAdaptations.length) addToast(policyAdaptations.length + (" " + _alloW2T("export.ui.assessment_item_s_retain_their_selected", "assessment item(s) retain their selected policies as ungraded responses requiring teacher review. See alloflow-assessment-compatibility.json.")), 'warning');
         }
         media.files.forEach(file => zip.file(file.path, file.base64, { base64: true }));
         try {
@@ -1871,10 +1921,15 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             link.href = url;
             link.download = `canvas-quiz-export.zip`;
             document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-            addToast(t('export_status.qti_success'), "success");
+            try { link.click(); }
+            finally {
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(url), 15000);
+            }
+            addToast(tr(t, 'export.assessment_package_summary', '{format} prepared {emitted} interactions from {total} source items. {omitted} skipped. Check the package after import.', {
+                format: 'QTI', emitted: validQuestionItems.length + reflectionEntries.length,
+                total: rawQuestions.length + reflections.length, omitted: positions.length
+            }), positions.length || media.omitted ? 'warning' : 'success');
             if (media.files.length) addToast(tr(t, 'export_status.qti_images_packaged', '{count} picture(s) are packaged in this QTI file. Check them after import, because some LMSs do not import quiz pictures.', media.files.length), "info");
             if (media.omitted) addToast(tr(t, 'export_status.qti_images_omitted', '{count} picture(s) could not be packaged (only pictures stored inside the quiz can travel), so those questions or choices appear without their picture.', media.omitted), "warning");
             return true;
@@ -1982,6 +2037,19 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         let adapted = 0;
         let manualReview = 0;
         const policyAdaptations = [];
+        const skippedPositions = [];
+        const skipQuizItem = (position) => { omitted++; skippedPositions.push(position); };
+        let sourceItems = 0;
+        const reportSkipped = () => {
+            if (!skippedPositions.length) return false;
+            const params = { format: 'H5P', positions: skippedPositions.join(', ') };
+            if (isAssessmentH5p) {
+                addToast(h5pText('export.assessment_package_blocked', '{format} export stopped. Review questions {positions} for missing prompts, choices or keys. No graded package was downloaded.', params), 'error');
+                return true;
+            }
+            addToast(h5pText('export.assessment_package_skipped', '{format} skipped questions {positions}. Check the prompts, choices and answer keys before importing.', params), 'warning');
+            return false;
+        };
         let libraryLabel = '';
         let fileSuffix = 'activity';
 
@@ -1991,7 +2059,8 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             const addMulti = (prompt, opts, correctIndices, mediaAsset = null, mediaAlt = '', feedbackMeta = null) => {
                 const clean = Array.isArray(opts) ? opts.map(plain) : [];
                 const keys = (correctIndices || []).filter((index) => Number.isInteger(index) && index >= 0 && index < clean.length);
-                if (!plain(prompt) || clean.length < 2 || clean.some((option) => !option) || !keys.length) return false;
+                if (!plain(prompt) || clean.length < 2 || clean.some((option) => !option) || !keys.length ||
+                    keys.length !== correctIndices.length || new Set(keys).size !== keys.length || new Set(clean).size !== clean.length) return false;
                 const optFb = allowH5pSolutions && feedbackMeta && Array.isArray(feedbackMeta.optionFeedback) ? feedbackMeta.optionFeedback : [];
                 const expFb = allowH5pSolutions && feedbackMeta && feedbackMeta.explanation ? plain(feedbackMeta.explanation) : '';
                 const params = {
@@ -2028,17 +2097,31 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 used.add('H5P.MultiChoice');
                 return true;
             };
-            const addBlanks = (prompt, answerValues, caseSensitive = false, instructionExtra = '') => {
-                // Preserve math ratios/fractions (e.g. 3:4, 1/2) when single answer; only strip H5P '*' delimiter (and '/' when multiple alternatives are joined with '/').
-                const rawAnswers = Array.from(new Set((answerValues || []).map((value) => plain(value).replace(/\*/g, '×').replace(/\s+/g, ' ').trim()).filter(Boolean)));
-                const answers = rawAnswers.length > 1
-                    ? rawAnswers.map((v) => v.replace(/\//g, ' per ').replace(/:/g, ' to ').trim()).filter(Boolean)
-                    : rawAnswers;
-                if (!plain(prompt) || !answers.length) return false;
-                const token = 'ALLOFLOWBLANKTOKEN';
-                const withToken = /_{3,}/.test(prompt) ? plain(prompt).replace(/_{3,}/g, token) : plain(prompt) + ' ' + token;
+            const addBlanks = (prompt, answerValues, caseSensitive = false, instructionExtra = '', sourcePosition = 0, itemType = 'fill-blank') => {
+                const answers = Array.from(new Set((answerValues || []).map(plain).filter(Boolean)));
+                const question = plain(prompt);
+                if (!question || !answers.length) return false;
+                // H5P.Blanks interprets / as alternatives, : as a hint and * as
+                // markup. Replacing those characters changes what earns credit.
+                const reserved = answers.some((v) => /[*/:]|[\r\n]/.test(v));
+                const markers = question.match(/_{3,}/g) || [];
+                if (reserved || markers.length > 1 || question.includes('*')) {
+                    const included = addEssay(question + (instructionExtra ? ' ' + instructionExtra : '') +
+                        '\nThis response will be reviewed by your teacher.', 'Accepted answers: ' + answers.join('; ') +
+                        (caseSensitive ? '\nMatch capitalization.' : ''));
+                    if (included) {
+                        manualReview++;
+                        if (itemType !== 'numeric-response') adapted++;
+                        policyAdaptations.push({
+                            question: sourcePosition || questions.length, itemType, scoring: 'manual-review',
+                            reason: reserved ? 'H5P blank delimiters occur in an accepted answer.' : 'This prompt cannot represent one H5P blank exactly.'
+                        });
+                    }
+                    return included;
+                }
                 const blankExpr = '*' + answers.map(_escapeExportText).join('/') + '*';
-                const line = richText(withToken).split(token).join(blankExpr);
+                const safe = _escapeExportText(question);
+                const line = '<p>' + (markers.length ? safe.replace(/_{3,}/, () => blankExpr) : safe + ' ' + blankExpr) + '</p>';
                 questions.push({
                     library: 'H5P.Blanks 1.14', subContentId: generateUUID(),
                     params: {
@@ -2107,6 +2190,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         if (type === 'quiz') {
             const rawQuestions = Array.isArray(generatedContent?.data?.questions) ? generatedContent.data.questions : [];
             const rawReflections = Array.isArray(generatedContent?.data?.reflections) ? generatedContent.data.reflections : [];
+            sourceItems = rawQuestions.length + rawReflections.length;
             const _qHasStemImage = (q) => !!(q && (q.image || q.imageUrl || q.stimulusImage || q.media));
             const _qOptionImages = (q) => {
                 if (!q) return [];
@@ -2127,18 +2211,19 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 return cleaned.options.length <= 4;
             });
             if (allSingleChoice) {
-                const choices = rawQuestions.map((question) => {
+                const choices = rawQuestions.map((question, questionIndex) => {
                     const prompt = plain(question && question.question);
                     const cleaned = _cleanExportChoiceOptions(question, question && question.options, plain);
                     const optionsList = cleaned.options;
                     const correctIndex = _resolveCleanedMcqIdx(question, cleaned);
                     if (!prompt || optionsList.length < 2 || optionsList.length > 4 || correctIndex < 0 || correctIndex >= optionsList.length) {
-                        omitted += 1;
+                        skipQuizItem(questionIndex + 1);
                         return null;
                     }
                     const orderedAnswers = [optionsList[correctIndex], ...optionsList.filter((_, index) => index !== correctIndex)];
                     return { subContentId: generateUUID(), question: richText(prompt), answers: orderedAnswers.map(richText) };
                 }).filter(Boolean);
+                if (reportSkipped()) return false;
                 if (!choices.length) {
                     addToast(h5pText('export.h5p_no_quiz_items', 'No H5P-compatible quiz questions are ready. Questions need 2–4 options and one identified correct answer.'), "error");
                     return false;
@@ -2177,7 +2262,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     const basePrompt = plain(q.question);
                     const pasTxt = plain(q.passage || q.stimulus || '');
                     const prompt = basePrompt ? (pasTxt && !basePrompt.includes(pasTxt) ? (pasTxt + '\n\n' + basePrompt) : basePrompt) : pasTxt;
-                    if (!prompt) { omitted += 1; return; }
+                    if (!basePrompt) { skipQuizItem(questionIndex + 1); return; }
                     let included = false;
                     const adaptation = _assessmentManualPolicyAdaptation(q, questionIndex, shuffleH5pChoices);
                     if (adaptation) {
@@ -2227,9 +2312,9 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     } else if (kind === 'fill-blank') {
                         included = addBlanks(
                             prompt,
-                            [q.expectedFill || q.correctAnswer || q.answer].concat(Array.isArray(q.acceptableAlternatives) ? q.acceptableAlternatives : []),
+                            [q.expectedFill ?? q.correctAnswer ?? q.answer].concat(Array.isArray(q.acceptableAlternatives) ? q.acceptableAlternatives : []),
                             q.fillBlankPolicy === 'exact' || q.caseSensitive === true,
-                            _exportWordBankPromptSuffix(q, 'h5p:wb:' + questionIndex)
+                            _exportWordBankPromptSuffix(q, 'h5p:wb:' + questionIndex), questionIndex + 1, kind
                         );
                         if (included && (q.requireReasoning || q.explanationPrompt)) {
                             addEssay((plain(q.explanationPrompt) || 'Explain your reasoning.') + ' (' + prompt + ')', plain(q.explanation || q.rubric || q.sampleAnswer || ''));
@@ -2248,7 +2333,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         if (included) { adapted += 1; manualReview += 1; }
                     } else if (kind === 'matching') {
                         const pairs = Array.isArray(q.pairs) ? q.pairs.filter((p) => p && plain(p.left || p.prompt) && plain(p.right || p.match || p.answer)) : [];
-                        if (pairs.length >= 2) {
+                        if (pairs.length >= 2 && pairs.length === q.pairs.length) {
                             const rawRhs = pairs.map((p) => plain(p.right || p.match || p.answer));
                             const rhs = _exportShuffleList(rawRhs, 'h5p:match:' + questionIndex + ':' + rawRhs.join('|'));
                             included = addEssay(
@@ -2258,18 +2343,17 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             if (included) { adapted += 1; manualReview += 1; }
                         }
                     } else if (kind === 'ordering') {
-                        const items = Array.isArray(q.items) ? q.items.map(plain).filter(Boolean) : [];
-                        const expectedOrder = Array.isArray(q.correctOrder) && q.correctOrder.length ? q.correctOrder.map(plain).filter(Boolean) : items;
-                        if (items.length >= 2) {
-                            const shownItems = (Array.isArray(q.presentedOrder) && q.presentedOrder.length === items.length)
-                                ? q.presentedOrder.map((idx) => items[idx]).filter(Boolean)
-                                : _exportShuffleList(items, 'h5p:ord:' + questionIndex + ':' + items.join('|'));
+                        const order = _quizOrderForExport(q, plain);
+                        if (order) {
+                            const { items, expected: expectedOrder } = order;
+                            const shownItems = order.shown || _exportShuffleList(items, 'h5p:ord:' + questionIndex + ':' + items.join('|'));
                             included = addEssay(prompt + ' Arrange in order: ' + shownItems.join(' | ') + _assessmentExportReasoningPrompt(q), 'Expected order: ' + expectedOrder.join(' -> '));
                             if (included) { adapted += 1; manualReview += 1; }
                         }
                     } else if (kind === 'sequence-sense') {
-                        const items = Array.isArray(q.items) ? q.items.map(plain).filter(Boolean) : [];
-                        const displayed = Array.isArray(q.presentedOrder) && q.presentedOrder.length === items.length ? q.presentedOrder.map((index) => items[index]).filter(Boolean) : items;
+                        const order = _quizOrderForExport(q, plain);
+                        const items = order ? order.items : [];
+                        const displayed = order?.shown || items;
                         included = items.length >= 3 && addEssay(prompt + ' Displayed order: ' + displayed.join(' → ') + (q.sequenceMode === 'arrange-explain' ? '. Write the correct order and identify the ordering principle.' : '. State whether it is correct, write the correct order, and explain the ordering principle.'), 'Expected order: ' + items.join(' → ') + (q.orderingPrinciple ? '. Principle: ' + plain(q.orderingPrinciple) : '') + (q.sequenceMode === 'arrange-explain' ? '. Score the arrangement and principle only (two components).' : ''));
                         if (included) { adapted += 1; manualReview += 1; }
                     } else if (kind === 'relation-mismatch') {
@@ -2319,12 +2403,15 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             const requireUnit = Boolean(q.requireUnit === true || q.numericSettings?.requireUnit === true);
                             if (tol > 0) {
                                 included = addEssay(prompt + ' This exported item requires manual review because H5P exact-answer fields do not preserve numeric tolerance.', String(expected) + (plain(q.unit) ? ' ' + plain(q.unit) : '') + ' (±' + tol + ')');
-                                if (included) manualReview += 1;
+                                if (included) {
+                                    manualReview++;
+                                    policyAdaptations.push({ question: questionIndex + 1, itemType: kind, scoring: 'manual-review', reason: 'Exact H5P blanks do not support numeric tolerance.' });
+                                }
                             } else {
                                 const acceptedNumeric = !units.length
                                     ? [String(expected)]
                                     : (requireUnit ? units.map((unit) => String(expected) + ' ' + unit) : [String(expected)].concat(units.map((unit) => String(expected) + ' ' + unit)));
-                                included = addBlanks(prompt, acceptedNumeric);
+                                included = addBlanks(prompt, acceptedNumeric, false, '', questionIndex + 1, kind);
                                 if (included && (q.requireReasoning || q.explanationPrompt)) {
                                     addEssay((plain(q.explanationPrompt) || 'Explain your reasoning.') + ' (' + prompt + ')', plain(q.explanation || q.rubric || q.sampleAnswer || ''));
                                     manualReview += 1;
@@ -2333,18 +2420,18 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             if (included) adapted += 1;
                         }
                     }
-                    if (!included) omitted += 1;
+                    if (!included) skipQuizItem(questionIndex + 1);
                 });
-                rawReflections.forEach((reflection) => {
+                rawReflections.forEach((reflection, reflectionIndex) => {
                     const refPrompt = plain(typeof reflection === 'string' ? reflection : (reflection && (reflection.question || reflection.prompt || reflection.text)));
-                    if (!refPrompt) { omitted += 1; return; }
+                    if (!refPrompt) { skipQuizItem(rawQuestions.length + reflectionIndex + 1); return; }
                     const refGuide = reflection && typeof reflection === 'object'
                         ? plain(reflection.expectedAnswer || reflection.sampleAnswer || reflection.rubric || reflection.guidance || '')
                         : '';
                     if (addEssay(refPrompt, refGuide)) manualReview += 1;
-                    else omitted += 1;
+                    else skipQuizItem(rawQuestions.length + reflectionIndex + 1);
                 });
-                if (!finalize('quiz')) return false;
+                if (reportSkipped() || !finalize('quiz')) return false;
             }
         } else if (type === 'simplified') {
             const { addBlanks, finalize } = createQuestionSetBuilder();
@@ -2430,7 +2517,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             const sentences = cleanedText ? cleanedText.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean) : [];
             const usedTerms = new Set();
             const noBreakRe = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u0e00-\u0e7f]/;
-            sentences.forEach((sentence) => {
+            sentences.forEach((sentence, sentenceIndex) => {
                 if (orderedTerms.length === 0) return;
                 for (const term of orderedTerms) {
                     const key = term.toLowerCase();
@@ -2449,7 +2536,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     const m = re.exec(sentence);
                     if (m) {
                         const blanked = sentence.slice(0, m.index + m[1].length) + '_____' + sentence.slice(m.index + m[0].length);
-                        if (addBlanks(blanked, [m[2] || term])) {
+                        if (addBlanks(blanked, [m[2] || term], false, '', sentenceIndex + 1, 'cloze')) {
                             usedTerms.add(key);
                         }
                         break;
@@ -2463,14 +2550,14 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             const templateType = String(nt.templateType || (type === 'guided-notes' ? 'guided-notes' : '')).toLowerCase();
             if (templateType === 'guided-notes' || Array.isArray(nt.blanks)) {
                 const blanks = Array.isArray(nt.blanks) ? nt.blanks : [];
-                blanks.forEach((b) => {
+                blanks.forEach((b, blankIndex) => {
                     const ans = plain(b && (b.answer || b.expected));
                     if (!ans) { omitted += 1; return; }
                     const before = plain(b && (b.before || b.prefix || ''));
                     const after = plain(b && (b.after || b.suffix || ''));
                     const joinAfter = after ? (/^[,.;:!?)]/.test(after) ? after : ' ' + after) : '';
                     const prompt = ((before ? before + ' ' : '') + '_____' + joinAfter).trim();
-                    if (!addBlanks(prompt, [ans])) omitted += 1;
+                    if (!addBlanks(prompt, [ans], false, '', blankIndex + 1, 'guided-notes')) omitted += 1;
                 });
             } else if (templateType === 'q-and-a' || Array.isArray(nt.pairs) || Array.isArray(nt.questions)) {
                 const pairs = Array.isArray(nt.pairs) ? nt.pairs : (Array.isArray(nt.questions) ? nt.questions : []);
@@ -2711,14 +2798,22 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         if (omitted) addToast(h5pText('export.h5p_omitted', '{count} incompatible or incomplete item(s) were omitted from the H5P package.', { count: omitted }), "warning");
         if (adapted) addToast(h5pText('export.h5p_adapted', '{count} assessment item(s) were adapted to equivalent H5P interactions.', { count: adapted }), "info");
         if (manualReview) addToast(h5pText('export.h5p_manual_review', '{count} exported written, sequence, or tolerance-based item(s) are ungraded and require manual review.', { count: manualReview }), "warning");
-        if (policyAdaptations.length) addToast(policyAdaptations.length + (" " + _alloW2T("export.ui.item_s_use_teacher_review_to", "item(s) use teacher review to preserve the selected answer-matching, numeric, or explanation policies. See alloflow-assessment-compatibility.json.")), 'warning');
+        if (policyAdaptations.length) addToast(h5pText('export.h5p_manual_positions', 'H5P questions {positions} require teacher review to preserve the selected grading rules.', {
+            positions: policyAdaptations.map((entry) => entry.question).join(', ')
+        }), 'warning');
         if (mediaOmitted) addToast(h5pText('export.h5p_media_omitted', '{count} external, unsupported, or oversized media asset(s) were omitted from the H5P package.', { count: mediaOmitted }), "warning");
 
+        const emitted = (contentJson.questions || contentJson.choices || []).length;
         try {
             const zip = new window.JSZip();
             zip.file('h5p.json', JSON.stringify(h5pJson, null, 2));
             zip.file('content/content.json', JSON.stringify(contentJson, null, 2));
-            if (policyAdaptations.length) zip.file('alloflow-assessment-compatibility.json', JSON.stringify({ version: 1, format: 'H5P', adaptations: policyAdaptations }, null, 2));
+            if (policyAdaptations.length || skippedPositions.length) {
+                zip.file('alloflow-assessment-compatibility.json', JSON.stringify({
+                    version: 1, format: 'H5P', adaptations: policyAdaptations, skipped: skippedPositions, emitted,
+                    ...(type === 'quiz' ? { sourceItems } : {})
+                }, null, 2));
+            }
             packagedAssets.forEach((asset) => zip.file(`content/${asset.path}`, asset.base64, { base64: true }));
             const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
             const safeTitle = String(title || '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').substring(0, 60) || 'alloflow';
@@ -2727,15 +2822,19 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             link.href = url;
             link.download = `${safeTitle}-${fileSuffix}.h5p`;
             document.body.appendChild(link);
-            link.click();
-            link.remove();
-            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            try { link.click(); }
+            finally {
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(url), 15000);
+            }
             addToast([
-                h5pText('export.h5p_ready', 'H5P package ready.'),
+                type === 'quiz'
+                    ? h5pText('export.assessment_package_summary', '{format} prepared {emitted} interactions from {total} source items. {omitted} skipped. Check the package after import.', { format: 'H5P', emitted, total: sourceItems, omitted })
+                    : h5pText('export.h5p_ready', 'H5P package ready.'),
                 packagedAssets.length ? h5pText('export.h5p_media_included', '{count} embedded media asset(s) included.', { count: packagedAssets.length }) : '',
                 accessibilitySummary,
                 h5pText('export.h5p_requires_library', 'The destination must have {library} installed.', { library: libraryLabel }),
-            ].filter(Boolean).join(' '), "success");
+            ].filter(Boolean).join(' '), omitted || mediaOmitted ? "warning" : "success");
             return true;
         } catch (error) {
             warnLog('H5P package generation failed', error);
@@ -2754,8 +2853,13 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             addToast(t('export_status.lib_loading'), "error");
             return false;
         }
-        const _imsCfg = (options && options.exportConfig) || (liveRef.current && liveRef.current.exportConfig) || {};
+        const _imsCfg = { ...(options.exportConfig || liveRef.current.exportConfig || {}) };
+        // Saved presets cannot designate a return address for a new package.
+        delete _imsCfg.mailboxSubmitTarget;
+        delete _imsCfg.classPublicJwk;
         const _imsIsAssessment = _imsCfg.assessmentMode === true;
+        const _imsBlank = _imsIsAssessment || _imsCfg.includeStudentResponses === false;
+        const _imsResponses = _imsBlank ? {} : studentResponses;
         const _imsForceStudent = _imsIsAssessment || _imsCfg.audience === 'student' || _imsCfg.builderViewFilter === 'student' || options.audience === 'student';
         const _imsWantTeacherKey = !_imsForceStudent && options.includeTeacherKey === true;
         const _imsHideTeacher = !_imsWantTeacherKey;
@@ -2826,6 +2930,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             'data-correct-multi', 'data-sequence-key', 'data-relation-key', 'data-answer-evidence-key', 'data-numeric-key',
             'data-matching-key', 'data-ordering-key', 'data-correct-label', 'data-cloze-answer', 'data-answer-zone',
             'data-category-id', 'data-expected-letter', 'data-term-index', 'data-def-letter',
+            'data-choice-feedback', 'data-expected-fill', 'data-allow-partial-credit',
         ];
         const _stripTeacherForIms = (htmlStr, assessmentMode) => {
             let out = String(htmlStr || '');
@@ -2841,14 +2946,28 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 try {
                     const doc = new DOMParser().parseFromString(out, 'text/html');
                     let domMutated = false;
+                    if (doc.querySelector('#alloflow-mailbox-target,#alloflow-class-public-key')) {
+                        if (typeof options.verifyBuilderReturn !== 'function' || options.verifyBuilderReturn(doc.documentElement) !== true) {
+                            throw new Error(__t('export_preview.ui.ims_return_unverified', 'The class and assignment could not be verified. Refresh the preview before exporting this package.'));
+                        }
+                        domMutated = true;
+                    }
                     doc.querySelectorAll('.teacher-view,[data-allo-teacher-only]').forEach((sec) => {
                         const prev = sec.previousElementSibling;
                         if (prev && prev.classList && prev.classList.contains('page-break')) prev.remove();
                         sec.remove();
                         domMutated = true;
                     });
-                    doc.querySelectorAll('.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key],[data-teacher-only],.teacher-only,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback').forEach((n) => {
+                    doc.querySelectorAll('.answer-key,.alloflow-teacher-answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]:not(.question):not(.q-item),[data-teacher-only],.teacher-only,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-feedback,.alloflow-match-feedback').forEach((n) => {
                         n.remove();
+                        domMutated = true;
+                    });
+                    doc.querySelectorAll('.question[data-answer-key],.q-item[data-answer-key]').forEach(node => {
+                        node.removeAttribute('data-answer-key');
+                        domMutated = true;
+                    });
+                    doc.querySelectorAll('input[type="password"],input[type="file"]').forEach(node => {
+                        node.removeAttribute('value');
                         domMutated = true;
                     });
                     if (assessmentMode) {
@@ -2857,24 +2976,61 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         });
                     }
                     if (assessmentMode && typeof sanFn !== 'function') {
-                        doc.querySelectorAll('.quiz-results,.alloflow-score-bar,[data-allo-self-check-btn],.quiz-check-btn,.alloflow-cs-check-btn,.alloflow-cloze-check-btn,.alloflow-venn-check-btn,.alloflow-venn-check-button,.alloflow-match-check-btn,.alloflow-tl-check-btn,.alloflow-quiz-glyph').forEach((n) => {
+                        doc.querySelectorAll('script,.alloflow-gm-check-btn,.alloflow-gm-controls,.alloflow-match-controls,.alloflow-quiz-feedback,[data-quiz-choice-support],[data-quiz-practice-history],[data-quiz-practice-sequence],[data-quiz-new-example],.quiz-results,.alloflow-score-bar,[data-allo-self-check-btn],.quiz-check-btn,.alloflow-cs-check-btn,.alloflow-cloze-check-btn,.alloflow-venn-check-btn,.alloflow-venn-check-button,.alloflow-match-check-btn,.alloflow-tl-check-btn,.alloflow-quiz-glyph').forEach((n) => {
                             n.remove();
                             domMutated = true;
                         });
-                        doc.querySelectorAll('input,textarea,select').forEach((ctrl) => {
-                            const tg = String(ctrl.tagName || '').toLowerCase();
-                            const clsBefore = ctrl.className;
-                            ctrl.classList.remove('correct', 'incorrect', 'is-correct', 'is-wrong', 'revealed');
-                            if (ctrl.className !== clsBefore) domMutated = true;
-                            if (tg === 'input') {
-                                if (ctrl.hasAttribute('checked')) { ctrl.removeAttribute('checked'); domMutated = true; }
-                                if ((ctrl.type || '').toLowerCase() !== 'button' && (ctrl.type || '').toLowerCase() !== 'submit' && ctrl.hasAttribute('value')) { ctrl.removeAttribute('value'); domMutated = true; }
-                            } else if (tg === 'select') {
-                                ctrl.querySelectorAll('option[selected]').forEach((o) => { o.removeAttribute('selected'); domMutated = true; });
-                            } else if (tg === 'textarea') {
-                                if (ctrl.textContent) { ctrl.textContent = ''; domMutated = true; }
+                        // No script can safely reconstruct the grade if the assessment
+                        // verifier did not load. Leave the learner's response controls.
+                        doc.querySelectorAll('*').forEach(node => {
+                            for (const attr of Array.from(node.attributes)) {
+                                if (/^on/i.test(attr.name)) node.removeAttribute(attr.name);
                             }
                         });
+                        domMutated = true;
+                    }
+                    if (_imsBlank && (!assessmentMode || typeof sanFn !== 'function')) {
+                        if (typeof eh?.clearResponseState === 'function') {
+                            eh.clearResponseState(doc);
+                        } else {
+                            doc.querySelectorAll('input,textarea,select').forEach(ctrl => {
+                                const type = ctrl.type;
+                                ctrl.classList.remove('correct', 'incorrect', 'is-correct', 'is-wrong', 'revealed');
+                                if (ctrl.tagName === 'TEXTAREA') ctrl.textContent = '';
+                                else if (ctrl.tagName === 'SELECT') {
+                                    const choices = Array.from(ctrl.options);
+                                    choices.forEach(o => o.removeAttribute('selected'));
+                                    if (!ctrl.multiple && ctrl.size <= 1 && choices.length) {
+                                        let empty = choices.find(o => o.value === '');
+                                        if (!empty) {
+                                            empty = doc.createElement('option');
+                                            empty.value = '';
+                                            empty.hidden = true;
+                                            ctrl.appendChild(empty);
+                                        }
+                                        empty.setAttribute('selected', '');
+                                    }
+                                } else if (type === 'radio' || type === 'checkbox') ctrl.removeAttribute('checked');
+                                else if (!['button','submit','reset','image','hidden'].includes(type) || ctrl.hasAttribute('data-allo-response-key')) ctrl.removeAttribute('value');
+                            });
+                            doc.querySelectorAll('.question').forEach(n => n.classList.remove('correct', 'incorrect', 'is-correct', 'is-wrong'));
+                            doc.querySelectorAll('.alloflow-quiz-feedback,.quiz-results,.allo-ta-counter,.allo-quiz-limit-notice').forEach(n => { n.textContent = ''; });
+                        }
+                        domMutated = true;
+                    }
+                    if (typeof options.liveHtml === 'string' || doc.getElementById('main-export-content')) {
+                        let hasContent;
+                        if (typeof eh?.hasStudentMaterial === 'function') {
+                            hasContent = eh.hasStudentMaterial(doc);
+                        } else {
+                            if (doc.body.querySelector('section.slide[data-allo-page-break] > .slide-num') && !doc.body.hasAttribute('data-allo-slide-audiences')) {
+                                throw new Error(__t('export_preview.ui.rebuild_private_slides', "This slide preview predates separate answer keys. Rebuild the slides before creating a student copy."));
+                            }
+                            const check = doc.body.cloneNode(true);
+                            check.querySelectorAll('script,style,template,noscript,[hidden],[data-allo-slide-cover],[data-allo-slide-placeholder],.alloflow-export-save-tools,#alloflow-save-cta,#main-export-content > .export-header,#main-export-content > .alloflow-toc,#main-export-content > .a11y-badge,.alloflow-export-footer,.alloflow-reading-tools-shell').forEach(node => node.remove());
+                            hasContent = check.textContent.trim() || check.querySelector('img,svg,video,audio,math,canvas,input:not([type="hidden"]),textarea,select');
+                        }
+                        if (!hasContent) throw new Error(__t('export_handlers.ui.no_student_content', 'The student copy would be empty. Add a student activity or choose a teacher-only export.'));
                     }
                     if (domMutated) {
                         if (/<html[\s>]/i.test(out) && doc.documentElement) {
@@ -2917,6 +3073,10 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         if (typeof options.liveHtml === 'string') {
             try {
                 liveHtml = _stripTeacherForIms(options.liveHtml.trim(), _imsIsAssessment);
+                if (!liveHtml) {
+                    addToast(t('export_status.no_content'), "error");
+                    return false;
+                }
             } catch (stripErr) {
                 warnLog('IMS student key-strip aborted export', stripErr);
                 addToast(stripErr && stripErr.message ? stripErr.message : 'IMS export stopped: could not verify teacher answer keys were removed.', 'error');
@@ -2982,7 +3142,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 const _imsItemCfg = _imsWantTeacherKey
                     ? Object.assign({}, _imsBaseCfg, { includeTeacherKey: true, audience: 'teacher' })
                     : Object.assign({}, _imsBaseCfg, { annotations: [], includeTeacherKey: false, audience: 'student' });
-                const rawImsItemHtml = generateResourceHTML(item, _imsWantTeacherKey, studentResponses, _imsItemCfg);
+                const rawImsItemHtml = generateResourceHTML(item, _imsWantTeacherKey, _imsResponses, _imsItemCfg);
                 const html = _stripTeacherForIms(rawImsItemHtml, _imsIsAssessment);
                 if (html && String(html).trim() !== '') {
                     packagedEntries.push({ item, html, profile, originalIndex });
@@ -3023,17 +3183,18 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 const _imsFullCfg = _imsWantTeacherKey
                     ? Object.assign({}, _imsCfg, { includeTeacherKey: true, audience: 'teacher' })
                     : Object.assign({}, _imsCfg, { annotations: [], includeTeacherKey: false, audience: 'student' });
-                const fullHtml = _stripTeacherForIms(String(generateFullPackHTML(included, sourceTopic, false, studentResponses, _imsFullCfg) || ''), _imsIsAssessment);
+                const fullHtml = _stripTeacherForIms(String(generateFullPackHTML(included, sourceTopic, false, _imsResponses, _imsFullCfg) || ''), _imsIsAssessment);
                 if (/<html[\s>]/i.test(fullHtml)) {
+                    const interactive = /<script\b/i.test(fullHtml);
                     const includedItems = packagedEntries.map((entry) => safeManifestItem(entry.item, { originalIndex: entry.originalIndex }));
                     packagedEntries.splice(0, packagedEntries.length, {
                         item: { id: 'alloflow-resource-pack', type: 'resource-pack', title: liveTitle },
                         html: /^\s*<!DOCTYPE/i.test(fullHtml) ? fullHtml.trim() : '<!DOCTYPE html>\n' + fullHtml.trim(),
                         profile: {
-                            type: 'resource-pack', label: 'Resource pack', status: 'ready', html: 'interactive',
-                            canExportHtml: true, canExportIms: true, interactiveHtml: true, qti: false, tracking: 'none',
+                            type: 'resource-pack', label: 'Resource pack', status: 'ready', html: interactive ? 'interactive' : 'static',
+                            canExportHtml: true, canExportIms: true, interactiveHtml: interactive, qti: false, tracking: 'none',
                             fallback: 'single-file-html', includedItems,
-                            notes: 'The same single-file student page as Download HTML: activities run inside the page and answers save in this browser. No grades or completion are sent to the LMS.',
+                            notes: !interactive ? 'Static student page. Responses do not save and grades are not sent to the LMS.' : 'The same single-file student page as Download HTML: activities run inside the page and answers save in this browser. No grades or completion are sent to the LMS.',
                         },
                         originalIndex: 0,
                         completeDocument: true,
@@ -3182,8 +3343,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 link.href = url;
                 link.download = `alloflow-package-${Date.now()}.zip`;
                 document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+                try { link.click(); } finally { link.remove(); }
             } finally {
                 setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
             }
@@ -3198,6 +3358,67 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
             addToast(t('export_status.package_error'), "error");
             return false;
         }
+    };
+
+    // Keep the editable deck and direct PowerPoint export on the same
+    // choice positions, pictured labels, numeric tolerance and sequence key.
+    const _verifiedSlideKey = (q) => {
+        if (!q) return '';
+        const qt = _normExportQuizType(q.type);
+        if (qt === 'mcq') {
+            const cleaned = _cleanExportChoiceOptions(q, q.options || q.answerOptions, _exportQuizPlain);
+            const opts = cleaned.options;
+            const li = _resolveCleanedMcqIdx(q, cleaned);
+            if (li < 0) return '';
+            const txt = opts[li];
+            return `${String.fromCharCode(65 + li)}) ${txt}`;
+        }
+        if (qt === 'multi-select') {
+            const cleaned = _cleanExportChoiceOptions(q, q.options, _exportQuizPlain);
+            const opts = cleaned.options;
+            const idxs = _resolveCleanedMultiIndices(q, cleaned);
+            if (idxs) return idxs.map((li) => `${String.fromCharCode(65 + li)}) ${_exportQuizPlain(opts[li])}`).join('; ');
+            return '';
+        }
+        if (qt === 'fill-blank') return _exportQuizPlain(q.expectedFill ?? q.correctAnswer ?? q.answer ?? '');
+        if (qt === 'numeric-response' || qt === 'numeric') {
+            const value = q.correctValue ?? q.correctAnswer;
+            if (value == null || !String(value).trim()) return '';
+            const tolerance = q.tolerance != null && Number(q.tolerance) > 0 ? ' ± ' + String(q.tolerance) : '';
+            return String(value) + tolerance + (q.unit ? ' ' + String(q.unit) : '');
+        }
+        if (qt === 'matching') {
+            if (!Array.isArray(q.pairs) || !q.pairs.length) return '';
+            const pairs = q.pairs.map(p => [_exportQuizPlain(p?.left ?? p?.prompt ?? '').trim(), _exportQuizPlain(p?.right ?? p?.match ?? p?.answer ?? '').trim()]);
+            return pairs.every(p => p[0] && p[1]) ? pairs.map(p => p.join(' → ')).join('; ') : '';
+        }
+        if (qt === 'ordering' || qt === 'sequence-sense') {
+            const order = _quizOrderForExport(q, it => _exportQuizPlain(it).trim());
+            return order ? order.expected.join(' → ') : '';
+        }
+        if (qt === 'answer-evidence') {
+            const ansCleaned = _cleanExportChoiceOptions(q, q.answerOptions, _exportQuizPlain);
+            const evCleaned = _cleanExportChoiceOptions(q, q.evidenceOptions, _exportQuizPlain);
+            const ansOpts = ansCleaned.options;
+            const evOpts = evCleaned.options;
+            const { answerIdx, evidenceIdx } = _resolveCleanedAnswerEvidenceIdx(q, ansCleaned, evCleaned);
+            if (answerIdx < 0 || evidenceIdx < 0) return '';
+            const ansVal = ansOpts[answerIdx];
+            const evVal = evOpts[evidenceIdx];
+            return [_exportQuizPlain(ansVal), evVal ? 'Evidence: ' + _exportQuizPlain(evVal) : ''].filter(Boolean).join(' | ');
+        }
+        if (qt === 'relation-mismatch') return Number.isInteger(q.wrongPairIndex) && q.wrongPairIndex >= 0 && q.wrongPairIndex < (q.pairs?.length || 0) ? `Pair #${q.wrongPairIndex + 1}` + (q.correctPartnerForWrong ? ` → ${_exportQuizPlain(q.correctPartnerForWrong)}` : '') : '';
+        if (qt === 'likert' || qt === 'opinion-mcq') return 'Opinion / reflection item (no single right answer)';
+        return _exportQuizPlain(q.expectedAnswer || q.sampleAnswer || q.correctAnswer || q.rubric || 'Teacher-reviewed response');
+    };
+    const slideQuizKey = q => _verifiedSlideKey(q) || __t("export_handlers.ui.review_slide_key", "Review the source question. Its key could not be verified.");
+    const getSlideQuizData = (q, includeKey) => {
+        const type = _normExportQuizType(q.type);
+        const choices = _cleanExportChoiceOptions(q, q.options || q.answerOptions, _exportQuizPlain).options;
+        const order = type === 'ordering' || type === 'sequence-sense'
+            ? _quizOrderForExport(q, it => _exportQuizPlain(it).trim())
+            : null;
+        return { choices, order, key: includeKey ? slideQuizKey(q) : '' };
     };
 
     // ─── handleExportSlides ───────────────────────────────────────────
@@ -3291,10 +3512,15 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     }
                     try {
                         const sdoc = new DOMParser().parseFromString(liveSlideHtml, 'text/html');
-                        sdoc.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,#alloflow-interactive-object-profile,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-quiz-check-btn,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,[data-teacher-note],[data-answer-key]').forEach((n) => n.remove());
-                        ['data-correct', 'data-answer', 'data-expected', 'data-answer-key', 'data-correct-index', 'data-correct-indices', 'data-correct-order', 'data-correct-principle', 'data-cat', 'data-zone', 'data-target-zone', 'data-original-index', 'data-allo-expected', 'data-expected-answer', 'data-answer-index', 'data-correct-answer', 'data-fill-answers', 'data-fill-policy', 'data-numeric-answer', 'data-numeric-tolerance', 'data-match-right', 'data-right-index', 'data-correct-multi', 'data-sequence-key', 'data-relation-key', 'data-answer-evidence-key', 'data-numeric-key', 'data-matching-key', 'data-ordering-key', 'data-correct-label', 'data-cloze-answer', 'data-answer-zone', 'data-category-id', 'data-expected-letter', 'data-term-index', 'data-def-letter'].forEach((attr) => {
+                        sdoc.querySelectorAll('.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,#alloflow-interactive-object-profile,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-quiz-check-btn,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,[data-teacher-note],[data-answer-key]:not(.question):not(.q-item)').forEach((n) => n.remove());
+                        ['data-choice-feedback', 'data-correct', 'data-answer', 'data-expected', 'data-answer-key', 'data-correct-index', 'data-correct-indices', 'data-correct-order', 'data-correct-principle', 'data-cat', 'data-zone', 'data-target-zone', 'data-original-index', 'data-allo-expected', 'data-expected-answer', 'data-answer-index', 'data-correct-answer', 'data-fill-answers', 'data-fill-policy', 'data-numeric-answer', 'data-numeric-tolerance', 'data-match-right', 'data-right-index', 'data-correct-multi', 'data-sequence-key', 'data-relation-key', 'data-answer-evidence-key', 'data-numeric-key', 'data-matching-key', 'data-ordering-key', 'data-correct-label', 'data-cloze-answer', 'data-answer-zone', 'data-category-id', 'data-expected-letter', 'data-term-index', 'data-def-letter'].forEach((attr) => {
                             sdoc.querySelectorAll('[' + attr + ']').forEach((node) => node.removeAttribute(attr));
                         });
+                        const prepared = window.AlloModules?.ExportHandlers;
+                        if (prepared?.hasStudentMaterial && !prepared.hasStudentMaterial(sdoc)) {
+                            throw new Error(__t('export_handlers.ui.no_student_content', 'The student copy would be empty. Add a student activity or choose a teacher-only export.'));
+                        }
+                        if (exportConfig?.includeStudentResponses === false || isAssessmentSlides) prepared?.clearResponseState?.(sdoc);
                         if (/<html[\s>]/i.test(liveSlideHtml) && sdoc.documentElement) liveSlideHtml = (/^\s*<!DOCTYPE/i.test(liveSlideHtml) ? '<!DOCTYPE html>\n' : '') + sdoc.documentElement.outerHTML;
                         else if (sdoc.body) liveSlideHtml = sdoc.body.innerHTML;
                     } catch (slideStripErr) {
@@ -3788,42 +4014,6 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     const questions = Array.isArray(item.data.questions) ? item.data.questions : [];
                     const reflections = Array.isArray(item.data.reflections) ? item.data.reflections : [];
                     if (!questions.length && !reflections.length) { skipped.push(itemTitle); return; }
-                    const slideQuizKey = (q) => {
-                        if (!q) return '';
-                        const qt = _normExportQuizType(q.type);
-                        if (qt === 'mcq') {
-                            const cleaned = _cleanExportChoiceOptions(q, q.options, _exportQuizPlain);
-                            const opts = cleaned.options;
-                            const li = _resolveCleanedMcqIdx(q, cleaned);
-                            const ans = li >= 0 ? opts[li] : (q.correctAnswer != null ? q.correctAnswer : q.answer);
-                            const txt = _exportQuizPlain(ans != null ? ans : '');
-                            return li >= 0 ? `${String.fromCharCode(65 + li)}) ${txt}` : txt;
-                        }
-                        if (qt === 'multi-select') {
-                            const cleaned = _cleanExportChoiceOptions(q, q.options, _exportQuizPlain);
-                            const opts = cleaned.options;
-                            const idxs = _resolveCleanedMultiIndices(q, cleaned);
-                            if (idxs) return idxs.map((li) => `${String.fromCharCode(65 + li)}) ${_exportQuizPlain(opts[li])}`).join('; ');
-                            return (Array.isArray(q.correctAnswers) ? q.correctAnswers : []).map((ans) => _exportQuizPlain(ans)).join('; ');
-                        }
-                        if (qt === 'fill-blank') return _exportQuizPlain(q.expectedFill || q.correctAnswer || '');
-                        if (qt === 'numeric-response') return String(q.correctValue != null ? q.correctValue : (q.correctAnswer || '')) + (q.unit ? ' ' + String(q.unit) : '');
-                        if (qt === 'matching') return (q.pairs || []).map((p) => p ? `${_exportQuizPlain(p.left || p.prompt || '')} -> ${_exportQuizPlain(p.right || p.match || p.answer || '')}` : '').filter(Boolean).join('; ');
-                        if (qt === 'ordering' || qt === 'sequence-sense') return (Array.isArray(q.correctOrder) ? q.correctOrder : (q.items || [])).map((it) => _exportQuizPlain(it)).join(' -> ');
-                        if (qt === 'answer-evidence') {
-                            const ansCleaned = _cleanExportChoiceOptions(q, q.answerOptions, _exportQuizPlain);
-                            const evCleaned = _cleanExportChoiceOptions(q, q.evidenceOptions, _exportQuizPlain);
-                            const ansOpts = ansCleaned.options;
-                            const evOpts = evCleaned.options;
-                            const { answerIdx, evidenceIdx } = _resolveCleanedAnswerEvidenceIdx(q, ansCleaned, evCleaned);
-                            const ansVal = answerIdx >= 0 ? ansOpts[answerIdx] : (q.correctAnswer || q.expectedAnswer || '');
-                            const evVal = evidenceIdx >= 0 ? evOpts[evidenceIdx] : (q.correctEvidence || q.expectedEvidence || '');
-                            return [_exportQuizPlain(ansVal), evVal ? 'Evidence: ' + _exportQuizPlain(evVal) : ''].filter(Boolean).join(' | ');
-                        }
-                        if (qt === 'relation-mismatch') return Number.isInteger(q.wrongPairIndex) ? `Pair #${q.wrongPairIndex + 1}` + (q.correctPartnerForWrong ? ` -> ${_exportQuizPlain(q.correctPartnerForWrong)}` : '') : _exportQuizPlain(q.correctAnswer || '');
-                        if (qt === 'likert' || qt === 'opinion-mcq') return 'Opinion / reflection item (no single right answer)';
-                        return _exportQuizPlain(q.expectedAnswer || q.sampleAnswer || q.correctAnswer || q.rubric || 'Teacher-reviewed response');
-                    };
                     questions.forEach((q, i) => {
                         if (!q) return;
                         const qt = _normExportQuizType(q.type);
@@ -7764,6 +7954,7 @@ function flashcardExportImageAlt(item) {
 
     return {
         handleExportResearchJSON,
+        getSlideQuizData,
         handleExportProfiles,
         handleExportQTI,
         handleExportIMS,

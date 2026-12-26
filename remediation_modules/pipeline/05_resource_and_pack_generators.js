@@ -1197,8 +1197,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
             ? '<script>(function(){'
               + 'var s=document.currentScript;'
               + 'var sec=(s&&s.closest&&s.closest("[data-directions-section]"))||document.getElementById(' + _dirIdJson + ');'
-              + 'if(!sec||sec.dataset.alloDirBound==="1")return;'
-              + 'sec.dataset.alloDirBound="1";'
+              + 'if(!sec||sec.__alloDirBound==="1")return;'
+              + 'sec.__alloDirBound="1";'
               + 'var prog=sec.querySelector(".alloflow-dir-progress");'
               + 'var cbs=Array.prototype.slice.call(sec.querySelectorAll(".alloflow-dir-goal-cb"));'
               + 'var rbs=Array.prototype.slice.call(sec.querySelectorAll(".alloflow-dir-choice-rb"));'
@@ -2657,8 +2657,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                  <script>
                    (function () {
                      var root = document.getElementById('${_vennSectionId}');
-                     if (!root || root.getAttribute('data-venn-ready') === '1') return;
-                     root.setAttribute('data-venn-ready', '1');
+                     if (!root || root.__alloVennReady === '1') return;
+                     root.__alloVennReady = '1';
                      var bank = root.querySelector('[data-venn-bank]');
                      var status = root.querySelector('.alloflow-venn-status');
                      var placeButtons = Array.prototype.slice.call(root.querySelectorAll('[data-venn-place-zone]'));
@@ -2982,8 +2982,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                  <script>
                    (function () {
                      var root = document.getElementById('${sectionId}');
-                     if (!root || root.getAttribute('data-flow-ready') === '1') return;
-                     root.setAttribute('data-flow-ready', '1');
+                     if (!root || root.__alloFlowReady === '1') return;
+                     root.__alloFlowReady = '1';
                      var status = root.querySelector('.alloflow-venn-status');
                      function selects() { return Array.prototype.slice.call(root.querySelectorAll('select.alloflow-flow-response')); }
                      function copy(key, fallback, vars) {
@@ -4564,9 +4564,15 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           const quizQuestions = (Array.isArray(item.data?.questions) ? item.data.questions : []).map(q => hideQuizTranslations && q && typeof q === 'object'
               ? Object.fromEntries(Object.entries(q).filter(([field]) => !/_en$/.test(field))) : q);
           const quizId = String(item.id || 'quiz');
-          // Graded or teacher-release quiz: the student copy carries no key and no self-check
-          // (a file has no release step); answers still save and submit.
-          const quizGraded = !isTeacher && (cfg.assessmentMode === true || item.data?.answerKeysWithheld === true || ['teacher-graded', 'teacher-release'].includes(item.data?.deliverySettings?.feedbackTiming));
+          // A student file has no authenticated release event. Keep the answer
+          // controls, but include a key only for immediate practice. Earlier
+          // practice packs omit the setting. An unknown explicit value must
+          // never turn delayed feedback into an immediate disclosure.
+          const quizSettings = item.data?.deliverySettings || {};
+          const timing = quizSettings.feedbackTiming;
+          const immediate = timing === undefined || (typeof timing === 'string' && timing.trim().toLowerCase() === 'immediate');
+          const quizGraded = !isTeacher && (cfg.assessmentMode === true || item.data?.answerKeysWithheld === true ||
+              quizSettings.quickCheckMode === true || !immediate);
           const quizGradedNote = (() => { const value = t('quiz.graded.student_note'); return typeof value === 'string' && value && value !== 'quiz.graded.student_note' ? value : 'Your teacher will check your answers.'; })();
           // Student-facing quiz chrome, escaped for both text and attribute use.
           const _qL = (key, fallback, n) => { const value = t(key); return _escTxt((typeof value === 'string' && value.trim() && value !== key ? value : fallback).replace('{n}', n)); };
@@ -4672,10 +4678,13 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               if (kl === 'fillblank' || kl === 'fill-blank') return 'fill-blank';
               return k;
           };
-          const hasCheckableFill = !quizGraded && quizQuestions.some((q) => q && _normDocQuizType(q.type) === 'fill-blank' && typeof q.expectedFill === 'string' && q.expectedFill.trim());
-          const hasCheckableMulti = !quizGraded && quizQuestions.some((q) => q && _normDocQuizType(q.type) === 'multi-select' && Array.isArray(q.correctAnswers) && q.correctAnswers.length > 0);
-          const hasCheckableNumeric = !quizGraded && quizQuestions.some((q) => q && _normDocQuizType(q.type) === 'numeric-response' && q.correctValue !== undefined && q.correctValue !== null && !Number.isNaN(Number(q.correctValue)));
-          const hasCheckableStructured = !quizGraded && quizQuestions.some((q) => {
+          const keyOnHold = q => !!(q?.keyWithheld || ['disputed', 'stale'].includes(q?.keyCheck?.status)
+              || window.AlloModules?.QuizLiveAggregators?.isAnswerKeyDisputed?.(q));
+          const practiceQuestions = quizGraded ? [] : quizQuestions.filter(q => q && !keyOnHold(q));
+          const hasCheckableFill = practiceQuestions.some((q) => q && _normDocQuizType(q.type) === 'fill-blank' && typeof q.expectedFill === 'string' && q.expectedFill.trim());
+          const hasCheckableMulti = practiceQuestions.some((q) => q && _normDocQuizType(q.type) === 'multi-select' && Array.isArray(q.correctAnswers) && q.correctAnswers.length > 0);
+          const hasCheckableNumeric = practiceQuestions.some((q) => q && _normDocQuizType(q.type) === 'numeric-response' && q.correctValue !== undefined && q.correctValue !== null && !Number.isNaN(Number(q.correctValue)));
+          const hasCheckableStructured = practiceQuestions.some((q) => {
               const qt = _normDocQuizType(q?.type);
               return (qt === 'sequence-sense' && Array.isArray(q?.items) && q.items.length >= 2 && (Boolean(q?.orderingPrinciple) || Number.isInteger(q?.intentionallyWrongIndex)))
                   || (qt === 'relation-mismatch' && Array.isArray(q?.pairs) && q.pairs.length >= 2 && (Number.isInteger(q?.wrongPairIndex) || Boolean(q?.correctPartnerForWrong)))
@@ -4683,7 +4692,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   || (qt === 'matching' && Array.isArray(q?.pairs) && q.pairs.length >= 2)
                   || (qt === 'ordering' && Array.isArray(q?.items) && q.items.length >= 2);
           });
-          const hasSelfCheckableQuestions = hasCheckableFill || hasCheckableMulti || hasCheckableNumeric || hasCheckableStructured || quizQuestions.some((q) => _normDocQuizType(q?.type) === 'mcq');
+          const hasSelfCheckableQuestions = hasCheckableFill || hasCheckableMulti || hasCheckableNumeric || hasCheckableStructured || practiceQuestions.some(q => _normDocQuizType(q.type) === 'mcq' && _resolveCorrectIdx(q) >= 0);
           // Classify this resource's actual rendered formats, rather than the
           // other quizzes in a packet. Missing types retain legacy MCQ behavior.
           const quizQuestionTypes = quizQuestions.map(q => _normDocQuizType(q?.type));
@@ -4694,12 +4703,15 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           const quizHeading = typeof translatedQuizHeading === 'string' && translatedQuizHeading.trim() && translatedQuizHeading !== quizHeadingKey
               ? translatedQuizHeading : openResponsesOnly ? 'Open responses' : multipleChoiceOnly ? 'Multiple Choice' : 'Questions';
           return `
-              <div class="section" id="${_escTxt(item.id)}" style="border-left:4px solid ${tv.color};border-radius:12px;">
+              <div class="section" id="${_escTxt(item.id)}${isTeacher ? '-teacher-key' : ''}" style="border-left:4px solid ${tv.color};border-radius:12px;">
                   ${enhancedHeader}
-                  <div class="quiz-box" data-quiz-id="${_escTxt(item.id)}">
+                  <div class="quiz-box" data-quiz-id="${_escTxt(item.id)}"${quizGraded ? ' data-quiz-graded' : ''}>
                       <h3>${_escTxt(quizHeading)}</h3>
                       ${quizQuestions.map((q, i) => {
                           const itemType = _normDocQuizType(q.type);
+                          const keyUnderReview = keyOnHold(q);
+                          const learnerPractice = !isTeacher && !isWorksheet && !quizGraded && !keyUnderReview;
+                          const quizListen = (part, label) => `<button type="button" class="allo-ka-play" data-ka-mode="browser" data-quiz-read="${part}" data-ka-for="${controlIdBase}_${part}" aria-pressed="false" style="padding:6px 10px;min-height:44px;border:1px solid currentColor;border-radius:8px;font-weight:600;">${label}</button>`;
                           const responseKey = quizId + ':q' + i;
                           const responseKeyAttr = _escTxt(responseKey);
                           const controlIdBase = ('allo_' + (isTeacher ? 'teacher_' : '') + quizId + '_' + i).replace(/[^A-Za-z0-9_-]/g, '_');
@@ -4722,18 +4734,33 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                           const reasoningLabel = `${_escQuiz(reasoningPrompt)} <span>(${q.requireReasoning ? 'required' : 'optional'}; reviewed separately from the choice score)</span>`;
                           const reasoningHtml = reasoningPrompt ? `<div data-assessment-reasoning>${isWorksheet ? `<p class="alloflow-response-label">${reasoningLabel}</p>${ruledLines(3)}` : `<label id="${controlIdBase}_reasoning_label" for="${controlIdBase}_reasoning" class="alloflow-response-label">${reasoningLabel}</label><textarea id="${controlIdBase}_reasoning" class="interactive-textarea alloflow-response-input" data-allo-response-key="${responseKeyAttr}:reasoning" data-allo-response-type="reasoning"${labeledResponseAttrs(controlIdBase + '_reasoning_label')} rows="3"${q.requireReasoning ? ' required' : ''} style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;font-size:0.95rem;resize:vertical"></textarea>`}</div>` : '';
                           const _quizTransferCriteria = Array.isArray(q.transferCriteria) ? q.transferCriteria.filter(v => typeof v === 'string' && v.trim()) : [];
-                          const _quizTransferHtml = (q.transferPrompt || _quizTransferCriteria.length)
+                          const correctIdx = itemType === 'mcq' ? _resolveCorrectIdx(q) : -1;
+                          const correctAttr = quizGraded ? ' data-correct=""' : (!isTeacher && (isWorksheet || keyUnderReview)) ? '' : correctIdx >= 0 ? ` data-correct="${correctIdx}"` : '';
+                          const optsArr = _docMcqOptions(q);
+                          const feedbackId = learnerPractice && correctIdx >= 0 ? controlIdBase + '_feedback' : '';
+                          // Bind the text directly to its radio so the hint follows the displayed
+                          // choice. Never embed an answer list or an instructor note as a hint.
+                          const choiceFeedback = feedbackId && Array.isArray(q.optionFeedback) &&
+                              q.optionFeedback.length === optsArr.length && q.optionFeedback.every(value => typeof value === 'string')
+                              ? q.optionFeedback.map(value => value.trim()) : [];
+                          const hasClues = choiceFeedback.some(Boolean);
+                          if (hasClues && typeof q.explanation === 'string' && q.explanation.trim() && choiceFeedback[correctIdx] !== q.explanation.trim()) {
+                              choiceFeedback[correctIdx] = [choiceFeedback[correctIdx], q.explanation.trim()].filter(Boolean).join(' ');
+                          }
+                          const transferPrompt = typeof q.transferPrompt === 'string' ? q.transferPrompt.trim() : '';
+                          const _quizTransferHtml = (isTeacher || (!quizGraded && !keyUnderReview)) && (transferPrompt || _quizTransferCriteria.length)
                               ? `<div class="alloflow-quiz-transfer" style="margin-top:10px;padding:10px 12px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;">
-                                  <p style="margin:0 0 6px;font-weight:700;color:#312e81;font-size:0.9em;">${_qL('quiz.transfer_heading', 'Apply this idea to a new example (unscored)')}</p>
-                                  ${q.transferPrompt ? `<p style="margin:0 0 6px;color:#1e293b;font-size:0.9em;">${_escQuiz(q.transferPrompt)}</p>` : ''}
+                                  ${hasClues ? '' : `<p style="margin:0 0 6px;font-weight:700;color:#312e81;font-size:0.9em;">${_qL('quiz.ui.apply_this_idea_to_a_new', 'Apply this idea to a new example (unscored)')}</p>`}
+                                  ${transferPrompt ? `<p id="${controlIdBase}_transfer_prompt" data-quiz-spoken="example" style="margin:0 0 6px;color:#1e293b;font-size:0.9em;">${_escQuiz(transferPrompt)}</p>` : ''}
+                                  ${learnerPractice && transferPrompt ? quizListen('example', _qL('quiz.ui.listen_to_example', 'Listen to the new example')) : ''}
                                   ${_quizTransferCriteria.length ? `<ul style="margin:0 0 6px;padding-left:18px;font-size:0.86em;color:#334155;">${_quizTransferCriteria.map(c => `<li>${_escTxt(c)}</li>`).join('')}</ul>` : ''}
-                                  ${isTeacher ? '' : (isWorksheet ? ruledLines(3) : `<textarea class="interactive-textarea alloflow-response-input" rows="3" data-allo-response-key="${responseKeyAttr}:transfer" data-allo-response-type="free-response" aria-label="${_qL('quiz.transfer_heading', 'Apply this idea to a new example')}" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;font-size:0.92rem;resize:vertical;box-sizing:border-box;"></textarea>`)}
+                                  ${isTeacher ? '' : (isWorksheet ? ruledLines(3) : `<textarea class="interactive-textarea alloflow-response-input" rows="3" data-allo-response-key="${responseKeyAttr}:transfer" data-allo-response-type="unscored-practice" data-allo-response-optional data-allo-part-label="${_qL('quiz.ui.apply_this_idea_to_a_new', 'Apply this idea to a new example (unscored)')}" ${transferPrompt ? `aria-describedby="${controlIdBase}_transfer_prompt" data-allo-question="${_escTxt(transferPrompt)}"` : ''} aria-label="${_qL('quiz.ui.apply_this_idea_to_a_new', 'Apply this idea to a new example')}" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;font-size:0.92rem;resize:vertical;box-sizing:border-box;"></textarea>`)}
                                 </div>`
                               : '';
                           const _quizTeacherExtras = (optList) => {
                               const expText = String(q.explanation || q.rationale || '').trim();
                               if (!isTeacher) {
-                                  return (!quizGraded && !isWorksheet && !cfg.assessmentMode && expText)
+                                  return (learnerPractice && expText)
                                       ? `<details class="alloflow-quiz-explanation-reveal alloflow-keep-closed-print" style="margin-top:8px;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:0.9em;"><summary style="cursor:pointer;font-weight:700;color:#334155;">${_qL('quiz.show_explanation', 'Show explanation')}</summary><p style="margin:6px 0 0;color:#1e293b;">${_escQuiz(expText)}</p></details>`
                                       : '';
                               }
@@ -4755,7 +4782,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               const options = Array.isArray(q.options) ? q.options : [];
                               const correctAnswers = Array.isArray(q.correctAnswers) ? q.correctAnswers : [];
                               const correctMultiIndices = correctAnswers.map((a) => _resolveOptionListIdx(options, a)).filter((idx) => idx >= 0).filter((v, idx, arr) => arr.indexOf(v) === idx).sort((a, b) => a - b);
-                              const multiAttr = !quizGraded && !isTeacher && !isWorksheet && correctMultiIndices.length ? ` data-correct-multi="${correctMultiIndices.join(',')}"` : '';
+                              const multiAttr = learnerPractice && correctMultiIndices.length ? ` data-correct-multi="${correctMultiIndices.join(',')}"` : '';
                               const multiFeedback = multiAttr ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
                               return `
                               <div class="question" data-item-type="multi-select"${multiAttr}${questionGroupAttrs}>
@@ -4783,7 +4810,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                           }
                           if (itemType === 'fill-blank') {
                               // Practice copies only: graded and assessment exports never carry the answer.
-                              const fillAnswers = quizGraded || isTeacher || isWorksheet ? [] : [q.expectedFill].concat(Array.isArray(q.acceptableAlternatives) ? q.acceptableAlternatives : []).filter(v => typeof v === 'string' && v.trim());
+                              const fillAnswers = !learnerPractice ? [] : [q.expectedFill].concat(Array.isArray(q.acceptableAlternatives) ? q.acceptableAlternatives : []).filter(v => typeof v === 'string' && v.trim());
                               const fillPolicy = fillAnswers.length && (q.fillBlankPolicy === 'exact' || q.spellingPolicy === 'exact' || q.blankPolicy === 'exact' || q.caseSensitive === true || q.exactMatch === true) ? ' data-fill-policy="exact"' : '';
                               const fillAttr = fillAnswers.length ? ` data-fill-answers="${_escTxt(fillAnswers.map(v => encodeURIComponent(v.trim())).join('|'))}"${fillPolicy}` : '';
                               const fillFeedback = fillAnswers.length ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
@@ -4855,7 +4882,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                       ? 'item #' + (misplacedPositions[0] + 1) + ' is misplaced'
                                       : 'items #' + misplacedPositions.map((position) => position + 1).join(' and #') + (misplacedPositions.length === 2 && misplacedPositions[1] === misplacedPositions[0] + 1 ? ' are swapped (either counts)' : ' are out of place');
                               const _seqPrincipleIdx = _resolveOptionListIdx(principleOpts, q.orderingPrinciple);
-                              const _seqKeyAttr = !quizGraded && !isTeacher && !isWorksheet ? ` data-sequence-key="${_escTxt(encodeURIComponent(JSON.stringify({ short: shortSequence, verdict: misplacedPositions.length === 0 ? 'yes' : 'no', items1: misplacedPositions.map((p) => p + 1), order: correctOrderNumbers, principleIdx: _seqPrincipleIdx })))}"` : '';
+                              const _seqKeyAttr = learnerPractice ? ` data-sequence-key="${_escTxt(encodeURIComponent(JSON.stringify({ short: shortSequence, verdict: misplacedPositions.length === 0 ? 'yes' : 'no', items1: misplacedPositions.map((p) => p + 1), order: correctOrderNumbers, principleIdx: _seqPrincipleIdx })))}"` : '';
                               const _seqFeedback = _seqKeyAttr ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
                               return `
                               <div class="question" data-item-type="sequence-sense"${_seqKeyAttr}${questionGroupAttrs}>
@@ -4897,7 +4924,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               const candidates = Array.isArray(q.candidatePartners) ? q.candidatePartners : [];
                               const _wrongPairIdx = Number.isInteger(q.wrongPairIndex) ? q.wrongPairIndex : 0;
                               const _partnerIdx = _resolveOptionListIdx(candidates, q.correctPartnerForWrong);
-                              const _relKeyAttr = !quizGraded && !isTeacher && !isWorksheet ? ` data-relation-key="${_escTxt(encodeURIComponent(JSON.stringify({ wrongPair: _wrongPairIdx, partner: _partnerIdx })))}"` : '';
+                              const _relKeyAttr = learnerPractice ? ` data-relation-key="${_escTxt(encodeURIComponent(JSON.stringify({ wrongPair: _wrongPairIdx, partner: _partnerIdx })))}"` : '';
                               const _relFeedback = _relKeyAttr ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
                               return `
                               <div class="question" data-item-type="relation-mismatch"${_relKeyAttr}${questionGroupAttrs}>
@@ -4925,7 +4952,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               const evidenceOptions = Array.isArray(q.evidenceOptions) ? q.evidenceOptions : [];
                               const _aeAnsIdx = _resolveOptionListIdx(answerOptions, q.correctAnswer);
                               const _aeEvIdx = _resolveOptionListIdx(evidenceOptions, q.correctEvidence);
-                              const _aeKeyAttr = !quizGraded && !isTeacher && !isWorksheet && (_aeAnsIdx >= 0 || _aeEvIdx >= 0) ? ` data-answer-evidence-key="${_escTxt(encodeURIComponent(JSON.stringify({ answer: _aeAnsIdx, evidence: _aeEvIdx })))}"` : '';
+                              const _aeKeyAttr = learnerPractice && (_aeAnsIdx >= 0 || _aeEvIdx >= 0) ? ` data-answer-evidence-key="${_escTxt(encodeURIComponent(JSON.stringify({ answer: _aeAnsIdx, evidence: _aeEvIdx })))}"` : '';
                               const _aeFeedback = _aeKeyAttr ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
                               return `
                               <div class="question" data-item-type="answer-evidence"${_aeKeyAttr}${questionGroupAttrs}>
@@ -4948,7 +4975,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                           if (itemType === 'numeric-response') {
                               const acceptedUnits = [q.unit, ...(Array.isArray(q.acceptableUnits) ? q.acceptableUnits : [])].filter((value, idx, list) => value && list.indexOf(value) === idx);
                               const toleranceText = q.tolerance !== undefined && q.tolerance !== null ? ` ± ${_escTxt(q.tolerance)}` : '';
-                              const _numKeyAttr = !quizGraded && !isTeacher && !isWorksheet && q.correctValue !== undefined && q.correctValue !== null && !Number.isNaN(Number(q.correctValue)) ? ` data-numeric-key="${_escTxt(encodeURIComponent(JSON.stringify({ value: Number(q.correctValue), tolerance: q.tolerance != null && !Number.isNaN(Number(q.tolerance)) ? Number(q.tolerance) : 0, units: acceptedUnits, requireUnit: Boolean(q.requireUnit && acceptedUnits.length > 0) })))}"` : '';
+                              const _numKeyAttr = learnerPractice && q.correctValue !== undefined && q.correctValue !== null && !Number.isNaN(Number(q.correctValue)) ? ` data-numeric-key="${_escTxt(encodeURIComponent(JSON.stringify({ value: Number(q.correctValue), tolerance: q.tolerance != null && !Number.isNaN(Number(q.tolerance)) ? Number(q.tolerance) : 0, units: acceptedUnits, requireUnit: Boolean(q.requireUnit && acceptedUnits.length > 0) })))}"` : '';
                               const _numFeedback = _numKeyAttr ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
                               return `
                               <div class="question" data-item-type="numeric-response"${_numKeyAttr}${questionGroupAttrs}>
@@ -4976,7 +5003,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                   if (rightOrder.every((v, idx) => v === idx)) rightOrder.push(rightOrder.shift());
                               }
                               const expectedLetters = pairs.map((_, idx) => String.fromCharCode(65 + rightOrder.indexOf(idx)));
-                              const matchKeyAttr = !quizGraded && !isTeacher && !isWorksheet && pairs.length >= 2 ? ` data-matching-key="${_escTxt(encodeURIComponent(JSON.stringify(expectedLetters)))}"` : '';
+                              const matchKeyAttr = learnerPractice && pairs.length >= 2 ? ` data-matching-key="${_escTxt(encodeURIComponent(JSON.stringify(expectedLetters)))}"` : '';
                               const matchFeedback = matchKeyAttr ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
                               const choicesHtml = rightOrder.map((origIdx, letterIdx) => `<li style="margin:4px 0;"><strong>${String.fromCharCode(65 + letterIdx)}.</strong> ${_escQuiz(pairs[origIdx]?.right || pairs[origIdx]?.match || pairs[origIdx]?.answer || '')}</li>`).join('');
                               return `
@@ -5015,7 +5042,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                   if (dispOrder.every((v, idx) => v === idx)) dispOrder.push(dispOrder.shift());
                               }
                               const expectedPositions = dispOrder.map((origIdx) => String(origIdx + 1));
-                              const orderKeyAttr = !quizGraded && !isTeacher && !isWorksheet && canonicalItems.length >= 2 ? ` data-ordering-key="${_escTxt(encodeURIComponent(JSON.stringify(expectedPositions)))}"` : '';
+                              const orderKeyAttr = learnerPractice && canonicalItems.length >= 2 ? ` data-ordering-key="${_escTxt(encodeURIComponent(JSON.stringify(expectedPositions)))}"` : '';
                               const orderFeedback = orderKeyAttr ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
                               return `
                               <div class="question" data-item-type="ordering"${orderKeyAttr}${questionGroupAttrs}>
@@ -5037,10 +5064,20 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               </div>`;
                           }
                           // Default: MCQ render (existing behavior preserved; stem image now shared via stem)
-                          const correctIdx = _resolveCorrectIdx(q);
-                          const correctAttr = quizGraded ? ' data-correct=""' : correctIdx >= 0 ? ` data-correct="${correctIdx}"` : '';
-                          const optsArr = _docMcqOptions(q);
-                          const feedbackId = !quizGraded && !isTeacher && !isWorksheet && correctIdx >= 0 ? controlIdBase + '_feedback' : '';
+                          const practiceExtras = hasClues ? `
+                              <div data-quiz-choice-support hidden>
+                                  ${quizListen('choice', _qL('quiz.ui.listen_to_feedback', 'Listen to feedback'))}
+                                  <input type="hidden" data-quiz-practice-history data-allo-response-key="${responseKeyAttr}:practice" data-allo-response-type="unscored-practice" data-allo-response-optional data-allo-part-label="${choiceFeedback.every(Boolean) ? _qL('quiz.ui.practice_clues_offered', 'Practice choices in order (feedback offered, unscored)') : _qL('quiz.ui.first_response_and_revisions', 'First response and revisions')}">
+                                  <details data-quiz-practice-sequence hidden>
+                                      <summary style="cursor:pointer;padding:10px 0;">${_qL('quiz.ui.first_response_and_revisions', 'First response and revisions')}</summary>
+                                      <p dir="ltr"></p>
+                                  </details>
+                              </div>` : '';
+                          const transferBlock = hasClues && _quizTransferHtml ? `
+                              <details data-quiz-new-example hidden class="alloflow-keep-closed-print">
+                                  <summary style="cursor:pointer;min-height:44px;align-content:center;font-weight:700;">${_qL('quiz.ui.apply_this_idea_to_a_new', 'Apply this idea to a new example (unscored)')}</summary>
+                                  ${_quizTransferHtml}
+                              </details>` : _quizTransferHtml;
                           return `
                           <div class="question" data-item-type="mcq"${correctAttr}${questionGroupAttrs}>
                               ${stem}
@@ -5049,17 +5086,18 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                       <label class="mcq-label">
                                           ${isWorksheet
                                               ? fillableCircle()
-                                              : `<input type="radio" name="${controlIdBase}_mcq" value="${optIdx}" data-allo-response-key="${responseKeyAttr}:mcq">`}
+                                              : `<input type="radio" name="${controlIdBase}_mcq" value="${optIdx}" data-allo-response-key="${responseKeyAttr}:mcq"${hasClues ? ` data-choice-feedback="${_escTxt(choiceFeedback[optIdx])}"` : ''}>`}
                                           ${Array.isArray(q.optionImageUrls) && q.optionImageUrls[optIdx] ? `<img src="${_escTxt(q.optionImageUrls[optIdx])}" alt="${_escTxt(typeof q.optionImageAltTexts?.[optIdx] === 'string' ? q.optionImageAltTexts[optIdx] : opt)}" style="display:block;max-width:140px;max-height:80px;object-fit:contain;border-radius:4px;border:1px solid #e2e8f0;margin-bottom:4px;background:#fff"/>` : ''}
                                           <span>${optIdx < 26 ? `<span class="alloflow-option-letter" style="font-weight:700;margin-inline-end:4px;">${String.fromCharCode(65 + optIdx)}.</span> ` : ''}${_escQuiz(opt)} ${q.options_en && q.options_en[optIdx] ? `<span${quizTranslationAttrs} style="color:#888; font-size:0.9em;">(${_escQuiz(q.options_en[optIdx])})</span>` : ''}</span>${!isWorksheet && !isTeacher && optIdx < 9 ? `<kbd class="alloflow-keycap" aria-hidden="true">${optIdx + 1}</kbd>` : ''}
                                       </label>
                                   `).join('')}
                               </div>
-                              ${feedbackId ? `<p id="${feedbackId}" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : ''}
+                              ${feedbackId ? `<p id="${feedbackId}" class="alloflow-quiz-feedback" data-quiz-spoken="choice" role="status" aria-live="polite" aria-atomic="true" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : ''}
+                              ${practiceExtras}
                               ${reasoningHtml}
-                              ${_quizTransferHtml}
+                              ${transferBlock}
                               ${isTeacher ? (() => { const _mcqLtr = correctIdx >= 0 && correctIdx < 26 ? String.fromCharCode(65 + correctIdx) : ''; const _rawAns = String(q.correctAnswer ?? ''); const _ansDisp = _mcqLtr && _rawAns.trim().toUpperCase() !== _mcqLtr ? `${_mcqLtr}. ${_escQuiz(_rawAns)}` : _escQuiz(_rawAns); return `<p class="answer-key" style="color: #15803d; font-weight: bold; margin-top: 10px;">${t('output.quiz_answer')}: ${_ansDisp}</p>`; })() : ''}
-                              ${_quizTeacherExtras(optsArr)}
+                              ${hasClues ? '' : _quizTeacherExtras(optsArr)}
                           </div>
                       `;
                       }).join('')}
@@ -5306,8 +5344,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       (function() {
                           var script = document.currentScript;
                           var sec = (script && script.closest && script.closest('[data-faq-section]')) || document.getElementById(${_resourceIdJson});
-                          if (!sec || sec.dataset.alloRuntimeBound === '1') return;
-                          sec.dataset.alloRuntimeBound = '1';
+                          if (!sec || sec.__alloRuntimeBound === '1') return;
+                          sec.__alloRuntimeBound = '1';
                           var items = sec.querySelectorAll('details.alloflow-faq-item');
                           var btnExpand = sec.querySelector('.alloflow-faq-expand');
                           var btnCollapse = sec.querySelector('.alloflow-faq-collapse');
@@ -5854,8 +5892,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                     <script>
                         (function() {
                             var sec = document.getElementById(${_resourceIdJson});
-                            if (!sec || sec.dataset.alloRuntimeBound === '1') return;
-                            sec.dataset.alloRuntimeBound = '1';
+                            if (!sec || sec.__alloRuntimeBound === '1') return;
+                            sec.__alloRuntimeBound = '1';
                             var items = sec.querySelectorAll('details.alloflow-math-solution');
                             var btnShow = sec.querySelector('.alloflow-math-reveal-all');
                             var btnHide = sec.querySelector('.alloflow-math-hide-all');
@@ -9184,7 +9222,7 @@ function projectStudentGuideData(data, mode) {
       const _submissionSaveButton = _hasSubmission ? `
         <div id="alloflow-save-cta" style="margin:32px auto 16px;text-align:center;padding:18px 20px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;max-width:600px;break-inside:avoid;page-break-inside:avoid;">
           <p style="margin:0 0 12px 0;font-size:1.05rem;color:#166534;font-weight:700;">${_rt('doneTitle')}</p>
-          <p style="margin:0 0 16px 0;font-size:0.9rem;color:#475569;">${_rt(_mailboxTarget ? 'encryptedMailboxDescription' : 'encryptedFileDescription')}</p>
+          <p data-allo-file-description="${_rt('encryptedFileDescription')}" style="margin:0 0 16px 0;font-size:0.9rem;color:#475569;">${_rt(_mailboxTarget ? 'encryptedMailboxDescription' : 'encryptedFileDescription')}</p>
           <button type="button" id="alloflow-save-submission-btn" style="padding:10px 22px;background:#15803d;color:white;border:none;border-radius:8px;font-weight:700;font-size:0.95rem;cursor:pointer;box-shadow:0 1px 4px rgba(21,128,61,0.22);">📝 ${_rt('saveMyWork')}</button>
           <p style="margin:12px 0 0 0;font-size:max(12px, 0.75rem);color:#475569;">🔐 ${_rt('encryptionHelp')}</p>
         </div>
@@ -9319,9 +9357,10 @@ function projectStudentGuideData(data, mode) {
                                         } catch (fetchErr) {
                                             throw new Error(fetchErr && fetchErr.name === 'AbortError' ? 'no answer in time' : 'offline');
                                         } finally { if (partTimer) clearTimeout(partTimer); }
-                                        if (!parsedResp || parsedResp.ok !== true) throw new Error((parsedResp && parsedResp.e) || ('the mailbox rejected part ' + (partIdx + 1)));
+                                        if (!resp || resp.ok === false || !parsedResp || parsedResp.ok !== true) throw new Error((parsedResp && parsedResp.e) || ('the mailbox rejected part ' + (partIdx + 1)));
                                         receipt = parsedResp;
                                     }
+                                    if (!receipt || typeof receipt.filename !== 'string' || !receipt.filename.trim()) throw new Error('missing file receipt');
                                     mailboxDelivered = true;
                                     btn.textContent = String.fromCharCode(10003) + ' ' + window.__alloflowText('sent', 'Sent to your teacher');
                                     window.__alloflowNotify(window.__alloflowText('sentToTeacher', 'Your encrypted work was sent to your teacher') + (receipt && receipt.filename ? ' (' + receipt.filename + ')' : '') + '.', 'success');
@@ -9336,7 +9375,7 @@ function projectStudentGuideData(data, mode) {
                             var subDir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
                             var subHeading = window.__alloflowText('submissionFor', 'Submission for {name}', { name: nickname });
                             var subDocId = String(payload.documentId || '').slice(0, 8);
-                            var subHtml = '<!DOCTYPE html><html lang="' + _esc(subLang) + '" dir="' + subDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="alloflow-document-id" content="' + _esc(payload.documentId) + '"><title>' + _esc(subHeading) + ' — ' + _esc(payload.docTitle) + '</title><style>:root{color-scheme:light dark}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;min-height:100vh;background:#f8fafc;color:#1e293b}main{max-width:650px;margin:0 auto;padding:3rem 1.25rem;text-align:center}h1{color:#0f3d63}.card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:24px;margin-top:24px;box-shadow:0 8px 24px rgba(15,23,42,.08)}.tag{display:inline-block;background:#dbeafe;color:#1e3a8a;padding:5px 12px;border-radius:999px;font-size:.85rem;font-weight:700}.muted{font-size:.85rem;color:#475569;margin-top:16px}.doc-id{font-family:ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere}@media(prefers-color-scheme:dark){body{background:#020617;color:#f8fafc}h1{color:#f8fafc}.card{background:#1e293b;border-color:#64748b;box-shadow:none}.tag{background:#1d4ed8;color:#fff}.muted{color:#e2e8f0}}@media(forced-colors:active){.card,.tag{border:2px solid CanvasText}.tag{background:Canvas;color:CanvasText}}</style></head><body><main><h1>📝 ' + _esc(subHeading) + '</h1><div class="card"><p><strong>' + _esc(window.__alloflowText('worksheetLabel', 'Worksheet')) + ':</strong> ' + _esc(payload.docTitle) + '</p><p><strong>' + _esc(window.__alloflowText('savedLabel', 'Saved')) + ':</strong> ' + _esc(new Date().toLocaleString(subLang)) + '</p>' + (subDocId ? '<p class="doc-id"><strong>' + _esc(window.__alloflowText('resourceIdLabel', 'Resource ID')) + ':</strong> ' + _esc(subDocId) + '</p>' : '') + '<p class="tag">🔐 ' + _esc(window.__alloflowText('encryptedClassKey', 'Encrypted with class key')) + '</p><p class="muted">' + _esc(window.__alloflowText('encryptedFileHelp', 'This file contains encrypted responses. Open it in AlloFlow (Document Builder → Import submissions) with the matching class key file to decrypt it.')) + '</p></div><' + 'script type="application/json" id="alloflow-submission">' + JSON.stringify(fileJson).replace(/</g, '\\\\u003c') + '<' + '/script></main></body></html>';
+                            var subHtml = '<!DOCTYPE html><html lang="' + _esc(subLang) + '" dir="' + subDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;; object-src &#39;none&#39;;"><meta name="alloflow-document-id" content="' + _esc(payload.documentId) + '"><title>' + _esc(subHeading) + ' — ' + _esc(payload.docTitle) + '</title><style>:root{color-scheme:light dark}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;min-height:100vh;background:#f8fafc;color:#1e293b}main{max-width:650px;margin:0 auto;padding:3rem 1.25rem;text-align:center}h1{color:#0f3d63}.card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:24px;margin-top:24px;box-shadow:0 8px 24px rgba(15,23,42,.08)}.tag{display:inline-block;background:#dbeafe;color:#1e3a8a;padding:5px 12px;border-radius:999px;font-size:.85rem;font-weight:700}.muted{font-size:.85rem;color:#475569;margin-top:16px}.doc-id{font-family:ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere}@media(prefers-color-scheme:dark){body{background:#020617;color:#f8fafc}h1{color:#f8fafc}.card{background:#1e293b;border-color:#64748b;box-shadow:none}.tag{background:#1d4ed8;color:#fff}.muted{color:#e2e8f0}}@media(forced-colors:active){.card,.tag{border:2px solid CanvasText}.tag{background:Canvas;color:CanvasText}}</style></head><body><main><h1>📝 ' + _esc(subHeading) + '</h1><div class="card"><p><strong>' + _esc(window.__alloflowText('worksheetLabel', 'Worksheet')) + ':</strong> ' + _esc(payload.docTitle) + '</p><p><strong>' + _esc(window.__alloflowText('savedLabel', 'Saved')) + ':</strong> ' + _esc(new Date().toLocaleString(subLang)) + '</p>' + (subDocId ? '<p class="doc-id"><strong>' + _esc(window.__alloflowText('resourceIdLabel', 'Resource ID')) + ':</strong> ' + _esc(subDocId) + '</p>' : '') + '<p class="tag">🔐 ' + _esc(window.__alloflowText('encryptedClassKey', 'Encrypted with class key')) + '</p><p class="muted">' + _esc(window.__alloflowText('encryptedFileHelp', 'This file contains encrypted responses. Open it in AlloFlow (Document Builder → Import submissions) with the matching class key file to decrypt it.')) + '</p></div><' + 'script type="application/json" id="alloflow-submission">' + JSON.stringify(fileJson).replace(/</g, '\\\\u003c') + '<' + '/script></main></body></html>';
                             var blob = new Blob([subHtml], { type: 'text/html;charset=utf-8' });
                             var url2 = URL.createObjectURL(blob);
                             var a = document.createElement('a');
@@ -12151,7 +12190,7 @@ function projectStudentGuideData(data, mode) {
                 }
               } catch (e) {}
               clearHi(active.spans);
-              setPlayButton(active.btn, "\u{1F50A} Read aloud", false);
+              setPlayButton(active.btn, active.btn.getAttribute("data-quiz-read-label") || "\u{1F50A} Read aloud", false);
               if (active.stopBtn) { try { active.stopBtn.remove(); } catch (e) {} }
               active = null;
             }
@@ -12236,6 +12275,14 @@ function projectStudentGuideData(data, mode) {
               var id = btn.getAttribute("data-ka-for");
               var sec = btn.closest(".section") || document;
               var spans = Array.prototype.slice.call(sec.querySelectorAll(".ka-s"));
+              var readPart = btn.getAttribute('data-quiz-read');
+              if (readPart) {
+                var question = btn.closest('.question');
+                var spoken = question && question.querySelector(readPart === 'choice' ? '[data-quiz-spoken="choice"]' : '[data-quiz-spoken="example"]');
+                if (!spoken || spoken.hidden) return;
+                spans = [spoken];
+                if (!btn.hasAttribute('data-quiz-read-label')) btn.setAttribute('data-quiz-read-label', btn.textContent);
+              }
               var mode = btn.getAttribute('data-ka-mode') || 'embedded';
               var audios = [];
               if (mode === 'browser') {
@@ -14250,8 +14297,8 @@ function projectStudentGuideData(data, mode) {
                     var bindGlossaryMatching = function(sec) {
                         if (!sec) return;
                         var checkBtn = sec.querySelector('.alloflow-gm-check-btn');
-                        if (checkBtn && !checkBtn.getAttribute('data-gm-bound')) {
-                            checkBtn.setAttribute('data-gm-bound', '1');
+                        if (checkBtn && !checkBtn.__alloGmBound) {
+                            checkBtn.__alloGmBound = '1';
                             checkBtn.addEventListener('click', function() {
                                 updateGlossaryMatching(sec);
                                 var inputs = Array.from(sec.querySelectorAll('input[data-allo-response-type="match"]'));
@@ -14277,8 +14324,8 @@ function projectStudentGuideData(data, mode) {
                             });
                         }
                         var resetBtn = sec.querySelector('.alloflow-gm-reset-btn');
-                        if (resetBtn && !resetBtn.getAttribute('data-gm-bound')) {
-                            resetBtn.setAttribute('data-gm-bound', '1');
+                        if (resetBtn && !resetBtn.__alloGmBound) {
+                            resetBtn.__alloGmBound = '1';
                             resetBtn.addEventListener('click', function() {
                                 delete sec.dataset.gmChecked;
                                 sec.querySelectorAll('input[data-allo-response-type="match"]').forEach(function(inp) {
@@ -14292,8 +14339,8 @@ function projectStudentGuideData(data, mode) {
                                 updateGlossaryMatching(sec);
                             });
                         }
-                        if (!sec.getAttribute('data-gm-keys-bound')) {
-                            sec.setAttribute('data-gm-keys-bound', '1');
+                        if (!sec.__alloGmKeysBound) {
+                            sec.__alloGmKeysBound = '1';
                             sec.addEventListener('keydown', function(e) {
                                 if (e.key !== 'Enter') return;
                                 var cur = e.target;
@@ -14706,7 +14753,7 @@ function projectStudentGuideData(data, mode) {
                         if (!responseType && key.indexOf(':reflection:') >= 0) responseType = 'reflection';
                         if (!responseType) responseType = control.tagName === 'TEXTAREA' ? 'free-response' : 'structured-response';
                         let question = clean(control.getAttribute('data-allo-question'), 500);
-                        if (questionEl) {
+                        if (questionEl && !(keyPart === 'transfer' && question)) {
                             const prompt = questionEl.querySelector('p strong');
                             if (prompt) question = clean(prompt.textContent, 500).replace(/^\\d+\\.\\s*/, '');
                         }
@@ -14764,7 +14811,8 @@ function projectStudentGuideData(data, mode) {
                             responseType: responseType,
                             partLabel: clean(control.getAttribute('data-allo-part-label'), 100) || partLabels[keyPart] || clean(keyPart.replace(/[-_]+/g, ' '), 100) || 'Response',
                             valueLabels: valueLabels,
-                            manualReview: aiFreeformTypes.indexOf(responseType) === -1
+                            manualReview: aiFreeformTypes.indexOf(responseType) === -1,
+                        ...(responseType === 'unscored-practice' ? { scored: false } : {})
                         });
                     });
                     return { schemaVersion: 1, storageVersion: 2, documentId: _documentId, entries: entries };
@@ -14884,8 +14932,10 @@ function projectStudentGuideData(data, mode) {
                 // screen readers can identify each result and the score. Teachers see the answer key
                 // inline so this UI is only emitted for student-facing exports.
                 document.querySelectorAll('.quiz-box').forEach((quiz) => {
-                    if (quiz.dataset.alloRuntimeBound === '1') return;
-                    quiz.dataset.alloRuntimeBound = '1';
+                    // Listener state belongs to this DOM instance. It must never
+                    // be serialized with a preview and skip setup in the new file.
+                    if (quiz.__alloRuntimeBound === '1') return;
+                    quiz.__alloRuntimeBound = '1';
                     const checkBtn = quiz.querySelector('.quiz-check-btn');
                     const resetBtn = quiz.querySelector('.quiz-reset-btn');
                     const resultsEl = quiz.querySelector('.quiz-results');
@@ -14924,6 +14974,56 @@ function projectStudentGuideData(data, mode) {
                         try { return JSON.parse(decodeURIComponent(raw), function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return null; }
                     };
                     let hasChecked = false;
+                    // An immediate practice file records choices, never a hidden answer key,
+                    // in the same document + learner workspace as the written response.
+                    const showChoicePractice = (q, remember) => {
+                        const history = q.querySelector('[data-quiz-practice-history]');
+                        if (!history) return;
+                        const picked = q.querySelector('input[data-choice-feedback]:checked');
+                        const feedback = q.querySelector('.alloflow-quiz-feedback');
+                        const support = q.querySelector('[data-quiz-choice-support]');
+                        const sequence = support.querySelector('[data-quiz-practice-sequence]');
+                        const example = q.querySelector('[data-quiz-new-example]');
+                        const attempts = String(history.value || '').split(' → ').filter(letter => /^[A-Z]$/.test(letter));
+                        if (picked && remember) {
+                            const letter = String.fromCharCode(65 + Number(picked.value));
+                            if (attempts[attempts.length - 1] !== letter) {
+                                if (attempts.length >= 10) attempts.splice(1, attempts.length - 9);
+                                attempts.push(letter);
+                                history.value = attempts.join(' → ');
+                                _saveResponseGroup(history.getAttribute('data-allo-response-key'));
+                            }
+                        }
+                        const correct = !!picked && picked.value === q.getAttribute('data-correct');
+                        if (example) {
+                            example.hidden = !correct && attempts.length < 2 && !example.querySelector('textarea')?.value;
+                            if (example.hidden) example.open = false;
+                        }
+                        const writing = !!(example && example.open);
+                        const clue = picked && picked.getAttribute('data-choice-feedback');
+                        sequence.hidden = attempts.length < 2;
+                        sequence.querySelector('p').textContent = attempts.join(' → ');
+                        support.hidden = writing || !picked || (!clue && sequence.hidden);
+                        support.querySelector('[data-quiz-read]').hidden = !clue;
+                        if (picked) {
+                            const status = feedback.getAttribute(correct ? 'data-correct-label' : 'data-review-label');
+                            feedback.textContent = [status, clue].filter(Boolean).join(' · ');
+                            feedback.hidden = writing;
+                        }
+                    };
+                    const stopPracticeAudio = (q) => {
+                        const current = q.querySelector('[data-quiz-read][aria-pressed="true"]');
+                        if (current) current.parentNode.querySelector('.allo-ka-stop')?.click();
+                    };
+                    questions.forEach(q => {
+                        if (!q.querySelector('[data-quiz-practice-history]')) return;
+                        showChoicePractice(q, false);
+                        const example = q.querySelector('[data-quiz-new-example]');
+                        if (example) example.addEventListener('toggle', () => {
+                            stopPracticeAudio(q);
+                            showChoicePractice(q, false);
+                        });
+                    });
                     const clearQuestionFeedback = (q) => {
                         q.style.borderLeft = '';
                         q.style.paddingLeft = '';
@@ -14936,16 +15036,28 @@ function projectStudentGuideData(data, mode) {
                         if (group) group.removeAttribute('aria-invalid');
                     };
                     const reset = () => {
-                        questions.forEach(clearQuestionFeedback);
+                        questions.forEach(q => {
+                            clearQuestionFeedback(q);
+                            stopPracticeAudio(q);
+                            showChoicePractice(q, false);
+                        });
                         hasChecked = false;
                         resultsEl.textContent = '';
                     };
                     const onQuizEdit = (event) => {
-                        if (!hasChecked || !event.target.matches('input, select, textarea, .interactive-blank')) return;
+                        if (!event.target.matches('input, select, textarea, .interactive-blank') || event.target.hasAttribute('data-allo-response-optional')) return;
                         const question = event.target.closest(qSelector);
                         if (!question || !quiz.contains(question)) return;
-                        clearQuestionFeedback(question);
-                        resultsEl.textContent = resultsEl.getAttribute('data-answer-changed-label') || 'An answer changed. Check your answers again for an updated result.';
+                        if (hasChecked) {
+                            clearQuestionFeedback(question);
+                            resultsEl.textContent = resultsEl.getAttribute('data-answer-changed-label') || 'An answer changed. Check your answers again for an updated result.';
+                        }
+                        if (event.target.matches('input[data-choice-feedback]:checked')) {
+                            stopPracticeAudio(question);
+                            const example = question.querySelector('[data-quiz-new-example]');
+                            if (example) example.open = false;
+                            showChoicePractice(question, true);
+                        }
                     };
                     quiz.addEventListener('change', onQuizEdit);
                     quiz.addEventListener('input', onQuizEdit);
@@ -15122,6 +15234,7 @@ function projectStudentGuideData(data, mode) {
                             if (!checked) mark(q, 'skipped');
                             else if (parseInt(checked.value, 10) === target) mark(q, 'correct');
                             else mark(q, 'wrong');
+                            showChoicePractice(q, true);
                         });
                         const total = questions.length;
                         const fmtScore = function(key, fallback, vars) {
@@ -15248,8 +15361,8 @@ function projectStudentGuideData(data, mode) {
                         '}';
                     document.head.appendChild(styleEl);
                     sections.forEach(function(section) {
-                      if (section.dataset.alloRuntimeBound === '1') return;
-                      section.dataset.alloRuntimeBound = '1';
+                      if (section.__alloRuntimeBound === '1') return;
+                      section.__alloRuntimeBound = '1';
                       var grid = section.querySelector('.alloflow-glossary-card-list');
                       if (!grid) return;
                       var cards = grid.querySelectorAll('.alloflow-glossary-card');
@@ -15452,8 +15565,8 @@ function projectStudentGuideData(data, mode) {
                         '}';
                     document.head.appendChild(csStyle);
                     sections.forEach(function(ctrl) {
-                        if (ctrl.dataset.alloRuntimeBound === '1') return;
-                        ctrl.dataset.alloRuntimeBound = '1';
+                        if (ctrl.__alloRuntimeBound === '1') return;
+                        ctrl.__alloRuntimeBound = '1';
                         var sectionId = ctrl.getAttribute('data-cs-section');
                         var stripsContainer = document.querySelector('.alloflow-cs-strips[data-cs-section="' + sectionId + '"]');
                         var categoriesContainer = document.querySelector('.alloflow-cs-categories[data-cs-section="' + sectionId + '"]');
@@ -15654,8 +15767,8 @@ function projectStudentGuideData(data, mode) {
                         '}';
                     document.head.appendChild(tlStyle);
                     sections.forEach(function(ctrl) {
-                        if (ctrl.dataset.alloRuntimeBound === '1') return;
-                        ctrl.dataset.alloRuntimeBound = '1';
+                        if (ctrl.__alloRuntimeBound === '1') return;
+                        ctrl.__alloRuntimeBound = '1';
                         var sectionId = ctrl.getAttribute('data-tl-section');
                         var container = document.querySelector('.alloflow-tl-strips[data-tl-section="' + sectionId + '"]');
                         if (!container) return;
@@ -15845,6 +15958,7 @@ function projectStudentGuideData(data, mode) {
                     var _countUnanswered = function() {
                         var missing = 0;
                         Object.keys(_responseGroups || {}).forEach(function(k) {
+                            if (_responseGroups[k][0]?.hasAttribute('data-allo-response-optional')) return;
                             var v = _responseValue(_responseGroups[k]);
                             if (!v || !String(v).trim() || v === '[]') missing++;
                         });
@@ -15906,7 +16020,7 @@ function projectStudentGuideData(data, mode) {
                     }
                     var updateProgress = function () {
                         if (!progressEl) return;
-                        var keys = Object.keys(_responseGroups || {});
+                        var keys = Object.keys(_responseGroups || {}).filter(function (key) { return !_responseGroups[key][0]?.hasAttribute('data-allo-response-optional'); });
                         if (keys.length === 0) { progressEl.hidden = true; return; }
                         var done = 0;
                         keys.forEach(function (k) {
