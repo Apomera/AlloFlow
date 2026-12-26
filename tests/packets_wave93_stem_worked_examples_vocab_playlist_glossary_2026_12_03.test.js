@@ -319,10 +319,11 @@ describe('Wave 93 Task 3: 7/7 Starter Unit Arc Glossaries & 1-Click Loader in Un
     }
 
     const page = mountPage('packets-playlist.html');
-    // Step 1 shows glossary cues on all Starter Unit Arc cards (2026-12-14: 12 cards, each cue with its arc's term count)
+    // Step 1 shows glossary cues on all rendered Starter Unit Arc cards (STARTER_ARCS + MATH_STARTER_ARCS)
+    const renderedArcs = typeof PL.allStarterArcs === 'function' ? PL.allStarterArcs() : PL.STARTER_ARCS;
     const cues = page.d.querySelectorAll('[data-arc-glossary-cue]');
     expect([...cues].map((cue) => cue.getAttribute('data-arc-glossary-cue'))).toEqual(
-      PL.STARTER_ARCS.map((arc) => String(Object.keys(arc.suggestedGlossary).length)),
+      renderedArcs.map((arc) => String(Object.keys(arc.suggestedGlossary).length)),
     );
 
     // Select Circuits, Levers & Angles arc -> Step 2
