@@ -142,7 +142,7 @@ describe('privacy-safe managed-storage inventory', () => {
     expect(anti).toContain('const confirmMsg = (_alloW2T("host_handlers.ui.switching_to", "Switching to") + " ") + policy.id');
     expect(anti).toContain('_hhConfirmAction(confirmMsg,');
     expect(anti).toContain('window.AlloFlowUX.confirm(message,');
-    expect(anti).toContain("window.confirm(confirmMsg)");
+    expect(anti).toContain("window.confirm(message)");
     expect(anti).not.toContain("snapshot.assetPolicy === 'full' && (canvasRecoveryRemoveMediaId");
     expect(anti).toContain('{isCanvas && (');
   });

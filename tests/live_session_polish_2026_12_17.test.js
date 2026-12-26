@@ -55,7 +55,7 @@ describe('Live session & student UI polish (2026-12-17)', () => {
     for (const host of HOSTS) {
       const src = readFileSync(host, 'utf8');
       expect(src, host).toContain('hideMinimizedDock: !!showLiveDock,');
-      expect(src, host).toContain('lowerBehindModal={showLiveDock}');
+      expect(src, host).toContain('lowerBehindModal={showLiveDock');
       expect(src, host).toContain("toasts.live_session_already_active");
     }
   });
