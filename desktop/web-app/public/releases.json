@@ -1,5 +1,12 @@
 [
   {
+    "id": "rel_20261226T145458Z_v1_46",
+    "version": "1.46",
+    "canvas_url": "https://share.gemini.google/XWlsGw8qx7up",
+    "released": "2026-12-26T14:54:58.486Z",
+    "notes": "Multi-agent integration: District Hub & Mailbox Lite, Guided Math/Reading Pathways, Story Trail Cottage Phase 8-18, MCPB v0.19 & XLSX parity, STEM i18n, and XSS/contrast/quiz hardening"
+  },
+  {
     "id": "rel_20261224T234443Z_v1_45",
     "version": "1.45",
     "canvas_url": "https://share.gemini.google/79eOhmijL4Tt",
