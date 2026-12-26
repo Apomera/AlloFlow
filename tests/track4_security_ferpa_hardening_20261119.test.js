@@ -337,7 +337,11 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     expect(readRepo('report_writer_module.js')).toContain('SensitiveWorkspace?.registerDetachedWindow');
 
     const mb = readRepo('apps_script/session_mailbox/Code.gs');
-    expect(mb).toContain('tokenFile.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE)');
+    const mbManifest = readRepo('apps_script/session_mailbox/appsscript.json');
+    // Narrow-scope Drive v3 (drive.file) with ScriptProperties-only admin tokens (no DriveApp, no Drive token backup file).
+    expect(mbManifest).toContain('https://www.googleapis.com/auth/drive.file');
+    expect(mb).not.toContain('DriveApp');
+    expect(mb).toContain("PropertiesService.getScriptProperties().getProperty('admin')");
   });
 
   it('sanitizes raw MathML pass-through in sre_loader.js and pins Math/PDF/Chart/Timeline/OSD/Mol* SRI (F-120, F-122, F-123, F-124)', async () => {
@@ -567,7 +571,7 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     expect(vep).toContain('frame,frameset,noscript,template,svg,math,xmp,noembed,noframes,plaintext');
 
     const hh = readRepo('host_handlers_module.js');
-    expect(hh).toMatch(/storedUrl\s*&&\s*storedUrl\s*===\s*execUrl/);
+    expect(hh).toMatch(/(?:storedUrl\s*&&\s*storedUrl|savedUrl)\s*===\s*execUrl/);
     expect(hh).toContain('/^https?:$/i.test(parsedUrl.protocol)');
 
     for (const hostFile of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
@@ -1090,9 +1094,9 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     const mbGs = readRepo('apps_script/session_mailbox/Code.gs');
     expect(mbGs).toContain("return out({ ok: false, e: 'server' });");
     expect(mbGs).not.toContain("return out({ ok: false, e: 'server', d:");
-    expect(mbGs).toContain('function mbMakeDriveItemPrivate_(item)');
-    expect(mbGs).toContain('mbMakeDriveItemPrivate_(folder)');
-    expect(mbGs).toContain('mbMakeDriveItemPrivate_(file)');
+    // Migrated off broad DriveApp onto narrow-scope Drive v3 (drive.file) REST API.
+    expect(mbGs).not.toContain('DriveApp');
+    expect(mbGs).toContain('drive.file');
 
     const geo = readRepo('stem_lab/stem_tool_geosandbox.js');
     expect(geo).toContain("JSON.parse(reader.result,function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;})");

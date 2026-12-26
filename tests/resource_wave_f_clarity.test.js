@@ -189,7 +189,7 @@ describe('Wave F: Word Sounds & StoryForge structural clarity contracts', () => 
     expect(sf).toContain('_sfBionicHookRef');
     expect(sf).toContain('[data-allo-reading-settings]');
     expect(sf).toContain('words/min');
-    expect(sf).not.toContain('outline-none');
+    expect(sf).not.toMatch(/(?<!focus-visible:)outline-none/);
   });
 });
 

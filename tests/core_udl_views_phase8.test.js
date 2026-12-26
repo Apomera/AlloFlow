@@ -850,7 +850,7 @@ describe('Phase 8 core UDL views, hubs, and safety verification', () => {
   describe('5. WCAG 2.2 AA 44x44 targets, preserved exceptions, contrast tokens & reduced motion', () => {
     it('StoryForge preserves .sf-modal-root 24px exception while enforcing reduced motion and review/toolbar target sizes', () => {
       const sfSrc = read('story_forge_source.jsx');
-      expect(sfSrc).toContain('.sf-modal-root button{min-width:24px;min-height:24px}');
+      expect(sfSrc).toContain(':where(.sf-modal-root button){min-width:24px;min-height:24px}');
       const pulses = sfSrc.match(/(?<!\.)animate-(?:pulse|spin|bounce)/g) || [];
       const reduced = sfSrc.match(/(?<!\.)animate-(?:pulse|spin|bounce) motion-reduce:animate-none/g) || [];
       expect(pulses).toHaveLength(10);

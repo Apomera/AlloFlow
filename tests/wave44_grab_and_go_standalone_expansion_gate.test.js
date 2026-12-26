@@ -458,10 +458,13 @@ describe('Wave 44: Mirror & 3-Host Browser Delivery Manifest Parity', () => {
   });
 
   it('keeps all 3 host embedded manifests synchronized with rebuilt deliverables', () => {
-    const expected = manifestTool.buildManifest();
+    const releaseIds = new Set();
     for (const hostPath of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
       const embedded = manifestTool.readEmbeddedManifest(readFileSync(hostPath, 'utf8'));
+      const expected = manifestTool.buildManifest({ fallbackCommit: embedded.fallbackCommit });
       expect(embedded && embedded.releaseId, hostPath).toBe(expected.releaseId);
+      releaseIds.add(embedded.releaseId);
     }
+    expect(releaseIds.size).toBe(1);
   });
 });

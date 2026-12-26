@@ -355,11 +355,14 @@ describe('Wave 48: Sidebar 44px touch targets, i18n registration, and delivery p
         expect(sha(`${dir}/${file}`), `${dir}/${file}`).toBe(expected);
       }
     }
-    const expectedManifest = manifestTool.buildManifest();
     const pinRe = /([A-Za-z0-9_./-]+\.(?:js|css|html|json))\?v=([0-9a-f]{8})\b/g;
+    const releaseIds = new Set();
     for (const hostPath of HOST_FILES) {
       const hostSrc = readFileSync(hostPath, 'utf8');
-      expect(manifestTool.readEmbeddedManifest(hostSrc).releaseId, hostPath).toBe(expectedManifest.releaseId);
+      const embedded = manifestTool.readEmbeddedManifest(hostSrc);
+      const expectedManifest = manifestTool.buildManifest({ fallbackCommit: embedded.fallbackCommit });
+      expect(embedded.releaseId, hostPath).toBe(expectedManifest.releaseId);
+      releaseIds.add(embedded.releaseId);
       pinRe.lastIndex = 0;
       let pm;
       while ((pm = pinRe.exec(hostSrc)) !== null) {

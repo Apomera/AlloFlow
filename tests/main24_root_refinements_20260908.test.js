@@ -30,7 +30,8 @@ describe('Main resource follow-up: Writing Scaffolds',()=>{
  });
  it('uses readable save-error and retry labels when translations are missing',()=>{
   const retry=vi.fn();const c=mount(Frames,{t:k=>k,generatedContent:{id:'s',data:{mode:'paragraph',text:'I noticed [evidence].'}},studentWorkStatus:'error',onRetrySave:retry});
-  expect(c.querySelector('[role=status]').textContent).toContain('Your answers could not be saved');const b=c.querySelector('[role=status] button');expect(b.textContent).toBe('Try again');click(b);expect(retry).toHaveBeenCalledOnce();
+  const saveStatus=[...c.querySelectorAll('[role=status]')].find(el=>!el.hasAttribute('data-scaffolds-progress')&&!el.classList.contains('sr-only'));
+  expect(saveStatus.textContent).toContain('Your answers could not be saved');const b=saveStatus.querySelector('button');expect(b.textContent).toBe('Try again');click(b);expect(retry).toHaveBeenCalledOnce();
  });
 });
 describe('Main resource follow-up: Assignment Directions',()=>{

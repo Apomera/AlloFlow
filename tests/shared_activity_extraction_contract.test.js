@@ -270,9 +270,9 @@ describe('SharedActivity extraction contract', () => {
       expect(shell, file).toContain('Shared activity tools are still loading.');
       expect(shell, file).toContain('Retry loading');
       expect(shell, file).toContain('api.buildAssignmentPackEncoded(options, {');
-      const binding = shell.match(/serializeResourceForStudentPack:\s*(item\s*=>\s*_alloSerializeResourceForStudentPack\(item,\s*'qr'\))/);
+      const binding = shell.match(/serializeResourceForStudentPack:\s*(item\s*=>\s*\{[\s\S]*?_alloSerializeResourceForStudentPack\(item,\s*'qr'\)[\s\S]*?return sent;\s*\})/);
       expect(binding, file).not.toBeNull();
-      const serialize = new Function('_alloSerializeResourceForStudentPack', 'return (' + binding[1] + ')')((...args) => args);
+      const serialize = new Function('_alloSerializeResourceForStudentPack', 'sentResources', 'return (' + binding[1] + ')')((...args) => args, []);
       expect(serialize({ id: 'studio', type: 'memory-aid' })).toEqual([{ id: 'studio', type: 'memory-aid' }, 'qr']);
       expect(shell, file).not.toContain('const AlloQuestionBoardPanel = React.memo(');
       expect(shell, file).not.toContain('const callStudentUpdate = React.useCallback(');

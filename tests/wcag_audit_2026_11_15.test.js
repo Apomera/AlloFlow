@@ -548,7 +548,9 @@ describe('WCAG 2.2 AA Nov 15, 2026 audit remediations (Wave 3: Sweep 1 hub & mod
     expect(readFileSync('video_studio_module.js', 'utf8')).not.toMatch(/video-studio-description['"],\s*className:\s*['"]text-xs text-slate-500['"]/);
     expect(readFileSync('studio_module.js', 'utf8')).toContain("color: '#cbd5e1'");
     expect(readFileSync('student_analytics_module.js', 'utf8')).toContain('text-indigo-700');
-    expect(readFileSync('story_stage_module.js', 'utf8')).toContain('.theme-contrast .litlab-dialog');
+    const ss = readFileSync('story_stage_module.js', 'utf8');
+    expect(ss).toContain('html.theme-contrast body');
+    expect(ss).toContain("on(HC, '.litlab-dialog')");
   });
 
   it('fixes Batch 2 reflow/truncation, scrollability, target sizes, focus traps, stacking order, and 2.5.3 accessible names', () => {
@@ -598,6 +600,7 @@ describe('WCAG 2.2 AA Nov 15, 2026 audit remediations (Wave 3: Sweep 1 hub & mod
 
     const pt = readFileSync('poet_tree_module.js', 'utf8');
     expect(pt).toContain('Save as Assignment — PoetTree setup in My Resources');
-    expect(pt).toContain('.theme-contrast .pt-tool');
+    expect(pt).toContain("var HC = ':is(.theme-contrast, [data-reading-theme=\"highContrast\"])'");
+    expect(pt).toContain("HC + ' .pt-tool");
   });
 });

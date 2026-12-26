@@ -140,7 +140,8 @@ describe('privacy-safe managed-storage inventory', () => {
     expect(anti).toContain("store.retentionPolicy === ALLO_WORKSPACE_RECOVERY.POLICY_IDS.AUTOMATIC");
     // 0a7ad5f051 wrapped the prompt; 07ab565373 prefers the app's own confirm dialog.
     expect(anti).toContain('const confirmMsg = (_alloW2T("host_handlers.ui.switching_to", "Switching to") + " ") + policy.id');
-    expect(anti).toContain("window.AlloFlowUX.confirm(confirmMsg,");
+    expect(anti).toContain('_hhConfirmAction(confirmMsg,');
+    expect(anti).toContain('window.AlloFlowUX.confirm(message,');
     expect(anti).toContain("window.confirm(confirmMsg)");
     expect(anti).not.toContain("snapshot.assetPolicy === 'full' && (canvasRecoveryRemoveMediaId");
     expect(anti).toContain('{isCanvas && (');

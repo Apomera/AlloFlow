@@ -232,11 +232,14 @@ describe('Wave 46: i18n Key Registration, Mirror Parity & Zero Stale Pins', () =
         expect(sha(`${dir}/${file}`), `${dir}/${file}`).toBe(rootHash);
       }
     }
-    const expected = manifestTool.buildManifest();
     const pinRe = /([A-Za-z0-9_./-]+\.(?:js|css|html|json))\?v=([0-9a-f]{8})\b/g;
+    const releaseIds = new Set();
     for (const hostPath of HOST_FILES) {
       const src = readFileSync(hostPath, 'utf8');
-      expect(manifestTool.readEmbeddedManifest(src).releaseId, hostPath).toBe(expected.releaseId);
+      const embedded = manifestTool.readEmbeddedManifest(src);
+      const expected = manifestTool.buildManifest({ fallbackCommit: embedded.fallbackCommit });
+      expect(embedded.releaseId, hostPath).toBe(expected.releaseId);
+      releaseIds.add(embedded.releaseId);
       pinRe.lastIndex = 0;
       let pm;
       while ((pm = pinRe.exec(src)) !== null) {

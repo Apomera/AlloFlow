@@ -641,9 +641,10 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
       new Function('React', 'useState', 'useEffect', 'useRef', 'module', modalCode)(React, React.useState, React.useEffect, React.useRef, modalMod);
       const AlloWordwrightCottageModal = modalMod.exports;
 
-      // Seed Day 2 lastRoute = train-garden-lantern so Day 3 auto-rotates to bridge-meadow-lighthouse
+      // Seed Day 2 lastRoute = train-garden-lantern in Maya's per-learner slot so Day 3 auto-rotates to bridge-meadow-lighthouse
+      const mayaSlot = '/player-' + engine.hashSeed('story/maya').toString(36) + '-' + engine.hashSeed('maya/local').toString(36);
       dom.window.localStorage.setItem(
-        engine.STORE_KEY,
+        engine.STORE_KEY + mayaSlot,
         JSON.stringify({ day: 3, lastRoute: ['train', 'garden', 'lantern'] })
       );
       const modalRoot = ReactDOMClient.createRoot(doc.getElementById('root'));

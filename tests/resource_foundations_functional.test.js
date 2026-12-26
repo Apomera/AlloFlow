@@ -58,7 +58,7 @@ describe('paragraph scaffold handoffs use persisted blank identities', () => {
   });
   it('reports failed saving truthfully and makes retry available', () => {
     const retry = vi.fn(); mount(Frames, frameProps({studentWorkStatus:'error',onRetrySave:retry}));
-    const status = host.querySelector('[role=status]');
+    const status = [...host.querySelectorAll('[role=status]')].find(el => !el.hasAttribute('data-scaffolds-progress') && !el.classList.contains('sr-only'));
     expect(status.textContent).toContain('could not be saved');
     expect(status.textContent).not.toContain('Saved');
     act(()=>status.querySelector('button').click()); expect(retry).toHaveBeenCalledOnce();

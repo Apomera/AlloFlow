@@ -47336,7 +47336,8 @@
       "choose_material": "Choose material",
       "choose_rotation": "Choose rotation",
       "choose_color": "Choose color",
-      "start_template": "Browse templates"
+      "start_template": "Browse templates",
+      "shortcut_span_pick": "Shift+Click Line • Ctrl+Shift+Click Rect • Alt+Click Pick"
     },
     "area": {
       "volume": "Volume..."

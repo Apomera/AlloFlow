@@ -50,7 +50,7 @@ describe('Live session & student UI polish (2026-12-17)', () => {
     const allobot = readFileSync('allobot_source.jsx', 'utf8');
 
     expect(liveShare).toContain('if (props.hideMinimizedDock || props.unifiedDockMode) return liveAnnouncerNode;');
-    expect(allobot).toContain('lowerBehindModal ? 9000');
+    expect(allobot).toContain('lowerBehindModal ? 140');
 
     for (const host of HOSTS) {
       const src = readFileSync(host, 'utf8');

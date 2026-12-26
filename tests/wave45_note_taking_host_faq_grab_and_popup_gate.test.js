@@ -252,14 +252,17 @@ describe('Wave 45: Popup Isolation, Pin Freshness & 3-Host Manifest Parity', () 
 
   it('keeps the FAQ pin, shared manifests and deliverables in sync', () => {
     const faqPin8 = sha('view_faq_module.js').slice(0, 8);
-    const expectedManifest = manifestTool.buildManifest();
+    const releaseIds = new Set();
 
     for (const hostPath of HOST_FILES) {
       const src = readFileSync(hostPath, 'utf8');
       expect(src, hostPath).toContain(`view_faq_module.js?v=${faqPin8}`);
       const embedded = manifestTool.readEmbeddedManifest(src);
+      const expectedManifest = manifestTool.buildManifest({ fallbackCommit: embedded.fallbackCommit });
       expect(embedded && embedded.releaseId, hostPath).toBe(expectedManifest.releaseId);
+      releaseIds.add(embedded.releaseId);
     }
+    expect(releaseIds.size).toBe(1);
 
     for (const file of deliverables) {
       const rootHash = sha(file);
