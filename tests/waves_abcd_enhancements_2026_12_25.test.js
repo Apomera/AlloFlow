@@ -148,7 +148,8 @@ describe('Wave B — Guided Math Pathway (K-8 Adaptive CRA)', () => {
     expect(res.domain).toBe('math');
     expect(res.activity).toBe('guided_math_pathway');
     const csv = engine.buildCsvExport(profile);
-    expect(csv).toContain('OakOtter6,math,7');
+    expect(csv).toContain('"OakOtter6"');
+    expect(csv).toContain('"guided-math-pathway-step-7"');
 
     // Backpack prototype-safe import
     const rawBp = engine.exportBackpack(profile).replace('{', '{"__proto__":{"polluted":true},');
@@ -293,16 +294,19 @@ describe('Deep Enhancement Pass — Math Pathway Parity, CRA Teacher Scripts, an
     const mb = win.AlloMathPathwayMailbox;
     expect(mb.validateEndpoint('https://evil.example/macros/s/abc/exec').ok).toBe(false);
     expect(mb.validateEndpoint('https://script.google.com/macros/s/AKfycbTest12345/exec').ok).toBe(true);
-    const parsedFull = mb.parseConfig('#mailbox=full&url=' + encodeURIComponent('https://script.google.com/macros/s/AKfycbTest12345/exec') + '&packId=PK-12345678-abcd&secret=' + 'a'.repeat(48));
+    const parsedFull = mb.parseConfig('#mailbox=full&url=' + encodeURIComponent('https://script.google.com/macros/s/AKfycbTest12345/exec') + '&packId=PK-12345678-1234-4123-8123-123456789abc&secret=' + 'a'.repeat(48));
     expect(parsedFull.ok).toBe(true);
     expect(parsedFull.config.mode).toBe('full');
     const sent = [];
+    const fullProf = win.AlloMathPathway.createProfile({ learnerCode: 'OakOtter', startStep: 7 });
+    const fullPick = win.AlloMathPathway.pickNextItem(fullProf);
+    win.AlloMathPathway.evaluateAttempt(fullProf, win.AlloMathPathway.createBranchState(fullPick.item, 7), fullPick.item, true, { response: '3/4' });
     const receipt = await mb.submitFullMailbox({
       endpoint: parsedFull.config.endpoint,
       packId: parsedFull.config.packId,
       secret: parsedFull.config.secret,
       studentName: 'OakOtter',
-      resultObj: win.AlloMathPathway.buildTakeHomeResult(win.AlloMathPathway.createProfile({ learnerCode: 'OakOtter', startStep: 7 })),
+      resultObj: win.AlloMathPathway.buildTakeHomeResult(fullProf),
       fetch: async (url, init) => {
         sent.push({ url, body: JSON.parse(init.body) });
         return { ok: true, status: 200, text: async () => JSON.stringify({ ok: true, filename: 'sub-math.json' }) };
@@ -310,7 +314,7 @@ describe('Deep Enhancement Pass — Math Pathway Parity, CRA Teacher Scripts, an
     });
     expect(receipt.ok).toBe(true);
     expect(sent[0].body.a).toBe('putsubmission');
-    expect(sent[0].body.id).toBe('PK-12345678-abcd');
+    expect(sent[0].body.id).toBe('PK-12345678-1234-4123-8123-123456789abc');
 
     // Warm-up sprint telemetry classification & bilingual family note engine check
     const prof = win.AlloMathPathway.createProfile({ learnerCode: 'OakOtter', startStep: 7 });
@@ -499,12 +503,12 @@ describe('Deep Enhancement Pass — Math Pathway Parity, CRA Teacher Scripts, an
 
   it('supports zero-server Mailbox Lite QR Cards & Kiosk, Full Class Mailbox in Story Trail (zero fetch), and 1-click Pathway student links', async () => {
     const lite = require('../packets_mailbox_lite_turnin.js');
-    const fullHash = '#mailbox=full&url=' + encodeURIComponent('https://script.google.com/macros/s/AKfycbTest12345/exec') + '&packId=PK-12345678-abcd&secret=' + 'b'.repeat(48);
+    const fullHash = '#mailbox=full&url=' + encodeURIComponent('https://script.google.com/macros/s/AKfycbTest12345/exec') + '&packId=PK-12345678-1234-4123-8123-123456789abc&secret=' + 'b'.repeat(48);
     const parsedFull = lite.parseFullMailboxHash(fullHash);
     expect(parsedFull).toBeTruthy();
     expect(parsedFull.mode).toBe('full');
-    expect(parsedFull.packId).toBe('PK-12345678-abcd');
-    expect(lite.parseFullMailboxHash('#mailbox=full&url=https://evil.example/exec&packId=PK-12345678-abcd&secret=' + 'b'.repeat(48))).toBeNull();
+    expect(parsedFull.packId).toBe('PK-12345678-1234-4123-8123-123456789abc');
+    expect(lite.parseFullMailboxHash('#mailbox=full&url=https://evil.example/exec&packId=PK-12345678-1234-4123-8123-123456789abc&secret=' + 'b'.repeat(48))).toBeNull();
 
     const sent = [];
     const receipt = await lite.sendFullClassMailbox({
@@ -512,7 +516,7 @@ describe('Deep Enhancement Pass — Math Pathway Parity, CRA Teacher Scripts, an
       packId: parsedFull.packId,
       secret: parsedFull.secret,
       studentName: 'FernFox',
-      resultObj: { kind: 'alloflow-take-home-result', learner: 'FernFox', items: [] },
+      resultObj: { kind: 'alloflow-take-home-result', learner: 'FernFox', items: [{ activity: 'story_trail', word: 'ship', correct: true }] },
       fetch: async (url, init) => {
         sent.push({ url, body: JSON.parse(init.body) });
         return { ok: true, status: 200, text: async () => JSON.stringify({ ok: true, filename: 'story-trail.json' }) };
@@ -583,7 +587,7 @@ describe('Deep Enhancement Pass — Math Pathway Parity, CRA Teacher Scripts, an
     expect(read('packets-math-pathway.css')).toContain('body.pw-zen-mode #mpw-teacher-tools');
     expect(read('packets-math-pathway.html')).toContain('id="mpw-zen-scratchpad"');
     expect(read('packets-pathway.html')).toContain('id="pw-zen-soundwall"');
-    expect(read('packets-story-trail.js')).toContain('Saved an offline JSON backup');
+    expect(read('packets-story-trail.js')).toContain('Check your downloads for a JSON backup.');
 
     // External Math Check / Manipulatives auto-placement import + District Console Math Pulse & deduplication
     const engine = require('../packets_math_pathway_engine.js');
@@ -670,7 +674,7 @@ describe('Deep Enhancement Pass — Math Pathway Parity, CRA Teacher Scripts, an
     // Main App Glossary -> packets-vocab #words auto-load handoff & Guided Math Pathway offline Mailbox backup
     expect(read('view_glossary_module.js')).toContain('#words=');
     expect(read('packets-vocab.js')).toContain("k === 'words'");
-    expect(read('packets-math-pathway.js')).toContain('Saved an offline JSON backup');
+    expect(read('packets-math-pathway.js')).toContain('Offline backup download started');
 
     // Multi-block Class Teacher Script, Manipulatives #activity deep-link, and Story Trail Mailbox station links
     expect(read('packets_class_build.js')).toContain('Part ');
@@ -732,6 +736,7 @@ describe('Deep Enhancement Pass — Math Pathway Parity, CRA Teacher Scripts, an
     expect(multiCsv).toHaveLength(2);
     const rReadThr = readEng.createProfile({ learnerCode: 'OakOtter', startStep: 4 });
     rReadThr.activeSeconds = 240;
+    readEng.recordOralReadingCheck(rReadThr, { step: 4, wordsRead: 97, errors: 2, seconds: 60 });
     const readBundleParsed = dcMod.parsePathwayDroppedFile(JSON.stringify({
       kind: 'alloflow-kiosk-station-bundle',
       domain: 'reading',

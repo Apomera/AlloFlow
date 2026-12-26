@@ -373,7 +373,7 @@ describe('5. Make for my class Differentiated Class Teacher Script', () => {
 });
 
 describe('6. Wave 2 static hygiene checks (no banned words, no URL-like regexes)', () => {
-  const BRITISH = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;
+  const BRITISH = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b(?!\s+mark)|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;
 
   it('keeps new Wave 2 code clean of British usage and URL-like regex false positives', () => {
     const classBuild = read('packets_class_build.js');

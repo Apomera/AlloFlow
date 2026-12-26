@@ -79,6 +79,13 @@ describe('wave-3 host handler extraction', () => {
         expect(wrapper.match(/_alloHostHandlers\(\)\.pushResourceToMailbox\(/g)).toHaveLength(1);
       } else if (name === 'handleCompleteGuidedMode') {
         expect(host).toContain('const handleCompleteGuidedMode = summary => _alloHostHandlers().handleCompleteGuidedMode({ ...summary, deliveryEvidence: verifiedGuidedDeliveryEvidence });');
+      } else if (name === 'handleGenerate') {
+        // Records lastGenerationAttemptRef before delegating to the moved handler.
+        const start = host.indexOf('  const handleGenerate = (...__a) => {');
+        expect(start).toBeGreaterThan(-1);
+        const wrapper = host.slice(start, indexOfOrThrow(host, '\n  };', { from: start }) + 5);
+        expect(wrapper).toContain('return _alloHostHandlers().handleGenerate(...__a);');
+        expect(wrapper.match(/_alloHostHandlers\(\)\.handleGenerate\(/g)).toHaveLength(1);
       } else {
         expect(host, name).toMatch(shim);
       }
@@ -176,7 +183,8 @@ describe('wave-3 host handler extraction', () => {
     expect(names.filter(name => !proxyBacked(name)), 'moved handlers referenced inside effect bodies').toEqual([]);
     // Pinned, so a new effect-reached handler is a deliberate change.
     // chooseLaunchRole: the example-lesson link starts the teacher role from an effect (2026-12).
-    expect(names.filter(proxyBacked)).toEqual(['chooseLaunchRole', 'enableGlobalVoiceAccess', 'toggleDemocracyMode']);
+    // handleNavigateResource: Alt+[ / Alt+] keyboard-shortcut effect ref sync (2026-12).
+    expect(names.filter(proxyBacked)).toEqual(['chooseLaunchRole', 'enableGlobalVoiceAccess', 'handleNavigateResource', 'toggleDemocracyMode']);
   });
 
   it('rebuilds byte-identical CDN artifacts and mirrors them for desktop use', () => {

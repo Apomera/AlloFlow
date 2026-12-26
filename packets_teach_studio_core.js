@@ -756,7 +756,8 @@
       var k = '';
       var v = '';
       try { k = decodeURIComponent(rawKey).trim().toLowerCase(); } catch (_) { k = rawKey.trim().toLowerCase(); }
-      try { v = decodeURIComponent(rawVal.replace(/\+/g, ' ')); } catch (_) { v = rawVal; }
+      var preservePlus = k === 'rehearse' || k === 'facts' || k === 'problems' || k === 'equations' || k === 'pairs';
+      try { v = decodeURIComponent(preservePlus ? rawVal : rawVal.replace(/\+/g, ' ')); } catch (_) { v = rawVal; }
       if (!k || Object.prototype.hasOwnProperty.call(PROTO_BLOCK, k)) return;
       out[k] = v;
     });

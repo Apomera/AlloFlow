@@ -689,9 +689,9 @@
     });
   }
 
-  function compactSession(s) {
+  function compactSession(s, opts) {
     if (!s || typeof s !== 'object') return null;
-    if (mathSession(s)) return null;
+    if (mathSession(s) && !(opts && opts.allowMath)) return null;
     var sid = cleanText(s.sessionId, 64);
     if (!sid) return null;
     var items = (Array.isArray(s.items) ? s.items : []).slice(0, MAX_COMPACT_ITEMS).map(function (it) {
@@ -1169,12 +1169,14 @@
     var input = Array.isArray(rawSessions) ? rawSessions : [];
     var byId = Object.create(null);
     var sessions = [];
+    var readingSessionCount = 0;
     input.forEach(function (s, idx) {
-      if (!s || typeof s !== 'object' || mathSession(s)) return;
+      if (!s || typeof s !== 'object') return;
       var sid = cleanText(s.sessionId, 64) || ('session-' + idx);
       if (own(byId, sid)) return;
       byId[sid] = true;
       sessions.push(s);
+      if (!mathSession(s)) readingSessionCount += 1;
     });
 
     var acc = Object.create(null);
@@ -1841,7 +1843,7 @@
 
     var outSummary = {
       snapshot: {
-        sessionCount: sessions.length,
+        sessionCount: readingSessionCount,
         mathSessionCount: mathSessionCount,
         totalActiveSeconds: totalActiveSeconds,
         totalMinutes: totalMinutes,
@@ -2019,7 +2021,7 @@
       durationSec: activeSec,
       items: items,
       sourceFile: cleanText(fileName || '', 80),
-    });
+    }, { allowMath: true });
   }
 
   function parseKioskStationBundle(rawText, fileName) {
@@ -3627,6 +3629,10 @@
           }
           var kioskBundle = parseKioskStationBundle(rawText, fileName);
           if (kioskBundle) {
+            if (readerCodes(state.sessions.concat(kioskBundle)).length > 1) {
+              problems.push('My Progress shows one reader at a time. Open group results in Add up results, or use a file for this reader.');
+              continue;
+            }
             kioskBundle.forEach(function (kbSess) {
               if (own(state.byId, kbSess.sessionId)) { duplicates += 1; return; }
               if (state.sessions.length >= MAX_STORED_SESSIONS) {

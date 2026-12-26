@@ -77,6 +77,8 @@ const STUDENT_SHELL_ENTRIES = [
     // The shell asks for ./vendor/ scripts and ./fonts/; without these Pages answers with HTML.
     'vendor',
     'fonts',
+    // Finished sample lesson verified by desktop/web-app/postbuild.js (FINISHED_EXAMPLE).
+    'allopacks/current/photosynthesis_grade7.allopack.json',
 ];
 const CLOUDFLARE_MAX_FILE_BYTES = 25 * 1024 * 1024;
 

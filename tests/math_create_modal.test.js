@@ -130,7 +130,7 @@ describe('the Lab is create-free', () => {
   });
 
   it('the snapshots row moved to Explore rather than dying with the builder', () => {
-    expect(stem).toContain("stemLabTab === 'explore' && !stemLabTool && toolSnapshots.length > 0 &&");
+    expect(stem).toMatch(/stemLabTab === 'explore' && !stemLabTool && (?:toolSnapshots|_activeSnapshots)\.length > 0 &&/);
   });
 });
 

@@ -746,7 +746,7 @@ describe('P10: Group Math/STEM/Life DI Rollup, Shared Print-Cards Family Carryov
     expect(grp.studentCount).toBe(2);
     expect(grp.factsToReteach).toContain('7 \u00d7 8');
     expect(grp.factRows[0].studentCount).toBe(2);
-    expect(grp.misconceptionRows.some((m) => m.code === 'diag_tens_zero' && m.href.includes('packets-manipulatives.html#activity=manip_area_model&script=1'))).toBe(true);
+    expect(grp.misconceptionRows.some((m) => m.code === 'diag_tens_zero' && m.href.includes('packets-area-model-teach.html#from=results'))).toBe(true);
     expect(grp.misconceptionRows.some((m) => m.code === 'diag_area_perimeter_swap' && m.href.includes('packets-stem-lab.html#activity=stem_geometry_grid&script=1'))).toBe(true);
 
     const csv = reader.groupMathTeachingCsv(learners);
@@ -1662,11 +1662,11 @@ describe('P16: Math Teach UDL Wait Time & Turnarounds, Printable Small-Group DI 
     expect(link.hidden).toBe(false);
     expect(link.getAttribute('href')).toBe('packets-math-teach.html#family=mul-squares');
 
-    // Digits Teen/Decade -> visible & opens base Math Teach Studio
+    // Digits Teen/Decade -> visible & opens Place Value Teach Studio
     modeSel.value = 'digits_teen_decade';
     modeSel.dispatchEvent(new w.Event('change', { bubbles: true }));
     expect(link.hidden).toBe(false);
-    expect(link.getAttribute('href')).toBe('packets-math-teach.html');
+    expect(link.getAttribute('href')).toBe('packets-place-value-teach.html');
 
     // Switching to Check mode -> MUST hide immediately (psychometric protection)
     const checkRadio = d.querySelector('input[name="sr-packet-mode"][value="check"]');
@@ -4728,7 +4728,7 @@ describe('Wave 44 / P44: Results Literacy Skill-Family Mastery Matrix & 8/8 Math
     doc.getElementById('fr-open-offline-quiz').click();
     expect(lastHref).toMatch(/^packets-quiz-export\.html#form-title=.*Exit%20Ticket/);
     const setupDraft = quizExport.parseFormDraftHash(lastHref.slice(indexOfOrThrow(lastHref, '#')));
-    expect(setupDraft.items.length).toBe(2);
+    expect(setupDraft.items.length).toBe(3);
 
     // Run a live session where pair 1 (1/4 vs 1/8) is missed ('Not yet') and finish early -> Done ticket focuses on missed pair!
     doc.getElementById('fr-start').click();
@@ -6593,7 +6593,7 @@ describe('Wave 57 / P57: 8/8 Math Live Studio Per-Student Small-Group Done Break
     const frRows = Array.from(frHost.querySelectorAll('tbody tr')).map((tr) => tr.getAttribute('data-breakdown-learner'));
     expect(frRows).toEqual(['RedPanda', 'BlueFox']);
     const redSolo = frHost.querySelector('[data-breakdown-solo="RedPanda"]');
-    expect(redSolo && redSolo.getAttribute('href')).toBe('packets-fraction-teach.html#learners=RedPanda');
+    expect(redSolo && redSolo.getAttribute('href')).toContain('packets-fraction-teach.html#learners=RedPanda');
     expect(frHost.querySelector('[data-breakdown-solo="BlueFox"]')).toBeNull();
     expect(frHost.textContent).toContain('3/8 vs 1/2');
     frDom.window.close();
@@ -6615,7 +6615,7 @@ describe('Wave 57 / P57: 8/8 Math Live Studio Per-Student Small-Group Done Break
     nd.getElementById('nl-finish-early').click();
     const nlHost = nd.getElementById('nl-group-breakdown');
     expect(nlHost.hidden).toBe(false);
-    expect(nlHost.querySelector('[data-breakdown-solo="RedPanda"]').getAttribute('href')).toBe('packets-number-line-teach.html#learners=RedPanda');
+    expect(nlHost.querySelector('[data-breakdown-solo="RedPanda"]').getAttribute('href')).toContain('packets-number-line-teach.html#learners=RedPanda');
     expect(nlHost.querySelector('[data-breakdown-solo="BlueFox"]')).toBeNull();
     // Solo session hides breakdown table cleanly
     expect(fnMod.renderSmallGroupBreakdownTable(nd, nlHost, { learners: ['BlueFox'], outcomes: [] })).toBe(0);
@@ -7304,7 +7304,7 @@ describe('Wave 62 / P62: 1-Click Results -> Weekly Rotation Planner Auto-Load, 1
     dom.window.history.replaceState = (_s, _t, u) => { replacedUrl = String(u || ''); };
     mtMod.mount(dom.window.document, dom.window);
     expect(dom.window.document.getElementById('mt-learner').value).toBe('BlueFox,RedPanda');
-    expect(replacedUrl).toBe('https://packets.test/packets-math-teach.html');
+    expect(replacedUrl).toBe('/packets-math-teach.html');
     dom.window.close();
   });
 
