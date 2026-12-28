@@ -11,16 +11,16 @@
 
   var VERSION = 'alloflow-reading-pathway-generators/1';
 
-  var GRAPHEME_TEAMS = ['igh', 'tch', 'dge', 'sh', 'ch', 'th', 'wh', 'ck', 'ng', 'ph', 'kn', 'wr', 'ai', 'ay', 'ee', 'ea', 'oa', 'oo', 'ou', 'ow', 'oi', 'oy', 'aw', 'au', 'ar', 'or', 'er', 'ir', 'ur', 'ff', 'll', 'ss'];
+  var GRAPHEME_TEAMS = ['igh', 'tch', 'dge', 'sh', 'ch', 'th', 'wh', 'ck', 'ng', 'ph', 'kn', 'wr', 'ai', 'ay', 'ee', 'ea', 'oa', 'oo', 'ou', 'ow', 'oi', 'oy', 'aw', 'au', 'ar', 'or', 'er', 'ir', 'ur', 'ff', 'll', 'ss', 'zz'];
 
   var STEP_RULE_INFO = {
-    3: { title: 'Short Vowel CVC Mapping', body: 'Match each single sound left to right: consonant, short vowel, consonant.', strand: 'phonics', skillCode: 'cat_cvc', skillName: 'Short vowel CVC words' },
-    4: { title: 'Digraphs & Doubled Endings', body: 'Keep two-letter digraphs (sh, ch, th, wh, ck, ng) and doubled endings (ff, ll, ss) together in one sound box.', strand: 'phonics', skillCode: 'cat_digraph', skillName: 'Digraphs and doubled endings' },
-    5: { title: 'Consonant Blends', body: 'Hear and spell every consonant sound inside beginning and ending blends.', strand: 'phonics', skillCode: 'cat_blend', skillName: 'Consonant blends' },
-    6: { title: 'Silent-e Long Vowels', body: 'Final silent e signals a long vowel sound while staying quiet itself.', strand: 'phonics', skillCode: 'cat_vce', skillName: 'Silent-e long vowels' },
-    7: { title: 'Vowel Teams & R-Controlled', body: 'Treat vowel teams (ai/ay, ee/ea, oa/oo) and bossy-r pairs (ar/or/er/ir/ur) as one vowel unit.', strand: 'phonics', skillCode: 'cat_vteam', skillName: 'Vowel teams and r-controlled' },
-    8: { title: 'Complex Patterns & Soft C/G', body: 'Watch for diphthongs (ou/ow, oi/oy, aw), silent kn/wr, -dge/-tch, and soft c/g before e, i, or y.', strand: 'phonics', skillCode: 'cat_complex', skillName: 'Complex spellings' },
-    9: { title: 'Two-Syllable Division', body: 'Spot the two vowels and split between paired consonants (VC|CV), before one consonant (V|CV), or count back three for C-le.', strand: 'structural', skillCode: 'cat_two_syl', skillName: 'Two-syllable words' },
+    3: { title: 'Short Vowel CVC Mapping', body: 'Listen for three sounds. Check the short vowel in the middle.', strand: 'phonics', skillCode: 'cat_cvc', skillName: 'Short vowel CVC words' },
+    4: { title: 'Digraphs & Doubled Endings', body: 'Look for two letters that work together to spell one consonant sound.', strand: 'phonics', skillCode: 'cat_digraph', skillName: 'Digraphs and doubled endings' },
+    5: { title: 'Consonant Blends', body: 'Listen for the consonants next to each other. Keep each sound as you blend.', strand: 'phonics', skillCode: 'cat_blend', skillName: 'Consonant blends' },
+    6: { title: 'Silent-e Long Vowels', body: 'Check the vowel sound. Look at the end of the word for a silent letter.', strand: 'phonics', skillCode: 'cat_vce', skillName: 'Silent-e long vowels' },
+    7: { title: 'Vowel Teams & R-Controlled', body: 'Find the vowel and the letter beside it. Listen to how they sound together.', strand: 'phonics', skillCode: 'cat_vteam', skillName: 'Vowel teams and r-controlled' },
+    8: { title: 'Complex Patterns & Soft C/G', body: 'Listen to the whole word. Look for a group of letters that spells one sound.', strand: 'phonics', skillCode: 'cat_complex', skillName: 'Complex spellings' },
+    9: { title: 'Two-Syllable Division', body: 'Say the word slowly. Tap the two beats. Check the spelling of each part before putting them together.', strand: 'structural', skillCode: 'cat_two_syl', skillName: 'Two-syllable words' },
     10: { title: 'Multisyllabic Words & Affixes', body: 'Peel prefixes off the front and suffixes off the back to decode and understand longer words.', strand: 'structural', skillCode: 'cat_multi', skillName: 'Multisyllabic affixes' },
   };
 
@@ -374,31 +374,31 @@
       step: 3, title: 'Cottage Garden Mini-Story',
       passage: 'Ben had a tan pup named Gus. Gus ran to a big log by the sun-lit pond and sat on a red mat. When Ben held up a tin cup, Gus gave a quick hop and sat still.',
       questions: [
-        { prompt: 'Where did Gus run first?', choices: ['To a big log by the pond', 'Into a dark van', 'Up a tall hill', 'Under a bed'], answer: 0 },
-        { prompt: 'What made Gus give a quick hop?', choices: ['Ben held up a tin cup.', 'A bug bit his leg.', 'It started to rain.', 'He lost his hat.'], answer: 0 },
+        { prompt: 'Where did Gus run first?', choices: ['To a big log', 'Into a dark van', 'Up a tall hill', 'Under a bed'], answer: 0 },
+        { prompt: 'What made Gus give a quick hop?', choices: ['Ben held up a tin cup.', 'A bug bit his leg.', 'Rain fell on the mat.', 'A fish jumped in the pond.'], answer: 0 },
       ],
     },
     4: {
       step: 4, title: 'Pebble Brook Mini-Story',
       passage: 'Beth walked down the thin path to Pebble Brook with a small mesh net. Near the flat rock, she spotted a bright silver fish dart past a thick shell. Beth did not rush; she sat still on the soft moss and sketched the fish in her pad.',
       questions: [
-        { prompt: 'What did Beth do instead of rushing?', choices: ['She sat still on the moss and sketched the fish.', 'She tossed the brass bell into the brook.', 'She ran back to the shop.', 'She packed up her duck.'], answer: 0 },
-        { prompt: 'Where did the silver fish dart?', choices: ['Past a thick shell near the flat rock', 'Inside a wooden chest', 'Across a busy dock', 'Onto the grass hill'], answer: 0 },
+        { prompt: 'What did Beth do instead of rushing?', choices: ['She sat and sketched the fish.', 'She threw a shell into the brook.', 'She ran back to the shop.', 'She put the fish in her net.'], answer: 0 },
+        { prompt: 'Where did the silver fish dart?', choices: ['Past a thick shell', 'Into the small mesh net', 'Across the thin path', 'Over the soft moss'], answer: 0 },
       ],
     },
     5: {
       step: 5, title: 'Pine Ridge Camp Story',
       passage: 'Grant and Lin set up their small tent beside a flat stump on Pine Ridge. Before dusk fell, a crisp wind swept through the tall grass and bent the young ferns. Grant lit the camp lamp so they could check their trail map before supper.',
       questions: [
-        { prompt: 'Why did Grant light the camp lamp?', choices: ['So they could check their trail map before supper', 'To dry out a wet flag', 'Because a frog hopped on the tent', 'To signal a distant ship'], answer: 0 },
-        { prompt: 'What did the crisp wind bend?', choices: ['The tall grass and young ferns', 'The metal tent stakes', 'The wooden camp bench', 'The flat stump'], answer: 0 },
+        { prompt: 'Why did Grant light the camp lamp?', choices: ['To check their trail map', 'To dry out a wet flag', 'To look for a lost tent peg', 'To signal another camper'], answer: 0 },
+        { prompt: 'What did the crisp wind bend?', choices: ['The young ferns', 'The metal tent stakes', 'The wooden camp bench', 'The flat stump'], answer: 0 },
       ],
     },
     6: {
       step: 6, title: 'Lantern Gate Kite Day',
       passage: 'Kate built a wide kite from thin pine sticks, tape, and bright paper. She tied a long twine line to the frame and walked out to the open slope by the lake. Once a steady breeze rose, the kite began to glide high above the water.',
       questions: [
-        { prompt: 'What materials did Kate use for her kite frame and body?', choices: ['Thin pine sticks, tape, and bright paper', 'Heavy bricks and wire', 'Oak planks and rope', 'Glass beads and cloth'], answer: 0 },
+        { prompt: 'What materials did Kate use for her kite frame and body?', choices: ['Pine sticks, tape and paper', 'Wide reeds, wire and cloth', 'Thick oak planks and rope', 'Twine, glass beads and cloth'], answer: 0 },
         { prompt: 'When did the kite begin to glide high?', choices: ['Once a steady breeze rose', 'After the sun went down', 'While Kate stayed indoors', 'Before she tied the twine'], answer: 0 },
       ],
     },
@@ -407,14 +407,14 @@
       passage: 'Early in the morning, gray clouds drifted north over the harbor. Grandpa checked the sturdy oak boat while Maya coiled the wet anchor rope. When the rain cleared at noon, a bright gleam shone across the water and the distant ferry sounded its low horn.',
       questions: [
         { prompt: 'When did the rain clear over the harbor?', choices: ['At noon', 'At midnight', 'Before sunrise', 'The next week'], answer: 0 },
-        { prompt: 'What sound did Maya and Grandpa hear once the sky cleared?', choices: ['The distant ferry sounding its low horn', 'Thunder rolling over the barn', 'A bird chirping in a fern', 'A bell ringing at the farm'], answer: 0 },
+        { prompt: 'What sound did Maya and Grandpa hear once the sky cleared?', choices: ['A ferry horn in the distance', 'Thunder rolling over the barn', 'A bird chirping in a fern', 'A bell ringing at the farm'], answer: 0 },
       ],
     },
     8: {
       step: 8, title: 'Compass Overlook Crossing',
       passage: 'Because damp fog lingered over the city river, engineers switched on the bright bridge lights an hour early. On the stone overlook, a cautious hawk watched the quiet water below while commuters crossed smoothly over the steel span.',
       questions: [
-        { prompt: 'Why were the bridge lights switched on an hour early?', choices: ['Because damp fog lingered over the city river', 'Because a storm broke a power line', 'Because a hawk perched on a wire', 'Because traffic stopped at noon'], answer: 0 },
+        { prompt: 'Why were the bridge lights switched on an hour early?', choices: ['Fog lingered over the river.', 'A storm broke a power line.', 'A hawk perched on the bridge.', 'Traffic stopped for repairs.'], answer: 0 },
         { prompt: 'Which word in the passage shows the hawk was watchful and careful?', choices: ['cautious', 'bright', 'steel', 'damp'], answer: 0 },
       ],
     },
@@ -422,16 +422,16 @@
       step: 9, title: 'Timber Crossing Field Notes',
       passage: 'During autumn science walk, two students compared maple and pine trees along Timber Crossing. Both trees shelter small forest animals like rabbits and squirrels. However, maple trees drop their wide leaves before winter frost arrives, while pine trees hold onto their slender green needles all season.',
       questions: [
-        { prompt: 'How do both maple and pine trees help forest animals?', choices: ['Both trees provide shelter for small forest animals.', 'Both trees drop needles to make warm nests.', 'Neither tree grows near Timber Crossing.', 'Only maple trees grow tall enough for birds.'], answer: 0 },
-        { prompt: 'What is the main difference between maple and pine trees described here?', choices: ['Maples drop wide leaves before winter, while pines keep green needles.', 'Pines grow only in cities, while maples grow by oceans.', 'Maples stay green all winter, while pines drop needles.', 'Pines never grow taller than bushes.'], answer: 0 },
+        { prompt: 'How do both maple and pine trees help forest animals?', choices: ['Both offer shelter to small animals.', 'Both trees drop needles for warm beds.', 'Both trees feed rabbits in every season.', 'Both trees offer high nests for birds.'], answer: 0 },
+        { prompt: 'What is the main difference between maple and pine trees described here?', choices: ['Maples drop leaves while pines keep their green needles.', 'Maples grow along coasts while pines grow only in big cities.', 'Maples stay green all winter while pines drop needles.', 'Maples grow tall while pines stay as short as shrubs.'], answer: 0 },
       ],
     },
     10: {
       step: 10, title: 'Word-Parts Summit Innovation Brief',
       passage: 'Portable solar lanterns have become a helpful invention for clinics far from reliable power lines. Each lantern collects daytime sunlight in a compact battery and provides steady evening light without burning kerosene fuel. Because the units are reusable and predictable to maintain, local health workers can conserve money while keeping exam rooms bright after sunset.',
       questions: [
-        { prompt: 'Which detail best explains how solar lanterns help clinics save money?', choices: ['They are reusable and provide light without buying kerosene fuel.', 'They are painted in bright colors.', 'They only work during winter months.', 'They require new wires every afternoon.'], answer: 0 },
-        { prompt: 'Using word parts (port = carry, -able = able to), what does PORTABLE tell us about the lanterns?', choices: ['They are easy to carry where light is needed.', 'They must be bolted to a stone wall.', 'They cannot be used indoors.', 'They work only at ocean ports.'], answer: 0 },
+        { prompt: 'Which detail best explains how solar lanterns help clinics save money?', choices: ['They provide light without fuel costs.', 'They light the rooms only during winter.', 'They lower the cost of new power lines.', 'They deliver fuel to remote clinics.'], answer: 0 },
+        { prompt: 'Using word parts (port = carry, -able = able to), what does PORTABLE tell us about the lanterns?', choices: ['They can be carried between rooms.', 'They must stay fixed to a stone wall.', 'They cannot be used indoors.', 'They light up only near a harbor.'], answer: 0 },
       ],
     },
   };
@@ -463,7 +463,19 @@
       var guidedPair = deterministicShuffle([word, wrongAlt], seed + ':g:' + row.id);
       var guidedAnswer = guidedPair.indexOf(word);
       var graphemes = splitGraphemes(word);
-      var checkAlt = shuffled.find(function (c) { return c !== word && c !== wrongAlt; }) || wrongAlt;
+      // Let the teacher model this word, then check a different recording
+      // at the same level. Neither new option was on the preceding card.
+      var fresh = null;
+      for (var j = 1; j < ordered.length; j += 1) {
+        var next = ordered[(idx + j) % ordered.length];
+        if (!next.word || shuffled.indexOf(next.word) >= 0 || !Array.isArray(next.choices)) continue;
+        var other = next.choices.find(function (c) { return c && c !== next.word && shuffled.indexOf(c) < 0; });
+        if (other) { fresh = [next.word, other]; break; }
+      }
+      // A short custom pool can still provide a listening check.
+      if (!fresh) fresh = shuffled.filter(function (c) { return c && c !== word; }).slice(0, 2);
+      if (fresh.length !== 2) return null;
+      var test = deterministicShuffle(fresh, seed + ':listen:' + row.id);
 
       // Every 4th CAT item on Steps 3-5 with 3-5 graphemes becomes an interactive Elkonin sound-box builder!
       if (s >= 3 && s <= 5 && idx % 4 === 2 && graphemes.length >= 3 && graphemes.length <= 5) {
@@ -496,10 +508,11 @@
             ruleTitle: rule.title,
             ruleBody: rule.body,
             workedExamples: [{ word: word, breakdown: graphemes.map(function (g) { return '[' + g + ']'; }).join(' '), cue: graphemes.length + ' sound boxes.' }],
-            checkPrompt: 'Pick the matching spelling for the word you heard.',
-            checkStimulus: graphemes.join(' · '),
-            checkChoices: [word, checkAlt],
-            checkAnswer: 0,
+            checkPrompt: 'Listen for a new word. Which spelling matches?',
+            checkAudioWord: fresh[0],
+            checkStimulus: 'Hear the new word.',
+            checkChoices: test,
+            checkAnswer: test.indexOf(fresh[0]),
           },
         };
       }
@@ -516,7 +529,7 @@
         targetWord: word,
         audioDataUri: typeof row.audio === 'string' ? row.audio : '',
         prompt: 'Listen to the word and pick the exact spelling.',
-        stimulus: graphemes.map(function (g) { return '[' + g + ']'; }).join(' · '),
+        stimulus: 'Tap "Hear word" to listen carefully.',
         choices: shuffled,
         answer: answer,
         guidedChoices: guidedPair,
@@ -527,29 +540,43 @@
           ruleTitle: rule.title,
           ruleBody: rule.body,
           workedExamples: [
-            { word: word, breakdown: graphemes.map(function (g) { return '[' + g + ']'; }).join(' '), cue: 'Check every sound chunk in order.' },
+            { word: word, breakdown: graphemes.map(function (g) { return '[' + g + ']'; }).join(' '), cue: 'Check the spelling of the whole word.' },
           ],
-          checkPrompt: 'Pick the exact spelling of this word.',
-          checkStimulus: graphemes.join(' · '),
-          checkChoices: [word, checkAlt],
-          checkAnswer: 0,
+          checkPrompt: 'Listen for a new word. Which spelling matches?',
+          checkAudioWord: fresh[0],
+          checkStimulus: 'Hear the new word.',
+          checkChoices: test,
+          checkAnswer: test.indexOf(fresh[0]),
         },
       };
-    });
+    }).filter(Boolean);
   }
 
   function generateFromMorphologyBank(morphBank, step, options) {
+    return morphologyActivities(morphBank, step, options, false);
+  }
+
+  // Voice preparation needs every source word in both valid activities.
+  // Keep randomization, limits and alternation on the learner's route.
+  function morphologyPracticeCatalog(morphBank, step, zone) {
+    return morphologyActivities(morphBank, step, { zone: zone }, true);
+  }
+
+  function morphologyActivities(morphBank, step, options, catalog) {
     var opts = options || {};
     var s = Math.round(Number(step) || 10);
     if (!morphBank || typeof morphBank.allWords !== 'function' || (s !== 9 && s !== 10)) return [];
     var all = morphBank.allWords();
+    var byWord = Object.create(null);
+    all.forEach(function (entry) { byWord[entry.word] = entry; });
     var filtered = all.filter(function (entry) {
       var syls = Array.isArray(entry.syllables) ? entry.syllables : [];
+      if (opts.zone) return entry.zone === opts.zone && syls.length >= 2;
       if (s === 9) return syls.length === 2;
       return syls.length >= 3;
     });
     var limit = Math.max(1, Math.min(60, Number(opts.limit) || 24));
-    var picked = deterministicShuffle(filtered, String(opts.seed || 'morph') + ':step' + s).slice(0, limit);
+    var picked = catalog ? filtered : deterministicShuffle(filtered, String(opts.seed || 'morph') + ':step' + s).slice(0, limit);
     var out = [];
 
     picked.forEach(function (entry, idx) {
@@ -557,9 +584,25 @@
       var syls = Array.isArray(entry.syllables) ? entry.syllables : [];
       if (!word || syls.length < 2) return;
       var tip = entry.ruleTip || ('Break ' + word + ' into clear chunks: ' + syls.join(' · ') + '.');
+      // The morphology bank pairs each entry with a transfer word.
+      var partner = byWord[entry.transferWord];
+      if (!partner || partner.word === word || (opts.zone && partner.zone !== opts.zone)) {
+        partner = filtered.find(function (w) { return w.word !== word && w.setId === entry.setId; }) ||
+          filtered.find(function (w) { return w.word !== word; });
+      }
+      var fresh = partner || entry;
+      var parts = fresh.syllables.slice();
+      var foil = parts.slice();
+      var splitAt = parts.findIndex(function (p) { return /^[^aeiouy].+/i.test(p); });
+      if (splitAt >= 0 && splitAt < parts.length - 1) {
+        foil[splitAt + 1] = parts[splitAt].slice(1) + parts[splitAt + 1];
+        foil[splitAt] = parts[splitAt].slice(0, 1);
+      } else {
+        foil.splice(0, 2, parts[0] + parts[1]);
+      }
 
       // Alternate between tactile syllable_tap_split and academic meaning MC items!
-      if (idx % 2 === 0 && syls.join('').toLowerCase() === word.toLowerCase()) {
+      if ((catalog || idx % 2 === 0) && syls.join('').toLowerCase() === word.toLowerCase()) {
         out.push(syllableSplitItem({
           id: 'morph_split_' + word.toLowerCase(),
           step: s,
@@ -573,13 +616,16 @@
             ruleTitle: 'Break Long Words by Syllable Clues',
             ruleBody: tip,
             workedExamples: [{ word: word, breakdown: syls.join(' | '), cue: syls.length + ' parts.' }],
-            checkPrompt: 'Which split matches ' + word.toUpperCase() + '?',
-            checkStimulus: word,
-            checkChoices: [syls.join(' · '), word.slice(0, 1) + ' · ' + word.slice(1)],
+            checkPrompt: 'Which split matches the spoken syllables in this new word?',
+            checkStimulus: fresh.word,
+            checkAudioWord: fresh.word,
+            checkChoices: [parts.join(' · '), foil.join(' · ')],
             checkAnswer: 0,
           },
         }));
-      } else if (entry.meaning && Array.isArray(entry.distractors) && entry.distractors.length >= 3) {
+        if (!catalog) return;
+      }
+      if (entry.meaning && Array.isArray(entry.distractors) && entry.distractors.length >= 3) {
         var choices = deterministicShuffle([entry.meaning].concat(entry.distractors.slice(0, 3)), 'morph_mc:' + word);
         var answer = choices.indexOf(entry.meaning);
         var alt = entry.distractors[0];
@@ -605,9 +651,9 @@
             ruleTitle: 'Use Word Parts + Sentence Clues',
             ruleBody: tip,
             workedExamples: [{ word: word, breakdown: syls.join(' + '), cue: entry.meaning }],
-            checkPrompt: 'Which meaning fits ' + word.toUpperCase() + '?',
-            checkStimulus: entry.sentence || word,
-            checkChoices: [entry.meaning, entry.distractors[1] || alt],
+            checkPrompt: 'Use the word parts and context. What does ' + fresh.word.toUpperCase() + ' mean?',
+            checkStimulus: fresh.sentence || fresh.word,
+            checkChoices: [fresh.meaning, (fresh.distractors && fresh.distractors[0]) || entry.meaning],
             checkAnswer: 0,
           },
         });
@@ -671,6 +717,57 @@
     return null;
   }
 
+  var LISTENING_STORIES = {
+    1: {
+      step: 1, form: 'B', audioFirst: true, title: 'A Bell for Nell',
+      sentences: ['Nell had a bell on her red sled.', 'The bell fell off in the snow.', 'Her pup dug it out.'],
+      questions: [
+        { prompt: 'Who found the bell?', choices: ['Her pup', 'Nell', 'A small bird'], answer: 0 },
+        { kind: 'evidence_click', prompt: 'Which sentence tells where the bell fell?', evidenceIndex: 1 }
+      ]
+    },
+    2: {
+      step: 2, form: 'B', audioFirst: true, title: 'The Wet Cap',
+      sentences: ['Max set his cap on the deck.', 'A big drop hit the cap.', 'Max hung the wet cap on a peg.'],
+      questions: [
+        { prompt: 'What did Max do last?', choices: ['He hung up his cap.', 'He set his cap on the deck.', 'He put on his cap.'], answer: 0 },
+        { kind: 'evidence_click', prompt: 'Which sentence tells how the cap got wet?', evidenceIndex: 1 }
+      ]
+    }
+  };
+
+  // Keep passage order intact for evidence questions. The other choices
+  // have a stable order per story. A repeated tap on the same button
+  // cannot pass a two-question check, even on a redraw or offline.
+  function prepareStory(cap) {
+    var form = cap.form || 'A';
+    var avoid = cap.questions.find(function (q) { return q.kind === 'evidence_click'; });
+    var prior = avoid ? avoid.evidenceIndex : -1;
+    var questions = cap.questions.map(function (q, index) {
+      if (!Array.isArray(q.choices) || q.choices.length < 2) return q;
+      var seed = cap.step + '/' + form + '/' + index + '/' + cap.title;
+      var slots = q.choices.map(function (_, n) { return n; }).filter(function (n) { return n !== prior; });
+      var key = slots[hashSeed(seed) % slots.length];
+      if (!avoid && q.choices.length === 4 && cap.questions.length === 2) {
+        // Consecutive pairs of four-way stories use every position once.
+        var number = cap.step - 1;
+        var order = deterministicShuffle([0, 1, 2, 3], 'story/' + Math.floor(number / 2));
+        key = order[(number % 2) * 2 + index];
+      }
+      var choices = q.choices.slice();
+      var correct = choices.splice(q.answer, 1)[0];
+      choices = deterministicShuffle(choices, seed);
+      choices.splice(key, 0, correct);
+      prior = key;
+      return Object.assign({}, q, { choices: choices, answer: key });
+    });
+    return Object.assign({}, cap, {
+      form: form, passage: cap.passage || cap.sentences.join(' '),
+      sentences: cap.sentences || cap.passage.match(/[^.!?]+[.!?]+|[^.!?]+$/g).map(function (line) { return line.trim(); }),
+      questions: questions
+    });
+  }
+
   function getCapstonesForStep(step) {
     var s = Math.round(Number(step) || 1);
     var out = [];
@@ -679,17 +776,20 @@
     if (deep && typeof deep.getExtraCapstonesForStep === 'function') {
       deep.getExtraCapstonesForStep(s).forEach(function (c) { out.push(c); });
     }
+    if (LISTENING_STORIES[s]) out.push(LISTENING_STORIES[s]);
     var exp = getExpandedModes();
     if (exp && typeof exp.getFormCCapstone === 'function') {
       var fc = exp.getFormCCapstone(s);
       if (fc) out.push(fc);
     }
     var pu = getPowerUp();
-    if (pu && typeof pu.getPowerUpCapstone === 'function') {
+    if (pu && typeof pu.getPowerUpCapstones === 'function') {
+      out = out.concat(pu.getPowerUpCapstones(s));
+    } else if (pu && typeof pu.getPowerUpCapstone === 'function') {
       var pc = pu.getPowerUpCapstone(s);
       if (pc) out.push(pc);
     }
-    return out;
+    return out.map(prepareStory);
   }
 
   function getCapstoneForStep(step, formIndex) {
@@ -707,6 +807,7 @@
     computeSplitIndices: computeSplitIndices,
     generateFromCatPool: generateFromCatPool,
     generateFromMorphologyBank: generateFromMorphologyBank,
+    morphologyPracticeCatalog: morphologyPracticeCatalog,
     getTactileItemsForStep: getTactileItemsForStep,
     getCapstoneForStep: getCapstoneForStep,
     getCapstonesForStep: getCapstonesForStep,

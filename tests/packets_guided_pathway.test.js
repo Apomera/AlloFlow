@@ -23,7 +23,7 @@ const compBank = require('../packets_comp_passages.js');
 const l1Phonology = require('../packets_l1_phonology.js');
 const windowBuilder = require('../packet_pathway_builder.js');
 
-const EXPECTED_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'";
+const EXPECTED_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'";
 const BRITISH = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;
 const PROMISES = /\b(?:safe|safely|safety|safer|unsafe|secure|securely|security|insecure|guarantee[ds]?|certifi(?:ed|cation)|compliant|compliance|tamper-?proof|trusted|bulletproof)\b/i;
 const JUDGING = /at grade level|at[- ]risk|\bnormal\b|below benchmark|\bnorms?\b|\bnormed\b|\bnational(?:ly)?\b|percentile|\bproficien|\bdeficit|\bfailing\b/i;
@@ -43,6 +43,7 @@ describe('Guided Reading Pathway — static HTML, CSS, and JS hygiene', () => {
   const htmlSrc = read('packets-pathway.html');
   const cssSrc = read('packets-pathway.css');
   const jsFiles = [
+    'packets_pathway_checks.js',
     'packets_pathway_bank.js',
     'packets_pathway_deep_banks.js',
     'packets_pathway_expanded_modes.js',
@@ -50,7 +51,8 @@ describe('Guided Reading Pathway — static HTML, CSS, and JS hygiene', () => {
     'packets_pathway_minibooks.js',
     'packets_pathway_soundwall.js',
     'packets_pathway_generators.js',
-    'packets_pathway_engine.js',
+    'packets_pathway_returns.js', 'packets_pathway_oral.js', 'packets_pathway_engine.js', 'packets_pathway_reading_tools.js',
+    'packets_pathway_speech.js',
     'packet_pathway_builder.js',
     'packets-pathway.js',
   ];
@@ -71,14 +73,27 @@ describe('Guided Reading Pathway — static HTML, CSS, and JS hygiene', () => {
     expect(cssSrc).not.toContain('AlloFlow Packets');
     for (const f of jsFiles) expect(read(f), f).not.toContain('AlloFlow Packets');
 
-    // Exact file count = 25 (1 html + 1 icon + 2 css + 21 scripts)
+    // Exact file count = 37 (1 html + 1 icon + 2 css + 33 scripts)
     const icons = [...doc.querySelectorAll('link[rel="icon"]')];
     const styles = [...doc.querySelectorAll('link[rel="stylesheet"]')];
     const scripts = [...doc.querySelectorAll('script[src]')];
-    expect(1 + icons.length + styles.length + scripts.length).toBe(25);
+    expect(1 + icons.length + styles.length + scripts.length).toBe(37);
+    expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_oral.js');
+    expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_reading_tools.js');
+    expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_checks.js');
+    expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_passage.js');
+    expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_returns.js');
+    expect(scripts.map(s => s.getAttribute('src'))).toContain('packet_maze_builder.js');
+    expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_speech.js');
+    expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_zip.js');
+    expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_mailbox_lite_turnin.js');
     const proof = doc.querySelector('details.proof');
     expect(proof && !proof.hasAttribute('open')).toBe(true);
-    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('twenty-five');
+    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('thirty-seven');
+    expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_word_models.js');
+    expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_recordings.js');
+    expect(scripts.map(s => s.getAttribute('src'))).toContain('packets-reading-download.js');
+    expect(doc.getElementById('pw-teacher-kit').hidden).toBe(true);
 
     // Every local href/src resolves on disk
     for (const node of doc.querySelectorAll('[href], [src]')) {
@@ -324,6 +339,57 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
     expect(catJs).toContain('packets-pathway.html#from=cat&step=');
   });
 
+  it('reopens the exact teaching lesson for the full set of offline school alerts', () => {
+    let tasks = 0;
+    for (let step = 1; step <= 16; step++) {
+      const payload = windowBuilder.buildPayload({ currentStep: step, radius: 0, schoolMode: true });
+      for (const item of payload.items) {
+        const sheet = engine.returnedSkillSheet(step, item.id, item.skillCode);
+        expect(sheet, item.id).toBeTruthy();
+        expect(sheet.step).toBe(step);
+        expect(sheet.lessonId).toBe(engine.buildSkillBuilderSheet(item).lessonId);
+        tasks++;
+      }
+    }
+    expect(tasks).toBeGreaterThanOrEqual(314);
+    expect(engine.returnedSkillSheet(16, 'pu16_gram_1', 'pu_cross_text')).toBeNull();
+    expect(engine.returnedSkillSheet(16, 'pu16_gram_1', 'arbitrary learner text')).toBeNull();
+    expect(engine.returnedSkillSheet(16, '', 'pu_colon_elaboration').scopeNote).toContain('different example');
+    expect(engine.returnedSkillSheet(99, '', 'pu_colon_elaboration')).toBeNull();
+  });
+
+  it('opens a private Step 16 teaching sheet from the real results link and leaves saved work alone', () => {
+    for (const skill of ['pu_colon_elaboration', 'unknown_pattern']) {
+      const dom = new JSDOM(read('packets-pathway.html'), {
+        runScripts: 'outside-only',
+        url: 'https://packets.test/packets-pathway.html#from=results&builder=1&step=16&task=pu16_gram_1&skill=' + skill
+      });
+      const { document: doc, localStorage: storage } = dom.window;
+      try {
+        const old = engine.exportBackpack(engine.createProfile({ learnerCode: 'OtherCode7', startStep: 3 }));
+        storage.setItem(engine.STORAGE_KEY, old);
+        storage.setItem('alloflow-packets-pathway-remember/1', '1');
+        for (const script of doc.querySelectorAll('script[src]')) dom.window.eval(read(script.getAttribute('src')));
+        doc.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+        const sheet = doc.getElementById('pw-builder-sheet');
+        expect(sheet.hidden).toBe(false);
+        expect(doc.activeElement).toBe(sheet);
+        expect(sheet.textContent).not.toContain('OtherCode7');
+        if (skill === 'pu_colon_elaboration') {
+          expect(sheet.textContent).toContain('1-Page Skill Builder: Step 16');
+          const target = engine.returnedSkillSheet(16, 'pu16_gram_1', skill);
+          expect(target.lessonId).toBe('colon');
+          expect(sheet.textContent).toContain(target.targetPattern);
+          expect(sheet.querySelector('a').getAttribute('href')).toBe(target.diStudioHref);
+        } else {
+          expect(sheet.textContent).toContain('could not match');
+          expect(sheet.querySelector('a')).toBeNull();
+        }
+        expect(storage.getItem(engine.STORAGE_KEY)).toBe(old);
+      } finally { dom.window.close(); }
+    }
+  });
+
   it('compiles a self-contained offline HTML window (current step +/- 1) with zero external URLs and working JSDOM runtime', () => {
     const html = windowBuilder.buildOfflineWindowHtml({
       learnerCode: 'MapleFinch3',
@@ -341,6 +407,43 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
     expect(doc.querySelectorAll('#pw-map .pw-step')).toHaveLength(3);
     expect(doc.querySelectorAll('#pw-stage .pw-choice')).toHaveLength(4);
     dom.window.close();
+  });
+
+  it('keeps picture choices ahead of feedback and restores the same controls in Teacher Tools', () => {
+    expect(read('packets.html')).toContain('href="packets-pathway.html#zen=1"');
+    const dom = new JSDOM(read('packets-pathway.html'), {
+      runScripts: 'outside-only',
+      url: 'https://packets.test/packets-pathway.html#zen=1',
+    });
+    const { document: doc } = dom.window;
+    const byId = id => doc.getElementById(id);
+    try {
+      for (const script of doc.querySelectorAll('script[src]')) dom.window.eval(read(script.getAttribute('src')));
+      dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+      const progress = byId('pw-picture-progress');
+      const feedback = byId('pw-feedback');
+      const host = byId('pw-stage-host');
+      const cards = host.querySelectorAll('.pw-pic-card[data-pw-choice]');
+      expect(cards).toHaveLength(4);
+      expect(progress.hidden).toBe(false);
+      expect(progress.open).toBe(false);
+      expect(progress.contains(byId('pw-phase-pill'))).toBe(true);
+      expect(host.compareDocumentPosition(feedback) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(host.querySelector('[data-pw-listen="prompt"]').getAttribute('aria-label')).toBeTruthy();
+      byId('pw-toggle-zen').click();
+      expect(progress.hidden).toBe(true);
+      expect(byId('pw-zen-bar').contains(byId('pw-zen-meta'))).toBe(true);
+      expect(feedback.nextElementSibling).toBe(host);
+      expect(doc.activeElement).toBe(byId('pw-enter-zen'));
+      byId('pw-enter-zen').click();
+      expect(progress.hidden).toBe(false);
+      expect(byId('pw-zen-tools').open).toBe(false);
+      expect(doc.activeElement).toBe(byId('pw-zen-tools').querySelector('summary'));
+      expect(host.querySelector('.pw-pic-card')).toBe(cards[0]);
+      expect(doc.querySelectorAll('#pw-feedback')).toHaveLength(1);
+    } finally {
+      dom.window.close();
+    }
   });
 
   it('boots packets-pathway.html in JSDOM with CAT deep link (#from=cat&step=5&student=RiverFox4) and runs interactive 3-step branching', () => {
@@ -363,7 +466,7 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
       'packets_pathway_deep_banks.js',
       'packets_pathway_expanded_modes.js',
       'packets_pathway_generators.js',
-      'packets_pathway_engine.js',
+      'packets_pathway_returns.js', 'packets_pathway_oral.js', 'packets_pathway_engine.js', 'packets_pathway_reading_tools.js',
       'packets_district_sync.js',
       'packet_pathway_builder.js',
       'packets-pathway.js',
@@ -515,7 +618,7 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
       'packets_pathway_deep_banks.js',
       'packets_pathway_expanded_modes.js',
       'packets_pathway_generators.js',
-      'packets_pathway_engine.js',
+      'packets_pathway_returns.js', 'packets_pathway_oral.js', 'packets_pathway_engine.js', 'packets_pathway_reading_tools.js',
       'packets_district_sync.js',
       'packet_pathway_builder.js',
       'packets-pathway.js',
@@ -551,7 +654,7 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
       expect(lettersJson[dr.letterKey], 'letter:' + dr.letterKey).toContain('data:audio/');
     }
 
-    // 2. Fluency (80), Vocabulary (100), Tactile (38 across ALL 10 steps including Step 1!), Capstones (18 across ALL 10 steps!)
+    // 2. Fluency, vocabulary, tactile items and three Story Checks per foundational step.
     expect(deepBanks.FLUENCY_ITEMS).toHaveLength(80);
     expect(deepBanks.VOCAB_ITEMS).toHaveLength(100);
     expect(deepBanks.WORD_CHAIN_ITEMS).toHaveLength(10);
@@ -563,11 +666,11 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
       expect(tac.length, 'tactile step ' + s).toBeGreaterThanOrEqual(1);
       totalTactile += tac.length;
       const caps = generators.getCapstonesForStep(s);
-      expect(caps.length, 'capstone step ' + s).toBeGreaterThanOrEqual(1);
+      expect(caps.length, 'capstone step ' + s).toBe(3);
       totalCapstones += caps.length;
     }
-    expect(totalTactile).toBe(100);
-    expect(totalCapstones).toBe(28);
+    expect(totalTactile).toBe(132);
+    expect(totalCapstones).toBe(30);
 
     // 3. Real Grammar Bank & Comprehension Passage adapters
     const gramS9 = deepBanks.generateFromGrammarBank(grammarBank, 9, { limit: 20 });
@@ -603,7 +706,9 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
     expect(engine.getDueReviews(prof, day8)).toHaveLength(1);
     const nextDue = engine.selectNextItem(prof, { step: 4, now: day8, extraItems: [fluItem] });
     expect(nextDue._isSpacedReview).toBe(true);
-    expect(nextDue.id).toBe(fluItem.id);
+    expect(nextDue.id).not.toBe(fluItem.id);
+    expect(nextDue.skillCode).toBe(fluItem.skillCode);
+    expect(nextDue.stimulus).not.toBe(fluItem.stimulus);
 
     // 6. L1-Aware Multilingual Scaffolding (Spanish 'es' learner missing 'ship' -> contrast clue + alert note!)
     const shipItem = {
@@ -647,7 +752,7 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
       'packets_pathway_deep_banks.js',
       'packets_pathway_expanded_modes.js',
       'packets_pathway_generators.js',
-      'packets_pathway_engine.js',
+      'packets_pathway_returns.js', 'packets_pathway_oral.js', 'packets_pathway_engine.js', 'packets_pathway_reading_tools.js',
       'packets_district_sync.js',
       'packet_pathway_builder.js',
       'packets-pathway.js',
@@ -683,7 +788,7 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
     expect(totalWlClassified).toBeGreaterThanOrEqual(1000);
 
     // 2. Picture Sound Match (16) + Phrase Scoop Fluency (16) + Engine phrase scoop scoring + Form C Evidence Capstones (10)
-    expect(expandedModes.PICTURE_SOUND_ITEMS).toHaveLength(16);
+    expect(expandedModes.PICTURE_SOUND_ITEMS).toHaveLength(48);
     expect(expandedModes.PHRASE_SCOOP_ITEMS).toHaveLength(16);
     const scoopItem = expandedModes.PHRASE_SCOOP_ITEMS[0];
     const brScoop = engine.createBranchState(scoopItem, 0);
@@ -750,7 +855,7 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
       'packets_pathway_expanded_modes.js',
       'packets_pathway_powerup.js',
       'packets_pathway_generators.js',
-      'packets_pathway_engine.js',
+      'packets_pathway_returns.js', 'packets_pathway_oral.js', 'packets_pathway_engine.js', 'packets_pathway_reading_tools.js',
       'packets_district_sync.js',
       'packet_pathway_builder.js',
       'packets-pathway.js',
@@ -845,7 +950,7 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
       'word_sounds_wordlist_en.js', 'packets_morphology_bank.js', 'packets_grammar_bank.js',
       'packets_comp_passages.js', 'packets_pathway_bank.js', 'packets_pathway_deep_banks.js',
       'packets_pathway_expanded_modes.js', 'packets_pathway_powerup.js', 'packets_pathway_generators.js',
-      'packets_pathway_engine.js', 'packets_district_sync.js', 'packet_pathway_builder.js', 'packets-pathway.js',
+      'packets_pathway_returns.js', 'packets_pathway_oral.js', 'packets_pathway_engine.js', 'packets_pathway_reading_tools.js', 'packets_district_sync.js', 'packet_pathway_builder.js', 'packets-pathway.js',
     ]) {
       dom.window.eval(read(s));
     }
@@ -862,10 +967,20 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
 
     // Open embedded 1-Minute Read-Aloud Check, mark 1 misread word, save WCPM!
     doc.getElementById('pw-open-oral-check').click();
+    doc.getElementById('pw-oral-begin').click();
+    expect(doc.getElementById('pw-oral-save').disabled).toBe(true);
     const oralWords = doc.querySelectorAll('[data-oral-word-idx]');
     expect(oralWords.length).toBeGreaterThanOrEqual(15);
     oralWords[0].click();
     expect(doc.querySelector('[data-oral-word-idx="0"]').classList.contains('is-error')).toBe(true);
+    doc.getElementById('pw-oral-finish').click();
+    expect(doc.getElementById('pw-oral-save').disabled).toBe(true);
+    doc.getElementById('pw-oral-watch').click();
+    const seconds = doc.getElementById('pw-oral-seconds');
+    seconds.value = '60';
+    seconds.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    doc.getElementById('pw-oral-confirm').click();
+    expect(doc.getElementById('pw-oral-save').disabled).toBe(false);
     doc.getElementById('pw-oral-save').click();
     expect(doc.getElementById('pw-feedback').textContent).toContain('WCPM');
     dom.window.close();
@@ -916,7 +1031,7 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
       'word_sounds_wordlist_en.js', 'packets_morphology_bank.js', 'packets_grammar_bank.js',
       'packets_comp_passages.js', 'packets_pathway_bank.js', 'packets_pathway_deep_banks.js',
       'packets_pathway_expanded_modes.js', 'packets_pathway_powerup.js', 'packets_pathway_minibooks.js',
-      'packets_pathway_soundwall.js', 'packets_pathway_generators.js', 'packets_pathway_engine.js',
+      'packets_pathway_soundwall.js', 'packets_pathway_generators.js', 'packets_pathway_returns.js', 'packets_pathway_oral.js', 'packets_pathway_engine.js', 'packets_pathway_reading_tools.js',
       'packets_district_sync.js', 'packet_pathway_builder.js', 'packets-pathway.js',
     ]) {
       dom.window.eval(read(s));
