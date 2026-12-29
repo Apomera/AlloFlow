@@ -6,16 +6,16 @@
 
   function createHandlers({
       inputText, sourceTopic, leveledTextLanguage, currentUiLanguage, history,
-      stickers, stickersMapRef, generatedContent, _isCanvasEnv, resolvePacketsPageUrl,
+      stickers, stickersMapRef, generatedContent, _isCanvasEnv, resolvePacketsPageUrl: hostResolvePacketsPageUrl,
       addToast, warnLog, t, setConfirmDialog
   }) {
     // Large recordings or a slow first download can outlast the browser's
     // permission to open a tab. Ask for a fresh click after storage commits.
-    const resolveLocalFirstPacketUrl = (targetHref) => {
+    const resolvePacketsPageUrl = (targetHref) => {
       const cleanRel = String(targetHref || '').replace(/^\.?\//, '');
-      if (typeof resolvePacketsPageUrl === 'function') {
+      if (typeof hostResolvePacketsPageUrl === 'function') {
         try {
-          const resolved = resolvePacketsPageUrl(cleanRel);
+          const resolved = hostResolvePacketsPageUrl(cleanRel);
           if (resolved && typeof resolved === 'string') return resolved;
         } catch (_) {}
       }
@@ -40,7 +40,7 @@
         }));
         if (!confirmed) return false;
       }
-      window.open(resolveLocalFirstPacketUrl(targetHref), '_blank', 'noopener,noreferrer');
+      window.open(resolvePacketsPageUrl(targetHref), '_blank', 'noopener,noreferrer');
       return true;
     };
     const handleSendToReadAlongPacket = async (opts = {}) => {
