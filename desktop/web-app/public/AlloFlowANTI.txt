@@ -29730,33 +29730,6 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
           ? (t('toasts.ai_room_paused') || 'Student AI tutor paused for this session.')
           : (t('toasts.ai_room_resumed') || 'Student AI tutor resumed for this session.'), 'info');
   }, [isTeacherMode, activeSessionCode, activeSessionAppId, appId, addToast, t]);
-  const handleStudentAiRoomTranscriptEvent = useCallback((evt) => {
-      if (isTeacherMode || !activeSessionCode || !evt || typeof evt !== 'object') return;
-      const safeEvt = {
-          id: String(evt.id || ('air-' + Date.now().toString(36))).slice(0, 64),
-          kind: evt.kind === 'safety-flag' ? 'safety-flag' : evt.kind === 'tutor-turn' ? 'tutor-turn' : 'student-turn',
-          studentCode: String(evt.studentCode || studentNickname || 'Student').trim().slice(0, 40) || 'Student',
-          preview: String(evt.preview || '').replace(/\s+/g, ' ').trim().slice(0, 180),
-          category: evt.category ? String(evt.category).slice(0, 48) : '',
-          severity: evt.severity ? String(evt.severity).slice(0, 24) : '',
-          timestamp: Number.isFinite(Number(evt.timestamp)) ? Number(evt.timestamp) : Date.now(),
-      };
-      if (!safeEvt.preview) return;
-      try {
-          const dc = mbRtcRef.current?.dc;
-          if (dc && dc.readyState === 'open') {
-              dc.send(JSON.stringify({ kind: 'ai_room_event', event: safeEvt }));
-              return;
-          }
-      } catch (_) {}
-      try {
-          const uid = String(mbStudent?.uid || user?.uid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48);
-          if (uid && db && typeof doc === 'function' && typeof updateDoc === 'function') {
-              const sessionRef = doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode);
-              updateDoc(sessionRef, { ['aiRoomEvents.' + uid + '.' + safeEvt.id]: safeEvt }).catch(() => {});
-          }
-      } catch (_) {}
-  }, [isTeacherMode, activeSessionCode, activeSessionAppId, appId, studentNickname, mbStudent?.uid, user?.uid]);
   const handleToggleLiveAttentionPause = useCallback(() => {
       if (!isTeacherMode || !activeSessionCode) return;
       const next = !liveAttentionPausedRef.current;
@@ -29872,6 +29845,33 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   };
   const moduleAutoRetryRef = useRef(false);
   const [mbStudent, setMbStudent] = useState(null);
+  const handleStudentAiRoomTranscriptEvent = useCallback((evt) => {
+      if (isTeacherMode || !activeSessionCode || !evt || typeof evt !== 'object') return;
+      const safeEvt = {
+          id: String(evt.id || ('air-' + Date.now().toString(36))).slice(0, 64),
+          kind: evt.kind === 'safety-flag' ? 'safety-flag' : evt.kind === 'tutor-turn' ? 'tutor-turn' : 'student-turn',
+          studentCode: String(evt.studentCode || studentNickname || 'Student').trim().slice(0, 40) || 'Student',
+          preview: String(evt.preview || '').replace(/\s+/g, ' ').trim().slice(0, 180),
+          category: evt.category ? String(evt.category).slice(0, 48) : '',
+          severity: evt.severity ? String(evt.severity).slice(0, 24) : '',
+          timestamp: Number.isFinite(Number(evt.timestamp)) ? Number(evt.timestamp) : Date.now(),
+      };
+      if (!safeEvt.preview) return;
+      try {
+          const dc = mbRtcRef.current?.dc;
+          if (dc && dc.readyState === 'open') {
+              dc.send(JSON.stringify({ kind: 'ai_room_event', event: safeEvt }));
+              return;
+          }
+      } catch (_) {}
+      try {
+          const uid = String(mbStudent?.uid || user?.uid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48);
+          if (uid && db && typeof doc === 'function' && typeof updateDoc === 'function') {
+              const sessionRef = doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode);
+              updateDoc(sessionRef, { ['aiRoomEvents.' + uid + '.' + safeEvt.id]: safeEvt }).catch(() => {});
+          }
+      } catch (_) {}
+  }, [isTeacherMode, activeSessionCode, activeSessionAppId, appId, studentNickname, mbStudent?.uid, user?.uid]);
   const [mbHostedAssignment, setMbHostedAssignment] = useState(null);
   const [sharedHostedActivity, setSharedHostedActivity] = useState(null);
   const [showSharedHostedActivity, setShowSharedHostedActivity] = useState(false);

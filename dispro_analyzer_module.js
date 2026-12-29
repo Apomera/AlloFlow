@@ -558,8 +558,23 @@ function DisproAnalyzerPanel(props) {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
+        try {
+          if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+        } catch (_) {
+        }
         event.preventDefault();
         event.stopPropagation();
+        if (dialog.querySelector('[data-dispro-listen="true"][aria-pressed="true"]')) {
+          if (typeof stopDisproSpeechRef.current === "function") stopDisproSpeechRef.current();
+          return;
+        }
+        const openDetails = event.target && typeof event.target.closest === "function" ? event.target.closest("details[open]") : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(":scope > summary");
+          if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+          return;
+        }
         if (typeof stopDisproSpeechRef.current === "function") stopDisproSpeechRef.current();
         if (typeof onCloseRef.current === "function") onCloseRef.current();
         return;
@@ -982,7 +997,26 @@ function DisproAnalyzerPanel(props) {
         if (allow && e.target === e.currentTarget) handleDisproClose();
       }
     },
-    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, "data-dispro-analyzer": "true", tabIndex: -1, "data-help-key": "dispro_panel", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500", style: { maxHeight: "92vh" }, role: "dialog", "aria-modal": "true", "aria-labelledby": "dispro-title", "aria-describedby": "dispro-subtitle", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("h2", { id: "dispro-title", className: "text-lg font-bold text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⚖️"), " ", tt("dispro.title", "Disproportionality Analyzer")), /* @__PURE__ */ React.createElement("p", { id: "dispro-subtitle", className: "text-xs text-slate-600" }, bt(tt("dispro.subtitle", "Risk ratios from aggregate counts — computed entirely on this device.")))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5 shrink-0" }, canOpenDisproReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-dispro-reading-settings": "true", "data-help-key": "dispro_reading_settings", "aria-haspopup": "dialog", onClick: openDisproReadingSettings, "aria-label": tt("reading_settings.title", "Reading settings"), title: tt("reading_settings.title", "Reading settings"), className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-dispro-listen": "true", "data-help-key": "dispro_listen", "aria-pressed": isSpeaking, onClick: toggleDisproSpeech, className: "min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold " + (isSpeaking ? "border-indigo-700 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100") }, isSpeaking ? tt("common.stop", "Stop") : tt("common.listen", "Listen")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleDisproClose, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl", "aria-label": tt("dispro.close_aria", "Close Disproportionality Analyzer") }, "✕"))), /* @__PURE__ */ React.createElement("div", { role: "tablist", "aria-label": tt("dispro.tabs_aria", "Analyzer sections"), className: "flex gap-1 mt-2" }, tabs.map((tb, tbIdx) => /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, "data-dispro-analyzer": "true", tabIndex: -1, "data-help-key": "dispro_panel", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500", style: { maxHeight: "92vh" }, role: "dialog", "aria-modal": "true", "aria-labelledby": "dispro-title", "aria-describedby": "dispro-subtitle", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("h2", { id: "dispro-title", className: "text-lg font-bold text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⚖️"), " ", tt("dispro.title", "Disproportionality Analyzer")), /* @__PURE__ */ React.createElement("p", { id: "dispro-subtitle", className: "text-xs text-slate-600" }, bt(tt("dispro.subtitle", "Risk ratios from aggregate counts — computed entirely on this device.")))), /* @__PURE__ */ React.createElement("div", { "data-dispro-header-actions": "true", onKeyDown: (e) => {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+      const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((el) => !el.hidden && el.getAttribute("aria-hidden") !== "true" && !el.closest("[hidden], [inert]"));
+      const cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      let rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+      } catch (_) {
+        rtl = false;
+      }
+      let next = cur;
+      if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = btns.length - 1;
+      else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+      else next = (cur - 1 + btns.length) % btns.length;
+      e.preventDefault();
+      btns[next]?.focus();
+    }, className: "flex items-center gap-1.5 shrink-0" }, canOpenDisproReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-dispro-reading-settings": "true", "data-help-key": "dispro_reading_settings", "aria-haspopup": "dialog", onClick: openDisproReadingSettings, "aria-label": tt("reading_settings.title", "Reading settings"), title: tt("reading_settings.title", "Reading settings"), className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-dispro-listen": "true", "data-help-key": "dispro_listen", "aria-pressed": isSpeaking, onClick: toggleDisproSpeech, className: "min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold " + (isSpeaking ? "border-indigo-700 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100") }, isSpeaking ? tt("common.stop", "Stop") : tt("common.listen", "Listen")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleDisproClose, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl", "aria-label": tt("dispro.close_aria", "Close Disproportionality Analyzer") }, "✕"))), /* @__PURE__ */ React.createElement("div", { role: "tablist", "aria-label": tt("dispro.tabs_aria", "Analyzer sections"), className: "flex gap-1 mt-2" }, tabs.map((tb, tbIdx) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: tb.id,
@@ -999,9 +1033,15 @@ function DisproAnalyzerPanel(props) {
         },
         onKeyDown: (e) => {
           if (e.nativeEvent && e.nativeEvent.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          let rtl = false;
+          try {
+            rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+          } catch (_) {
+            rtl = false;
+          }
           let next = null;
-          if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (tbIdx + 1) % tabs.length;
-          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (tbIdx - 1 + tabs.length) % tabs.length;
+          if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl || e.key === "ArrowDown") next = (tbIdx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft" && !rtl || e.key === "ArrowRight" && rtl || e.key === "ArrowUp") next = (tbIdx - 1 + tabs.length) % tabs.length;
           else if (e.key === "Home") next = 0;
           else if (e.key === "End") next = tabs.length - 1;
           if (next == null) return;

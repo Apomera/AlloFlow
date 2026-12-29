@@ -3347,30 +3347,27 @@ window.StemLab = window.StemLab || {
       { id: 'do_3_crosses', label: 'Perform 3 genetic crosses', icon: '🧬', check: function(d) { return (d._crossCount || 0) >= 3; }, progress: function(d) { return (d._crossCount || 0) + '/3'; } },
       { id: 'use_2_presets', label: 'Try 2 genetics presets', icon: '🔬', check: function(d) { return (d._presetsUsed || 0) >= 2; }, progress: function(d) { return (d._presetsUsed || 0) + '/2'; } }
     ],
+    _PunnettPrintSheetBtn: function PunnettPrintSheetBtn(p) {
+      var R = p.React;
+      var st = R.useState(false);
+      var mounted = st[0];
+      var setMounted = st[1];
+      R.useEffect(function () { setMounted(true); }, []);
+      if (!mounted) return null;
+      return R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-punnett-export': 'sheet',
+        className: p.className,
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: { minHeight: 44 }
+      }, p.label);
+    },
     render: function(ctx) {
       var React = ctx.React;
       var h = React.createElement;
-
-      if (!this._PunnettPrintSheetBtn) {
-        this._PunnettPrintSheetBtn = function PunnettPrintSheetBtn(p) {
-          var R = p.React;
-          var st = R.useState(false);
-          var mounted = st[0];
-          var setMounted = st[1];
-          R.useEffect(function () { setMounted(true); }, []);
-          if (!mounted) return null;
-          return R.createElement('button', {
-            type: 'button',
-            'data-print-sheet': '1',
-            'data-punnett-export': 'sheet',
-            className: p.className,
-            onClick: p.onExport,
-            'aria-label': p.ariaLabel,
-            title: p.ariaLabel,
-            style: { minHeight: 44 }
-          }, p.label);
-        };
-      }
       var PunnettPrintSheetBtn = this._PunnettPrintSheetBtn;
 
       if (!this._PunnettComponent) {

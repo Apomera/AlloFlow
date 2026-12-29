@@ -313,6 +313,22 @@ function _tdScanStudentSubmissionForCrisis(submission) {
   walk(submission.history, 0);
   walk(submission.annotations, 0);
   walk(submission.reflections, 0);
+  const responses = submission.responses;
+  if (responses && typeof responses === "object") {
+    practiceNotes: for (const id of Object.keys(responses).slice(0, 250)) {
+      for (const snapshot of [responses[id]?.assessmentDraft, responses[id]?.assessmentSubmitted]) {
+        if (!Array.isArray(snapshot?.items)) continue;
+        for (const entry of snapshot.items.slice(0, 250)) {
+          if (!Array.isArray(entry?.practice)) continue;
+          for (const row of entry.practice.slice(0, 10)) {
+            const reason = row?.note?.reason;
+            if (typeof reason === "string" && reason.trim()) chunks.push(reason.slice(0, 1200));
+            if (chunks.length >= 500) break practiceNotes;
+          }
+        }
+      }
+    }
+  }
   var allCats = /* @__PURE__ */ new Set();
   for (var i = 0; i < chunks.length; i++) {
     var hit = _tdScreenTextForCrisis(chunks[i]);
@@ -3210,330 +3226,368 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
       className: "flex-1 px-2 py-1 rounded-lg border border-slate-400 text-slate-700 text-xs focus:ring-2 focus:ring-indigo-400 focus:outline-none"
     }
   ));
-  return /* @__PURE__ */ React.createElement("div", { ref: panelRef, role: "dialog", "aria-modal": "true", "aria-labelledby": cicoOpen ? "teacher-cico-title" : "teacher-roster-panel-title", "data-teacher-surface": "roster", className: "fixed inset-0 z-[260] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-200" }, cicoOpen && /* @__PURE__ */ React.createElement(CicoCardsView, { rosterKey, onBack: () => setCicoOpen(false) }), /* @__PURE__ */ React.createElement("div", { style: cicoOpen ? { display: "none" } : void 0, className: "bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-2xl w-full h-[100dvh] sm:h-auto sm:max-h-[85vh] flex flex-col border-0 sm:border-2 border-indigo-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-3 p-4 sm:p-5 border-b border-slate-100" }, /* @__PURE__ */ React.createElement("div", { "data-help-key": "roster_panel_header" }, /* @__PURE__ */ React.createElement("h2", { id: "teacher-roster-panel-title", className: "text-lg font-black text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(ClipboardList, { size: 20, className: "text-indigo-500" }), " ", isParentMode ? "Family Learning Profiles" : isIndependentMode ? "My Learning Profile" : t("roster.title") || "Class Roster & Progress Tracking"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-0.5" }, isParentMode ? "Manage family member profiles and track learning progress" : isIndependentMode ? "Manage your learning profile and track your progress" : t("roster.subtitle") || "Organize student groups with differentiated profiles for instruction")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "p-2 rounded-full hover:bg-slate-100 transition-colors motion-reduce:transition-none", "aria-label": t("common.close") }, /* @__PURE__ */ React.createElement(X, { size: 20, className: "text-slate-600" }))), /* @__PURE__ */ React.createElement("div", { className: "min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 px-4 sm:px-5 py-3 border-b border-slate-50 bg-slate-50/50" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_update_safely", onClick: () => rosterUpdateFileRef.current?.click(), disabled: !rosterKey?.classId, className: "px-3 py-1.5 bg-indigo-700 text-white rounded-lg text-xs font-bold hover:bg-indigo-800 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40" }, /* @__PURE__ */ React.createElement(Upload, { size: 14 }), " ", _alloW2DT("teacher.ui.update_roster_safely", "Update roster safely")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_import_replace", onClick: () => fileInputRef.current?.click(), className: "px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold hover:bg-indigo-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Upload, { size: 14 }), " ", _alloW2DT("teacher.ui.import_replace_roster", "Import / replace roster")), privateLabelsAllowed && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_google_classroom_sync", onClick: openClassroomHelper, className: "px-3 py-1.5 bg-blue-50 text-blue-800 rounded-lg text-xs font-bold hover:bg-blue-100 transition-colors motion-reduce:transition-none", title: linkedSyncKey ? _alloW2DT("teacher.ui.reads_the_linked_google_classroom_class", "Reads the linked Google Classroom class again. Returning students keep their codenames; you review every change before it applies.") : _alloW2DT("teacher.ui.opens_the_google_classroom_roster_helper", "Opens the Google Classroom roster helper in a new tab. It can send the codename-only roster straight back here and link the class for later syncs.") }, linkedSyncKey ? _alloW2DT("teacher.ui.sync_with_google_classroom", "Sync with Google Classroom") : _alloW2DT("teacher.ui.google_classroom_setup", "Google Classroom setup")), privateLabelsAllowed && rosterKey?.classId && /* @__PURE__ */ React.createElement("span", { "data-help-key": "roster_sync_key_controls", className: "w-full flex flex-wrap items-center gap-2 text-xs text-slate-700" }, linkedSyncKey ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-blue-900" }, _alloW2DT("teacher.ui.linked_to_google_classroom_on_this", "Linked to Google Classroom on this device.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSaveSyncKey, className: "underline font-bold text-blue-900" }, _alloW2DT("teacher.ui.save_sync_key", "Save sync key")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleUnlinkClassroom, className: "underline font-bold text-red-800" }, _alloW2DT("teacher.ui.unlink", "Unlink"))) : /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => syncKeyFileRef.current?.click(), className: "underline font-bold text-blue-900", title: _alloW2DT("teacher.ui.linked_this_class_on_another_device", "Linked this class on another device? Load the sync key you saved there.") }, _alloW2DT("teacher.ui.load_sync_key", "Load sync key")), /* @__PURE__ */ React.createElement("input", { ref: syncKeyFileRef, type: "file", accept: ".json,application/json", onChange: handleLoadSyncKey, className: "hidden", "aria-label": _alloW2DT("teacher.ui.choose_a_google_classroom_sync_key", "Choose a Google Classroom sync key file") })), privateLabelsAllowed && classroomHelperBlocked && /* @__PURE__ */ React.createElement("a", { href: ALLO_TEACHER_CLASSROOM_IMPORT_URL, target: "_blank", rel: "noopener noreferrer", className: "px-3 py-1.5 bg-blue-50 text-blue-800 rounded-lg text-xs font-bold underline hover:bg-blue-100 transition-colors motion-reduce:transition-none" }, _alloW2DT("teacher.ui.open_the_classroom_helper_download_the", "Open the Classroom helper (download the roster there)")), privateLabelsAllowed && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_private_labels_toggle", onClick: () => setShowPrivateLabels((value) => !value), "aria-pressed": showPrivateLabels, className: `px-3 py-1.5 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none flex items-center gap-1.5 ${showPrivateLabels ? "bg-slate-800 text-white hover:bg-slate-900" : "bg-slate-100 text-slate-800 hover:bg-slate-200"}`, title: _alloW2DT("teacher.ui.your_own_note_beside_each_codename", "Your own note beside each codename, kept only in this browser. Hidden again every time the roster closes.") }, /* @__PURE__ */ React.createElement(Eye, { size: 14 }), " ", showPrivateLabels ? t("roster.hide_private_labels") || "Hide my private labels" : t("roster.show_private_labels") || "Show my private labels"), privateLabelsAllowed && showPrivateLabels && /* @__PURE__ */ React.createElement("p", { className: "w-full text-xs text-slate-700", role: "note" }, _alloW2DT("teacher.ui.private_labels_stay_in_this_browser", "Private labels stay in this browser only. They are never exported, printed, shared to a live session, sent to the Store, or given to an AI. Hide them before projecting."), Object.keys(classPrivateLabels).length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, " ", /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => _alloTeacherRunConfirmed("Delete every private label for this class from this browser?", { title: _alloW2DT("teacher.ui.clear_private_labels", "Clear private labels?"), confirmText: _alloW2DT("teacher.ui.clear_private_labels_2", "Clear private labels"), cancelText: _alloW2DT("teacher.ui.keep_private_labels", "Keep private labels"), tone: "warning" }, () => setPrivateLabels((store) => alloClearTeacherPrivateLabels(store, privateLabelClassKey))), className: "underline font-bold text-red-800" }, _alloW2DT("teacher.ui.clear_private_labels_for_this_class", "Clear private labels for this class")))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_export_json", onClick: handleExport, disabled: !rosterKey, className: "px-3 py-1.5 bg-green-50 text-green-700 rounded-lg text-xs font-bold hover:bg-green-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40" }, /* @__PURE__ */ React.createElement(Download, { size: 14 }), " ", t("roster.export") || "Export JSON"), !isParentMode && !isIndependentMode && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_cico_cards_btn", onClick: () => setCicoOpen(true), disabled: !rosterKey?.classId || !Object.keys(rosterKey?.learnerIds || {}).length, className: "px-3 py-1.5 bg-emerald-50 text-emerald-800 rounded-lg text-xs font-bold hover:bg-emerald-100 transition-colors motion-reduce:transition-none disabled:opacity-50 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Award, { size: 14 }), " ", _alloW2DT("teacher.ui.daily_check_in_cards", "Daily check-in cards")), !isParentMode && !isIndependentMode && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_store_review_export", onClick: handleStoreRosterExport, disabled: !rosterKey?.classId || !Object.keys(rosterKey?.students || {}).length, "aria-describedby": "roster-store-export-note", className: "px-3 py-1.5 min-h-[44px] bg-purple-50 text-purple-800 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40" }, /* @__PURE__ */ React.createElement(Download, { size: 14 }), " ", _alloW2DT("teacher.ui.store_review_file", "Store review file")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_print_worksheet", onClick: handlePrintRosterWorksheet, disabled: !Object.keys(rosterKey?.students || {}).length, className: "px-3 py-1.5 bg-cyan-50 text-cyan-800 rounded-lg text-xs font-bold hover:bg-cyan-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40" }, /* @__PURE__ */ React.createElement(Printer, { size: 14 }), " ", _alloW2DT("teacher.ui.print_worksheet", "Print worksheet")), !isParentMode && !isIndependentMode && /* @__PURE__ */ React.createElement("p", { id: "roster-store-export-note", className: "w-full text-xs text-slate-600" }, _alloW2DT("teacher.ui.store_review_shares_only_class_learner", "Store review shares only class/learner IDs and codenames. An authorized Store administrator must review each match; no learning records or points are transferred.")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_worksheet_options_btn", onClick: () => setShowPrintOptions((value) => !value), "aria-expanded": showPrintOptions, "aria-controls": "roster-print-options", className: "px-3 py-1.5 rounded-lg border border-cyan-200 bg-white text-xs font-bold text-cyan-900 hover:bg-cyan-50 transition-colors motion-reduce:transition-none" }, _alloW2DT("teacher.ui.worksheet_options", "Worksheet options")), /* @__PURE__ */ React.createElement(
-    "button",
+  return /* @__PURE__ */ React.createElement(
+    "div",
     {
-      type: "button",
-      "data-help-key": "roster_offline_submissions_setup",
-      onClick: requestOfflineSubmissionSetup,
-      disabled: !rosterKey,
-      title: rosterKey?.submissionKey?.publicJwk ? _alloW2DT("teacher.ui.offline_submissions_are_active_for_this", "Offline submissions are active for this class. Click to regenerate (invalidates the existing key).") : _alloW2DT("teacher.ui.generate_a_class_keypair_so_students", "Generate a class keypair so students can save HTML worksheets back to you."),
-      className: `px-3 py-1.5 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 ${rosterKey?.submissionKey?.publicJwk ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-300" : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"}`
+      ref: panelRef,
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-labelledby": cicoOpen ? "teacher-cico-title" : "teacher-roster-panel-title",
+      "data-teacher-surface": "roster",
+      onKeyDown: (event) => {
+        if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
+        if (event.key !== "Escape") return;
+        try {
+          if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) {
+            event.stopPropagation();
+            return;
+          }
+        } catch (_) {
+        }
+        const openDetails = event.target && typeof event.target.closest === "function" ? event.target.closest("details[open]") : null;
+        if (openDetails && event.currentTarget.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          const sum = openDetails.querySelector(":scope > summary");
+          if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+        }
+      },
+      className: "fixed inset-0 z-[260] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-200"
     },
-    /* @__PURE__ */ React.createElement(Lock, { size: 14 }),
-    rosterKey?.submissionKey?.publicJwk ? t("roster.submissions_active") || "Submissions On" : t("roster.setup_submissions") || "Set up offline submissions"
-  ), typeof onOpenSubmissionInbox === "function" && /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      "data-help-key": "roster_import_submissions_btn",
-      onClick: onOpenSubmissionInbox,
-      disabled: !rosterKey?.submissionKey?.publicJwk,
-      title: rosterKey?.submissionKey?.publicJwk ? _alloW2DT("teacher.ui.open_the_submission_inbox_to_decrypt", "Open the submission inbox to decrypt and review student-submitted HTML files.") : _alloW2DT("teacher.ui.set_up_offline_submissions_first_to", "Set up offline submissions first to use the inbox."),
-      className: "px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold hover:bg-emerald-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40"
-    },
-    "\u{1F4E5} ",
-    t("roster.import_submissions") || "Import submissions"
-  ), typeof onOpenSeatingChart === "function" && /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      "data-help-key": "roster_seating_chart_btn",
-      onClick: onOpenSeatingChart,
-      disabled: !rosterKey || Object.keys(rosterKey?.students || {}).length === 0,
-      title: _alloW2DT("teacher.ui.design_your_classroom_map_encode_seating", "Design your classroom map, encode seating needs as constraints, and auto-arrange. Everything stays on this device inside the roster."),
-      className: "px-3 py-1.5 bg-sky-50 text-sky-700 rounded-lg text-xs font-bold hover:bg-sky-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40"
-    },
-    "\u{1FA91} ",
-    t("roster.seating_chart") || "Seating Chart"
-  ), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_batch_generate_btn", onClick: () => setShowBatchConfig(true), disabled: !rosterKey || Object.keys(rosterKey?.groups || {}).length === 0 || !!_teacherAiDoor(t)?.disabled, title: _teacherAiDoor(t)?.title || void 0, className: "px-3 py-1.5 bg-amber-50 text-amber-700 rounded-lg text-xs font-bold hover:bg-amber-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 border border-amber-200" }, /* @__PURE__ */ React.createElement(Layers, { size: 14 }), " ", t("roster.batch_generate") || "Differentiate by Group"), activeSessionCode && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_sync_session_btn", onClick: onSyncToSession, disabled: !rosterKey || groupIds.length === 0, title: _alloW2DT("teacher.ui.update_this_live_sessions_group_choices", "Update this live session's group choices and differentiation settings from the roster."), className: "px-3 py-1.5 bg-purple-50 text-purple-700 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 ms-auto" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 14 }), " ", t("roster.sync_session") || "Sync to Live Session"), /* @__PURE__ */ React.createElement("input", { ref: fileInputRef, type: "file", accept: ".json", onChange: handleImport, className: "hidden", "aria-label": t("roster.import") || "Import roster JSON" }), /* @__PURE__ */ React.createElement("input", { ref: rosterUpdateFileRef, type: "file", accept: ".json,application/json", onChange: handleRosterUpdateFile, className: "hidden", "aria-label": _alloW2DT("teacher.ui.choose_same_class_roster_update_json", "Choose same-class roster update JSON") })), /* @__PURE__ */ React.createElement("div", { className: "p-4 sm:p-5 space-y-3 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-2 mb-2 sm:grid-cols-[1fr_auto]" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs font-bold text-slate-600 uppercase tracking-wider" }, /* @__PURE__ */ React.createElement("span", { className: "shrink-0" }, t("roster.class_name") || "Class Name", ":"), /* @__PURE__ */ React.createElement(
-    "input",
-    {
-      type: "text",
-      "data-help-key": "roster_class_name_input",
-      value: rosterKey?.className || "",
-      maxLength: 120,
-      onChange: (e) => setRosterKey((prev) => ({ ...prev || { groups: {}, students: {} }, className: e.target.value.slice(0, 120) })),
-      placeholder: t("common.placeholder_ms_smith_period_3"),
-      "aria-label": t("roster.class_name") || "Class name",
-      className: "min-w-0 flex-1 px-3 py-1.5 rounded-lg border border-slate-400 text-sm font-normal normal-case tracking-normal focus:ring-2 focus:ring-indigo-400 focus:outline-none"
-    }
-  )), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs font-bold text-slate-600" }, /* @__PURE__ */ React.createElement("span", { className: "shrink-0" }, _alloW2DT("teacher.ui.reading_default", "Reading default:")), /* @__PURE__ */ React.createElement(
-    "select",
-    {
-      "data-help-key": "roster_reading_theme_default",
-      value: alloNormalizeTeacherReadingTheme(rosterKey?.readingThemeDefault, "default"),
-      onChange: (event) => setRosterKey((previous) => ({ ...alloEnsureTeacherRosterIdentity(previous || { groups: {}, students: {} }), readingThemeDefault: alloNormalizeTeacherReadingTheme(event.target.value, "default") })),
-      "aria-label": _alloW2DT("teacher.ui.class_reading_theme_default", "Class reading theme default"),
-      className: "min-h-11 rounded-lg border border-slate-400 bg-white px-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400"
-    },
-    ALLO_TEACHER_READING_THEME_OPTIONS.map((option) => /* @__PURE__ */ React.createElement("option", { key: option.id, value: option.id }, option.label))
-  ))), !!packetLists.length && /* @__PURE__ */ React.createElement("details", { key: rosterKey.classId, ref: packetDetailsRef, "data-help-key": "roster_packets_class_list", className: "rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-950", "data-packets-class-list": "" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer py-2 font-bold" }, _alloW2DT("teacher.ui.packets_class_list", "Packets class list"), " \xB7 ", _alloW2DT("teacher.ui.packets_learning_settings", "Learning settings")), /* @__PURE__ */ React.createElement(TeacherPacketReview, { roster: rosterKey, setRoster: setRosterKey }), /* @__PURE__ */ React.createElement(
-    TeacherPacketLearningSettings,
-    {
-      roster: rosterKey,
-      setRoster: setRosterKey,
-      codes: sortCodenames(studentCodenames.slice()),
-      target: packetTarget,
-      setTarget: setPacketTarget,
-      targetRef: packetTargetRef
-    }
-  ), /* @__PURE__ */ React.createElement("form", { onSubmit: savePacketList, className: "mt-2 flex flex-wrap items-center gap-2 border-t border-indigo-200 pt-3" }, /* @__PURE__ */ React.createElement("label", { className: "flex w-full flex-wrap items-center gap-2 font-bold" }, _alloW2DT("teacher.ui.packets_save_for", "Save for"), /* @__PURE__ */ React.createElement("select", { name: "packetGroup", className: "min-h-11 max-w-full rounded border border-indigo-300 bg-white px-2" }, packetLists.map((list, index) => /* @__PURE__ */ React.createElement("option", { key: index, value: index }, list.label)))), /* @__PURE__ */ React.createElement("p", { className: "w-full" }, _alloW2DT("teacher.ui.packets_list_hint", "Save up to 40 code names at a time for Packets. Check that they contain no real names. Keep the list with your teacher files.")), /* @__PURE__ */ React.createElement("button", { type: "submit", className: "min-h-11 rounded-lg border border-indigo-300 bg-white px-3 font-bold text-indigo-900 hover:bg-indigo-100" }, _alloW2DT("teacher.ui.packets_save_list", "Save class list"), " (.txt)"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-packets-save-settings": "", onClick: (event) => savePacketList(event, true), className: "min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white hover:bg-indigo-800" }, _alloW2DT("teacher.ui.packets_save_settings", "Save with learning settings"), " (.json)"), /* @__PURE__ */ React.createElement("p", null, _alloW2DT("teacher.ui.packets_open_settings", "For personalized practice, open the JSON file in Packets \u2192 Make for my class. The text file holds only code names. Both files are for teachers only.")))), /* @__PURE__ */ React.createElement("details", { className: "rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2 text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold text-indigo-800" }, _alloW2DT("teacher.ui.how_does_this_roster_connect_to", "How does this roster connect to AlloFlow?")), /* @__PURE__ */ React.createElement("ul", { className: "mt-2 ms-4 list-disc space-y-1" }, /* @__PURE__ */ React.createElement("li", null, _alloW2DT("teacher.ui.use_codenames_only_never_enter_student", "Use codenames only. Never enter student names or other identifying information in the digital roster.")), /* @__PURE__ */ React.createElement("li", null, _alloW2DT("teacher.ui.groups_provide_reusable_differentiation_sett", "Groups provide reusable differentiation settings and can be synced to an active live session.")), /* @__PURE__ */ React.createElement("li", null, _alloW2DT("teacher.ui.matching_codenames_are_assigned_to_their", "Matching codenames are assigned to their roster group automatically when students join.")), /* @__PURE__ */ React.createElement("li", null, _alloW2DT("teacher.ui.reading_favorites_and_the_last_selected", "Reading favorites and the last selected reading theme follow a matched learner; personal choices override group and class suggestions.")), /* @__PURE__ */ React.createElement("li", null, _alloW2DT("teacher.ui.the_same_codenames_help_identify_imported", "The same codenames help identify imported student submissions.")), /* @__PURE__ */ React.createElement("li", null, _alloW2DT("teacher.ui.this_roster_is_stored_on_this", "This roster is stored on this device. Export a JSON backup before changing devices or clearing browser data.")))), showEducatorAccessPrompt && /* @__PURE__ */ React.createElement("section", { "data-testid": "roster-educator-access-prompt", "aria-labelledby": "roster-educator-access-prompt-title", className: "rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-slate-800" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-2" }, /* @__PURE__ */ React.createElement(Lock, { size: 15, className: "mt-0.5 shrink-0 text-amber-800", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("h3", { id: "roster-educator-access-prompt-title", className: "font-black text-amber-950" }, t("roster.educator_access_prompt_title") || "Shared classroom device?"), /* @__PURE__ */ React.createElement("p", { className: "mt-1 leading-relaxed text-slate-700" }, t("roster.educator_access_prompt_body") || "Teacher Mode is unlocked by default on this browser. Set an optional Educator access code (at least 6 characters: words, letters, phrases, or numbers) so students cannot open Teacher Mode or view private labels."), /* @__PURE__ */ React.createElement("div", { className: "mt-2.5 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      "data-testid": "roster-educator-access-set",
-      onClick: handleOpenEducatorAccessSetup,
-      className: "min-h-11 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 transition-colors motion-reduce:transition-none"
-    },
-    t("roster.educator_access_prompt_set") || "Set educator access code"
-  ), /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      "data-testid": "roster-educator-access-personal",
-      onClick: handleDismissEducatorAccessForever,
-      className: "min-h-11 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-amber-100 transition-colors motion-reduce:transition-none"
-    },
-    t("roster.educator_access_prompt_personal") || "Personal device, don't ask again"
-  ), /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      "data-testid": "roster-educator-access-later",
-      onClick: () => setAccessPromptHiddenSession(true),
-      className: "min-h-11 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 underline hover:bg-amber-100 transition-colors motion-reduce:transition-none"
-    },
-    t("roster.educator_access_prompt_later") || "Not now"
-  ))))), pendingHandoff && /* @__PURE__ */ React.createElement("section", { ref: pendingHandoffCardRef, tabIndex: -1, "aria-labelledby": "classroom-handoff-title", className: "rounded-xl border-2 border-blue-400 bg-blue-50 p-4 focus:outline-none focus:ring-2 focus:ring-blue-500" }, /* @__PURE__ */ React.createElement("h3", { id: "classroom-handoff-title", className: "text-sm font-black text-blue-950" }, _alloW2DT("teacher.ui.roster_from_google_classroom", "Roster from Google Classroom")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-blue-950" }, replaceRosterMessage(pendingHandoff.groupsCount, pendingHandoff.studentsCount, "Google Classroom"), pendingHandoff.mode === "link" ? " " + _alloW2DT("teacher.ui.this_class_will_also_be_linked", "This class will also be linked to Google Classroom on this device, so later syncs keep every codename.") : ""), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => cancelPendingHandoff(), className: "min-h-11 rounded-lg border border-blue-300 bg-white px-3 text-xs font-bold text-blue-900 hover:bg-blue-100" }, _alloW2DT("teacher.ui.cancel", "Cancel")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: confirmPendingHandoff, className: "min-h-11 rounded-lg bg-blue-700 px-3 text-xs font-bold text-white hover:bg-blue-800" }, _alloW2DT("teacher.ui.replace_roster", "Replace roster")))), rosterNotice && /* @__PURE__ */ React.createElement(
-    "p",
-    {
-      role: rosterNoticeTone === "error" ? "alert" : "status",
-      "aria-live": rosterNoticeTone === "error" ? "assertive" : "polite",
-      "aria-atomic": "true",
-      className: "rounded-lg border px-3 py-2 text-xs font-bold " + (rosterNoticeTone === "error" ? "border-red-300 bg-red-50 text-red-900" : rosterNoticeTone === "warning" ? "border-amber-300 bg-amber-50 text-amber-900" : rosterNoticeTone === "success" ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-indigo-200 bg-indigo-50 text-indigo-900")
-    },
-    rosterNotice
-  ), rosterUpdatePreview && /* @__PURE__ */ React.createElement("section", { ref: rosterUpdatePreviewRef, tabIndex: -1, className: "rounded-xl border-2 border-indigo-300 bg-indigo-50 p-4 focus:outline-none focus:ring-2 focus:ring-indigo-500", "aria-labelledby": "roster-update-preview-title" }, /* @__PURE__ */ React.createElement("h3", { id: "roster-update-preview-title", className: "text-sm font-black text-indigo-950" }, _alloW2DT("teacher.ui.review_roster_update", "Review roster update")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-indigo-950" }, rosterUpdatePreview.matchedCount, " ", _alloW2DT("teacher.ui.existing_identities_match_current_groups_lea", "existing identities match. Current groups, learner IDs, codenames, preferences, history, seating, goals and submission keys stay in place. New codenames start unassigned.")), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs font-bold text-slate-800" }, _alloW2DT("teacher.ui.add", "Add"), " ", rosterUpdatePreview.additions.length, " ", _alloW2DT("teacher.ui.codenames", "codenames")), rosterUpdatePreview.additions.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-1 max-h-32 overflow-y-auto list-disc ps-5 text-xs text-slate-800" }, rosterUpdatePreview.additions.map((entry) => /* @__PURE__ */ React.createElement("li", { key: entry.learnerId }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, entry.codename), /* @__PURE__ */ React.createElement("span", { className: "block break-all font-mono" }, entry.learnerId)))), rosterUpdatePreview.matches.length > 0 && /* @__PURE__ */ React.createElement("details", { className: "mt-2 text-xs text-slate-800" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold" }, _alloW2DT("teacher.ui.review", "Review"), " ", rosterUpdatePreview.matchedCount, " ", _alloW2DT("teacher.ui.unchanged_identity_bindings", "unchanged identity bindings")), /* @__PURE__ */ React.createElement("ul", { className: "mt-1 max-h-32 overflow-y-auto list-disc ps-5" }, rosterUpdatePreview.matches.map((entry) => /* @__PURE__ */ React.createElement("li", { key: entry.learnerId }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, entry.codename), /* @__PURE__ */ React.createElement("span", { className: "block break-all font-mono" }, entry.learnerId))))), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs font-bold text-amber-950" }, _alloW2DT("teacher.ui.absent_from_this_file", "Absent from this file:"), " ", rosterUpdatePreview.retainedAbsences.length, _alloW2DT("teacher.ui.keep_these_codenames_and_all_their", ". Keep these codenames and all their work for teacher review.")), rosterUpdatePreview.retainedAbsences.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-1 max-h-32 overflow-y-auto list-disc ps-5 text-xs text-amber-950" }, rosterUpdatePreview.retainedAbsences.map((entry) => /* @__PURE__ */ React.createElement("li", { key: entry.learnerId }, entry.codename))), rosterUpdatePreview.conflicts.length > 0 && /* @__PURE__ */ React.createElement("div", { role: "alert", className: "mt-3 rounded-lg border border-red-300 bg-red-50 p-3 text-xs text-red-950" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, _alloW2DT("teacher.ui.update_blocked_resolve_these_identity_confli", "Update blocked: resolve these identity conflicts in the source file.")), /* @__PURE__ */ React.createElement("ul", { className: "mt-1 max-h-40 overflow-y-auto list-disc ps-5" }, rosterUpdatePreview.conflicts.map((conflict, index) => /* @__PURE__ */ React.createElement("li", { key: conflict.code + index }, conflict.codename ? conflict.codename + ": " : "", conflict.message)))), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-xs text-slate-700" }, _alloW2DT("teacher.ui.use_a_version_4_alloflow_export", "Use a version 4 AlloFlow export for this same class with reviewed stable learner IDs. A Google Classroom sync of a linked class reproduces the same learner IDs; an unlinked Classroom download has new IDs and cannot refresh an existing class. Imported settings and history are ignored by this update.")), rosterUpdatePreview.canApply && /* @__PURE__ */ React.createElement("label", { className: "mt-3 flex items-start gap-2 text-xs font-bold text-indigo-950" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: rosterUpdateAcknowledged, onChange: (event) => setRosterUpdateAcknowledged(event.target.checked), className: "mt-0.5" }), /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.i_reviewed_these_exact_codename_and", "I reviewed these exact codename and learner ID bindings and approve the additions. Absent learners will stay in the roster."))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: cancelRosterUpdate, className: "min-h-11 rounded-lg border border-indigo-300 bg-white px-3 text-xs font-bold text-indigo-900 hover:bg-indigo-100" }, _alloW2DT("teacher.ui.cancel_update", "Cancel update")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: confirmRosterUpdate, disabled: !rosterUpdatePreview.canApply || !rosterUpdateAcknowledged || !!rosterUpdateCompletion, className: "min-h-11 rounded-lg bg-indigo-700 px-3 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-40" }, _alloW2DT("teacher.ui.confirm_safe_update", "Confirm safe update")))), rosterImportUndo && /* @__PURE__ */ React.createElement("section", { className: "rounded-lg border border-amber-300 bg-amber-50 px-3 py-2", "aria-label": _alloW2DT("teacher.ui.roster_import_recovery", "Roster import recovery") }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-amber-950" }, _alloW2DT("teacher.ui.the_pre_import_roster", "The pre-import roster ("), rosterImportUndo.groupCount, " ", _alloW2DT("teacher.ui.groups", "groups,"), " ", rosterImportUndo.studentCount, " ", _alloW2DT("teacher.ui.codenames_is_available_until_another_import", "codenames) is available until another import, dismissal, or page reload. It is kept in memory only.")), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleRestoreRosterImport, className: "min-h-11 rounded-lg bg-amber-800 px-3 text-xs font-bold text-white hover:bg-amber-900" }, _alloW2DT("teacher.ui.restore_previous_roster_2", "Restore previous roster")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
-    setRosterImportUndo(null);
-    announceRoster("Previous roster recovery dismissed.");
-  }, className: "min-h-11 rounded-lg border border-amber-400 bg-white px-3 text-xs font-bold text-amber-900 hover:bg-amber-100" }, _alloW2DT("teacher.ui.dismiss", "Dismiss")))), showPrintOptions && /* @__PURE__ */ React.createElement("section", { id: "roster-print-options", className: "rounded-xl border-2 border-cyan-200 bg-cyan-50/70 p-4", "aria-labelledby": "roster-print-options-title" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "roster-print-options-title", className: "text-sm font-black text-cyan-950" }, _alloW2DT("teacher.ui.print_worksheet_options", "Print worksheet options")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-cyan-900" }, _alloW2DT("teacher.ui.choose_the_blank_column_layout_before", "Choose the blank-column layout before opening the print dialog."))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowPrintOptions(false), className: "min-h-11 min-w-11 rounded-full hover:bg-cyan-100", "aria-label": _alloW2DT("teacher.ui.close_worksheet_options", "Close worksheet options") }, /* @__PURE__ */ React.createElement(X, { size: 16, className: "mx-auto" }))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-cyan-950" }, _alloW2DT("teacher.ui.location_column", "Location column"), /* @__PURE__ */ React.createElement("select", { value: printLocationPosition, onChange: (event) => setPrintLocationPosition(event.target.value), className: "mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900" }, /* @__PURE__ */ React.createElement("option", { value: "after-name" }, _alloW2DT("teacher.ui.after_student_name", "After student name")), /* @__PURE__ */ React.createElement("option", { value: "before-name" }, _alloW2DT("teacher.ui.before_student_name", "Before student name")), /* @__PURE__ */ React.createElement("option", { value: "hidden" }, _alloW2DT("teacher.ui.do_not_print_location", "Do not print location")))), /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-cyan-950" }, _alloW2DT("teacher.ui.writing_space", "Writing space"), /* @__PURE__ */ React.createElement("select", { value: printRowSize, onChange: (event) => setPrintRowSize(event.target.value), className: "mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900" }, /* @__PURE__ */ React.createElement("option", { value: "compact" }, _alloW2DT("teacher.ui.compact_8_mm", "Compact \xB7 8 mm")), /* @__PURE__ */ React.createElement("option", { value: "standard" }, _alloW2DT("teacher.ui.standard_12_mm", "Standard \xB7 12 mm")), /* @__PURE__ */ React.createElement("option", { value: "large" }, _alloW2DT("teacher.ui.large_16_mm", "Large \xB7 16 mm")))), /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-cyan-950" }, _alloW2DT("teacher.ui.order", "Order"), /* @__PURE__ */ React.createElement("select", { value: printSortBy, onChange: (event) => setPrintSortBy(event.target.value), className: "mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900" }, /* @__PURE__ */ React.createElement("option", { value: "codename" }, _alloW2DT("teacher.ui.codename", "Codename")), /* @__PURE__ */ React.createElement("option", { value: "group" }, _alloW2DT("teacher.ui.group_then_codename_prints_group_labels", "Group, then codename (prints group labels)"))))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-cyan-900" }, _alloW2DT("teacher.ui.these_options_are_temporary_names_and", "These options are temporary. Names and locations remain handwritten and are never stored in AlloFlow.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handlePrintRosterWorksheet, disabled: !studentCodenames.length, className: "min-h-11 shrink-0 rounded-lg bg-cyan-800 px-3 text-xs font-bold text-white hover:bg-cyan-900 disabled:opacity-40" }, /* @__PURE__ */ React.createElement(Printer, { size: 14, className: "me-1 inline" }), " ", _alloW2DT("teacher.ui.print_with_these_options", "Print with these options")))), showBatchConfig && /* @__PURE__ */ React.createElement("section", { className: "rounded-xl border-2 border-amber-300 bg-amber-50 p-4", "aria-labelledby": "roster-batch-title" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "roster-batch-title", className: "text-sm font-black text-amber-950" }, _alloW2DT("teacher.ui.differentiate_by_group", "Differentiate by group")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-amber-900" }, _alloW2DT("teacher.ui.create_the_selected_resource_types_for", "Create the selected resource types for every roster group."))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowBatchConfig(false), className: "min-h-11 min-w-11 rounded-full hover:bg-amber-100", "aria-label": _alloW2DT("teacher.ui.close_batch_configuration", "Close batch configuration") }, /* @__PURE__ */ React.createElement(X, { size: 16, className: "mx-auto" }))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2" }, Object.keys(batchTypes).map((type) => /* @__PURE__ */ React.createElement("label", { key: type, className: "flex min-h-11 items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 text-xs font-bold text-amber-950" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!batchTypes[type], onChange: (event) => setBatchTypes((previous) => ({ ...previous, [type]: event.target.checked })) }), " ", type.replace(/-/g, " ")))), batchStatus && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "mt-2 text-xs font-bold text-red-700" }, batchStatus), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowBatchConfig(false), className: "min-h-11 rounded-lg border border-slate-400 px-4 text-sm font-bold" }, _alloW2DT("teacher.ui.cancel", "Cancel")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleRunBatchGenerate, disabled: !!_teacherAiDoor(t)?.disabled, className: "min-h-11 rounded-lg bg-amber-700 px-4 text-sm font-bold text-white disabled:opacity-50" }, _alloW2DT("teacher.ui.generate_for", "Generate for"), " ", groupIds.length, " ", _alloW2DT("teacher.ui.group", "group"), groupIds.length === 1 ? "" : "s"))), (studentCodenames.length > 10 || normalizedStudentQuery) && /* @__PURE__ */ React.createElement("section", { className: "rounded-xl border border-slate-300 bg-white p-3", "aria-label": _alloW2DT("teacher.ui.find_a_roster_codename", "Find a roster codename") }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2 sm:flex-row sm:items-end" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "roster-student-search", className: "flex-1 text-xs font-bold text-slate-700" }, _alloW2DT("teacher.ui.find_codename", "Find codename"), /* @__PURE__ */ React.createElement("input", { id: "roster-student-search", "data-help-key": "roster_search_codenames", type: "search", value: rosterStudentQuery, maxLength: 80, "aria-describedby": "roster-student-search-status", onChange: (event) => setRosterStudentQuery(event.target.value), onKeyDown: (event) => {
-    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.key === "Escape" && rosterStudentQuery) {
-      event.preventDefault();
-      event.stopPropagation();
-      if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === "function") event.nativeEvent.stopPropagation();
-      setRosterStudentQuery("");
-    }
-  }, placeholder: _alloW2DT("teacher.ui.search_codenames", "Search codenames\u2026"), className: "mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3 text-sm font-normal text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-400" })), normalizedStudentQuery && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
-    setRosterStudentQuery("");
-    try {
-      document.getElementById("roster-student-search")?.focus();
-    } catch (_) {
-    }
-  }, className: "min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, _alloW2DT("teacher.ui.clear_search", "Clear search"))), /* @__PURE__ */ React.createElement("p", { id: "roster-student-search-status", role: "status", "aria-live": "polite", className: "mt-2 text-xs text-slate-600" }, normalizedStudentQuery ? _alloW2DT("teacher.ui.of_codenames_match", "{v1} of {v2} codenames match.", { v1: studentMatchCount, v2: studentCodenames.length }) : _alloW2DT("teacher.ui.codenames_available", "{v1} codenames available.", { v1: studentCodenames.length }))), normalizedStudentQuery && studentMatchCount === 0 && /* @__PURE__ */ React.createElement("p", { role: "status", className: "rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-900" }, _alloW2DT("teacher.ui.no_codenames_match", "No codenames match \u201C"), rosterStudentQuery.trim(), "\u201D."), visibleGroupIds.map((gId) => {
-    const group = groups[gId];
-    const gStudents = getStudentsInGroup(gId);
-    const shownStudents = gStudents.filter(matchesStudentQuery);
-    const isExpanded = expandedGroup === gId;
-    return /* @__PURE__ */ React.createElement("div", { key: gId, className: "border border-slate-400 rounded-xl overflow-hidden transition-all motion-reduce:transition-none hover:border-indigo-200" }, /* @__PURE__ */ React.createElement(
+    cicoOpen && /* @__PURE__ */ React.createElement(CicoCardsView, { rosterKey, onBack: () => setCicoOpen(false) }),
+    /* @__PURE__ */ React.createElement("div", { style: cicoOpen ? { display: "none" } : void 0, className: "bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-2xl w-full h-[100dvh] sm:h-auto sm:max-h-[85vh] flex flex-col border-0 sm:border-2 border-indigo-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-3 p-4 sm:p-5 border-b border-slate-100" }, /* @__PURE__ */ React.createElement("div", { "data-help-key": "roster_panel_header" }, /* @__PURE__ */ React.createElement("h2", { id: "teacher-roster-panel-title", className: "text-lg font-black text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(ClipboardList, { size: 20, className: "text-indigo-500", "aria-hidden": "true" }), " ", isParentMode ? "Family Learning Profiles" : isIndependentMode ? "My Learning Profile" : t("roster.title") || "Class Roster & Progress Tracking"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-0.5" }, isParentMode ? "Manage family member profiles and track learning progress" : isIndependentMode ? "Manage your learning profile and track your progress" : t("roster.subtitle") || "Organize student groups with differentiated profiles for instruction")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full hover:bg-slate-100 transition-colors motion-reduce:transition-none", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, className: "text-slate-600", "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("div", { className: "min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 px-4 sm:px-5 py-3 border-b border-slate-50 bg-slate-50/50" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_update_safely", onClick: () => rosterUpdateFileRef.current?.click(), disabled: !rosterKey?.classId, className: "px-3 py-1.5 bg-indigo-700 text-white rounded-lg text-xs font-bold hover:bg-indigo-800 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40" }, /* @__PURE__ */ React.createElement(Upload, { size: 14 }), " ", _alloW2DT("teacher.ui.update_roster_safely", "Update roster safely")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_import_replace", onClick: () => fileInputRef.current?.click(), className: "px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold hover:bg-indigo-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Upload, { size: 14 }), " ", _alloW2DT("teacher.ui.import_replace_roster", "Import / replace roster")), privateLabelsAllowed && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_google_classroom_sync", onClick: openClassroomHelper, className: "px-3 py-1.5 bg-blue-50 text-blue-800 rounded-lg text-xs font-bold hover:bg-blue-100 transition-colors motion-reduce:transition-none", title: linkedSyncKey ? _alloW2DT("teacher.ui.reads_the_linked_google_classroom_class", "Reads the linked Google Classroom class again. Returning students keep their codenames; you review every change before it applies.") : _alloW2DT("teacher.ui.opens_the_google_classroom_roster_helper", "Opens the Google Classroom roster helper in a new tab. It can send the codename-only roster straight back here and link the class for later syncs.") }, linkedSyncKey ? _alloW2DT("teacher.ui.sync_with_google_classroom", "Sync with Google Classroom") : _alloW2DT("teacher.ui.google_classroom_setup", "Google Classroom setup")), privateLabelsAllowed && rosterKey?.classId && /* @__PURE__ */ React.createElement("span", { "data-help-key": "roster_sync_key_controls", className: "w-full flex flex-wrap items-center gap-2 text-xs text-slate-700" }, linkedSyncKey ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-blue-900" }, _alloW2DT("teacher.ui.linked_to_google_classroom_on_this", "Linked to Google Classroom on this device.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSaveSyncKey, className: "underline font-bold text-blue-900" }, _alloW2DT("teacher.ui.save_sync_key", "Save sync key")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleUnlinkClassroom, className: "underline font-bold text-red-800" }, _alloW2DT("teacher.ui.unlink", "Unlink"))) : /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => syncKeyFileRef.current?.click(), className: "underline font-bold text-blue-900", title: _alloW2DT("teacher.ui.linked_this_class_on_another_device", "Linked this class on another device? Load the sync key you saved there.") }, _alloW2DT("teacher.ui.load_sync_key", "Load sync key")), /* @__PURE__ */ React.createElement("input", { ref: syncKeyFileRef, type: "file", accept: ".json,application/json", onChange: handleLoadSyncKey, className: "hidden", "aria-label": _alloW2DT("teacher.ui.choose_a_google_classroom_sync_key", "Choose a Google Classroom sync key file") })), privateLabelsAllowed && classroomHelperBlocked && /* @__PURE__ */ React.createElement("a", { href: ALLO_TEACHER_CLASSROOM_IMPORT_URL, target: "_blank", rel: "noopener noreferrer", className: "px-3 py-1.5 bg-blue-50 text-blue-800 rounded-lg text-xs font-bold underline hover:bg-blue-100 transition-colors motion-reduce:transition-none" }, _alloW2DT("teacher.ui.open_the_classroom_helper_download_the", "Open the Classroom helper (download the roster there)")), privateLabelsAllowed && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_private_labels_toggle", onClick: () => setShowPrivateLabels((value) => !value), "aria-pressed": showPrivateLabels, className: `px-3 py-1.5 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none flex items-center gap-1.5 ${showPrivateLabels ? "bg-slate-800 text-white hover:bg-slate-900" : "bg-slate-100 text-slate-800 hover:bg-slate-200"}`, title: _alloW2DT("teacher.ui.your_own_note_beside_each_codename", "Your own note beside each codename, kept only in this browser. Hidden again every time the roster closes.") }, /* @__PURE__ */ React.createElement(Eye, { size: 14 }), " ", showPrivateLabels ? t("roster.hide_private_labels") || "Hide my private labels" : t("roster.show_private_labels") || "Show my private labels"), privateLabelsAllowed && showPrivateLabels && /* @__PURE__ */ React.createElement("p", { className: "w-full text-xs text-slate-700", role: "note" }, _alloW2DT("teacher.ui.private_labels_stay_in_this_browser", "Private labels stay in this browser only. They are never exported, printed, shared to a live session, sent to the Store, or given to an AI. Hide them before projecting."), Object.keys(classPrivateLabels).length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, " ", /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => _alloTeacherRunConfirmed("Delete every private label for this class from this browser?", { title: _alloW2DT("teacher.ui.clear_private_labels", "Clear private labels?"), confirmText: _alloW2DT("teacher.ui.clear_private_labels_2", "Clear private labels"), cancelText: _alloW2DT("teacher.ui.keep_private_labels", "Keep private labels"), tone: "warning" }, () => setPrivateLabels((store) => alloClearTeacherPrivateLabels(store, privateLabelClassKey))), className: "underline font-bold text-red-800" }, _alloW2DT("teacher.ui.clear_private_labels_for_this_class", "Clear private labels for this class")))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_export_json", onClick: handleExport, disabled: !rosterKey, className: "px-3 py-1.5 bg-green-50 text-green-900 rounded-lg text-xs font-bold hover:bg-green-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40" }, /* @__PURE__ */ React.createElement(Download, { size: 14 }), " ", t("roster.export") || "Export JSON"), !isParentMode && !isIndependentMode && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_cico_cards_btn", onClick: () => setCicoOpen(true), disabled: !rosterKey?.classId || !Object.keys(rosterKey?.learnerIds || {}).length, className: "px-3 py-1.5 bg-emerald-50 text-emerald-800 rounded-lg text-xs font-bold hover:bg-emerald-100 transition-colors motion-reduce:transition-none disabled:opacity-50 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Award, { size: 14 }), " ", _alloW2DT("teacher.ui.daily_check_in_cards", "Daily check-in cards")), !isParentMode && !isIndependentMode && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_store_review_export", onClick: handleStoreRosterExport, disabled: !rosterKey?.classId || !Object.keys(rosterKey?.students || {}).length, "aria-describedby": "roster-store-export-note", className: "px-3 py-1.5 min-h-[44px] bg-purple-50 text-purple-800 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40" }, /* @__PURE__ */ React.createElement(Download, { size: 14 }), " ", _alloW2DT("teacher.ui.store_review_file", "Store review file")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_print_worksheet", onClick: handlePrintRosterWorksheet, disabled: !Object.keys(rosterKey?.students || {}).length, className: "px-3 py-1.5 bg-cyan-50 text-cyan-800 rounded-lg text-xs font-bold hover:bg-cyan-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40" }, /* @__PURE__ */ React.createElement(Printer, { size: 14 }), " ", _alloW2DT("teacher.ui.print_worksheet", "Print worksheet")), !isParentMode && !isIndependentMode && /* @__PURE__ */ React.createElement("p", { id: "roster-store-export-note", className: "w-full text-xs text-slate-600" }, _alloW2DT("teacher.ui.store_review_shares_only_class_learner", "Store review shares only class/learner IDs and codenames. An authorized Store administrator must review each match; no learning records or points are transferred.")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_worksheet_options_btn", onClick: () => setShowPrintOptions((value) => !value), "aria-expanded": showPrintOptions, "aria-controls": "roster-print-options", className: "px-3 py-1.5 rounded-lg border border-cyan-200 bg-white text-xs font-bold text-cyan-900 hover:bg-cyan-50 transition-colors motion-reduce:transition-none" }, _alloW2DT("teacher.ui.worksheet_options", "Worksheet options")), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
-        "data-help-key": "roster_group_card",
-        onClick: () => setExpandedGroup(isExpanded ? null : gId),
-        "aria-expanded": isExpanded,
-        "aria-controls": "roster-group-" + gId,
-        className: "w-full flex items-center gap-3 p-3 bg-slate-50 hover:bg-slate-100 transition-colors motion-reduce:transition-none text-start"
+        "data-help-key": "roster_offline_submissions_setup",
+        onClick: requestOfflineSubmissionSetup,
+        disabled: !rosterKey,
+        title: rosterKey?.submissionKey?.publicJwk ? _alloW2DT("teacher.ui.offline_submissions_are_active_for_this", "Offline submissions are active for this class. Click to regenerate (invalidates the existing key).") : _alloW2DT("teacher.ui.generate_a_class_keypair_so_students", "Generate a class keypair so students can save HTML worksheets back to you."),
+        className: `px-3 py-1.5 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 ${rosterKey?.submissionKey?.publicJwk ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-300" : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"}`
       },
-      /* @__PURE__ */ React.createElement("div", { className: "w-3 h-3 rounded-full shrink-0", style: { backgroundColor: group.color || "#4F46E5" } }),
-      /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-sm text-slate-800 truncate" }, group.name), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600" }, normalizedStudentQuery ? _alloW2DT("teacher.ui.of_matching", "{v1} of {v2} matching", { v1: shownStudents.length, v2: gStudents.length }) : `${gStudents.length} student${gStudents.length !== 1 ? "s" : ""}`, " \xB7 ", group.profile?.gradeLevel || "\u2014", " \xB7 ", group.profile?.leveledTextLanguage || "\u2014")),
-      /* @__PURE__ */ React.createElement(ChevronDown, { size: 16, className: `text-slate-600 transition-transform motion-reduce:transition-none ${isExpanded ? "rotate-180" : ""}` })
-    ), isExpanded && /* @__PURE__ */ React.createElement("div", { id: "roster-group-" + gId, className: "p-4 space-y-3 border-t border-slate-100 bg-white" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row gap-2 sm:items-center mb-2 min-w-0" }, /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement(Lock, { size: 14 }),
+      rosterKey?.submissionKey?.publicJwk ? t("roster.submissions_active") || "Submissions On" : t("roster.setup_submissions") || "Set up offline submissions"
+    ), typeof onOpenSubmissionInbox === "function" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-help-key": "roster_import_submissions_btn",
+        onClick: onOpenSubmissionInbox,
+        disabled: !rosterKey?.submissionKey?.publicJwk,
+        title: rosterKey?.submissionKey?.publicJwk ? _alloW2DT("teacher.ui.open_the_submission_inbox_to_decrypt", "Open the submission inbox to decrypt and review student-submitted HTML files.") : _alloW2DT("teacher.ui.set_up_offline_submissions_first_to", "Set up offline submissions first to use the inbox."),
+        className: "px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold hover:bg-emerald-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40"
+      },
+      "\u{1F4E5} ",
+      t("roster.import_submissions") || "Import submissions"
+    ), typeof onOpenSeatingChart === "function" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-help-key": "roster_seating_chart_btn",
+        onClick: onOpenSeatingChart,
+        disabled: !rosterKey || Object.keys(rosterKey?.students || {}).length === 0,
+        title: _alloW2DT("teacher.ui.design_your_classroom_map_encode_seating", "Design your classroom map, encode seating needs as constraints, and auto-arrange. Everything stays on this device inside the roster."),
+        className: "px-3 py-1.5 bg-sky-50 text-sky-700 rounded-lg text-xs font-bold hover:bg-sky-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40"
+      },
+      "\u{1FA91} ",
+      t("roster.seating_chart") || "Seating Chart"
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_batch_generate_btn", onClick: () => setShowBatchConfig(true), disabled: !rosterKey || Object.keys(rosterKey?.groups || {}).length === 0 || !!_teacherAiDoor(t)?.disabled, title: _teacherAiDoor(t)?.title || void 0, className: "px-3 py-1.5 bg-amber-50 text-amber-900 rounded-lg text-xs font-bold hover:bg-amber-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 border border-amber-200" }, /* @__PURE__ */ React.createElement(Layers, { size: 14 }), " ", t("roster.batch_generate") || "Differentiate by Group"), activeSessionCode && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "roster_sync_session_btn", onClick: onSyncToSession, disabled: !rosterKey || groupIds.length === 0, title: _alloW2DT("teacher.ui.update_this_live_sessions_group_choices", "Update this live session's group choices and differentiation settings from the roster."), className: "px-3 py-1.5 bg-purple-50 text-purple-700 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 ms-auto" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 14 }), " ", t("roster.sync_session") || "Sync to Live Session"), /* @__PURE__ */ React.createElement("input", { ref: fileInputRef, type: "file", accept: ".json", onChange: handleImport, className: "hidden", "aria-label": t("roster.import") || "Import roster JSON" }), /* @__PURE__ */ React.createElement("input", { ref: rosterUpdateFileRef, type: "file", accept: ".json,application/json", onChange: handleRosterUpdateFile, className: "hidden", "aria-label": _alloW2DT("teacher.ui.choose_same_class_roster_update_json", "Choose same-class roster update JSON") })), /* @__PURE__ */ React.createElement("div", { className: "p-4 sm:p-5 space-y-3 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-2 mb-2 sm:grid-cols-[1fr_auto]" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs font-bold text-slate-600 uppercase tracking-wider" }, /* @__PURE__ */ React.createElement("span", { className: "shrink-0" }, t("roster.class_name") || "Class Name", ":"), /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "text",
-        value: group.name,
-        maxLength: 80,
-        onChange: (e) => handleUpdateGroupMeta(gId, "name", e.target.value),
-        "aria-label": t("roster.group_name") || "Group name",
-        className: "flex-1 px-2 py-1 rounded-lg border border-slate-400 text-sm font-bold focus:ring-2 focus:ring-indigo-400 focus:outline-none"
+        "data-help-key": "roster_class_name_input",
+        value: rosterKey?.className || "",
+        maxLength: 120,
+        onChange: (e) => setRosterKey((prev) => ({ ...prev || { groups: {}, students: {} }, className: e.target.value.slice(0, 120) })),
+        placeholder: t("common.placeholder_ms_smith_period_3"),
+        "aria-label": t("roster.class_name") || "Class name",
+        className: "min-w-0 flex-1 px-3 py-1.5 rounded-lg border border-slate-400 text-sm font-normal normal-case tracking-normal focus:ring-2 focus:ring-indigo-400 focus:outline-none"
       }
-    ), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, COLORS.map((c) => /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs font-bold text-slate-600" }, /* @__PURE__ */ React.createElement("span", { className: "shrink-0" }, _alloW2DT("teacher.ui.reading_default", "Reading default:")), /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        "data-help-key": "roster_reading_theme_default",
+        value: alloNormalizeTeacherReadingTheme(rosterKey?.readingThemeDefault, "default"),
+        onChange: (event) => setRosterKey((previous) => ({ ...alloEnsureTeacherRosterIdentity(previous || { groups: {}, students: {} }), readingThemeDefault: alloNormalizeTeacherReadingTheme(event.target.value, "default") })),
+        "aria-label": _alloW2DT("teacher.ui.class_reading_theme_default", "Class reading theme default"),
+        className: "min-h-11 rounded-lg border border-slate-400 bg-white px-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+      },
+      ALLO_TEACHER_READING_THEME_OPTIONS.map((option) => /* @__PURE__ */ React.createElement("option", { key: option.id, value: option.id }, option.label))
+    ))), !!packetLists.length && /* @__PURE__ */ React.createElement("details", { key: rosterKey.classId, ref: packetDetailsRef, "data-help-key": "roster_packets_class_list", className: "rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-950", "data-packets-class-list": "" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer py-2 font-bold" }, _alloW2DT("teacher.ui.packets_class_list", "Packets class list"), " \xB7 ", _alloW2DT("teacher.ui.packets_learning_settings", "Learning settings")), /* @__PURE__ */ React.createElement(TeacherPacketReview, { roster: rosterKey, setRoster: setRosterKey }), /* @__PURE__ */ React.createElement(
+      TeacherPacketLearningSettings,
+      {
+        roster: rosterKey,
+        setRoster: setRosterKey,
+        codes: sortCodenames(studentCodenames.slice()),
+        target: packetTarget,
+        setTarget: setPacketTarget,
+        targetRef: packetTargetRef
+      }
+    ), /* @__PURE__ */ React.createElement("form", { onSubmit: savePacketList, className: "mt-2 flex flex-wrap items-center gap-2 border-t border-indigo-200 pt-3" }, /* @__PURE__ */ React.createElement("label", { className: "flex w-full flex-wrap items-center gap-2 font-bold" }, _alloW2DT("teacher.ui.packets_save_for", "Save for"), /* @__PURE__ */ React.createElement("select", { name: "packetGroup", className: "min-h-11 max-w-full rounded border border-indigo-300 bg-white px-2" }, packetLists.map((list, index) => /* @__PURE__ */ React.createElement("option", { key: index, value: index }, list.label)))), /* @__PURE__ */ React.createElement("p", { className: "w-full" }, _alloW2DT("teacher.ui.packets_list_hint", "Save up to 40 code names at a time for Packets. Check that they contain no real names. Keep the list with your teacher files.")), /* @__PURE__ */ React.createElement("button", { type: "submit", className: "min-h-11 rounded-lg border border-indigo-300 bg-white px-3 font-bold text-indigo-900 hover:bg-indigo-100" }, _alloW2DT("teacher.ui.packets_save_list", "Save class list"), " (.txt)"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-packets-save-settings": "", onClick: (event) => savePacketList(event, true), className: "min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white hover:bg-indigo-800" }, _alloW2DT("teacher.ui.packets_save_settings", "Save with learning settings"), " (.json)"), /* @__PURE__ */ React.createElement("p", null, _alloW2DT("teacher.ui.packets_open_settings", "For personalized practice, open the JSON file in Packets \u2192 Make for my class. The text file holds only code names. Both files are for teachers only.")))), /* @__PURE__ */ React.createElement("details", { className: "rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2 text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold text-indigo-800" }, _alloW2DT("teacher.ui.how_does_this_roster_connect_to", "How does this roster connect to AlloFlow?")), /* @__PURE__ */ React.createElement("ul", { className: "mt-2 ms-4 list-disc space-y-1" }, /* @__PURE__ */ React.createElement("li", null, _alloW2DT("teacher.ui.use_codenames_only_never_enter_student", "Use codenames only. Never enter student names or other identifying information in the digital roster.")), /* @__PURE__ */ React.createElement("li", null, _alloW2DT("teacher.ui.groups_provide_reusable_differentiation_sett", "Groups provide reusable differentiation settings and can be synced to an active live session.")), /* @__PURE__ */ React.createElement("li", null, _alloW2DT("teacher.ui.matching_codenames_are_assigned_to_their", "Matching codenames are assigned to their roster group automatically when students join.")), /* @__PURE__ */ React.createElement("li", null, _alloW2DT("teacher.ui.reading_favorites_and_the_last_selected", "Reading favorites and the last selected reading theme follow a matched learner; personal choices override group and class suggestions.")), /* @__PURE__ */ React.createElement("li", null, _alloW2DT("teacher.ui.the_same_codenames_help_identify_imported", "The same codenames help identify imported student submissions.")), /* @__PURE__ */ React.createElement("li", null, _alloW2DT("teacher.ui.this_roster_is_stored_on_this", "This roster is stored on this device. Export a JSON backup before changing devices or clearing browser data.")))), showEducatorAccessPrompt && /* @__PURE__ */ React.createElement("section", { "data-testid": "roster-educator-access-prompt", "aria-labelledby": "roster-educator-access-prompt-title", className: "rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-slate-800" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-2" }, /* @__PURE__ */ React.createElement(Lock, { size: 15, className: "mt-0.5 shrink-0 text-amber-800", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("h3", { id: "roster-educator-access-prompt-title", className: "font-black text-amber-950" }, t("roster.educator_access_prompt_title") || "Shared classroom device?"), /* @__PURE__ */ React.createElement("p", { className: "mt-1 leading-relaxed text-slate-700" }, t("roster.educator_access_prompt_body") || "Teacher Mode is unlocked by default on this browser. Set an optional Educator access code (at least 6 characters: words, letters, phrases, or numbers) so students cannot open Teacher Mode or view private labels."), /* @__PURE__ */ React.createElement("div", { className: "mt-2.5 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-testid": "roster-educator-access-set",
+        onClick: handleOpenEducatorAccessSetup,
+        className: "min-h-11 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 transition-colors motion-reduce:transition-none"
+      },
+      t("roster.educator_access_prompt_set") || "Set educator access code"
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-testid": "roster-educator-access-personal",
+        onClick: handleDismissEducatorAccessForever,
+        className: "min-h-11 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-amber-100 transition-colors motion-reduce:transition-none"
+      },
+      t("roster.educator_access_prompt_personal") || "Personal device, don't ask again"
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-testid": "roster-educator-access-later",
+        onClick: () => setAccessPromptHiddenSession(true),
+        className: "min-h-11 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 underline hover:bg-amber-100 transition-colors motion-reduce:transition-none"
+      },
+      t("roster.educator_access_prompt_later") || "Not now"
+    ))))), pendingHandoff && /* @__PURE__ */ React.createElement("section", { ref: pendingHandoffCardRef, tabIndex: -1, "aria-labelledby": "classroom-handoff-title", className: "rounded-xl border-2 border-blue-400 bg-blue-50 p-4 focus:outline-none focus:ring-2 focus:ring-blue-500" }, /* @__PURE__ */ React.createElement("h3", { id: "classroom-handoff-title", className: "text-sm font-black text-blue-950" }, _alloW2DT("teacher.ui.roster_from_google_classroom", "Roster from Google Classroom")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-blue-950" }, replaceRosterMessage(pendingHandoff.groupsCount, pendingHandoff.studentsCount, "Google Classroom"), pendingHandoff.mode === "link" ? " " + _alloW2DT("teacher.ui.this_class_will_also_be_linked", "This class will also be linked to Google Classroom on this device, so later syncs keep every codename.") : ""), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => cancelPendingHandoff(), className: "min-h-11 rounded-lg border border-blue-300 bg-white px-3 text-xs font-bold text-blue-900 hover:bg-blue-100" }, _alloW2DT("teacher.ui.cancel", "Cancel")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: confirmPendingHandoff, className: "min-h-11 rounded-lg bg-blue-700 px-3 text-xs font-bold text-white hover:bg-blue-800" }, _alloW2DT("teacher.ui.replace_roster", "Replace roster")))), rosterNotice && /* @__PURE__ */ React.createElement(
+      "p",
+      {
+        role: rosterNoticeTone === "error" ? "alert" : "status",
+        "aria-live": rosterNoticeTone === "error" ? "assertive" : "polite",
+        "aria-atomic": "true",
+        className: "rounded-lg border px-3 py-2 text-xs font-bold " + (rosterNoticeTone === "error" ? "border-red-300 bg-red-50 text-red-900" : rosterNoticeTone === "warning" ? "border-amber-300 bg-amber-50 text-amber-900" : rosterNoticeTone === "success" ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-indigo-200 bg-indigo-50 text-indigo-900")
+      },
+      rosterNotice
+    ), rosterUpdatePreview && /* @__PURE__ */ React.createElement("section", { ref: rosterUpdatePreviewRef, tabIndex: -1, className: "rounded-xl border-2 border-indigo-300 bg-indigo-50 p-4 focus:outline-none focus:ring-2 focus:ring-indigo-500", "aria-labelledby": "roster-update-preview-title" }, /* @__PURE__ */ React.createElement("h3", { id: "roster-update-preview-title", className: "text-sm font-black text-indigo-950" }, _alloW2DT("teacher.ui.review_roster_update", "Review roster update")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-indigo-950" }, rosterUpdatePreview.matchedCount, " ", _alloW2DT("teacher.ui.existing_identities_match_current_groups_lea", "existing identities match. Current groups, learner IDs, codenames, preferences, history, seating, goals and submission keys stay in place. New codenames start unassigned.")), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs font-bold text-slate-800" }, _alloW2DT("teacher.ui.add", "Add"), " ", rosterUpdatePreview.additions.length, " ", _alloW2DT("teacher.ui.codenames", "codenames")), rosterUpdatePreview.additions.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-1 max-h-32 overflow-y-auto list-disc ps-5 text-xs text-slate-800" }, rosterUpdatePreview.additions.map((entry) => /* @__PURE__ */ React.createElement("li", { key: entry.learnerId }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, entry.codename), /* @__PURE__ */ React.createElement("span", { className: "block break-all font-mono" }, entry.learnerId)))), rosterUpdatePreview.matches.length > 0 && /* @__PURE__ */ React.createElement("details", { className: "mt-2 text-xs text-slate-800" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold" }, _alloW2DT("teacher.ui.review", "Review"), " ", rosterUpdatePreview.matchedCount, " ", _alloW2DT("teacher.ui.unchanged_identity_bindings", "unchanged identity bindings")), /* @__PURE__ */ React.createElement("ul", { className: "mt-1 max-h-32 overflow-y-auto list-disc ps-5" }, rosterUpdatePreview.matches.map((entry) => /* @__PURE__ */ React.createElement("li", { key: entry.learnerId }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, entry.codename), /* @__PURE__ */ React.createElement("span", { className: "block break-all font-mono" }, entry.learnerId))))), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs font-bold text-amber-950" }, _alloW2DT("teacher.ui.absent_from_this_file", "Absent from this file:"), " ", rosterUpdatePreview.retainedAbsences.length, _alloW2DT("teacher.ui.keep_these_codenames_and_all_their", ". Keep these codenames and all their work for teacher review.")), rosterUpdatePreview.retainedAbsences.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-1 max-h-32 overflow-y-auto list-disc ps-5 text-xs text-amber-950" }, rosterUpdatePreview.retainedAbsences.map((entry) => /* @__PURE__ */ React.createElement("li", { key: entry.learnerId }, entry.codename))), rosterUpdatePreview.conflicts.length > 0 && /* @__PURE__ */ React.createElement("div", { role: "alert", className: "mt-3 rounded-lg border border-red-300 bg-red-50 p-3 text-xs text-red-950" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, _alloW2DT("teacher.ui.update_blocked_resolve_these_identity_confli", "Update blocked: resolve these identity conflicts in the source file.")), /* @__PURE__ */ React.createElement("ul", { className: "mt-1 max-h-40 overflow-y-auto list-disc ps-5" }, rosterUpdatePreview.conflicts.map((conflict, index) => /* @__PURE__ */ React.createElement("li", { key: conflict.code + index }, conflict.codename ? conflict.codename + ": " : "", conflict.message)))), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-xs text-slate-700" }, _alloW2DT("teacher.ui.use_a_version_4_alloflow_export", "Use a version 4 AlloFlow export for this same class with reviewed stable learner IDs. A Google Classroom sync of a linked class reproduces the same learner IDs; an unlinked Classroom download has new IDs and cannot refresh an existing class. Imported settings and history are ignored by this update.")), rosterUpdatePreview.canApply && /* @__PURE__ */ React.createElement("label", { className: "mt-3 flex items-start gap-2 text-xs font-bold text-indigo-950" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: rosterUpdateAcknowledged, onChange: (event) => setRosterUpdateAcknowledged(event.target.checked), className: "mt-0.5" }), /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.i_reviewed_these_exact_codename_and", "I reviewed these exact codename and learner ID bindings and approve the additions. Absent learners will stay in the roster."))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: cancelRosterUpdate, className: "min-h-11 rounded-lg border border-indigo-300 bg-white px-3 text-xs font-bold text-indigo-900 hover:bg-indigo-100" }, _alloW2DT("teacher.ui.cancel_update", "Cancel update")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: confirmRosterUpdate, disabled: !rosterUpdatePreview.canApply || !rosterUpdateAcknowledged || !!rosterUpdateCompletion, className: "min-h-11 rounded-lg bg-indigo-700 px-3 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-40" }, _alloW2DT("teacher.ui.confirm_safe_update", "Confirm safe update")))), rosterImportUndo && /* @__PURE__ */ React.createElement("section", { className: "rounded-lg border border-amber-300 bg-amber-50 px-3 py-2", "aria-label": _alloW2DT("teacher.ui.roster_import_recovery", "Roster import recovery") }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-amber-950" }, _alloW2DT("teacher.ui.the_pre_import_roster", "The pre-import roster ("), rosterImportUndo.groupCount, " ", _alloW2DT("teacher.ui.groups", "groups,"), " ", rosterImportUndo.studentCount, " ", _alloW2DT("teacher.ui.codenames_is_available_until_another_import", "codenames) is available until another import, dismissal, or page reload. It is kept in memory only.")), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleRestoreRosterImport, className: "min-h-11 rounded-lg bg-amber-800 px-3 text-xs font-bold text-white hover:bg-amber-900" }, _alloW2DT("teacher.ui.restore_previous_roster_2", "Restore previous roster")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+      setRosterImportUndo(null);
+      announceRoster("Previous roster recovery dismissed.");
+    }, className: "min-h-11 rounded-lg border border-amber-400 bg-white px-3 text-xs font-bold text-amber-900 hover:bg-amber-100" }, _alloW2DT("teacher.ui.dismiss", "Dismiss")))), showPrintOptions && /* @__PURE__ */ React.createElement("section", { id: "roster-print-options", className: "rounded-xl border-2 border-cyan-200 bg-cyan-50/70 p-4", "aria-labelledby": "roster-print-options-title" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "roster-print-options-title", className: "text-sm font-black text-cyan-950" }, _alloW2DT("teacher.ui.print_worksheet_options", "Print worksheet options")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-cyan-900" }, _alloW2DT("teacher.ui.choose_the_blank_column_layout_before", "Choose the blank-column layout before opening the print dialog."))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowPrintOptions(false), className: "min-h-11 min-w-11 rounded-full hover:bg-cyan-100", "aria-label": _alloW2DT("teacher.ui.close_worksheet_options", "Close worksheet options") }, /* @__PURE__ */ React.createElement(X, { size: 16, className: "mx-auto" }))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-cyan-950" }, _alloW2DT("teacher.ui.location_column", "Location column"), /* @__PURE__ */ React.createElement("select", { value: printLocationPosition, onChange: (event) => setPrintLocationPosition(event.target.value), className: "mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900" }, /* @__PURE__ */ React.createElement("option", { value: "after-name" }, _alloW2DT("teacher.ui.after_student_name", "After student name")), /* @__PURE__ */ React.createElement("option", { value: "before-name" }, _alloW2DT("teacher.ui.before_student_name", "Before student name")), /* @__PURE__ */ React.createElement("option", { value: "hidden" }, _alloW2DT("teacher.ui.do_not_print_location", "Do not print location")))), /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-cyan-950" }, _alloW2DT("teacher.ui.writing_space", "Writing space"), /* @__PURE__ */ React.createElement("select", { value: printRowSize, onChange: (event) => setPrintRowSize(event.target.value), className: "mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900" }, /* @__PURE__ */ React.createElement("option", { value: "compact" }, _alloW2DT("teacher.ui.compact_8_mm", "Compact \xB7 8 mm")), /* @__PURE__ */ React.createElement("option", { value: "standard" }, _alloW2DT("teacher.ui.standard_12_mm", "Standard \xB7 12 mm")), /* @__PURE__ */ React.createElement("option", { value: "large" }, _alloW2DT("teacher.ui.large_16_mm", "Large \xB7 16 mm")))), /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-cyan-950" }, _alloW2DT("teacher.ui.order", "Order"), /* @__PURE__ */ React.createElement("select", { value: printSortBy, onChange: (event) => setPrintSortBy(event.target.value), className: "mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900" }, /* @__PURE__ */ React.createElement("option", { value: "codename" }, _alloW2DT("teacher.ui.codename", "Codename")), /* @__PURE__ */ React.createElement("option", { value: "group" }, _alloW2DT("teacher.ui.group_then_codename_prints_group_labels", "Group, then codename (prints group labels)"))))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-cyan-900" }, _alloW2DT("teacher.ui.these_options_are_temporary_names_and", "These options are temporary. Names and locations remain handwritten and are never stored in AlloFlow.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handlePrintRosterWorksheet, disabled: !studentCodenames.length, className: "min-h-11 shrink-0 rounded-lg bg-cyan-800 px-3 text-xs font-bold text-white hover:bg-cyan-900 disabled:opacity-40" }, /* @__PURE__ */ React.createElement(Printer, { size: 14, className: "me-1 inline" }), " ", _alloW2DT("teacher.ui.print_with_these_options", "Print with these options")))), showBatchConfig && /* @__PURE__ */ React.createElement("section", { className: "rounded-xl border-2 border-amber-300 bg-amber-50 p-4", "aria-labelledby": "roster-batch-title" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "roster-batch-title", className: "text-sm font-black text-amber-950" }, _alloW2DT("teacher.ui.differentiate_by_group", "Differentiate by group")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-amber-900" }, _alloW2DT("teacher.ui.create_the_selected_resource_types_for", "Create the selected resource types for every roster group."))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowBatchConfig(false), className: "min-h-11 min-w-11 rounded-full hover:bg-amber-100", "aria-label": _alloW2DT("teacher.ui.close_batch_configuration", "Close batch configuration") }, /* @__PURE__ */ React.createElement(X, { size: 16, className: "mx-auto" }))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2" }, Object.keys(batchTypes).map((type) => /* @__PURE__ */ React.createElement("label", { key: type, className: "flex min-h-11 items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 text-xs font-bold text-amber-950" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!batchTypes[type], onChange: (event) => setBatchTypes((previous) => ({ ...previous, [type]: event.target.checked })) }), " ", type.replace(/-/g, " ")))), batchStatus && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "mt-2 text-xs font-bold text-red-700" }, batchStatus), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowBatchConfig(false), className: "min-h-11 rounded-lg border border-slate-400 px-4 text-sm font-bold" }, _alloW2DT("teacher.ui.cancel", "Cancel")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleRunBatchGenerate, disabled: !!_teacherAiDoor(t)?.disabled, className: "min-h-11 rounded-lg bg-amber-700 px-4 text-sm font-bold text-white disabled:opacity-50" }, _alloW2DT("teacher.ui.generate_for", "Generate for"), " ", groupIds.length, " ", _alloW2DT("teacher.ui.group", "group"), groupIds.length === 1 ? "" : "s"))), (studentCodenames.length > 10 || normalizedStudentQuery) && /* @__PURE__ */ React.createElement("section", { className: "rounded-xl border border-slate-300 bg-white p-3", "aria-label": _alloW2DT("teacher.ui.find_a_roster_codename", "Find a roster codename") }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2 sm:flex-row sm:items-end" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "roster-student-search", className: "flex-1 text-xs font-bold text-slate-700" }, _alloW2DT("teacher.ui.find_codename", "Find codename"), /* @__PURE__ */ React.createElement("input", { id: "roster-student-search", "data-help-key": "roster_search_codenames", type: "search", value: rosterStudentQuery, maxLength: 80, "aria-describedby": "roster-student-search-status", onChange: (event) => setRosterStudentQuery(event.target.value), onKeyDown: (event) => {
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === "Escape" && rosterStudentQuery) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === "function") event.nativeEvent.stopPropagation();
+        setRosterStudentQuery("");
+      }
+    }, placeholder: _alloW2DT("teacher.ui.search_codenames", "Search codenames\u2026"), className: "mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3 text-sm font-normal text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-400" })), normalizedStudentQuery && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+      setRosterStudentQuery("");
+      try {
+        document.getElementById("roster-student-search")?.focus();
+      } catch (_) {
+      }
+    }, className: "min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, _alloW2DT("teacher.ui.clear_search", "Clear search"))), /* @__PURE__ */ React.createElement("p", { id: "roster-student-search-status", role: "status", "aria-live": "polite", className: "mt-2 text-xs text-slate-600" }, normalizedStudentQuery ? _alloW2DT("teacher.ui.of_codenames_match", "{v1} of {v2} codenames match.", { v1: studentMatchCount, v2: studentCodenames.length }) : _alloW2DT("teacher.ui.codenames_available", "{v1} codenames available.", { v1: studentCodenames.length }))), normalizedStudentQuery && studentMatchCount === 0 && /* @__PURE__ */ React.createElement("p", { role: "status", className: "rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-900" }, _alloW2DT("teacher.ui.no_codenames_match", "No codenames match \u201C"), rosterStudentQuery.trim(), "\u201D."), visibleGroupIds.map((gId) => {
+      const group = groups[gId];
+      const gStudents = getStudentsInGroup(gId);
+      const shownStudents = gStudents.filter(matchesStudentQuery);
+      const isExpanded = expandedGroup === gId;
+      return /* @__PURE__ */ React.createElement("div", { key: gId, className: "border border-slate-400 rounded-xl overflow-hidden transition-all motion-reduce:transition-none hover:border-indigo-200" }, /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-help-key": "roster_group_card",
+          onClick: () => setExpandedGroup(isExpanded ? null : gId),
+          "aria-expanded": isExpanded,
+          "aria-controls": "roster-group-" + gId,
+          className: "w-full flex items-center gap-3 p-3 bg-slate-50 hover:bg-slate-100 transition-colors motion-reduce:transition-none text-start"
+        },
+        /* @__PURE__ */ React.createElement("div", { className: "w-3 h-3 rounded-full shrink-0", style: { backgroundColor: group.color || "#4F46E5" } }),
+        /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-sm text-slate-800 truncate" }, group.name), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600" }, normalizedStudentQuery ? _alloW2DT("teacher.ui.of_matching", "{v1} of {v2} matching", { v1: shownStudents.length, v2: gStudents.length }) : `${gStudents.length} student${gStudents.length !== 1 ? "s" : ""}`, " \xB7 ", group.profile?.gradeLevel || "\u2014", " \xB7 ", group.profile?.leveledTextLanguage || "\u2014")),
+        /* @__PURE__ */ React.createElement(ChevronDown, { size: 16, className: `text-slate-600 transition-transform motion-reduce:transition-none ${isExpanded ? "rotate-180" : ""}` })
+      ), isExpanded && /* @__PURE__ */ React.createElement("div", { id: "roster-group-" + gId, className: "p-4 space-y-3 border-t border-slate-100 bg-white" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row gap-2 sm:items-center mb-2 min-w-0" }, /* @__PURE__ */ React.createElement(
+        "input",
+        {
+          type: "text",
+          value: group.name,
+          maxLength: 80,
+          onChange: (e) => handleUpdateGroupMeta(gId, "name", e.target.value),
+          "aria-label": t("roster.group_name") || "Group name",
+          className: "flex-1 px-2 py-1 rounded-lg border border-slate-400 text-sm font-bold focus:ring-2 focus:ring-indigo-400 focus:outline-none"
+        }
+      ), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, COLORS.map((c) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          key: c,
+          onClick: () => handleUpdateGroupMeta(gId, "color", c),
+          className: `w-9 h-9 rounded-full border-2 transition-all motion-reduce:transition-none ${group.color === c ? "border-slate-800 scale-110" : "border-transparent hover:scale-105"}`,
+          style: { backgroundColor: c },
+          "aria-label": (t("roster.set_group_color") || "Set group color") + " " + c,
+          "aria-pressed": group.color === c
+        }
+      )))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-2 bg-slate-50 p-3 rounded-xl" }, /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.grade") || "Grade", value: group.profile?.gradeLevel, field: "gradeLevel", gId, type: "select", options: GRADE_OPTIONS }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.language") || "Language", value: group.profile?.leveledTextLanguage, field: "leveledTextLanguage", gId, type: "select", options: LANG_OPTIONS }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.reading") || "Reading Lvl", value: group.profile?.readingLevel, field: "readingLevel", gId }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.interests") || "Interests", value: group.profile?.studentInterests, field: "studentInterests", gId }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.dok") || "DOK Level", value: group.profile?.dokLevel, field: "dokLevel", gId, type: "select", options: ["1", "2", "3", "4"] }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.tts_speed") || "TTS Speed", value: group.profile?.ttsSpeed, field: "ttsSpeed", gId, type: "range" }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.karaoke") || "Karaoke", value: group.profile?.karaokeMode, field: "karaokeMode", gId, type: "toggle" }), /* @__PURE__ */ React.createElement(ProfileField, { label: _alloW2DT("teacher.ui.reading_theme", "Reading theme"), value: group.profile?.readingThemeDefault, field: "readingThemeDefault", gId, type: "select", options: ALLO_TEACHER_READING_THEME_OPTIONS }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.simplify") || "Simplify", value: group.profile?.simplifyLevel, field: "simplifyLevel", gId, type: "select", options: ["basic", "intermediate", "advanced"] }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.custom") || "Custom Instr.", value: group.profile?.leveledTextCustomInstructions, field: "leveledTextCustomInstructions", gId })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, t("roster.students_in_group") || "Students"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1.5" }, shownStudents.map((name) => /* @__PURE__ */ React.createElement("span", { key: name, className: "inline-flex max-w-full flex-wrap items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-xl text-xs font-medium" }, name, renderPrivateLabel(name, "indigo"), packetSettingsButton(name), rosterKey?.progressHistory?.[name]?.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-indigo-100 text-indigo-600 px-1 py-0.5 rounded-full font-mono", title: _alloW2DT("teacher.ui.sessions", "{v1} sessions", { v1: rosterKey.progressHistory[name].length }) }, rosterKey.progressHistory[name].length, "s"), /* @__PURE__ */ React.createElement("select", { value: students[name] || "", onChange: (event) => handleMoveStudent(name, event.target.value), "aria-label": _alloW2DT("teacher.ui.move", "Move") + " " + name + " to group", className: "min-h-11 max-w-[10rem] rounded-lg border border-indigo-300 bg-white px-2 text-xs text-indigo-900" }, /* @__PURE__ */ React.createElement("option", { value: "" }, _alloW2DT("teacher.ui.unassigned", "Unassigned")), groupIds.map((id) => /* @__PURE__ */ React.createElement("option", { key: id, value: id }, groups[id].name))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setReadingPreferencesStudent(name), className: "w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-indigo-100 hover:text-indigo-900 transition-colors motion-reduce:transition-none", "aria-label": _alloW2DT("teacher.ui.edit_reading_preferences_for", "Edit reading preferences for") + " " + name, title: _alloW2DT("teacher.ui.reading_preferences", "Reading preferences") }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2605")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleRemoveStudent(name), className: "min-h-11 rounded-lg border border-red-200 bg-white px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none", "aria-label": _alloW2DT("teacher.ui.delete", "Delete") + " " + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster")) }, _alloW2DT("teacher.ui.delete", "Delete")))), shownStudents.length === 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 italic" }, normalizedStudentQuery ? "No matching codenames" : t("roster.no_students") || "No students assigned"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-100" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => onApplyGroup(gId), className: "px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors motion-reduce:transition-none flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Sparkles, { size: 12 }), " ", t("roster.apply_to_generator") || "Apply to Generator"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleRemoveGroup(gId), "data-td-sm-ms-auto": "", className: "px-3 py-1.5 bg-red-50 text-red-800 rounded-lg text-xs font-bold hover:bg-red-100 transition-colors motion-reduce:transition-none sm:ms-auto flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Trash2, { size: 12 }), " ", t("roster.delete_group") || "Delete Group"))));
+    }), /* @__PURE__ */ React.createElement("div", { "data-help-key": "roster_add_group_bar", className: "flex flex-col sm:flex-row gap-2 sm:items-center p-3 border-2 border-dashed border-slate-200 rounded-xl hover:border-indigo-300 transition-colors motion-reduce:transition-none min-w-0" }, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "text",
+        value: newGroupName,
+        maxLength: 80,
+        onChange: (e) => {
+          setNewGroupName(e.target.value);
+          setGroupNameError("");
+        },
+        placeholder: t("roster.new_group_placeholder") || "New group name...",
+        "aria-label": t("roster.new_group_placeholder") || "New group name",
+        onKeyDown: (e) => {
+          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          if (e.key === "Enter") handleAddGroup();
+        },
+        className: "min-w-0 w-full flex-1 px-3 py-2 rounded-lg border border-slate-400 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none"
+      }
+    ), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, COLORS.slice(0, 4).map((c) => /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         key: c,
-        onClick: () => handleUpdateGroupMeta(gId, "color", c),
-        className: `w-9 h-9 rounded-full border-2 transition-all motion-reduce:transition-none ${group.color === c ? "border-slate-800 scale-110" : "border-transparent hover:scale-105"}`,
+        onClick: () => setNewGroupColor(c),
+        className: `w-9 h-9 rounded-full border-2 ${newGroupColor === c ? "border-slate-800" : "border-transparent"}`,
         style: { backgroundColor: c },
-        "aria-label": (t("roster.set_group_color") || "Set group color") + " " + c,
-        "aria-pressed": group.color === c
+        "aria-label": (t("roster.new_group_color") || "New group color") + " " + c,
+        "aria-pressed": newGroupColor === c
       }
-    )))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-2 bg-slate-50 p-3 rounded-xl" }, /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.grade") || "Grade", value: group.profile?.gradeLevel, field: "gradeLevel", gId, type: "select", options: GRADE_OPTIONS }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.language") || "Language", value: group.profile?.leveledTextLanguage, field: "leveledTextLanguage", gId, type: "select", options: LANG_OPTIONS }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.reading") || "Reading Lvl", value: group.profile?.readingLevel, field: "readingLevel", gId }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.interests") || "Interests", value: group.profile?.studentInterests, field: "studentInterests", gId }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.dok") || "DOK Level", value: group.profile?.dokLevel, field: "dokLevel", gId, type: "select", options: ["1", "2", "3", "4"] }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.tts_speed") || "TTS Speed", value: group.profile?.ttsSpeed, field: "ttsSpeed", gId, type: "range" }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.karaoke") || "Karaoke", value: group.profile?.karaokeMode, field: "karaokeMode", gId, type: "toggle" }), /* @__PURE__ */ React.createElement(ProfileField, { label: _alloW2DT("teacher.ui.reading_theme", "Reading theme"), value: group.profile?.readingThemeDefault, field: "readingThemeDefault", gId, type: "select", options: ALLO_TEACHER_READING_THEME_OPTIONS }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.simplify") || "Simplify", value: group.profile?.simplifyLevel, field: "simplifyLevel", gId, type: "select", options: ["basic", "intermediate", "advanced"] }), /* @__PURE__ */ React.createElement(ProfileField, { label: t("roster.custom") || "Custom Instr.", value: group.profile?.leveledTextCustomInstructions, field: "leveledTextCustomInstructions", gId })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, t("roster.students_in_group") || "Students"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1.5" }, shownStudents.map((name) => /* @__PURE__ */ React.createElement("span", { key: name, className: "inline-flex max-w-full flex-wrap items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-xl text-xs font-medium" }, name, renderPrivateLabel(name, "indigo"), packetSettingsButton(name), rosterKey?.progressHistory?.[name]?.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-indigo-100 text-indigo-600 px-1 py-0.5 rounded-full font-mono", title: _alloW2DT("teacher.ui.sessions", "{v1} sessions", { v1: rosterKey.progressHistory[name].length }) }, rosterKey.progressHistory[name].length, "s"), /* @__PURE__ */ React.createElement("select", { value: students[name] || "", onChange: (event) => handleMoveStudent(name, event.target.value), "aria-label": _alloW2DT("teacher.ui.move", "Move") + " " + name + " to group", className: "min-h-11 max-w-[10rem] rounded-lg border border-indigo-300 bg-white px-2 text-xs text-indigo-900" }, /* @__PURE__ */ React.createElement("option", { value: "" }, _alloW2DT("teacher.ui.unassigned", "Unassigned")), groupIds.map((id) => /* @__PURE__ */ React.createElement("option", { key: id, value: id }, groups[id].name))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setReadingPreferencesStudent(name), className: "w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-indigo-100 hover:text-indigo-900 transition-colors motion-reduce:transition-none", "aria-label": _alloW2DT("teacher.ui.edit_reading_preferences_for", "Edit reading preferences for") + " " + name, title: _alloW2DT("teacher.ui.reading_preferences", "Reading preferences") }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2605")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleRemoveStudent(name), className: "min-h-11 rounded-lg border border-red-200 bg-white px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none", "aria-label": _alloW2DT("teacher.ui.delete", "Delete") + " " + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster")) }, _alloW2DT("teacher.ui.delete", "Delete")))), shownStudents.length === 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 italic" }, normalizedStudentQuery ? "No matching codenames" : t("roster.no_students") || "No students assigned"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-100" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => onApplyGroup(gId), className: "px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors motion-reduce:transition-none flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Sparkles, { size: 12 }), " ", t("roster.apply_to_generator") || "Apply to Generator"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleRemoveGroup(gId), "data-td-sm-ms-auto": "", className: "px-3 py-1.5 bg-red-50 text-red-800 rounded-lg text-xs font-bold hover:bg-red-100 transition-colors motion-reduce:transition-none sm:ms-auto flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Trash2, { size: 12 }), " ", t("roster.delete_group") || "Delete Group"))));
-  }), /* @__PURE__ */ React.createElement("div", { "data-help-key": "roster_add_group_bar", className: "flex flex-col sm:flex-row gap-2 sm:items-center p-3 border-2 border-dashed border-slate-200 rounded-xl hover:border-indigo-300 transition-colors motion-reduce:transition-none min-w-0" }, /* @__PURE__ */ React.createElement(
-    "input",
-    {
-      type: "text",
-      value: newGroupName,
-      maxLength: 80,
-      onChange: (e) => {
-        setNewGroupName(e.target.value);
-        setGroupNameError("");
+    ))), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: handleAddGroup,
+        disabled: !newGroupName.trim() || groupIds.length >= ALLO_ROSTER_MAX_GROUPS,
+        title: groupIds.length >= ALLO_ROSTER_MAX_GROUPS ? _alloW2DT("teacher.ui.maximum", "Maximum") + " " + ALLO_ROSTER_MAX_GROUPS + (" " + _alloW2DT("teacher.ui.groups_reached", "groups reached")) : void 0,
+        className: "px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-40 flex items-center gap-1"
       },
-      placeholder: t("roster.new_group_placeholder") || "New group name...",
-      "aria-label": t("roster.new_group_placeholder") || "New group name",
-      onKeyDown: (e) => {
-        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (e.key === "Enter") handleAddGroup();
+      /* @__PURE__ */ React.createElement(Plus, { size: 14 }),
+      " ",
+      t("roster.add_group") || "Add"
+    )), groupNameError && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "text-xs font-bold text-red-700" }, groupNameError), groupIds.length >= ALLO_ROSTER_MAX_GROUPS && /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-xs font-bold text-amber-800" }, _alloW2DT("teacher.ui.group_limit_reached", "Group limit reached ("), ALLO_ROSTER_MAX_GROUPS, _alloW2DT("teacher.ui.delete_an_unused_group_to_add", "). Delete an unused group to add another.")), /* @__PURE__ */ React.createElement("div", { className: "mt-4 pt-4 border-t border-slate-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Users, { size: 14 }), " ", t("roster.manage_students") || "Manage Students", /* @__PURE__ */ React.createElement("span", { className: "ms-auto text-xs font-medium normal-case tracking-normal text-slate-600" }, studentCodenames.length, "/", ALLO_ROSTER_MAX_STUDENTS)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, _alloW2DT("teacher.ui.add_a_codename_only_use_the", "Add a codename only. Use the printable worksheet for a private handwritten name and location mapping.")), /* @__PURE__ */ React.createElement("div", { "data-help-key": "roster_add_student_bar", className: "flex flex-col sm:flex-row gap-2 sm:items-center min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 flex flex-col gap-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row gap-1.5 sm:items-center min-w-0" }, /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        value: rosterAdjIsValid ? rosterAdj : "",
+        onChange: (e) => setRosterAdj(e.target.value),
+        "aria-label": t("codenames.pick_adjective") || "Pick adjective",
+        className: "min-w-0 w-full flex-1 px-2 py-2 rounded-lg border border-slate-400 text-xs focus:ring-2 focus:ring-teal-400 focus:outline-none"
       },
-      className: "min-w-0 w-full flex-1 px-3 py-2 rounded-lg border border-slate-400 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none"
-    }
-  ), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, COLORS.slice(0, 4).map((c) => /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      key: c,
-      onClick: () => setNewGroupColor(c),
-      className: `w-9 h-9 rounded-full border-2 ${newGroupColor === c ? "border-slate-800" : "border-transparent"}`,
-      style: { backgroundColor: c },
-      "aria-label": (t("roster.new_group_color") || "New group color") + " " + c,
-      "aria-pressed": newGroupColor === c
-    }
-  ))), /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      onClick: handleAddGroup,
-      disabled: !newGroupName.trim() || groupIds.length >= ALLO_ROSTER_MAX_GROUPS,
-      title: groupIds.length >= ALLO_ROSTER_MAX_GROUPS ? _alloW2DT("teacher.ui.maximum", "Maximum") + " " + ALLO_ROSTER_MAX_GROUPS + (" " + _alloW2DT("teacher.ui.groups_reached", "groups reached")) : void 0,
-      className: "px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-40 flex items-center gap-1"
-    },
-    /* @__PURE__ */ React.createElement(Plus, { size: 14 }),
-    " ",
-    t("roster.add_group") || "Add"
-  )), groupNameError && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "text-xs font-bold text-red-700" }, groupNameError), groupIds.length >= ALLO_ROSTER_MAX_GROUPS && /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-xs font-bold text-amber-800" }, _alloW2DT("teacher.ui.group_limit_reached", "Group limit reached ("), ALLO_ROSTER_MAX_GROUPS, _alloW2DT("teacher.ui.delete_an_unused_group_to_add", "). Delete an unused group to add another.")), /* @__PURE__ */ React.createElement("div", { className: "mt-4 pt-4 border-t border-slate-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Users, { size: 14 }), " ", t("roster.manage_students") || "Manage Students", /* @__PURE__ */ React.createElement("span", { className: "ms-auto text-xs font-medium normal-case tracking-normal text-slate-600" }, studentCodenames.length, "/", ALLO_ROSTER_MAX_STUDENTS)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, _alloW2DT("teacher.ui.add_a_codename_only_use_the", "Add a codename only. Use the printable worksheet for a private handwritten name and location mapping.")), /* @__PURE__ */ React.createElement("div", { "data-help-key": "roster_add_student_bar", className: "flex flex-col sm:flex-row gap-2 sm:items-center min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 flex flex-col gap-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row gap-1.5 sm:items-center min-w-0" }, /* @__PURE__ */ React.createElement(
-    "select",
-    {
-      value: rosterAdjIsValid ? rosterAdj : "",
-      onChange: (e) => setRosterAdj(e.target.value),
-      "aria-label": t("codenames.pick_adjective") || "Pick adjective",
-      className: "min-w-0 w-full flex-1 px-2 py-2 rounded-lg border border-slate-400 text-xs focus:ring-2 focus:ring-teal-400 focus:outline-none"
-    },
-    /* @__PURE__ */ React.createElement("option", { value: "" }, t("codenames.pick_adjective") || "\u2014 Adjective \u2014"),
-    rosterAdjectives.map((a) => /* @__PURE__ */ React.createElement("option", { key: a, value: a }, a))
-  ), /* @__PURE__ */ React.createElement(
-    "select",
-    {
-      value: rosterAnimalIsValid ? rosterAnimal : "",
-      onChange: (e) => setRosterAnimal(e.target.value),
-      "aria-label": t("codenames.pick_animal") || "Pick animal",
-      className: "min-w-0 w-full flex-1 px-2 py-2 rounded-lg border border-slate-400 text-xs focus:ring-2 focus:ring-teal-400 focus:outline-none"
-    },
-    /* @__PURE__ */ React.createElement("option", { value: "" }, t("codenames.pick_animal") || "\u2014 Animal \u2014"),
-    rosterAnimals.map((a) => /* @__PURE__ */ React.createElement("option", { key: a, value: a }, a))
-  ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: randomizeRosterName, title: t("common.randomize") || "Randomize", "aria-label": t("common.randomize") || "Randomize codename", className: "min-h-11 min-w-11 p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 12 })))), /* @__PURE__ */ React.createElement(
-    "select",
-    {
-      value: newStudentGroup,
-      onChange: (e) => setNewStudentGroup(e.target.value),
-      "aria-label": t("roster.assign_group") || "Assign to group",
-      className: "w-full sm:w-auto min-h-11 px-2 py-1.5 rounded-lg border border-slate-400 text-xs focus:ring-2 focus:ring-indigo-400 focus:outline-none"
-    },
-    /* @__PURE__ */ React.createElement("option", { value: "" }, t("roster.unassigned") || "Unassigned"),
-    groupIds.map((gId) => /* @__PURE__ */ React.createElement("option", { key: gId, value: gId }, groups[gId].name))
-  ), /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      onClick: handleAddStudent,
-      disabled: !rosterAdjIsValid || !rosterAnimalIsValid || studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS,
-      title: studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS ? _alloW2DT("teacher.ui.maximum", "Maximum") + " " + ALLO_ROSTER_MAX_STUDENTS + (" " + _alloW2DT("teacher.ui.codenames_reached", "codenames reached")) : void 0,
-      className: "w-full sm:w-auto min-h-11 px-3 py-1.5 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 flex items-center justify-center gap-1"
-    },
-    /* @__PURE__ */ React.createElement(Plus, { size: 14 }),
-    " ",
-    t("roster.add_student") || "Add"
-  )), rosterAdjIsValid && rosterAnimalIsValid && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-teal-600 font-medium ps-1" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.codename_2", "Codename:"), " ", /* @__PURE__ */ React.createElement("strong", null, rosterAdj, " ", rosterAnimal))), studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS && /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-xs font-bold text-amber-800" }, _alloW2DT("teacher.ui.codename_limit_reached", "Codename limit reached ("), ALLO_ROSTER_MAX_STUDENTS, _alloW2DT("teacher.ui.delete_an_unused_codename_to_add", "). Delete an unused codename to add another.")))), visibleUnassigned.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-amber-50 border border-amber-200 rounded-xl mt-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-amber-700 uppercase tracking-wider mb-1.5" }, t("roster.unassigned_students") || "Unassigned Students"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1.5" }, visibleUnassigned.map((name) => /* @__PURE__ */ React.createElement("span", { key: name, className: "inline-flex max-w-full flex-wrap items-center gap-1 px-2.5 py-1 bg-white text-amber-800 rounded-xl text-xs font-medium border border-amber-200" }, name, renderPrivateLabel(name, "amber"), packetSettingsButton(name), rosterKey?.progressHistory?.[name]?.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-amber-100 text-amber-800 px-1 py-0.5 rounded-full font-mono ms-0.5", title: _alloW2DT("teacher.ui.sessions", "{v1} sessions", { v1: rosterKey.progressHistory[name].length }) }, rosterKey.progressHistory[name].length, "s"), /* @__PURE__ */ React.createElement(
-    "select",
-    {
-      onChange: (e) => handleMoveStudent(name, e.target.value),
-      value: students[name] || "",
-      "aria-label": _alloW2DT("teacher.ui.move", "Move") + " " + name + " to group",
-      className: "min-h-11 max-w-[10rem] rounded-lg border border-amber-300 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer text-amber-800 ms-1"
-    },
-    /* @__PURE__ */ React.createElement("option", { value: "" }, _alloW2DT("teacher.ui.unassigned", "Unassigned")),
-    groupIds.map((gId) => /* @__PURE__ */ React.createElement("option", { key: gId, value: gId }, groups[gId].name))
-  ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setReadingPreferencesStudent(name), className: "w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-amber-100 hover:text-amber-950 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600", "aria-label": _alloW2DT("teacher.ui.edit_reading_preferences_for", "Edit reading preferences for") + " " + name, title: _alloW2DT("teacher.ui.reading_preferences", "Reading preferences") }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2605")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleRemoveStudent(name), className: "min-h-11 rounded-lg border border-red-200 px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600", "aria-label": _alloW2DT("teacher.ui.delete", "Delete") + " " + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster")) }, _alloW2DT("teacher.ui.delete", "Delete")))))), readingPreferencesStudent && (() => {
-    const preference = getLearnerReadingPreference(readingPreferencesStudent);
-    const favorites = alloNormalizeTeacherReadingFavorites(preference.favoriteReadingThemes);
-    const groupId = students[readingPreferencesStudent];
-    const groupDefault = alloNormalizeTeacherReadingTheme(groups[groupId]?.profile?.readingThemeDefault, "");
-    const fallbackTheme = groupDefault || alloNormalizeTeacherReadingTheme(rosterKey?.readingThemeDefault, "default");
-    const fallbackLabel = ALLO_TEACHER_READING_THEME_OPTIONS.find((option) => option.id === fallbackTheme)?.label || "Default";
-    return /* @__PURE__ */ React.createElement("section", { "data-help-key": "roster_reading_preferences_panel", className: "rounded-xl border-2 border-violet-200 bg-violet-50/70 p-4", "aria-labelledby": "roster-reading-preferences-title" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "roster-reading-preferences-title", className: "text-sm font-black text-violet-950" }, _alloW2DT("teacher.ui.reading_preferences_2", "Reading preferences \xB7"), " ", readingPreferencesStudent), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-violet-800" }, _alloW2DT("teacher.ui.use_neutral_preferences_only_the_learner", "Use neutral preferences only. The learner can privately change these choices at any time."))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setReadingPreferencesStudent(null), className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded-full bg-white text-violet-800 hover:bg-violet-100 focus:outline-none focus:ring-2 focus:ring-violet-500", "aria-label": _alloW2DT("teacher.ui.close_reading_preferences", "Close reading preferences") }, /* @__PURE__ */ React.createElement(X, { size: 14 }))), /* @__PURE__ */ React.createElement("label", { className: "mt-3 block text-xs font-bold text-violet-950" }, _alloW2DT("teacher.ui.preferred_reading_theme", "Preferred reading theme"), /* @__PURE__ */ React.createElement("select", { value: preference.readingTheme || "", onChange: (event) => handleSetLearnerReadingTheme(readingPreferencesStudent, event.target.value), className: "mt-1 min-h-11 w-full rounded-lg border border-violet-300 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500" }, /* @__PURE__ */ React.createElement("option", { value: "" }, _alloW2DT("teacher.ui.use_group_class_default", "Use group/class default ("), fallbackLabel, ")"), ALLO_TEACHER_READING_THEME_OPTIONS.map((option) => /* @__PURE__ */ React.createElement("option", { key: option.id, value: option.id }, option.label)))), /* @__PURE__ */ React.createElement("fieldset", { className: "mt-3" }, /* @__PURE__ */ React.createElement("legend", { className: "text-xs font-bold text-violet-950" }, _alloW2DT("teacher.ui.favorite_themes", "Favorite themes")), /* @__PURE__ */ React.createElement("p", { className: "mt-0.5 text-xs text-violet-800" }, _alloW2DT("teacher.ui.favorites_appear_first_in_this_learners", "Favorites appear first in this learner's reading-theme picker.")), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" }, ALLO_TEACHER_READING_THEME_OPTIONS.map((option) => {
-      const selected = favorites.includes(option.id);
-      return /* @__PURE__ */ React.createElement("button", { type: "button", key: option.id, onClick: () => handleToggleLearnerReadingFavorite(readingPreferencesStudent, option.id), "aria-pressed": selected, className: `min-h-11 rounded-full border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${selected ? "border-violet-700 bg-violet-700 text-white" : "border-violet-300 bg-white text-violet-900 hover:bg-violet-100"}` }, selected ? "\u2605 " : "\u2606 ", option.label);
-    }))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex items-center justify-between gap-3 border-t border-violet-200 pt-3" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs text-violet-800" }, _alloW2DT("teacher.ui.choice_priority_learner_saved_preference_gro", "Choice priority: learner \u2192 saved preference \u2192 group \u2192 class \u2192 device.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleResetLearnerReadingPreference(readingPreferencesStudent), className: "min-h-11 shrink-0 rounded-lg border border-violet-300 bg-white px-3 text-xs font-bold text-violet-900 hover:bg-violet-100" }, _alloW2DT("teacher.ui.reset_to_defaults", "Reset to defaults"))));
-  })(), Array.isArray(rosterKey?.sessionHistory) && rosterKey.sessionHistory.length > 0 && /* @__PURE__ */ React.createElement("details", { "data-help-key": "roster_session_history_panel", className: "rounded-xl border border-cyan-200 bg-cyan-50/60 p-3" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold text-sm text-cyan-900" }, _alloW2DT("teacher.ui.saved_session_history", "Saved session history ("), rosterKey.sessionHistory.length, ")"), /* @__PURE__ */ React.createElement("div", { role: "group", className: "mt-3 rounded-lg border border-cyan-100 bg-white p-2", "aria-label": _alloW2DT("teacher.ui.saved_session_history_filters", "Saved session history filters") }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-2 sm:grid-cols-2" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-cyan-900" }, _alloW2DT("teacher.ui.focus", "Focus"), /* @__PURE__ */ React.createElement("select", { value: sessionHistoryFocus, onChange: (event) => setSessionHistoryFocus(event.target.value), className: "mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800", "aria-label": _alloW2DT("teacher.ui.filter_saved_sessions_by_follow_up", "Filter saved sessions by follow-up focus") }, /* @__PURE__ */ React.createElement("option", { value: "all" }, _alloW2DT("teacher.ui.all_saved_sessions", "All saved sessions")), /* @__PURE__ */ React.createElement("option", { value: "follow_up" }, _alloW2DT("teacher.ui.needs_follow_up", "Needs follow-up")), /* @__PURE__ */ React.createElement("option", { value: "revision" }, _alloW2DT("teacher.ui.revision_opportunities", "Revision opportunities")), /* @__PURE__ */ React.createElement("option", { value: "celebrate" }, _alloW2DT("teacher.ui.celebrate_progress", "Celebrate progress")), /* @__PURE__ */ React.createElement("option", { value: "planned" }, _alloW2DT("teacher.ui.has_follow_up_plan", "Has follow-up plan")))), /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-cyan-900" }, _alloW2DT("teacher.ui.activity", "Activity"), /* @__PURE__ */ React.createElement("select", { value: sessionHistoryActivityKind, onChange: (event) => setSessionHistoryActivityKind(event.target.value), className: "mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800", "aria-label": _alloW2DT("teacher.ui.filter_saved_sessions_by_activity_type", "Filter saved sessions by activity type") }, /* @__PURE__ */ React.createElement("option", { value: "all" }, _alloW2DT("teacher.ui.all_activity_types", "All activity types")), sessionActivityKinds.map((kind) => /* @__PURE__ */ React.createElement("option", { key: kind, value: kind }, kind.replace(/_/g, " "))))))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 space-y-2" }, filteredSessionHistory.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "rounded-lg border border-cyan-100 bg-white p-3 text-xs text-slate-600" }, _alloW2DT("teacher.ui.no_saved_sessions_match_these_filters", "No saved sessions match these filters.")), filteredSessionHistory.slice(0, 10).map((session) => /* @__PURE__ */ React.createElement("details", { key: session.id, className: "rounded-lg border border-cyan-100 bg-white p-2" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-xs font-bold text-slate-700 flex flex-wrap gap-x-2" }, /* @__PURE__ */ React.createElement("span", null, session.endedAt ? new Date(session.endedAt).toLocaleString() : _alloW2DT("teacher.ui.saved_session", "Saved session")), /* @__PURE__ */ React.createElement("span", { className: "text-cyan-700" }, Object.keys(session.participants || {}).length, " ", _alloW2DT("teacher.ui.present", "present")), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, session.mode === "mailbox" ? _alloW2DT("teacher.ui.mailbox", "Mailbox") : _alloW2DT("teacher.ui.firebase", "Firebase"))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 text-xs text-slate-600 space-y-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-end" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => downloadRosterSessionEvidenceCsv(session), className: "min-h-11 rounded-lg border border-cyan-300 bg-cyan-50 px-2 py-1 text-xs font-bold text-cyan-900 hover:bg-cyan-100", "aria-label": _alloW2DT("teacher.ui.download_this_privacy_safe_session_evidence", "Download this privacy-safe session evidence report as CSV") }, _alloW2DT("teacher.ui.download_evidence_csv", "Download evidence CSV"))), typeof session.durationMinutes === "number" && /* @__PURE__ */ React.createElement("p", null, _alloW2DT("teacher.ui.duration", "Duration:"), " ", session.durationMinutes, " ", _alloW2DT("teacher.ui.min", "min")), /* @__PURE__ */ React.createElement("div", { className: "rounded-lg border border-violet-100 bg-violet-50/60 p-2", "data-session-follow-up-planner": session.id }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-violet-900" }, _alloW2DT("teacher.ui.post_session_follow_up", "Post-session follow-up")), /* @__PURE__ */ React.createElement("p", { className: "mt-0.5 text-xs text-violet-700" }, _alloW2DT("teacher.ui.local_planning_only_nothing_is_sent", "Local planning only. Nothing is sent or assigned until you choose an action.")), /* @__PURE__ */ React.createElement("label", { className: "mt-2 block text-xs font-bold text-slate-700" }, _alloW2DT("teacher.ui.codename_only_private_note", "Codename-only private note"), /* @__PURE__ */ React.createElement(
-    "textarea",
-    {
-      value: noteDraftFor(session),
-      onChange: (event) => setSessionNoteDrafts((previous) => ({ ...previous, [session.id]: event.target.value.slice(0, 1e3) })),
-      rows: 2,
-      maxLength: 1e3,
-      "aria-label": _alloW2DT("teacher.ui.codename_only_follow_up_note_for", "Codename-only follow-up note for session") + " " + session.id,
-      className: "mt-1 w-full rounded-lg border border-violet-200 bg-white p-2 text-xs text-slate-800"
-    }
-  ), /* @__PURE__ */ React.createElement("span", { className: "mt-1 block font-normal text-violet-700" }, _alloW2DT("teacher.ui.use_codenames_only_this_note_is", "Use codenames only. This note is stored on this device and included in roster backups."))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => saveSessionNote(session), className: "min-h-11 rounded-lg border border-violet-300 bg-white px-2 text-xs font-bold text-violet-900" }, _alloW2DT("teacher.ui.save_codename_note", "Save codename note")), (() => {
-    const draft = planDraftFor(session);
-    const savedPlan = normalizeRosterSessionFollowUpPlan(session.followUpPlan);
-    const savedResource = savedPlan && safeFollowUpResources.find((item) => item.id === savedPlan.resourceId);
-    const supportCohorts = (session.insightBrief?.evidenceCohorts || []).filter((cohort) => cohort && cohort.intent === "support");
-    const savedAudienceKey = savedPlan?.audience === "cohort" && savedPlan.cohortCode ? "cohort:" + savedPlan.cohortCode : "class";
-    const planDirty = !!savedPlan && (draft.resourceId !== savedPlan.resourceId || draft.audienceKey !== savedAudienceKey);
-    const liveSending = sessionLiveSendingId === session.id;
-    const liveActionInFlight = Boolean(sessionLiveSendingId);
-    const canSendToLive = Boolean(activeSessionCode && savedPlan && savedPlan.status !== "completed" && savedResource && !planDirty && typeof onSendFollowUpToLiveSession === "function");
-    const liveActionLabel = savedPlan?.audience === "cohort" ? "Assign to current live cohort" : "Present to current live class";
-    return /* @__PURE__ */ React.createElement("div", { className: "mt-2 border-t border-violet-100 pt-2" }, safeFollowUpResources.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900" }, _alloW2DT("teacher.ui.create_or_restore_a_student_safe", "Create or restore a student-safe resource in History to prepare this follow-up. Any saved plan remains available to review or clear.")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-2 sm:grid-cols-2" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-700" }, _alloW2DT("teacher.ui.existing_resource", "Existing resource"), /* @__PURE__ */ React.createElement("select", { value: draft.resourceId, disabled: safeFollowUpResources.length === 0 || liveSending, onChange: (event) => setSessionPlanDrafts((previous) => ({ ...previous, [session.id]: { ...draft, resourceId: event.target.value } })), "aria-label": _alloW2DT("teacher.ui.choose_follow_up_resource_for_session", "Choose follow-up resource for session") + " " + session.id, className: "mt-1 min-h-11 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800 disabled:bg-slate-100" }, safeFollowUpResources.length === 0 && /* @__PURE__ */ React.createElement("option", { value: "" }, _alloW2DT("teacher.ui.no_student_safe_resources_in_history", "No student-safe resources in History")), safeFollowUpResources.map((item) => /* @__PURE__ */ React.createElement("option", { key: item.id, value: item.id }, item.title || item.type || _alloW2DT("teacher.ui.untitled_resource", "Untitled resource"))))), /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-700" }, _alloW2DT("teacher.ui.planned_audience", "Planned audience"), /* @__PURE__ */ React.createElement("select", { value: draft.audienceKey, disabled: liveSending, onChange: (event) => setSessionPlanDrafts((previous) => ({ ...previous, [session.id]: { ...draft, audienceKey: event.target.value } })), "aria-label": _alloW2DT("teacher.ui.choose_follow_up_audience_for_session", "Choose follow-up audience for session") + " " + session.id, className: "mt-1 min-h-11 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800" }, /* @__PURE__ */ React.createElement("option", { value: "class" }, _alloW2DT("teacher.ui.whole_class", "Whole class")), supportCohorts.map((cohort) => /* @__PURE__ */ React.createElement("option", { key: cohort.code, value: "cohort:" + cohort.code }, cohort.label, " (", cohort.count, ")"))))), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-slate-600" }, _alloW2DT("teacher.ui.planned_audience_is_a_private_distribution", "Planned audience is a private distribution reminder. Prepared links are shareable, not recipient-restricted. When a live session is active, the explicit live action below re-resolves current recipients before using the existing class or individual delivery controls.")), planDirty && /* @__PURE__ */ React.createElement("p", { role: "status", className: "mt-2 text-xs font-bold text-amber-800" }, _alloW2DT("teacher.ui.save_your_plan_changes_before_opening", "Save your plan changes before opening, assigning, or presenting this resource.")), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => saveSessionPlan(session), disabled: safeFollowUpResources.length === 0 || liveSending, className: "min-h-11 rounded-lg border border-violet-300 bg-violet-100 px-2 text-xs font-bold text-violet-900 disabled:cursor-not-allowed disabled:opacity-50" }, _alloW2DT("teacher.ui.save_follow_up_plan", "Save follow-up plan")), savedResource && typeof onOpenFollowUpResource === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => onOpenFollowUpResource(savedResource), disabled: planDirty || liveSending, className: "min-h-11 rounded-lg border border-sky-300 bg-sky-50 px-2 text-xs font-bold text-sky-900 disabled:cursor-not-allowed disabled:opacity-50" }, _alloW2DT("teacher.ui.open_planned_resource", "Open planned resource")), savedResource && typeof onPrepareFollowUpAssignment === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => onPrepareFollowUpAssignment(savedResource), disabled: planDirty || liveSending, className: "min-h-11 rounded-lg border border-emerald-300 bg-emerald-50 px-2 text-xs font-bold text-emerald-900 disabled:cursor-not-allowed disabled:opacity-50" }, _alloW2DT("teacher.ui.prepare_assignment_link", "Prepare assignment link")), canSendToLive && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => sendSessionPlanToLive(session), disabled: liveActionInFlight, "aria-label": liveActionLabel + (" " + _alloW2DT("teacher.ui.from_saved_follow_up_plan", "from saved follow-up plan")), className: "min-h-11 rounded-lg border border-fuchsia-300 bg-fuchsia-50 px-2 text-xs font-bold text-fuchsia-900 disabled:cursor-not-allowed disabled:opacity-50" }, liveSending ? savedPlan.audience === "cohort" ? _alloW2DT("teacher.ui.assigning", "Assigning\u2026") : _alloW2DT("teacher.ui.presenting", "Presenting\u2026") : liveActionLabel), savedPlan && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setSessionPlanStatus(session, savedPlan.status === "completed" ? "planned" : "completed"), disabled: planDirty || liveSending, className: "min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50" }, savedPlan.status === "completed" ? _alloW2DT("teacher.ui.reopen_plan", "Reopen plan") : _alloW2DT("teacher.ui.mark_complete", "Mark complete")), savedPlan && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => clearSessionPlan(session), disabled: liveSending, className: "min-h-11 rounded-lg border border-rose-200 bg-white px-2 text-xs font-bold text-rose-700 disabled:cursor-not-allowed disabled:opacity-50" }, _alloW2DT("teacher.ui.clear_plan", "Clear plan"))), savedPlan && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-violet-800" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, savedPlan.status === "completed" ? _alloW2DT("teacher.ui.completed", "Completed") : _alloW2DT("teacher.ui.planned", "Planned"), ":"), " ", savedPlan.resourceTitle, " \xB7 ", savedPlan.cohortLabel, !savedResource ? " " + _alloW2DT("teacher.ui.resource_no_longer_available_in_history", "\xB7 resource no longer available in History") : ""));
-  })(), sessionPlannerStatus[session.id] && /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", className: "mt-2 text-xs font-bold text-violet-800" }, sessionPlannerStatus[session.id])), Array.isArray(session.liveActivities) && session.liveActivities.length > 0 && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, _alloW2DT("teacher.ui.live_activity_evidence", "Live activity evidence:")), " ", session.liveActivities.length, " ", _alloW2DT("teacher.ui.activit", "activit"), session.liveActivities.length === 1 ? "y" : "ies", " \xB7 ", session.liveActivities.reduce((sum, activity) => sum + (activity.submitted || 0), 0), " ", _alloW2DT("teacher.ui.submissions", "submissions \xB7"), " ", session.liveActivities.reduce((sum, activity) => sum + (activity.revised || 0), 0), " ", _alloW2DT("teacher.ui.revisions", "revisions")), session.organizerActivity && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, _alloW2DT("teacher.ui.visual_organizer", "Visual organizer:")), " ", String(session.organizerActivity.type || "organizer").replace(/3d$/i, " 3D"), " \xB7 ", session.organizerActivity.statusCounts?.complete || 0, " ", _alloW2DT("teacher.ui.complete", "complete \xB7"), " ", session.organizerActivity.statusCounts?.attempted || 0, " ", _alloW2DT("teacher.ui.attempted", "attempted \xB7"), " ", (session.organizerActivity.followUpCodenames || []).length, " ", _alloW2DT("teacher.ui.launch_follow_up", "launch follow-up")), session.insightBrief && /* @__PURE__ */ React.createElement("div", { className: "rounded-lg border border-indigo-100 bg-indigo-50/70 p-2" }, /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-indigo-900" }, _alloW2DT("teacher.ui.insight_brief", "Insight brief:")), " ", session.insightBrief.activityCount || 0, " ", _alloW2DT("teacher.ui.activities", "activities \xB7"), " ", session.insightBrief.submissions || 0, " ", _alloW2DT("teacher.ui.submissions", "submissions \xB7"), " ", session.insightBrief.revisions || 0, " ", _alloW2DT("teacher.ui.revisions_2", "revisions \xB7"), " ", (session.insightBrief.followUpCodenames || []).length, " follow-up"), Array.isArray(session.insightBrief.evidenceCohorts) && session.insightBrief.evidenceCohorts.length > 0 && /* @__PURE__ */ React.createElement("div", { role: "group", className: "mt-2 space-y-1", "aria-label": _alloW2DT("teacher.ui.saved_evidence_cohorts", "Saved evidence cohorts") }, session.insightBrief.evidenceCohorts.map((cohort) => /* @__PURE__ */ React.createElement("details", { key: cohort.code, className: "rounded border p-1.5 " + (cohort.intent === "celebrate" ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50") }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold text-slate-700" }, cohort.label, " - ", cohort.count), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-slate-600" }, cohort.recommendedAction), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-slate-600" }, (cohort.codenames || []).join(", "))))), Array.isArray(session.insightBrief.groups) && session.insightBrief.groups.some((group) => group.followUpCount > 0) && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, _alloW2DT("teacher.ui.group_patterns", "Group patterns:")), " ", session.insightBrief.groups.filter((group) => group.followUpCount > 0).map((group) => `${groups[group.groupId]?.name || group.groupId}: ${group.followUpCount} follow-up`).join(" \xB7 ")), Array.isArray(session.insightBrief.nextMoves) && session.insightBrief.nextMoves.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-1 list-disc ps-4" }, session.insightBrief.nextMoves.map((move) => /* @__PURE__ */ React.createElement("li", { key: move.code }, move.label)))), Array.isArray(session.classGoals) && session.classGoals.length > 0 && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, _alloW2DT("teacher.ui.class_goals_met", "Class Goals met:")), " ", session.classGoals.map((goal) => `${goal.label} (${goal.mode === "independent" ? goal.delivered + " students" : "+" + goal.tokens + " each, " + goal.delivered + " students"})`).join(" \xB7 ")), Object.entries(session.participants || {}).map(([codename, record]) => /* @__PURE__ */ React.createElement("p", { key: codename }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, codename), ": ", record.responseCount || 0, " ", _alloW2DT("teacher.ui.quiz_response", "quiz response"), record.responseCount === 1 ? "" : "s", record.liveActivityCount ? " " + _alloW2DT("teacher.ui.activity_submissions", "\xB7 {v1}/{v2} activity submissions", { v1: record.liveSubmissionCount || 0, v2: record.liveActivityCount }) : "", record.liveRevisionCount ? " " + _alloW2DT("teacher.ui.revision", "\xB7 {v1} revision{v2}", { v1: record.liveRevisionCount, v2: record.liveRevisionCount === 1 ? "" : "s" }) : "", record.organizer ? " " + _alloW2DT("teacher.ui.organizer", "\xB7 organizer {v1}{v2}", { v1: record.organizer.status, v2: record.organizer.total ? ` ${record.organizer.correct}/${record.organizer.total}` : "" }) : "", record.groupId ? " " + _alloW2DT("teacher.ui.group_2", "\xB7 group {v1}", { v1: record.groupId }) : "")), Number(session.unmatchedCount || 0) > 0 && /* @__PURE__ */ React.createElement("p", { className: "text-rose-700" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, _alloW2DT("teacher.ui.unmatched_entries", "Unmatched entries:")), " ", session.unmatchedCount, " ", _alloW2DT("teacher.ui.typed_values_were_not_retained", "(typed values were not retained)"))))), filteredSessionHistory.length > 10 && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-cyan-800" }, _alloW2DT("teacher.ui.showing_the_10_most_recent_matching", "Showing the 10 most recent matching sessions of"), " ", filteredSessionHistory.length, _alloW2DT("teacher.ui.export_json_for_the_complete_retained", ". Export JSON for the complete retained history.")))), "          ", rosterKey && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-3 pt-3 border-t border-slate-100 text-xs text-slate-600 font-medium" }, /* @__PURE__ */ React.createElement("span", null, groupIds.length, " ", _alloW2DT("teacher.ui.group", "group"), groupIds.length !== 1 ? "s" : ""), /* @__PURE__ */ React.createElement("span", null, Object.keys(students).length, " ", _alloW2DT("teacher.ui.student", "student"), Object.keys(students).length !== 1 ? "s" : ""), /* @__PURE__ */ React.createElement("span", null, getUnassigned().length, " ", _alloW2DT("teacher.ui.unassigned_2", "unassigned")), rosterStorageError ? /* @__PURE__ */ React.createElement("span", { role: "alert", "data-td-sm-ms-auto": "", className: "sm:ms-auto flex items-center gap-1 font-bold text-red-700" }, /* @__PURE__ */ React.createElement(AlertTriangle, { size: 12 }), " ", rosterStorageError) : /* @__PURE__ */ React.createElement("span", { "data-td-sm-ms-auto": "", className: "sm:ms-auto flex items-center gap-1" }, /* @__PURE__ */ React.createElement(ShieldCheck, { size: 10, className: "text-green-700" }), " ", _alloW2DT("teacher.ui.saved_on_this_device_codenames_only", "Saved on this device \xB7 codenames only"))))), submissionDialog && /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 z-20 bg-slate-900/70 flex items-center justify-center p-4" }, /* @__PURE__ */ React.createElement(
-    "div",
-    {
-      ref: submissionDialogRef,
-      role: "alertdialog",
-      "aria-modal": "true",
-      "aria-labelledby": "offline-submission-dialog-title",
-      "aria-describedby": "offline-submission-dialog-description",
-      onKeyDown: (event) => {
-        if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
-        if (event.key === "Escape") {
-          event.preventDefault();
-          closeSubmissionDialog();
-          return;
-        }
-        if (event.key !== "Tab") return;
-        const focusable = Array.from(event.currentTarget.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
-        if (!focusable.length) {
-          event.preventDefault();
-          return;
-        }
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
+      /* @__PURE__ */ React.createElement("option", { value: "" }, t("codenames.pick_adjective") || "\u2014 Adjective \u2014"),
+      rosterAdjectives.map((a) => /* @__PURE__ */ React.createElement("option", { key: a, value: a }, a))
+    ), /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        value: rosterAnimalIsValid ? rosterAnimal : "",
+        onChange: (e) => setRosterAnimal(e.target.value),
+        "aria-label": t("codenames.pick_animal") || "Pick animal",
+        className: "min-w-0 w-full flex-1 px-2 py-2 rounded-lg border border-slate-400 text-xs focus:ring-2 focus:ring-teal-400 focus:outline-none"
       },
-      className: "w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
-    },
-    /* @__PURE__ */ React.createElement("h3", { id: "offline-submission-dialog-title", className: "text-lg font-black text-slate-900" }, submissionDialog.kind === "confirm" ? _alloW2DT("teacher.ui.replace_the_class_submission_key", "Replace the class submission key?") : submissionDialog.kind === "error" ? _alloW2DT("teacher.ui.offline_submission_setup_failed", "Offline submission setup failed") : _alloW2DT("teacher.ui.offline_submissions_are_ready", "Offline submissions are ready")),
-    /* @__PURE__ */ React.createElement("div", { id: "offline-submission-dialog-description", className: "mt-3 space-y-3 text-sm text-slate-700" }, submissionDialog.kind === "confirm" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, _alloW2DT("teacher.ui.this_class_already_has_offline_submissions", "This class already has offline submissions set up.")), /* @__PURE__ */ React.createElement("p", null, _alloW2DT("teacher.ui.generating_a_new_key_invalidates_the", "Generating a new key invalidates the old key. Student files saved with the old key will no longer be decryptable."))) : submissionDialog.kind === "error" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, submissionDialog.message), /* @__PURE__ */ React.createElement("p", null, _alloW2DT("teacher.ui.no_class_key_was_changed_close", "No class key was changed. Close this message and try again when you are ready."))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, _alloW2DT("teacher.ui.save_the_downloaded_class_key_file", "Save the downloaded class-key file in a safe place, such as your class Google Drive folder. You cannot open student submissions without it.")), /* @__PURE__ */ React.createElement("p", null, _alloW2DT("teacher.ui.alloflow_does_not_keep_a_copy", "AlloFlow does not keep a copy. Lost keys and their encrypted submissions cannot be recovered.")))),
-    /* @__PURE__ */ React.createElement("div", { className: "mt-6 flex flex-wrap justify-end gap-3" }, submissionDialog.kind === "confirm" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { type: "button", "data-safe-default": "true", onClick: closeSubmissionDialog, className: "min-h-11 rounded-lg border border-slate-400 px-4 py-2 font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" }, _alloW2DT("teacher.ui.keep_existing_key", "Keep existing key")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetupOfflineSubmissions, className: "min-h-11 rounded-lg bg-red-700 px-4 py-2 font-bold text-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2" }, _alloW2DT("teacher.ui.replace_key", "Replace key"))) : /* @__PURE__ */ React.createElement("button", { type: "button", onClick: closeSubmissionDialog, className: "min-h-11 rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, submissionDialog.kind === "error" ? _alloW2DT("teacher.ui.close", "Close") : _alloW2DT("teacher.ui.done", "Done")))
-  ))));
+      /* @__PURE__ */ React.createElement("option", { value: "" }, t("codenames.pick_animal") || "\u2014 Animal \u2014"),
+      rosterAnimals.map((a) => /* @__PURE__ */ React.createElement("option", { key: a, value: a }, a))
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: randomizeRosterName, title: t("common.randomize") || "Randomize", "aria-label": t("common.randomize") || "Randomize codename", className: "min-h-11 min-w-11 p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 12 })))), /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        value: newStudentGroup,
+        onChange: (e) => setNewStudentGroup(e.target.value),
+        "aria-label": t("roster.assign_group") || "Assign to group",
+        className: "w-full sm:w-auto min-h-11 px-2 py-1.5 rounded-lg border border-slate-400 text-xs focus:ring-2 focus:ring-indigo-400 focus:outline-none"
+      },
+      /* @__PURE__ */ React.createElement("option", { value: "" }, t("roster.unassigned") || "Unassigned"),
+      groupIds.map((gId) => /* @__PURE__ */ React.createElement("option", { key: gId, value: gId }, groups[gId].name))
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: handleAddStudent,
+        disabled: !rosterAdjIsValid || !rosterAnimalIsValid || studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS,
+        title: studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS ? _alloW2DT("teacher.ui.maximum", "Maximum") + " " + ALLO_ROSTER_MAX_STUDENTS + (" " + _alloW2DT("teacher.ui.codenames_reached", "codenames reached")) : void 0,
+        className: "w-full sm:w-auto min-h-11 px-3 py-1.5 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 flex items-center justify-center gap-1"
+      },
+      /* @__PURE__ */ React.createElement(Plus, { size: 14 }),
+      " ",
+      t("roster.add_student") || "Add"
+    )), rosterAdjIsValid && rosterAnimalIsValid && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-teal-600 font-medium ps-1" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.codename_2", "Codename:"), " ", /* @__PURE__ */ React.createElement("strong", null, rosterAdj, " ", rosterAnimal))), studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS && /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-xs font-bold text-amber-800" }, _alloW2DT("teacher.ui.codename_limit_reached", "Codename limit reached ("), ALLO_ROSTER_MAX_STUDENTS, _alloW2DT("teacher.ui.delete_an_unused_codename_to_add", "). Delete an unused codename to add another.")))), visibleUnassigned.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-amber-50 border border-amber-200 rounded-xl mt-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-amber-700 uppercase tracking-wider mb-1.5" }, t("roster.unassigned_students") || "Unassigned Students"), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1.5" }, visibleUnassigned.map((name) => /* @__PURE__ */ React.createElement("span", { key: name, className: "inline-flex max-w-full flex-wrap items-center gap-1 px-2.5 py-1 bg-white text-amber-800 rounded-xl text-xs font-medium border border-amber-200" }, name, renderPrivateLabel(name, "amber"), packetSettingsButton(name), rosterKey?.progressHistory?.[name]?.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-amber-100 text-amber-800 px-1 py-0.5 rounded-full font-mono ms-0.5", title: _alloW2DT("teacher.ui.sessions", "{v1} sessions", { v1: rosterKey.progressHistory[name].length }) }, rosterKey.progressHistory[name].length, "s"), /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        onChange: (e) => handleMoveStudent(name, e.target.value),
+        value: students[name] || "",
+        "aria-label": _alloW2DT("teacher.ui.move", "Move") + " " + name + " to group",
+        className: "min-h-11 max-w-[10rem] rounded-lg border border-amber-300 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer text-amber-800 ms-1"
+      },
+      /* @__PURE__ */ React.createElement("option", { value: "" }, _alloW2DT("teacher.ui.unassigned", "Unassigned")),
+      groupIds.map((gId) => /* @__PURE__ */ React.createElement("option", { key: gId, value: gId }, groups[gId].name))
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setReadingPreferencesStudent(name), className: "w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-amber-100 hover:text-amber-950 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600", "aria-label": _alloW2DT("teacher.ui.edit_reading_preferences_for", "Edit reading preferences for") + " " + name, title: _alloW2DT("teacher.ui.reading_preferences", "Reading preferences") }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2605")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleRemoveStudent(name), className: "min-h-11 rounded-lg border border-red-200 px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600", "aria-label": _alloW2DT("teacher.ui.delete", "Delete") + " " + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster")) }, _alloW2DT("teacher.ui.delete", "Delete")))))), readingPreferencesStudent && (() => {
+      const preference = getLearnerReadingPreference(readingPreferencesStudent);
+      const favorites = alloNormalizeTeacherReadingFavorites(preference.favoriteReadingThemes);
+      const groupId = students[readingPreferencesStudent];
+      const groupDefault = alloNormalizeTeacherReadingTheme(groups[groupId]?.profile?.readingThemeDefault, "");
+      const fallbackTheme = groupDefault || alloNormalizeTeacherReadingTheme(rosterKey?.readingThemeDefault, "default");
+      const fallbackLabel = ALLO_TEACHER_READING_THEME_OPTIONS.find((option) => option.id === fallbackTheme)?.label || "Default";
+      return /* @__PURE__ */ React.createElement("section", { "data-help-key": "roster_reading_preferences_panel", className: "rounded-xl border-2 border-violet-200 bg-violet-50/70 p-4", "aria-labelledby": "roster-reading-preferences-title" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "roster-reading-preferences-title", className: "text-sm font-black text-violet-950" }, _alloW2DT("teacher.ui.reading_preferences_2", "Reading preferences \xB7"), " ", readingPreferencesStudent), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-violet-800" }, _alloW2DT("teacher.ui.use_neutral_preferences_only_the_learner", "Use neutral preferences only. The learner can privately change these choices at any time."))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setReadingPreferencesStudent(null), className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded-full bg-white text-violet-800 hover:bg-violet-100 focus:outline-none focus:ring-2 focus:ring-violet-500", "aria-label": _alloW2DT("teacher.ui.close_reading_preferences", "Close reading preferences") }, /* @__PURE__ */ React.createElement(X, { size: 14 }))), /* @__PURE__ */ React.createElement("label", { className: "mt-3 block text-xs font-bold text-violet-950" }, _alloW2DT("teacher.ui.preferred_reading_theme", "Preferred reading theme"), /* @__PURE__ */ React.createElement("select", { value: preference.readingTheme || "", onChange: (event) => handleSetLearnerReadingTheme(readingPreferencesStudent, event.target.value), className: "mt-1 min-h-11 w-full rounded-lg border border-violet-300 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500" }, /* @__PURE__ */ React.createElement("option", { value: "" }, _alloW2DT("teacher.ui.use_group_class_default", "Use group/class default ("), fallbackLabel, ")"), ALLO_TEACHER_READING_THEME_OPTIONS.map((option) => /* @__PURE__ */ React.createElement("option", { key: option.id, value: option.id }, option.label)))), /* @__PURE__ */ React.createElement("fieldset", { className: "mt-3" }, /* @__PURE__ */ React.createElement("legend", { className: "text-xs font-bold text-violet-950" }, _alloW2DT("teacher.ui.favorite_themes", "Favorite themes")), /* @__PURE__ */ React.createElement("p", { className: "mt-0.5 text-xs text-violet-800" }, _alloW2DT("teacher.ui.favorites_appear_first_in_this_learners", "Favorites appear first in this learner's reading-theme picker.")), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" }, ALLO_TEACHER_READING_THEME_OPTIONS.map((option) => {
+        const selected = favorites.includes(option.id);
+        return /* @__PURE__ */ React.createElement("button", { type: "button", key: option.id, onClick: () => handleToggleLearnerReadingFavorite(readingPreferencesStudent, option.id), "aria-pressed": selected, className: `min-h-11 rounded-full border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${selected ? "border-violet-700 bg-violet-700 text-white" : "border-violet-300 bg-white text-violet-900 hover:bg-violet-100"}` }, selected ? "\u2605 " : "\u2606 ", option.label);
+      }))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex items-center justify-between gap-3 border-t border-violet-200 pt-3" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs text-violet-800" }, _alloW2DT("teacher.ui.choice_priority_learner_saved_preference_gro", "Choice priority: learner \u2192 saved preference \u2192 group \u2192 class \u2192 device.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleResetLearnerReadingPreference(readingPreferencesStudent), className: "min-h-11 shrink-0 rounded-lg border border-violet-300 bg-white px-3 text-xs font-bold text-violet-900 hover:bg-violet-100" }, _alloW2DT("teacher.ui.reset_to_defaults", "Reset to defaults"))));
+    })(), Array.isArray(rosterKey?.sessionHistory) && rosterKey.sessionHistory.length > 0 && /* @__PURE__ */ React.createElement("details", { "data-help-key": "roster_session_history_panel", className: "rounded-xl border border-cyan-200 bg-cyan-50/60 p-3" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold text-sm text-cyan-900" }, _alloW2DT("teacher.ui.saved_session_history", "Saved session history ("), rosterKey.sessionHistory.length, ")"), /* @__PURE__ */ React.createElement("div", { role: "group", className: "mt-3 rounded-lg border border-cyan-100 bg-white p-2", "aria-label": _alloW2DT("teacher.ui.saved_session_history_filters", "Saved session history filters") }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-2 sm:grid-cols-2" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-cyan-900" }, _alloW2DT("teacher.ui.focus", "Focus"), /* @__PURE__ */ React.createElement("select", { value: sessionHistoryFocus, onChange: (event) => setSessionHistoryFocus(event.target.value), className: "mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800", "aria-label": _alloW2DT("teacher.ui.filter_saved_sessions_by_follow_up", "Filter saved sessions by follow-up focus") }, /* @__PURE__ */ React.createElement("option", { value: "all" }, _alloW2DT("teacher.ui.all_saved_sessions", "All saved sessions")), /* @__PURE__ */ React.createElement("option", { value: "follow_up" }, _alloW2DT("teacher.ui.needs_follow_up", "Needs follow-up")), /* @__PURE__ */ React.createElement("option", { value: "revision" }, _alloW2DT("teacher.ui.revision_opportunities", "Revision opportunities")), /* @__PURE__ */ React.createElement("option", { value: "celebrate" }, _alloW2DT("teacher.ui.celebrate_progress", "Celebrate progress")), /* @__PURE__ */ React.createElement("option", { value: "planned" }, _alloW2DT("teacher.ui.has_follow_up_plan", "Has follow-up plan")))), /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-cyan-900" }, _alloW2DT("teacher.ui.activity", "Activity"), /* @__PURE__ */ React.createElement("select", { value: sessionHistoryActivityKind, onChange: (event) => setSessionHistoryActivityKind(event.target.value), className: "mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800", "aria-label": _alloW2DT("teacher.ui.filter_saved_sessions_by_activity_type", "Filter saved sessions by activity type") }, /* @__PURE__ */ React.createElement("option", { value: "all" }, _alloW2DT("teacher.ui.all_activity_types", "All activity types")), sessionActivityKinds.map((kind) => /* @__PURE__ */ React.createElement("option", { key: kind, value: kind }, kind.replace(/_/g, " "))))))), /* @__PURE__ */ React.createElement("div", { className: "mt-3 space-y-2" }, filteredSessionHistory.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "rounded-lg border border-cyan-100 bg-white p-3 text-xs text-slate-600" }, _alloW2DT("teacher.ui.no_saved_sessions_match_these_filters", "No saved sessions match these filters.")), filteredSessionHistory.slice(0, 10).map((session) => /* @__PURE__ */ React.createElement("details", { key: session.id, className: "rounded-lg border border-cyan-100 bg-white p-2" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-xs font-bold text-slate-700 flex flex-wrap gap-x-2" }, /* @__PURE__ */ React.createElement("span", null, session.endedAt ? new Date(session.endedAt).toLocaleString() : _alloW2DT("teacher.ui.saved_session", "Saved session")), /* @__PURE__ */ React.createElement("span", { className: "text-cyan-700" }, Object.keys(session.participants || {}).length, " ", _alloW2DT("teacher.ui.present", "present")), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, session.mode === "mailbox" ? _alloW2DT("teacher.ui.mailbox", "Mailbox") : _alloW2DT("teacher.ui.firebase", "Firebase"))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 text-xs text-slate-600 space-y-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-end" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => downloadRosterSessionEvidenceCsv(session), className: "min-h-11 rounded-lg border border-cyan-300 bg-cyan-50 px-2 py-1 text-xs font-bold text-cyan-900 hover:bg-cyan-100", "aria-label": _alloW2DT("teacher.ui.download_this_privacy_safe_session_evidence", "Download this privacy-safe session evidence report as CSV") }, _alloW2DT("teacher.ui.download_evidence_csv", "Download evidence CSV"))), typeof session.durationMinutes === "number" && /* @__PURE__ */ React.createElement("p", null, _alloW2DT("teacher.ui.duration", "Duration:"), " ", session.durationMinutes, " ", _alloW2DT("teacher.ui.min", "min")), /* @__PURE__ */ React.createElement("div", { className: "rounded-lg border border-violet-100 bg-violet-50/60 p-2", "data-session-follow-up-planner": session.id }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-violet-900" }, _alloW2DT("teacher.ui.post_session_follow_up", "Post-session follow-up")), /* @__PURE__ */ React.createElement("p", { className: "mt-0.5 text-xs text-violet-700" }, _alloW2DT("teacher.ui.local_planning_only_nothing_is_sent", "Local planning only. Nothing is sent or assigned until you choose an action.")), /* @__PURE__ */ React.createElement("label", { className: "mt-2 block text-xs font-bold text-slate-700" }, _alloW2DT("teacher.ui.codename_only_private_note", "Codename-only private note"), /* @__PURE__ */ React.createElement(
+      "textarea",
+      {
+        value: noteDraftFor(session),
+        onChange: (event) => setSessionNoteDrafts((previous) => ({ ...previous, [session.id]: event.target.value.slice(0, 1e3) })),
+        rows: 2,
+        maxLength: 1e3,
+        "aria-label": _alloW2DT("teacher.ui.codename_only_follow_up_note_for", "Codename-only follow-up note for session") + " " + session.id,
+        className: "mt-1 w-full rounded-lg border border-violet-200 bg-white p-2 text-xs text-slate-800"
+      }
+    ), /* @__PURE__ */ React.createElement("span", { className: "mt-1 block font-normal text-violet-700" }, _alloW2DT("teacher.ui.use_codenames_only_this_note_is", "Use codenames only. This note is stored on this device and included in roster backups."))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => saveSessionNote(session), className: "min-h-11 rounded-lg border border-violet-300 bg-white px-2 text-xs font-bold text-violet-900" }, _alloW2DT("teacher.ui.save_codename_note", "Save codename note")), (() => {
+      const draft = planDraftFor(session);
+      const savedPlan = normalizeRosterSessionFollowUpPlan(session.followUpPlan);
+      const savedResource = savedPlan && safeFollowUpResources.find((item) => item.id === savedPlan.resourceId);
+      const supportCohorts = (session.insightBrief?.evidenceCohorts || []).filter((cohort) => cohort && cohort.intent === "support");
+      const savedAudienceKey = savedPlan?.audience === "cohort" && savedPlan.cohortCode ? "cohort:" + savedPlan.cohortCode : "class";
+      const planDirty = !!savedPlan && (draft.resourceId !== savedPlan.resourceId || draft.audienceKey !== savedAudienceKey);
+      const liveSending = sessionLiveSendingId === session.id;
+      const liveActionInFlight = Boolean(sessionLiveSendingId);
+      const canSendToLive = Boolean(activeSessionCode && savedPlan && savedPlan.status !== "completed" && savedResource && !planDirty && typeof onSendFollowUpToLiveSession === "function");
+      const liveActionLabel = savedPlan?.audience === "cohort" ? "Assign to current live cohort" : "Present to current live class";
+      return /* @__PURE__ */ React.createElement("div", { className: "mt-2 border-t border-violet-100 pt-2" }, safeFollowUpResources.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900" }, _alloW2DT("teacher.ui.create_or_restore_a_student_safe", "Create or restore a student-safe resource in History to prepare this follow-up. Any saved plan remains available to review or clear.")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-2 sm:grid-cols-2" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-700" }, _alloW2DT("teacher.ui.existing_resource", "Existing resource"), /* @__PURE__ */ React.createElement("select", { value: draft.resourceId, disabled: safeFollowUpResources.length === 0 || liveSending, onChange: (event) => setSessionPlanDrafts((previous) => ({ ...previous, [session.id]: { ...draft, resourceId: event.target.value } })), "aria-label": _alloW2DT("teacher.ui.choose_follow_up_resource_for_session", "Choose follow-up resource for session") + " " + session.id, className: "mt-1 min-h-11 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800 disabled:bg-slate-100" }, safeFollowUpResources.length === 0 && /* @__PURE__ */ React.createElement("option", { value: "" }, _alloW2DT("teacher.ui.no_student_safe_resources_in_history", "No student-safe resources in History")), safeFollowUpResources.map((item) => /* @__PURE__ */ React.createElement("option", { key: item.id, value: item.id }, item.title || item.type || _alloW2DT("teacher.ui.untitled_resource", "Untitled resource"))))), /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-700" }, _alloW2DT("teacher.ui.planned_audience", "Planned audience"), /* @__PURE__ */ React.createElement("select", { value: draft.audienceKey, disabled: liveSending, onChange: (event) => setSessionPlanDrafts((previous) => ({ ...previous, [session.id]: { ...draft, audienceKey: event.target.value } })), "aria-label": _alloW2DT("teacher.ui.choose_follow_up_audience_for_session", "Choose follow-up audience for session") + " " + session.id, className: "mt-1 min-h-11 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800" }, /* @__PURE__ */ React.createElement("option", { value: "class" }, _alloW2DT("teacher.ui.whole_class", "Whole class")), supportCohorts.map((cohort) => /* @__PURE__ */ React.createElement("option", { key: cohort.code, value: "cohort:" + cohort.code }, cohort.label, " (", cohort.count, ")"))))), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-slate-600" }, _alloW2DT("teacher.ui.planned_audience_is_a_private_distribution", "Planned audience is a private distribution reminder. Prepared links are shareable, not recipient-restricted. When a live session is active, the explicit live action below re-resolves current recipients before using the existing class or individual delivery controls.")), planDirty && /* @__PURE__ */ React.createElement("p", { role: "status", className: "mt-2 text-xs font-bold text-amber-800" }, _alloW2DT("teacher.ui.save_your_plan_changes_before_opening", "Save your plan changes before opening, assigning, or presenting this resource.")), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => saveSessionPlan(session), disabled: safeFollowUpResources.length === 0 || liveSending, className: "min-h-11 rounded-lg border border-violet-300 bg-violet-100 px-2 text-xs font-bold text-violet-900 disabled:cursor-not-allowed disabled:opacity-50" }, _alloW2DT("teacher.ui.save_follow_up_plan", "Save follow-up plan")), savedResource && typeof onOpenFollowUpResource === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => onOpenFollowUpResource(savedResource), disabled: planDirty || liveSending, className: "min-h-11 rounded-lg border border-sky-300 bg-sky-50 px-2 text-xs font-bold text-sky-900 disabled:cursor-not-allowed disabled:opacity-50" }, _alloW2DT("teacher.ui.open_planned_resource", "Open planned resource")), savedResource && typeof onPrepareFollowUpAssignment === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => onPrepareFollowUpAssignment(savedResource), disabled: planDirty || liveSending, className: "min-h-11 rounded-lg border border-emerald-300 bg-emerald-50 px-2 text-xs font-bold text-emerald-900 disabled:cursor-not-allowed disabled:opacity-50" }, _alloW2DT("teacher.ui.prepare_assignment_link", "Prepare assignment link")), canSendToLive && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => sendSessionPlanToLive(session), disabled: liveActionInFlight, "aria-label": liveActionLabel + (" " + _alloW2DT("teacher.ui.from_saved_follow_up_plan", "from saved follow-up plan")), className: "min-h-11 rounded-lg border border-fuchsia-300 bg-fuchsia-50 px-2 text-xs font-bold text-fuchsia-900 disabled:cursor-not-allowed disabled:opacity-50" }, liveSending ? savedPlan.audience === "cohort" ? _alloW2DT("teacher.ui.assigning", "Assigning\u2026") : _alloW2DT("teacher.ui.presenting", "Presenting\u2026") : liveActionLabel), savedPlan && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setSessionPlanStatus(session, savedPlan.status === "completed" ? "planned" : "completed"), disabled: planDirty || liveSending, className: "min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50" }, savedPlan.status === "completed" ? _alloW2DT("teacher.ui.reopen_plan", "Reopen plan") : _alloW2DT("teacher.ui.mark_complete", "Mark complete")), savedPlan && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => clearSessionPlan(session), disabled: liveSending, className: "min-h-11 rounded-lg border border-rose-200 bg-white px-2 text-xs font-bold text-rose-700 disabled:cursor-not-allowed disabled:opacity-50" }, _alloW2DT("teacher.ui.clear_plan", "Clear plan"))), savedPlan && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-violet-800" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, savedPlan.status === "completed" ? _alloW2DT("teacher.ui.completed", "Completed") : _alloW2DT("teacher.ui.planned", "Planned"), ":"), " ", savedPlan.resourceTitle, " \xB7 ", savedPlan.cohortLabel, !savedResource ? " " + _alloW2DT("teacher.ui.resource_no_longer_available_in_history", "\xB7 resource no longer available in History") : ""));
+    })(), sessionPlannerStatus[session.id] && /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", className: "mt-2 text-xs font-bold text-violet-800" }, sessionPlannerStatus[session.id])), Array.isArray(session.liveActivities) && session.liveActivities.length > 0 && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, _alloW2DT("teacher.ui.live_activity_evidence", "Live activity evidence:")), " ", session.liveActivities.length, " ", _alloW2DT("teacher.ui.activit", "activit"), session.liveActivities.length === 1 ? "y" : "ies", " \xB7 ", session.liveActivities.reduce((sum, activity) => sum + (activity.submitted || 0), 0), " ", _alloW2DT("teacher.ui.submissions", "submissions \xB7"), " ", session.liveActivities.reduce((sum, activity) => sum + (activity.revised || 0), 0), " ", _alloW2DT("teacher.ui.revisions", "revisions")), session.organizerActivity && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, _alloW2DT("teacher.ui.visual_organizer", "Visual organizer:")), " ", String(session.organizerActivity.type || "organizer").replace(/3d$/i, " 3D"), " \xB7 ", session.organizerActivity.statusCounts?.complete || 0, " ", _alloW2DT("teacher.ui.complete", "complete \xB7"), " ", session.organizerActivity.statusCounts?.attempted || 0, " ", _alloW2DT("teacher.ui.attempted", "attempted \xB7"), " ", (session.organizerActivity.followUpCodenames || []).length, " ", _alloW2DT("teacher.ui.launch_follow_up", "launch follow-up")), session.insightBrief && /* @__PURE__ */ React.createElement("div", { className: "rounded-lg border border-indigo-100 bg-indigo-50/70 p-2" }, /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-indigo-900" }, _alloW2DT("teacher.ui.insight_brief", "Insight brief:")), " ", session.insightBrief.activityCount || 0, " ", _alloW2DT("teacher.ui.activities", "activities \xB7"), " ", session.insightBrief.submissions || 0, " ", _alloW2DT("teacher.ui.submissions", "submissions \xB7"), " ", session.insightBrief.revisions || 0, " ", _alloW2DT("teacher.ui.revisions_2", "revisions \xB7"), " ", (session.insightBrief.followUpCodenames || []).length, " follow-up"), Array.isArray(session.insightBrief.evidenceCohorts) && session.insightBrief.evidenceCohorts.length > 0 && /* @__PURE__ */ React.createElement("div", { role: "group", className: "mt-2 space-y-1", "aria-label": _alloW2DT("teacher.ui.saved_evidence_cohorts", "Saved evidence cohorts") }, session.insightBrief.evidenceCohorts.map((cohort) => /* @__PURE__ */ React.createElement("details", { key: cohort.code, className: "rounded border p-1.5 " + (cohort.intent === "celebrate" ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50") }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold text-slate-700" }, cohort.label, " - ", cohort.count), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-slate-600" }, cohort.recommendedAction), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-slate-600" }, (cohort.codenames || []).join(", "))))), Array.isArray(session.insightBrief.groups) && session.insightBrief.groups.some((group) => group.followUpCount > 0) && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, _alloW2DT("teacher.ui.group_patterns", "Group patterns:")), " ", session.insightBrief.groups.filter((group) => group.followUpCount > 0).map((group) => `${groups[group.groupId]?.name || group.groupId}: ${group.followUpCount} follow-up`).join(" \xB7 ")), Array.isArray(session.insightBrief.nextMoves) && session.insightBrief.nextMoves.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-1 list-disc ps-4" }, session.insightBrief.nextMoves.map((move) => /* @__PURE__ */ React.createElement("li", { key: move.code }, move.label)))), Array.isArray(session.classGoals) && session.classGoals.length > 0 && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, _alloW2DT("teacher.ui.class_goals_met", "Class Goals met:")), " ", session.classGoals.map((goal) => `${goal.label} (${goal.mode === "independent" ? goal.delivered + " students" : "+" + goal.tokens + " each, " + goal.delivered + " students"})`).join(" \xB7 ")), Object.entries(session.participants || {}).map(([codename, record]) => /* @__PURE__ */ React.createElement("p", { key: codename }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, codename), ": ", record.responseCount || 0, " ", _alloW2DT("teacher.ui.quiz_response", "quiz response"), record.responseCount === 1 ? "" : "s", record.liveActivityCount ? " " + _alloW2DT("teacher.ui.activity_submissions", "\xB7 {v1}/{v2} activity submissions", { v1: record.liveSubmissionCount || 0, v2: record.liveActivityCount }) : "", record.liveRevisionCount ? " " + _alloW2DT("teacher.ui.revision", "\xB7 {v1} revision{v2}", { v1: record.liveRevisionCount, v2: record.liveRevisionCount === 1 ? "" : "s" }) : "", record.organizer ? " " + _alloW2DT("teacher.ui.organizer", "\xB7 organizer {v1}{v2}", { v1: record.organizer.status, v2: record.organizer.total ? ` ${record.organizer.correct}/${record.organizer.total}` : "" }) : "", record.groupId ? " " + _alloW2DT("teacher.ui.group_2", "\xB7 group {v1}", { v1: record.groupId }) : "")), Number(session.unmatchedCount || 0) > 0 && /* @__PURE__ */ React.createElement("p", { className: "text-rose-700" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, _alloW2DT("teacher.ui.unmatched_entries", "Unmatched entries:")), " ", session.unmatchedCount, " ", _alloW2DT("teacher.ui.typed_values_were_not_retained", "(typed values were not retained)"))))), filteredSessionHistory.length > 10 && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-cyan-800" }, _alloW2DT("teacher.ui.showing_the_10_most_recent_matching", "Showing the 10 most recent matching sessions of"), " ", filteredSessionHistory.length, _alloW2DT("teacher.ui.export_json_for_the_complete_retained", ". Export JSON for the complete retained history.")))), "          ", rosterKey && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-3 pt-3 border-t border-slate-100 text-xs text-slate-600 font-medium" }, /* @__PURE__ */ React.createElement("span", null, groupIds.length, " ", _alloW2DT("teacher.ui.group", "group"), groupIds.length !== 1 ? "s" : ""), /* @__PURE__ */ React.createElement("span", null, Object.keys(students).length, " ", _alloW2DT("teacher.ui.student", "student"), Object.keys(students).length !== 1 ? "s" : ""), /* @__PURE__ */ React.createElement("span", null, getUnassigned().length, " ", _alloW2DT("teacher.ui.unassigned_2", "unassigned")), rosterStorageError ? /* @__PURE__ */ React.createElement("span", { role: "alert", "data-td-sm-ms-auto": "", className: "sm:ms-auto flex items-center gap-1 font-bold text-red-700" }, /* @__PURE__ */ React.createElement(AlertTriangle, { size: 12 }), " ", rosterStorageError) : /* @__PURE__ */ React.createElement("span", { "data-td-sm-ms-auto": "", className: "sm:ms-auto flex items-center gap-1" }, /* @__PURE__ */ React.createElement(ShieldCheck, { size: 10, className: "text-green-700" }), " ", _alloW2DT("teacher.ui.saved_on_this_device_codenames_only", "Saved on this device \xB7 codenames only"))))), submissionDialog && /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 z-20 bg-slate-900/70 flex items-center justify-center p-4" }, /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        ref: submissionDialogRef,
+        role: "alertdialog",
+        "aria-modal": "true",
+        "aria-labelledby": "offline-submission-dialog-title",
+        "aria-describedby": "offline-submission-dialog-description",
+        onKeyDown: (event) => {
+          if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+          if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
+          if (event.key === "Escape") {
+            try {
+              if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+            } catch (_) {
+            }
+            event.preventDefault();
+            event.stopPropagation();
+            closeSubmissionDialog();
+            return;
+          }
+          if (event.key !== "Tab") return;
+          const focusable = Array.from(event.currentTarget.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+          if (!focusable.length) {
+            event.preventDefault();
+            return;
+          }
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        },
+        className: "w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+      },
+      /* @__PURE__ */ React.createElement("h3", { id: "offline-submission-dialog-title", className: "text-lg font-black text-slate-900" }, submissionDialog.kind === "confirm" ? _alloW2DT("teacher.ui.replace_the_class_submission_key", "Replace the class submission key?") : submissionDialog.kind === "error" ? _alloW2DT("teacher.ui.offline_submission_setup_failed", "Offline submission setup failed") : _alloW2DT("teacher.ui.offline_submissions_are_ready", "Offline submissions are ready")),
+      /* @__PURE__ */ React.createElement("div", { id: "offline-submission-dialog-description", className: "mt-3 space-y-3 text-sm text-slate-700" }, submissionDialog.kind === "confirm" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, _alloW2DT("teacher.ui.this_class_already_has_offline_submissions", "This class already has offline submissions set up.")), /* @__PURE__ */ React.createElement("p", null, _alloW2DT("teacher.ui.generating_a_new_key_invalidates_the", "Generating a new key invalidates the old key. Student files saved with the old key will no longer be decryptable."))) : submissionDialog.kind === "error" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, submissionDialog.message), /* @__PURE__ */ React.createElement("p", null, _alloW2DT("teacher.ui.no_class_key_was_changed_close", "No class key was changed. Close this message and try again when you are ready."))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, _alloW2DT("teacher.ui.save_the_downloaded_class_key_file", "Save the downloaded class-key file in a safe place, such as your class Google Drive folder. You cannot open student submissions without it.")), /* @__PURE__ */ React.createElement("p", null, _alloW2DT("teacher.ui.alloflow_does_not_keep_a_copy", "AlloFlow does not keep a copy. Lost keys and their encrypted submissions cannot be recovered.")))),
+      /* @__PURE__ */ React.createElement("div", { className: "mt-6 flex flex-wrap justify-end gap-3" }, submissionDialog.kind === "confirm" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { type: "button", "data-safe-default": "true", onClick: closeSubmissionDialog, className: "min-h-11 rounded-lg border border-slate-400 px-4 py-2 font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" }, _alloW2DT("teacher.ui.keep_existing_key", "Keep existing key")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetupOfflineSubmissions, className: "min-h-11 rounded-lg bg-red-700 px-4 py-2 font-bold text-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2" }, _alloW2DT("teacher.ui.replace_key", "Replace key"))) : /* @__PURE__ */ React.createElement("button", { type: "button", onClick: closeSubmissionDialog, className: "min-h-11 rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, submissionDialog.kind === "error" ? _alloW2DT("teacher.ui.close", "Close") : _alloW2DT("teacher.ui.done", "Done")))
+    )))
+  );
 });
 const SimpleBarChart = React.memo(({ data, color = "indigo" }) => {
   const { t } = useContext(LanguageContext);
@@ -6587,7 +6641,8 @@ const _tdProbeDate = (probe) => {
   }
   return null;
 };
-const _tdQuizCompleted = (quiz, responses) => {
+const _tdQuizCompleted = (quiz, responses, repeated) => {
+  if (repeated?.has(String(quiz.id)) && repeated.get(String(quiz.id)) !== quiz) return false;
   const work = responses?.[quiz.id];
   if (!work) return false;
   const grader = typeof window !== "undefined" && window.AlloModules?.QuizLiveAggregators;
@@ -6600,24 +6655,82 @@ const _tdQuizCompleted = (quiz, responses) => {
   if (Array.isArray(snapshot?.items)) return snapshot.items.some((item) => item?.answered || item?.hasResponse);
   return Array.isArray(quiz.data?.questions) && quiz.data.questions.some((_, i) => work[i] != null && String(work[i]).trim());
 };
-const _tdEvaluateQuizForStudent = (quiz, responses) => {
+const _tdRecordedPromptChanged = (entry, question) => !!(!entry?.questionSignature && typeof entry?.question === "string" && entry.question.trim() && entry.question.trim() !== String(question?.question || question?.contextSentence || question?.prompt || question?.instructions || "").slice(0, 500).trim());
+const _tdRepeatedQuizOwners = (quizzes, responses) => {
+  const seen = /* @__PURE__ */ new Map(), repeated = /* @__PURE__ */ new Map();
+  for (const quiz of quizzes) {
+    if (quiz?.type !== "quiz" || !Object.prototype.hasOwnProperty.call(responses || {}, quiz.id)) continue;
+    const key = String(quiz.id);
+    if (seen.has(key)) {
+      if (!repeated.has(key)) repeated.set(key, [seen.get(key)]);
+      repeated.get(key).push(quiz);
+    } else seen.set(key, quiz);
+  }
+  const grader = typeof window !== "undefined" && window.AlloModules?.QuizLiveAggregators;
+  repeated.forEach((copies, key) => {
+    const owners = copies.filter((quiz) => {
+      const attempt = grader?.savedQuizAttempt?.(quiz.data, responses[key]);
+      return attempt?.aligned && attempt.snapshot && grader.assessmentItemSignature && attempt.items.every((row, i) => {
+        const q = quiz.data.questions[i];
+        return !!row?.questionSignature && (row.questionSignature === grader.assessmentItemSignature(q) || row.questionSignature === grader.legacyAssessmentItemSignature?.(q));
+      });
+    });
+    repeated.set(key, owners.length === 1 ? owners[0] : null);
+  });
+  return repeated;
+};
+const _tdEvaluateQuizForStudent = (quiz, responses, repeated) => {
   const questions = Array.isArray(quiz?.data?.questions) ? quiz.data.questions : [];
-  const work = responses?.[quiz?.id];
-  const empty = { total: 0, correct: 0, scorePct: null, missedQuestions: [] };
-  if (!questions.length || !work || quiz.data.answerKeysWithheld) return empty;
+  const work = Object.prototype.hasOwnProperty.call(responses || {}, quiz?.id) ? responses[quiz.id] : null;
+  const empty = { total: 0, correct: 0, scorePct: null, byQuestion: [], items: [], hasWork: false, aligned: true };
+  if (!questions.length || !work) return empty;
+  const owner = repeated?.get(String(quiz.id));
+  if (owner === null) return { ...empty, aligned: false };
+  if (owner && owner !== quiz) return empty;
   const grader = typeof window !== "undefined" && window.AlloModules?.QuizLiveAggregators;
   if (grader?.evaluateSavedQuiz) {
     const row = grader.evaluateSavedQuiz(quiz.data, work);
-    if (!row.totalPossible) return empty;
+    let total2 = row.totalPossible, earned = row.totalEarned, correct2 = row.totalCorrect;
+    const byQuestion2 = row.byQuestion.map((cell, i) => {
+      const changed = _tdRecordedPromptChanged(row.items[i], questions[i]);
+      if (!cell || !changed && questions[i]?.answerKeyDisputed !== true) return cell;
+      total2 -= cell.maxPoints || 0;
+      earned -= cell.earnedPoints || 0;
+      if (cell.status === "correct") correct2--;
+      return {
+        ...cell,
+        maxPoints: 0,
+        earnedPoints: 0,
+        status: "submitted",
+        ...changed ? { versionMismatch: true, answerSummary: "" } : { keyUnderReview: true }
+      };
+    });
+    const scorePct = total2 > 0 ? 100 * earned / total2 : null;
     return {
-      total: row.totalPossible,
-      correct: row.totalCorrect,
-      scorePct: 100 * row.totalEarned / row.totalPossible,
-      missedQuestions: row.byQuestion.filter((cell) => cell?.maxPoints > 0 && cell.status !== "correct" && cell.questionText).map((cell) => cell.questionText)
+      ...row,
+      byQuestion: byQuestion2,
+      total: total2,
+      correct: correct2,
+      scorePct,
+      totalPossible: total2,
+      totalCorrect: correct2,
+      totalEarned: earned,
+      scorePercent: scorePct == null ? null : Math.round(scorePct)
     };
   }
-  const snapshot = work.assessmentSubmitted || work.assessmentDraft;
-  if (snapshot && (!Array.isArray(snapshot.items) || snapshot.items.length !== questions.length || snapshot.items.some((entry) => entry?.questionSignature) || quiz.data.scoringPolicy)) return empty;
+  const snapshot = [work.assessmentSubmitted, work.assessmentDraft].filter(Boolean).sort((a, b) => (Number(b.startedAt) || 0) - (Number(a.startedAt) || 0) || (Number(b.recordedAt || b.submittedAt) || 0) - (Number(a.recordedAt || a.submittedAt) || 0))[0];
+  const items = [], byQuestion = [];
+  const submitted = !!snapshot && (snapshot.status === "submitted" || !snapshot.status && snapshot === work.assessmentSubmitted);
+  const pending = { ...empty, snapshot, submitted, items, byQuestion, hasWork: _tdQuizCompleted(quiz, responses), withheld: !!quiz.data.answerKeysWithheld };
+  if (snapshot) {
+    if (!Array.isArray(snapshot.items) || snapshot.items.length !== questions.length || snapshot.total != null && snapshot.total !== questions.length) return { ...pending, aligned: false };
+    for (const [i, entry] of snapshot.items.entries()) {
+      const idx = entry?.questionIndex ?? (entry?.number != null ? entry.number - 1 : i);
+      if (!entry || !Number.isInteger(idx) || idx < 0 || idx >= questions.length || items[idx] || entry.number != null && Number(entry.number) !== idx + 1) return { ...pending, aligned: false };
+      items[idx] = entry;
+    }
+  }
+  if (pending.withheld || items.some((entry) => entry?.questionSignature) || quiz.data.scoringPolicy) return pending;
   const norm = (value) => String(value ?? "").trim().toLowerCase();
   const index = (options, value) => {
     if (typeof value !== "number") {
@@ -6628,33 +6741,41 @@ const _tdEvaluateQuizForStudent = (quiz, responses) => {
     return Number.isInteger(n) && n < options.length ? n : -1;
   };
   let correct = 0, total = 0;
-  const missedQuestions = [];
   questions.forEach((q, i) => {
-    if (!q || q.requireReasoning || q.answerKeyDisputed) return;
-    const row = snapshot?.items.find((it) => it?.questionIndex === i || it?.number === i + 1) || snapshot?.items[i];
+    if (!q || q.requireReasoning || q.answerKeyDisputed || q.keyCheck?.status === "disputed" || /\[\[\s*KEY\s*:\s*DISPUTED\b/i.test(q.factCheck) || _tdRecordedPromptChanged(items[i], q)) return;
+    const row = items[i];
     const a = snapshot ? row?.answer : work[i];
     if (a == null || a.idk || !norm(a) || row?.answered === false) return;
     const opts = Array.isArray(q.options) ? q.options : [];
+    const choice = (n) => opts[n]?.text ?? opts[n]?.label ?? opts[n]?.value ?? opts[n];
     const key = q.correctAnswer ?? q.correctIndex ?? q.correct ?? q.answer;
-    let isCorrect;
+    let isCorrect, answerSummary;
     if (q.type === "multi-select") {
-      const expected = (q.correctIndices || q.correctAnswers || []).map((v) => index(opts, v));
+      const keys = q.correctIndices || q.correctAnswers;
+      if (!Array.isArray(keys)) return;
+      const expected = keys.map((v) => index(opts, v));
       if (!expected.length || expected.includes(-1) || !Array.isArray(a.selectedIndices)) return;
+      if (!a.selectedIndices.length || a.selectedIndices.some((n) => !Number.isInteger(n) || n < 0 || n >= opts.length)) return;
       isCorrect = a.selectedIndices.length === expected.length && expected.every((n) => a.selectedIndices.includes(n));
+      answerSummary = a.selectedIndices.map(choice).join("; ");
     } else if (q.type === "fill-blank" || !q.type && !opts.length) {
-      const accepted = [q.expectedFill ?? key, ...q.acceptableAlternatives || []].map(norm).filter(Boolean);
+      const accepted = [q.expectedFill ?? key, ...Array.isArray(q.acceptableAlternatives) ? q.acceptableAlternatives : []].map(norm).filter(Boolean);
       if (!accepted.length) return;
-      isCorrect = accepted.includes(norm(a.text ?? a.value ?? a));
+      answerSummary = a.text ?? a.value ?? a;
+      if (typeof answerSummary === "object" || !norm(answerSummary)) return;
+      isCorrect = accepted.includes(norm(answerSummary));
     } else if (!q.type || q.type === "mcq") {
       const expected = index(opts, key);
-      if (key == null || expected < 0) return;
-      isCorrect = index(opts, a.optionIdx ?? a.optionIndex ?? a.optionText ?? a) === expected;
+      const actual = index(opts, a.optionIdx ?? a.optionIndex ?? a.optionText ?? a);
+      if (key == null || expected < 0 || actual < 0) return;
+      isCorrect = actual === expected;
+      answerSummary = choice(actual);
     } else return;
     total++;
     if (isCorrect) correct++;
-    else if (q.question) missedQuestions.push(q.question);
+    byQuestion[i] = { maxPoints: 1, status: isCorrect ? "correct" : "incorrect", hasResponse: true, answerSummary: String(answerSummary ?? "") };
   });
-  return { total, correct, scorePct: total ? correct / total * 100 : null, missedQuestions };
+  return { ...pending, total, correct, scorePct: total ? correct / total * 100 : null };
 };
 const _tdGetAdventureRubricApi = () => {
   try {
@@ -7223,7 +7344,210 @@ const _tdDownloadHtmlDocument = (filename, title, bodyHtml) => {
     }
   }, 1e3);
 };
-const calculateAnalyticsMetrics = (dashboardData) => {
+const _tdQuizLearnerKey = (student, index) => {
+  if (typeof student?.studentFileId === "string" && /^[A-Za-z0-9-]{8,64}$/.test(student.studentFileId)) return "file:" + student.studentFileId;
+  return "upload:" + index + ":" + String(student?.id ?? "");
+};
+const _tdChoiceText = (value) => {
+  if (value && typeof value === "object") return String(value.text ?? value.label ?? value.value ?? [value.left, value.right].filter(Boolean).join(" \u2192 "));
+  return String(value ?? "");
+};
+const _tdQuestionChoices = (question) => {
+  const choices = [];
+  for (const key of ["options", "answerOptions", "evidenceOptions", "items", "pairs", "candidatePartners", "principleOptions"]) {
+    if (!Array.isArray(question?.[key])) continue;
+    question[key].forEach((item, i) => {
+      const label = key === "evidenceOptions" ? "Evidence " : key === "candidatePartners" ? "Partner " : key === "principleOptions" ? "Principle " : "";
+      choices.push(label + (i < 26 ? String.fromCharCode(65 + i) : i + 1) + ". " + (_tdChoiceText(item) || "Image"));
+    });
+  }
+  return choices;
+};
+const _tdQuizItemStatus = (grade, cell, question, attempted, version) => {
+  if (version === "unknown" || version === "changed") return "version";
+  if (!attempted) return grade.submitted ? "omitted" : "missing";
+  if (grade.withheld) return "withheld";
+  if (cell?.keyUnderReview || question.answerKeyDisputed) return "disputed";
+  if (cell?.unscored || cell?.status === "idk") return cell.unscored ? "unscored" : "unsure";
+  if (cell?.maxPoints > 0) return cell.status;
+  if ((!question.type || question.type === "mcq") && ![question.correctIndex, question.correctAnswer, question.correct, question.answer].some((v) => v != null && String(v).trim())) return "noKey";
+  return "review";
+};
+const _tdQuizSubmissionTime = (snapshot) => {
+  const valid = (value) => {
+    if (typeof value !== "number" && !(typeof value === "string" && /^\d+$/.test(value))) return 0;
+    const n = Number(value);
+    return Number.isSafeInteger(n) && n > 0 && n <= 864e13 ? n : 0;
+  };
+  const end = valid(snapshot?.submittedAt);
+  if (snapshot?.startedAt == null) return end;
+  const start = valid(snapshot.startedAt);
+  return start && start <= end ? end : 0;
+};
+const _tdQuizRecordedChoice = (row, question, answer, summary) => {
+  const choices = row.choices;
+  const valid = (i, list) => Number.isInteger(i) && i >= 0 && Array.isArray(list) && i < list.length;
+  const label = (value) => _tdChoiceText(value).trim().toLowerCase();
+  const disagrees = (text, option) => !!label(text) && label(text) !== label(option);
+  if (row.type === "mcq") {
+    const i = [answer?.optionIdx, answer?.optionIndex, answer?.selectedIndex, answer?.index].find(Number.isInteger);
+    if (i != null) {
+      if (!valid(i, question.options) || disagrees(answer.optionText, question.options[i])) return null;
+      return choices[i];
+    }
+    return choices.find((choice) => summary === choice) || "";
+  }
+  if (row.type === "multi-select") {
+    const values = Array.isArray(answer) ? answer : answer?.selectedIndices || answer?.selectedOptionIndices || answer?.optionIndices || answer?.indices;
+    if (!Array.isArray(values) || !values.length || !values.every(Number.isInteger)) return "";
+    if (!values.every((i) => valid(i, question.options))) return null;
+    if (Array.isArray(answer.selectedTexts) && answer.selectedTexts.length) {
+      const texts = answer.selectedTexts.map(label).sort();
+      const selected = values.map((i) => label(question.options[i])).sort();
+      if (texts.length !== selected.length || texts.some((text, i) => text !== selected[i])) return null;
+    }
+    return [...new Set(values)].sort((a, b) => a - b).map((i) => choices[i]).join(" + ");
+  }
+  if (row.type === "answer-evidence" && valid(answer?.answerIdx, question.answerOptions || question.options) && valid(answer?.evidenceIdx, question.evidenceOptions)) {
+    const answers = question.answerOptions || question.options;
+    if (disagrees(answer.answerText, answers[answer.answerIdx]) || disagrees(answer.evidenceText, question.evidenceOptions[answer.evidenceIdx])) return null;
+    const pair = _tdQuestionChoices({ answerOptions: answers, evidenceOptions: question.evidenceOptions });
+    return pair[answer.answerIdx] + " + " + pair[answers.length + answer.evidenceIdx];
+  }
+  return "";
+};
+const _tdQuizNextSteps = (row) => {
+  const people = /* @__PURE__ */ new Map(), check = [], laterCorrect = [], review = [], correct = [];
+  row.responses.forEach((response) => {
+    if (!people.has(response.learner)) people.set(response.learner, { rows: [], choices: /* @__PURE__ */ new Set() });
+    const person = people.get(response.learner);
+    person.rows.push(response);
+    if (response.choice) person.choices.add(response.choice);
+  });
+  people.forEach((person, key) => {
+    const rows = person.rows;
+    const missed = rows.some((r) => r.status === "incorrect");
+    const mixed = missed && rows.some((r) => r.status === "correct");
+    person.missed = missed;
+    const ordered = rows.length > 1 && rows.every((r) => r.submittedAt) && new Set(rows.map((r) => r.submittedAt)).size === rows.length;
+    if (ordered) person.rows.sort((a, b) => b.submittedAt - a.submittedAt);
+    const reason = row.keyConflict ? "key" : rows.some((r) => r.copyConflict) ? "copy" : rows.some((r) => r.choiceConflict) ? "choice" : row.version !== "matched" ? "version" : rows.some((r) => r.source !== "submitted") ? "source" : rows.some((r) => !["correct", "incorrect"].includes(r.status)) ? "pending" : mixed && !ordered ? "order" : "";
+    person.reason = reason;
+    if (reason) {
+      person.state = "review";
+      review.push(key);
+    } else if (rows[0].status === "incorrect") {
+      person.state = "check";
+      check.push(key);
+    } else if (missed) {
+      person.state = "laterCorrect";
+      laterCorrect.push(key);
+    } else {
+      person.state = "correct";
+      correct.push(key);
+    }
+    person.ordered = ordered;
+  });
+  return { people, check, laterCorrect, review, correct };
+};
+const _tdAddQuizEvidence = (groups, attempt, grader) => {
+  const { quiz, grade, learner, upload, source, work } = attempt;
+  const quizId = String(quiz.id ?? "").trim() || "unnamed-" + upload + "-" + attempt.position;
+  const title = String(quiz.title || quiz.label || quiz.data.title || quizId);
+  quiz.data.questions.forEach((question, index) => {
+    if (!question || typeof question !== "object") return;
+    const entry = grade.items[index];
+    const cell = grade.byQuestion[index];
+    const saved = typeof entry?.questionSignature === "string" ? entry.questionSignature : "";
+    const stem = String(question.question || question.contextSentence || question.prompt || question.instructions || "");
+    const recorded = typeof entry?.question === "string" ? entry.question.trim() : "";
+    const signature = attempt.signatures?.[index] || grader?.assessmentItemSignature?.(question);
+    const changed = cell?.versionMismatch || saved && signature && saved !== signature && saved !== grader?.legacyAssessmentItemSignature?.(question) || _tdRecordedPromptChanged(entry, question);
+    const version = !grade.aligned || cell?.versionUnverified || saved && !signature ? "unknown" : changed ? "changed" : saved ? "matched" : "file";
+    const unresolved = version === "unknown" || version === "changed";
+    const display = grader?.sequenceDisplayForm?.(question) || question;
+    const versionKey = unresolved ? saved || recorded || [upload, attempt.position] : signature || [stem, question.type || question.itemType, question.instructions, question.unit, _tdQuestionChoices(display)];
+    const key = JSON.stringify([quizId, index, version, versionKey]);
+    if (!groups.has(key)) groups.set(key, {
+      key,
+      quizId,
+      title,
+      index,
+      version,
+      signature: (unresolved ? saved : signature) || "",
+      question: (unresolved ? recorded : stem) || (unresolved ? "Original question unavailable" : "Item " + (index + 1)),
+      choices: unresolved ? [] : _tdQuestionChoices(display),
+      type: grader?.normalizeItemType?.(question) || String(question.type || question.itemType || "mcq"),
+      responses: []
+    });
+    const answer = grade.snapshot ? entry?.answer : work?.[index];
+    const attempted = cell?.hasResponse ?? !!(entry?.hasResponse || entry?.answered || entry?.response || answer != null && (typeof answer === "object" ? Object.keys(answer).length : String(answer).trim()));
+    const status = _tdQuizItemStatus(grade, cell, question, attempted, version);
+    const recordedAnswer = typeof entry?.response === "string" ? entry.response : "";
+    const answerText = unresolved && recordedAnswer || cell?.answerSummary || recordedAnswer || attempted && !unresolved && grader?.assessmentAnswerSummary?.(question, { answer }) || "";
+    const row = groups.get(key);
+    const copyConflict = attempt.conflicts?.has(index) || false;
+    const scored = status === "incorrect" || status === "correct";
+    const recordedChoice = scored && !copyConflict ? _tdQuizRecordedChoice(row, question, answer, answerText) : "";
+    if (version === "matched" && scored) {
+      const guide = grader?.describePresentationCorrectAnswer?.(question);
+      if (guide && row.guide && guide !== row.guide) row.keyConflict = true;
+      if (guide) row.guide = guide;
+    }
+    row.responses.push({
+      upload,
+      learner,
+      source,
+      status,
+      attempted,
+      answer: answerText,
+      copyConflict,
+      choice: status === "incorrect" ? recordedChoice || "" : "",
+      choiceConflict: recordedChoice === null,
+      submittedAt: source === "submitted" ? _tdQuizSubmissionTime(grade.snapshot) : 0
+    });
+  });
+};
+const _tdSummarizeQuizEvidence = (groups, learners) => {
+  const missed = /* @__PURE__ */ new Set();
+  const titles = /* @__PURE__ */ new Map();
+  groups.forEach((row) => {
+    if (!titles.has(row.title)) titles.set(row.title, /* @__PURE__ */ new Map());
+    const namesakes = titles.get(row.title);
+    if (!namesakes.has(row.quizId)) namesakes.set(row.quizId, namesakes.size + 1);
+  });
+  const items = Array.from(groups.values(), (row) => {
+    const attempts = row.responses.filter((r) => r.attempted);
+    const scored = attempts.filter((r) => ["correct", "incorrect", "partially-correct"].includes(r.status));
+    const misses = scored.filter((r) => r.status === "incorrect");
+    const missedLearners = [...new Set(misses.map((r) => r.learner))];
+    missedLearners.forEach((id) => missed.add(id));
+    const statuses = {};
+    row.responses.forEach((r) => {
+      statuses[r.status] = (statuses[r.status] || 0) + 1;
+    });
+    const namesakes = titles.get(row.title);
+    delete row.guide;
+    return {
+      ...row,
+      nextSteps: _tdQuizNextSteps(row),
+      quizNumber: namesakes.size > 1 ? namesakes.get(row.quizId) : null,
+      count: misses.length,
+      scored: scored.length,
+      attempted: attempts.length,
+      attemptedLearners: new Set(attempts.map((r) => r.learner)).size,
+      missedLearners,
+      statuses
+    };
+  }).sort((a, b) => b.count - a.count || b.attempted - b.scored - (a.attempted - a.scored) || b.attempted - a.attempted);
+  return {
+    items,
+    learners: Array.from(learners.values()),
+    missedLearners: missed.size,
+    misses: items.reduce((sum, row) => sum + row.count, 0)
+  };
+};
+const calculateAnalyticsMetrics = (dashboardData, options = {}) => {
   if (!dashboardData || !Array.isArray(dashboardData) || dashboardData.length === 0) {
     return {
       averageScore: 0,
@@ -7237,10 +7561,15 @@ const calculateAnalyticsMetrics = (dashboardData) => {
   let studentsWithAtLeastOneQuiz = 0;
   let totalAdventureLevels = 0;
   let studentsWithAdventureData = 0;
-  const missedQuestionsFrequency = /* @__PURE__ */ Object.create(null);
-  dashboardData.forEach((student) => {
-    const history = student.history || [];
-    const responses = student.responses || {};
+  const attempts = /* @__PURE__ */ new Map(), learners = /* @__PURE__ */ new Map(), groups = /* @__PURE__ */ new Map();
+  const grader = typeof window !== "undefined" && window.AlloModules?.QuizLiveAggregators;
+  const sources = { submitted: 0, draft: 0, legacy: 0, missing: 0, unaligned: 0 };
+  const submittedOnly = options?.submittedOnly === true;
+  dashboardData.forEach((student, upload) => {
+    const history = Array.isArray(student?.history) ? student.history : [];
+    const responses = student?.responses || {};
+    const learner = _tdQuizLearnerKey(student, upload);
+    if (!learners.has(learner)) learners.set(learner, { key: learner, upload });
     let studentHasQuiz = false;
     const adventureItems = history.filter((item) => _tdIsPlayableAdventureItem(item));
     if (adventureItems.length > 0) {
@@ -7251,33 +7580,64 @@ const calculateAnalyticsMetrics = (dashboardData) => {
         studentsWithAdventureData++;
       }
     }
-    const quizItems = history.filter((h) => h.type === "quiz");
-    if (quizItems.length > 0) {
-      studentHasQuiz = quizItems.some((quiz) => _tdQuizCompleted(quiz, responses));
-      quizItems.forEach((quiz) => {
-        const evaluated = _tdEvaluateQuizForStudent(quiz, responses);
-        if (evaluated.total === 0) return;
-        evaluated.missedQuestions.forEach((qText) => {
-          if (!missedQuestionsFrequency[qText]) missedQuestionsFrequency[qText] = 0;
-          missedQuestionsFrequency[qText]++;
+    const quizItems = history.filter((h) => h?.type === "quiz" && Array.isArray(h.data?.questions));
+    const repeated = _tdRepeatedQuizOwners(quizItems, responses);
+    quizItems.forEach((quiz, position) => {
+      const grade = _tdEvaluateQuizForStudent(quiz, responses, repeated);
+      const source = !grade.aligned ? "unaligned" : grade.submitted ? "submitted" : grade.snapshot ? "draft" : grade.hasWork ? "legacy" : "missing";
+      if (source === "submitted" || source === "legacy") studentHasQuiz = true;
+      const id = grade.snapshot?.attemptId;
+      const identifiable = typeof id === "string" && id.trim() && quiz.id != null;
+      const signatures = identifiable && grader?.assessmentItemSignature ? quiz.data.questions.map((question) => grader.assessmentItemSignature(question)) : null;
+      const key = identifiable ? JSON.stringify([learner, quiz.id, id, signatures || grade.items.map((entry) => entry?.questionSignature)]) : JSON.stringify([upload, position]);
+      const time = Number(grade.snapshot?.recordedAt || grade.snapshot?.submittedAt) || 0;
+      const previous = attempts.get(key);
+      if (previous?.grade.submitted && grade.submitted) {
+        const differentTime = _tdQuizSubmissionTime(previous.grade.snapshot) !== _tdQuizSubmissionTime(grade.snapshot);
+        quiz.data.questions.forEach((_, i) => {
+          const before = previous.grade.byQuestion[i], now = grade.byQuestion[i];
+          if (differentTime || before?.status !== now?.status || before?.answerSummary !== now?.answerSummary) {
+            (previous.conflicts || (previous.conflicts = /* @__PURE__ */ new Set())).add(i);
+          }
         });
-        totalQuizPercentage += evaluated.scorePct;
-        totalQuizzesCount++;
+      }
+      if (previous && (previous.grade.submitted !== grade.submitted ? previous.grade.submitted : previous.time > time)) return;
+      attempts.set(key, {
+        quiz,
+        grade,
+        signatures,
+        learner,
+        upload,
+        source,
+        position,
+        conflicts: previous?.conflicts,
+        work: Object.prototype.hasOwnProperty.call(responses, quiz.id) ? responses[quiz.id] : null,
+        time
       });
-    }
+    });
     if (studentHasQuiz) {
       studentsWithAtLeastOneQuiz++;
     }
   });
+  attempts.forEach((attempt) => {
+    sources[attempt.source]++;
+    if (attempt.source === "missing" || submittedOnly && attempt.source !== "submitted") return;
+    _tdAddQuizEvidence(groups, attempt, grader);
+    if (!attempt.grade.total) return;
+    totalQuizPercentage += attempt.grade.scorePct;
+    totalQuizzesCount++;
+  });
+  const quizEvidence = _tdSummarizeQuizEvidence(groups, learners);
   const averageScore = totalQuizzesCount > 0 ? totalQuizPercentage / totalQuizzesCount : 0;
   const quizCompletionRate = dashboardData.length > 0 ? studentsWithAtLeastOneQuiz / dashboardData.length * 100 : 0;
   const avgAdventureLevel = studentsWithAdventureData > 0 ? totalAdventureLevels / studentsWithAdventureData : 0;
-  const misconceptions = Object.entries(missedQuestionsFrequency).map(([question, count]) => ({ question, count })).sort((a, b) => b.count - a.count).slice(0, 5);
+  const misconceptions = quizEvidence.items.filter((row) => row.count > 0).slice(0, 5).map(({ question, count }) => ({ question, count }));
   return {
     averageScore: Number(averageScore.toFixed(1)),
     scoredQuizCount: totalQuizzesCount,
     quizCompletionRate: Number(quizCompletionRate.toFixed(1)),
     avgAdventureLevel: Number(avgAdventureLevel.toFixed(1)),
+    quizEvidence: { ...quizEvidence, sources, participatingUploads: studentsWithAtLeastOneQuiz, submittedOnly },
     misconceptions
   };
 };
@@ -7369,64 +7729,47 @@ const _BUILTIN_METRIC_REGISTRY = [
     icon: "\u270D\uFE0F",
     color: "teal",
     count: (s) => (s.history || []).filter((h) => h && h.type === "sentence-frames").length,
-    // Class-wide sentence-frame response-rate detection: flag scaffolds where
-    // students collectively left ≥30% of frames blank (signal of difficulty
-    // with the scaffold OR underlying concept).
+    // Use the latest response to this version of the prompt set. An activity
+    // included with a lesson is not, on its own, evidence of an attempt.
     misconceptions: (dashboardData) => {
-      const sfMap = /* @__PURE__ */ new Map();
-      const sfTitles = /* @__PURE__ */ new Map();
-      const sfFrameCounts = /* @__PURE__ */ new Map();
-      const scaffoldBlankPattern = /(\[(?!\s*\d+(?:\s*[,;-]\s*\d+)*\s*\])[^\]\n]*\](?!\())/;
-      (dashboardData || []).forEach((s) => {
-        const hist = s.history || [];
-        const sfItems = hist.filter((h) => h && h.type === "sentence-frames");
-        sfItems.forEach((item) => {
-          const gid = String(item.id);
-          sfTitles.set(gid, item.title || "Writing Supports");
-          const studentResps = s.responses && s.responses[item.id] || {};
-          const items = item.data && Array.isArray(item.data.items) ? item.data.items : [];
-          if (item.data && item.data.mode !== "list" && typeof item.data.text === "string" && !items.length) {
-            const blankKeys = [];
-            item.data.text.split(scaffoldBlankPattern).forEach((_, rIdx) => {
-              if (rIdx % 2 === 1) blankKeys.push("paragraph-" + rIdx);
-            });
-            blankKeys.forEach((bKey) => {
-              const responseVal = studentResps[bKey];
-              const filled = responseVal !== void 0 && responseVal !== null && String(responseVal).trim().length > 0;
-              sfMap.set(`${s.id}:${gid}:${bKey}`, filled);
-            });
-            if (blankKeys.length) sfFrameCounts.set(gid, Math.max(sfFrameCounts.get(gid) || 0, blankKeys.length));
-          } else {
-            let visibleCount = 0;
-            items.forEach((entry, idx) => {
-              if (entry && (entry.isSelected === false || entry.selected === false)) return;
-              visibleCount += 1;
-              const responseVal = studentResps[idx];
-              const filled = responseVal !== void 0 && responseVal !== null && String(responseVal).trim().length > 0;
-              sfMap.set(`${s.id}:${gid}:${idx}`, filled);
-            });
-            if (visibleCount) sfFrameCounts.set(gid, Math.max(sfFrameCounts.get(gid) || 0, visibleCount));
-          }
+      const groups = /* @__PURE__ */ new Map();
+      (dashboardData || []).forEach((s, upload) => {
+        const hist = Array.isArray(s?.history) ? s.history : [];
+        const learner = _tdQuizLearnerKey(s, upload);
+        const time = Date.parse(s?.timestamp || s?.submissionDate) || 0;
+        hist.forEach((item) => {
+          if (item?.type !== "sentence-frames" || item.id == null) return;
+          const audit = _tdAuditScaffoldFallback(item.data, s.responses?.[item.id]);
+          if (!_tdScaffoldHasResponse(audit)) return;
+          const prompts = audit.entries.map((entry) => entry.prompt);
+          const key = JSON.stringify([String(item.id), item.data?.mode === "paragraph" ? item.data.text : "", prompts]);
+          if (!groups.has(key)) groups.set(key, {
+            title: item.title || "Writing Supports",
+            frameCount: prompts.length,
+            attempts: /* @__PURE__ */ new Map()
+          });
+          const group = groups.get(key);
+          const previous = group.attempts.get(learner);
+          if (previous && previous.time > time) return;
+          const filled = audit.entries.filter((entry) => entry.response).length;
+          group.attempts.set(learner, { filled, time });
         });
       });
       const results = [];
-      for (const [genId, frameCount] of sfFrameCounts.entries()) {
-        if (frameCount === 0) continue;
-        let totalStudentFrames = 0, filledFrames = 0;
-        const studentsAttempted = /* @__PURE__ */ new Set();
-        for (const [key, filled] of sfMap.entries()) {
-          const [studentId, gid] = key.split(":");
-          if (gid !== String(genId)) continue;
-          totalStudentFrames++;
-          if (filled) {
-            filledFrames++;
-            studentsAttempted.add(studentId);
-          }
-        }
-        if (totalStudentFrames === 0 || studentsAttempted.size < 2) continue;
-        const missingPct = Math.round((totalStudentFrames - filledFrames) / totalStudentFrames * 100);
+      for (const { title, frameCount, attempts } of groups.values()) {
+        if (!frameCount || attempts.size < 2) continue;
+        let missing = 0;
+        for (const entry of attempts.values()) missing += frameCount - entry.filled;
+        const missingPct = Math.round(100 * missing / (frameCount * attempts.size));
         if (missingPct >= 30) {
-          results.push({ category: "sentenceFrames", generationTitle: sfTitles.get(genId) || "Writing Supports", frameCount, studentsAttempted: studentsAttempted.size, missingPct });
+          results.push({
+            category: "sentenceFrames",
+            generationTitle: title,
+            frameCount,
+            studentsAttempted: attempts.size,
+            missingPct,
+            hasUnlinked: [...attempts.keys()].some((k) => k.startsWith("upload:"))
+          });
         }
       }
       return results.sort((a, b) => b.missingPct - a.missingPct);
@@ -7684,7 +8027,7 @@ const _metricTileColor = (color) => ({
   blue: "bg-blue-50 border-blue-200 text-blue-700",
   cyan: "bg-cyan-50 border-cyan-200 text-cyan-700",
   rose: "bg-rose-50 border-rose-200 text-rose-700",
-  amber: "bg-amber-50 border-amber-200 text-amber-700",
+  amber: "bg-amber-50 border-amber-200 text-amber-900",
   teal: "bg-teal-50 border-teal-200 text-teal-700",
   violet: "bg-violet-50 border-violet-200 text-violet-700",
   orange: "bg-orange-50 border-orange-200 text-orange-700",
@@ -7692,13 +8035,14 @@ const _metricTileColor = (color) => ({
   emerald: "bg-emerald-50 border-emerald-200 text-emerald-700",
   slate: "bg-slate-50 border-slate-200 text-slate-700",
   pink: "bg-pink-50 border-pink-200 text-pink-700",
-  green: "bg-green-50 border-green-200 text-green-700"
+  green: "bg-green-50 border-green-200 text-green-900"
 })[color] || "bg-slate-50 border-slate-200 text-slate-700";
 const AllToolActivityPanel = React.memo(({ student, t }) => {
   if (!student) return null;
   const active = getTeacherMetricRegistry().map((entry) => ({ ...entry, n: entry.count(student) })).filter((e) => e.n > 0).sort((a, b) => b.n - a.n);
   if (active.length === 0) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 sm:p-6 rounded-xl border border-slate-400 shadow-sm mb-6", "data-help-key": "dashboard_all_tool_activity" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-2" }, "\u{1F9F0} ", t("dashboard.all_tool_activity") || "All Tool Activity", /* @__PURE__ */ React.createElement("span", { className: "text-xs font-normal italic text-slate-600 normal-case" }, "(", active.length, " ", _alloW2DT("teacher.ui.tool", "tool"), active.length === 1 ? "" : "s", " ", _alloW2DT("teacher.ui.used", "used)"))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3" }, active.map((e) => /* @__PURE__ */ React.createElement("div", { key: e.id, className: `${_metricTileColor(e.color)} border rounded-lg p-3 text-center` }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black" }, e.n), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase mt-1 leading-tight" }, e.icon, " ", e.label)))));
+  const resourceLabel = (entry) => _BUILTIN_METRIC_REGISTRY.some((tool) => tool.id === entry.id) ? tr("teacher.grade_review.resource_labels." + entry.id.replace(/-/g, "_"), entry.label, void 0, t) : entry.label;
+  return /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 sm:p-6 rounded-xl border border-slate-400 shadow-sm mb-6", "data-help-key": "dashboard_all_tool_activity", style: { overflowWrap: "anywhere" } }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex flex-wrap items-center gap-2", style: { overflowWrap: "anywhere" } }, "\u{1F9F0} ", tr("teacher.grade_review.file_inventory", "Resources in this file", void 0, t), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-normal italic text-slate-600 normal-case" }, tr("teacher.grade_review.resource_types", "Resource types \xB7 {count}", { count: active.length }, t))), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-700 mb-4" }, tr("teacher.grade_review.inventory_hint", "This list can include unopened resources. Check the learner\u2019s responses to see what they tried.", void 0, t)), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3" }, active.map((e) => /* @__PURE__ */ React.createElement("div", { key: e.id, className: `${_metricTileColor(e.color)} border rounded-lg p-3 text-center` }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black" }, e.n), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase mt-1 leading-tight" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, e.icon), " ", resourceLabel(e))))));
 });
 function _computeAllQualitySignals(dashboardData) {
   const out = [];
@@ -7778,7 +8122,7 @@ function _signalTone(signalKey, value) {
 const _NotebookQualityCard = ({ tone, label, value, suffix, denom, hint }) => {
   const palette = {
     green: { bg: "bg-emerald-50", border: "border-emerald-300", text: "text-emerald-800", num: "text-emerald-700" },
-    amber: { bg: "bg-amber-50", border: "border-amber-300", text: "text-amber-800", num: "text-amber-700" },
+    amber: { bg: "bg-amber-50", border: "border-amber-300", text: "text-amber-900", num: "text-amber-900" },
     red: { bg: "bg-rose-50", border: "border-rose-300", text: "text-rose-800", num: "text-rose-700" },
     gray: { bg: "bg-slate-50", border: "border-slate-300", text: "text-slate-600", num: "text-slate-600" }
   }[tone];
@@ -7787,7 +8131,7 @@ const _NotebookQualityCard = ({ tone, label, value, suffix, denom, hint }) => {
 const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
   const signals = React.useMemo(() => _computeCrossToolMisconceptions(dashboardData), [dashboardData]);
   if (signals.noteTaking.length === 0 && signals.sentenceFrames.length === 0 && signals.conceptSort.length === 0 && (signals.adventureWriting || []).length === 0) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-400", "data-help-key": "dashboard_cross_tool_misconceptions" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-bold text-slate-800 mb-1 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 20, className: "text-orange-500" }), t("dashboard.cross_misconceptions.title") || "Cross-Tool Pattern Detection"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mb-4 italic" }, t("dashboard.cross_misconceptions.subtitle") || "Structural gaps in student work across non-quiz tools. Each pattern is a class-wide instructional opportunity."), signals.noteTaking.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mb-4" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-violet-700 uppercase tracking-wider mb-2" }, "\u{1F4D3} ", t("dashboard.cross_misconceptions.notebook_label") || "Note-taking field gaps"), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, signals.noteTaking.slice(0, 6).map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i, "data-td-rounded-e": "md", className: "bg-orange-50 border-s-4 border-orange-400 rounded-e-md p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-baseline gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-orange-900" }, s.template, ": ", s.fieldLabel), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-orange-700 bg-white border border-orange-300 px-2 py-0.5 rounded whitespace-nowrap" }, s.missingPct, _alloW2DT("teacher.ui.missing", "% missing"))), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1" }, s.missingCount, " ", _alloW2DT("teacher.ui.of", "of"), " ", s.totalCount, " ", _alloW2DT("teacher.ui.entries_across_the_class_have_this", "entries across the class have this field empty.")))))), signals.sentenceFrames.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mb-4" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-indigo-700 uppercase tracking-wider mb-2" }, "\u270D\uFE0F ", t("dashboard.cross_misconceptions.frames_label") || "Sentence-frame response gaps"), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, signals.sentenceFrames.slice(0, 5).map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i, "data-td-rounded-e": "md", className: "bg-indigo-50 border-s-4 border-indigo-400 rounded-e-md p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-baseline gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-indigo-900 truncate" }, s.generationTitle), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-indigo-700 bg-white border border-indigo-300 px-2 py-0.5 rounded whitespace-nowrap" }, s.missingPct, _alloW2DT("teacher.ui.blank", "% blank"))), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1" }, s.frameCount, " ", _alloW2DT("teacher.ui.frame", "frame"), s.frameCount === 1 ? "" : "s", " \xB7 ", s.studentsAttempted, " ", _alloW2DT("teacher.ui.student", "student"), s.studentsAttempted === 1 ? "" : "s", " ", _alloW2DT("teacher.ui.attempted_2", "attempted")))))), signals.conceptSort.length > 0 && /* @__PURE__ */ React.createElement("div", { className: (signals.adventureWriting || []).length > 0 ? "mb-4" : "" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-rose-700 uppercase tracking-wider mb-2" }, "\u{1F0CF} ", t("dashboard.cross_misconceptions.concept_sort_label") || "Concept Sort misplacement patterns"), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, signals.conceptSort.slice(0, 6).map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i, "data-td-rounded-e": "md", className: "bg-rose-50 border-s-4 border-rose-400 rounded-e-md p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-baseline gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-rose-900 truncate" }, '"', s.itemText, _alloW2DT("teacher.ui.placed_in", '" \u2192 placed in "'), s.placedLabel, '"'), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-rose-700 bg-white border border-rose-300 px-2 py-0.5 rounded whitespace-nowrap" }, s.count, "\xD7 (", s.missPct, "%)")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1" }, _alloW2DT("teacher.ui.correct_category", "Correct category:"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, '"', s.correctLabel, '"'), _alloW2DT("teacher.ui.likely_conflation_between_these_two_concepts", ". Likely conflation between these two concepts.")))))), (signals.adventureWriting || []).length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-purple-700 uppercase tracking-wider mb-2" }, "\u{1F5FA}\uFE0F Adventure Writing Misconceptions"), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, signals.adventureWriting.slice(0, 6).map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i, "data-td-rounded-e": "md", className: "bg-purple-50 border-s-4 border-purple-400 rounded-e-md p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-baseline gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-purple-900" }, s.text), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-purple-700 bg-white border border-purple-300 px-2 py-0.5 rounded whitespace-nowrap" }, s.count, "/", s.totalStudents, " students (", s.pct, "%)")))))));
+  return /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-400", "data-help-key": "dashboard_cross_tool_misconceptions" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-bold text-slate-800 mb-1 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 20, className: "text-orange-500" }), t("dashboard.cross_misconceptions.title") || "Cross-Tool Pattern Detection"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mb-4 italic" }, t("dashboard.cross_misconceptions.subtitle") || "Structural gaps in student work across non-quiz tools. Each pattern is a class-wide instructional opportunity."), signals.noteTaking.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mb-4" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-violet-700 uppercase tracking-wider mb-2" }, "\u{1F4D3} ", t("dashboard.cross_misconceptions.notebook_label") || "Note-taking field gaps"), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, signals.noteTaking.slice(0, 6).map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i, "data-td-rounded-e": "md", className: "bg-orange-50 border-s-4 border-orange-400 rounded-e-md p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-baseline gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-orange-900" }, s.template, ": ", s.fieldLabel), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-orange-700 bg-white border border-orange-300 px-2 py-0.5 rounded whitespace-nowrap" }, s.missingPct, _alloW2DT("teacher.ui.missing", "% missing"))), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1" }, s.missingCount, " ", _alloW2DT("teacher.ui.of", "of"), " ", s.totalCount, " ", _alloW2DT("teacher.ui.entries_across_the_class_have_this", "entries across the class have this field empty.")))))), signals.sentenceFrames.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mb-4" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-indigo-700 uppercase tracking-wider mb-2" }, "\u270D\uFE0F ", t("dashboard.cross_misconceptions.frames_label") || "Sentence-frame response gaps"), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, signals.sentenceFrames.slice(0, 5).map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i, "data-td-rounded-e": "md", className: "bg-indigo-50 border-s-4 border-indigo-400 rounded-e-md p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-baseline gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-indigo-900 truncate" }, s.generationTitle), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-indigo-700 bg-white border border-indigo-300 px-2 py-0.5 rounded whitespace-nowrap" }, s.missingPct, _alloW2DT("teacher.ui.blank", "% blank"))), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1" }, s.frameCount, " ", _alloW2DT("teacher.ui.frame", "frame"), s.frameCount === 1 ? "" : "s", " \xB7 ", s.hasUnlinked ? _alloW2DT("teacher.grade_review.writing_files", "Files with a response \xB7 {count}", { count: s.studentsAttempted }) : /* @__PURE__ */ React.createElement(React.Fragment, null, s.studentsAttempted, " ", _alloW2DT("teacher.ui.student", "student"), s.studentsAttempted === 1 ? "" : "s", " ", _alloW2DT("teacher.ui.attempted_2", "attempted"))), s.hasUnlinked && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, _alloW2DT("teacher.grade_review.writing_unknown", "Some files lack a learner ID. They are counted separately.")))))), signals.conceptSort.length > 0 && /* @__PURE__ */ React.createElement("div", { className: (signals.adventureWriting || []).length > 0 ? "mb-4" : "" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-rose-700 uppercase tracking-wider mb-2" }, "\u{1F0CF} ", t("dashboard.cross_misconceptions.concept_sort_label") || "Concept Sort misplacement patterns"), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, signals.conceptSort.slice(0, 6).map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i, "data-td-rounded-e": "md", className: "bg-rose-50 border-s-4 border-rose-400 rounded-e-md p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-baseline gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-rose-900 truncate" }, '"', s.itemText, _alloW2DT("teacher.ui.placed_in", '" \u2192 placed in "'), s.placedLabel, '"'), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-rose-700 bg-white border border-rose-300 px-2 py-0.5 rounded whitespace-nowrap" }, s.count, "\xD7 (", s.missPct, "%)")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1" }, _alloW2DT("teacher.ui.correct_category", "Correct category:"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, '"', s.correctLabel, '"'), _alloW2DT("teacher.ui.likely_conflation_between_these_two_concepts", ". Likely conflation between these two concepts.")))))), (signals.adventureWriting || []).length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-purple-700 uppercase tracking-wider mb-2" }, "\u{1F5FA}\uFE0F Adventure Writing Misconceptions"), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, signals.adventureWriting.slice(0, 6).map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i, "data-td-rounded-e": "md", className: "bg-purple-50 border-s-4 border-purple-400 rounded-e-md p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-baseline gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-purple-900" }, s.text), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-purple-700 bg-white border border-purple-300 px-2 py-0.5 rounded whitespace-nowrap" }, s.count, "/", s.totalStudents, " students (", s.pct, "%)")))))));
 });
 const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAdd, onDelete, t, drafts, draftId }) => {
   const [draft, setDraft] = React.useState(() => drafts.current.get(draftId) || "");
@@ -7870,7 +8214,7 @@ function useTeacherGradeText() {
   const language = useContext(LanguageContext);
   const translate = language?.t || _alloW2DTFn || window.__alloT;
   return React.useCallback((key, fallback, params) => {
-    const path = key.startsWith("common.") ? key : "teacher.grade_review." + key;
+    const path = key.startsWith("common.") || key.startsWith("math.") ? key : "teacher.grade_review." + key;
     const value = typeof translate === "function" ? translate(path, params) : null;
     return typeof value === "string" && value.trim() && value !== path ? value : fallback;
   }, [translate]);
@@ -8361,14 +8705,19 @@ const _tdScaffoldIsNonEffort = (rawText) => {
   if (words.length <= 2 && words.every((w) => w.length >= 6 && !/[aeiouy0-9]/.test(w))) return true;
   return false;
 };
+const _tdScaffoldHasResponse = (audit) => audit.answeredCount > 0 || audit.nonEffortCount > 0;
 const _tdAuditScaffoldFallback = (data, responses, sourceText = "") => {
+  const safeData = data && typeof data === "object" ? data : {};
+  const resp = /* @__PURE__ */ Object.create(null);
+  for (const [key, value] of Object.entries(responses && typeof responses === "object" ? responses : {})) {
+    if (key === "__masteryDraft" && value && typeof value === "object") resp[key] = value;
+    else if (/^(?:paragraph-)?\d+$/.test(key) && (typeof value === "string" || Number.isFinite(value))) resp[key] = String(value);
+  }
   try {
     const h = typeof window !== "undefined" && window.AlloModules?.SentenceFramesView?.helpers;
-    if (h && typeof h.scaffoldAuditDraft === "function") return h.scaffoldAuditDraft(data, responses, sourceText);
+    if (h && typeof h.scaffoldAuditDraft === "function") return h.scaffoldAuditDraft(safeData, resp, sourceText);
   } catch (_) {
   }
-  const safeData = data && typeof data === "object" ? data : {};
-  const resp = responses && typeof responses === "object" ? responses : {};
   const evidenceRe = /\b(because|for example|for instance|such as|according to|the text|the passage|shows that|evidence|therefore|since|proves|demonstrates|connects? to|in conclusion)\b|["\u201c][^"\u201d]{8,200}["\u201d]|\[?(?:\u00b6|para(?:graph)?\.?\s*)\d+\]?/i;
   let totalCount = 0;
   let answeredCount = 0;
@@ -8509,6 +8858,25 @@ const _tdResolveMathResourceRecords = (item, studentResponses, mathCheckResults,
       }
     });
   }
+  for (const key of Object.keys(rawChecks)) {
+    const cr = rawChecks[key];
+    if (!cr || typeof cr !== "object" || !("practice" in cr || "marker" in cr)) continue;
+    delete rawChecks[key];
+    if (!Object.prototype.hasOwnProperty.call(mergedAns, key) || !["string", "number"].includes(typeof mergedAns[key]) || !String(mergedAns[key]).trim()) continue;
+    if (cr.marker && typeof cr.marker === "object" && !Array.isArray(cr.marker)) {
+      const { parts, position, first, checked } = cr.marker;
+      const inRange = (n) => Number.isInteger(n) && n >= 0 && n <= parts;
+      if (!Number.isInteger(parts) || parts < 2 || parts > 24 || !inRange(first) || !inRange(position) || typeof checked !== "boolean" || mergedAns[key] !== position + "/" + parts) continue;
+      rawChecks[key] = {
+        practice: { marker: true, checked, revised: first !== position, first, position, parts }
+      };
+    } else if (cr.practice && typeof cr.practice === "object" && !Array.isArray(cr.practice)) {
+      const { checks, checked, revised } = cr.practice;
+      const { hintsUsed, solutionViewed } = cr;
+      if (!Number.isInteger(checks) || checks < 0 || checks > 9999 || typeof checked !== "boolean" || typeof revised !== "boolean" || !Number.isInteger(hintsUsed) || hintsUsed < 0 || hintsUsed > 3 || typeof solutionViewed !== "boolean" || !checks && (checked || revised || solutionViewed || !hintsUsed)) continue;
+      rawChecks[key] = { practice: { checks, checked, revised }, hintsUsed, solutionViewed };
+    }
+  }
   return { ans: mergedAns, checks: rawChecks, hints: rawHints };
 };
 const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHintData, mathAnswers) => {
@@ -8530,7 +8898,7 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
           const nonEffort = r.nonEffort === true || !!(cr && cr.nonEffort === true) || capsApplied.includes("non_effort_fast_path");
           if (capsApplied.includes("form_mismatch_cap")) formMismatchCount2 += 1;
           if (nonEffort) nonEffortCount2 += 1;
-          return { ...r, capsApplied, nonEffort };
+          return { ...r, capsApplied, nonEffort, practice: cr?.practice };
         });
         delegated.formMismatchCount = formMismatchCount2;
         delegated.nonEffortCount = nonEffortCount2;
@@ -8544,6 +8912,7 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
   let correctCount = 0;
   let partialCount = 0;
   let scoreSum = 0;
+  let scoredCount = 0;
   let totalHintsUsed = 0;
   let solutionsViewedCount = 0;
   let formMismatchCount = 0;
@@ -8569,13 +8938,18 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
     );
     const solutionViewed = !!(cr && cr.solutionViewed === true);
     if (studentWork) attemptedCount += 1;
-    const verdict = cr && cr.checked && ["correct", "partial", "incorrect"].includes(cr.verdict) ? cr.verdict : null;
-    const score = verdict && Number.isFinite(Number(cr.score)) ? Math.max(0, Math.min(100, Math.round(Number(cr.score)))) : null;
+    const verdict = cr && cr.checked === true && ["correct", "partial", "incorrect"].includes(cr.verdict) ? cr.verdict : null;
+    const rawScore = verdict ? cr.score : null;
+    const numeric = typeof rawScore === "number" || typeof rawScore === "string" && rawScore.trim() !== "";
+    const score = numeric && Number.isFinite(Number(rawScore)) ? Math.max(0, Math.min(100, Math.round(Number(rawScore)))) : null;
     if (verdict) {
       checkedCount += 1;
       if (verdict === "correct") correctCount += 1;
       if (verdict === "partial") partialCount += 1;
-      if (score !== null) scoreSum += score;
+      if (score !== null) {
+        scoreSum += score;
+        scoredCount += 1;
+      }
     }
     totalHintsUsed += hintsUsed;
     if (solutionViewed) solutionsViewedCount += 1;
@@ -8596,6 +8970,7 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
       feedback: cr && typeof cr.feedback === "string" ? cr.feedback : "",
       hintsUsed,
       solutionViewed,
+      practice: cr?.practice,
       capsApplied,
       nonEffort
     };
@@ -8606,7 +8981,8 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
     checkedCount,
     correctCount,
     partialCount,
-    avgScore: checkedCount > 0 ? Math.round(scoreSum / checkedCount) : null,
+    scoredCount,
+    avgScore: scoredCount > 0 ? Math.round(scoreSum / scoredCount) : null,
     totalHintsUsed,
     solutionsViewedCount,
     formMismatchCount,
@@ -8753,6 +9129,15 @@ const _tdAuditTimelineFallback = (reasoningText, items) => {
     capsApplied
   };
 };
+const _tdMathPracticeCounts = (audit) => {
+  let current = 0, pending = 0;
+  for (const row of audit.rows) {
+    if (!row.studentWork || !row.practice) continue;
+    if (row.practice.checked) current += 1;
+    else if (row.practice.checks || row.practice.marker) pending += 1;
+  }
+  return { current, pending };
+};
 const _tdSummarizeMathAndScaffolds = (student) => {
   const hist = Array.isArray(student?.history) ? student.history : [];
   const responses = student?.responses && typeof student.responses === "object" ? student.responses : {};
@@ -8762,6 +9147,9 @@ const _tdSummarizeMathAndScaffolds = (student) => {
   let mathScoreSum = 0;
   let mathScoredCount = 0;
   let mathProblemsChecked = 0;
+  let mathPracticeChecked = 0;
+  let mathAttempted = 0;
+  let scaffoldSetsWithoutResponse = 0;
   let scaffoldAnswered = 0;
   let scaffoldTotal = 0;
   hist.forEach((item) => {
@@ -8769,6 +9157,8 @@ const _tdSummarizeMathAndScaffolds = (student) => {
     if (item.type === "math") {
       const mAudit = _tdAuditMathFallback(item, responses, mathChecks, mathHints, mathAnswers);
       mathProblemsChecked += mAudit.checkedCount;
+      mathAttempted += mAudit.attemptedCount;
+      mathPracticeChecked += _tdMathPracticeCounts(mAudit).current;
       mAudit.rows.forEach((r) => {
         if (r.verdict && r.score !== null) {
           mathScoreSum += r.score;
@@ -8778,6 +9168,10 @@ const _tdSummarizeMathAndScaffolds = (student) => {
     } else if (item.type === "sentence-frames") {
       const resp = responses[item.id] && typeof responses[item.id] === "object" ? responses[item.id] : {};
       const sAudit = _tdAuditScaffoldFallback(item.data, resp);
+      if (!_tdScaffoldHasResponse(sAudit)) {
+        if (sAudit.totalCount) scaffoldSetsWithoutResponse += 1;
+        return;
+      }
       scaffoldAnswered += sAudit.answeredCount;
       scaffoldTotal += sAudit.totalCount;
     }
@@ -8785,23 +9179,29 @@ const _tdSummarizeMathAndScaffolds = (student) => {
   return {
     mathAvgScore: mathScoredCount > 0 ? Math.round(mathScoreSum / mathScoredCount) : null,
     mathProblemsChecked,
+    mathAttempted,
+    mathPracticeChecked,
+    scaffoldSetsWithoutResponse,
     scaffoldAnswered,
     scaffoldTotal,
-    scaffoldCompletionPct: scaffoldTotal > 0 ? Math.round(scaffoldAnswered / scaffoldTotal * 100) : 0
+    scaffoldCompletionPct: scaffoldTotal > 0 ? Math.round(scaffoldAnswered / scaffoldTotal * 100) : null
   };
 };
 const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
-  const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || "");
+  const finalScore = [teacherOverride?.score, teacherOverride?.grade].find((value) => Number.isFinite(value) || typeof value === "string" && value.trim());
+  const [overrideScore, setOverrideScore] = React.useState(String(finalScore ?? ""));
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || "");
   const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
   React.useEffect(() => {
-    setOverrideScore(teacherOverride?.score || "");
+    setOverrideScore(String(finalScore ?? ""));
     setOverrideNote(teacherOverride?.note || "");
-  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+  }, [finalScore, teacherOverride?.note, studentId, item?.id]);
   if (!item || item.type !== "sentence-frames" || !item.data) return null;
   const resp = studentResponses && item.id && studentResponses[item.id] && typeof studentResponses[item.id] === "object" ? studentResponses[item.id] : {};
   const audit = _tdAuditScaffoldFallback(item.data, resp, item.sourceSnapshot?.text || "");
+  const hasWriting = _tdScaffoldHasResponse(audit);
+  const missing = gradeText("no_response", "No response in this file");
   const handleSave = (e) => {
     if (e) e.preventDefault();
     if (!onSaveOverride) return;
@@ -8825,11 +9225,12 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
         data: item.data,
         responses: resp,
         audit,
+        noResponseLabel: missing,
         teacherOverride: teacherOverride || null
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Writing Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#4c0519;border-bottom:2px solid #be123c;padding-bottom:8px}.draft{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-inline-start:3px solid #e11d48}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || "Student")} &bull; <strong>Completed:</strong> ${audit.answeredCount}/${audit.totalCount} (${audit.completionPct}%) &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? " &mdash; " + esc(teacherOverride.note) : ""}</p>` : ""}<div class="card"><h2>Assembled Draft</h2><div class="draft">${esc(audit.assembled || "(No responses written yet.)")}</div></div></body></html>`;
+      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Writing Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#4c0519;border-bottom:2px solid #be123c;padding-bottom:8px}.draft{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-inline-start:3px solid #e11d48}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || "Student")} &bull; ${hasWriting ? `<strong>Completed:</strong> ${audit.answeredCount}/${audit.totalCount} (${audit.completionPct}%)` : esc(missing)} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${finalScore != null || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(finalScore ?? gradeText("reviewed", "Reviewed"))}${teacherOverride.note ? " &mdash; " + esc(teacherOverride.note) : ""}</p>` : ""}<div class="card"><h2>Assembled Draft</h2><div class="draft">${esc(hasWriting ? audit.assembled || "(No responses written yet.)" : missing)}</div></div></body></html>`;
     }
     const slug = String(studentName || "student").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "student";
     try {
@@ -8851,7 +9252,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
     } catch (_) {
     }
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-testid": "teacher-sentence-frames-review", "data-help-key": "review_card_overview" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" }, "Writing Supports"), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200" }, "Completed: ", audit.answeredCount, "/", audit.totalCount, " (", audit.completionPct, "%)"), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300" }, audit.wordCount, " words"), audit.totalWordBankCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-200" }, "Word Bank: ", audit.usedWordBankCount, "/", audit.totalWordBankCount), audit.hasReasoningOrEvidence && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200" }, "\u2713 Evidence / Reasoning"), audit.nonEffortCount > 0 && /* @__PURE__ */ React.createElement("span", { "data-testid": "teacher-scaffold-noneffort-badge", className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-50 text-rose-800 border-rose-300" }, "\u26A0 Non-effort (", audit.nonEffortCount, ")"), audit.verbatimCopyWarning && /* @__PURE__ */ React.createElement("span", { "data-testid": "teacher-scaffold-verbatim-badge", className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-300" }, "\u26A0 Verbatim copy"), audit.masteryDraft && /* @__PURE__ */ React.createElement("span", { "data-testid": "teacher-scaffold-mastery-badge", className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-100 text-indigo-900 border-indigo-300" }, "Mastery Draft #", audit.masteryDraft.draftCount || 1, typeof audit.masteryDraft.finalScore === "number" ? ` \xB7 ${audit.masteryDraft.finalScore}/100` : "")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-testid": "teacher-sentence-frames-review", "data-help-key": "review_card_overview" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" }, "Writing Supports"), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200" }, hasWriting ? `Completed: ${audit.answeredCount}/${audit.totalCount} (${audit.completionPct}%)` : missing), hasWriting && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300" }, audit.wordCount, " words"), hasWriting && audit.totalWordBankCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-200" }, "Word Bank: ", audit.usedWordBankCount, "/", audit.totalWordBankCount), audit.hasReasoningOrEvidence && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200" }, "\u2713 Evidence / Reasoning"), audit.nonEffortCount > 0 && /* @__PURE__ */ React.createElement("span", { "data-testid": "teacher-scaffold-noneffort-badge", className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-50 text-rose-800 border-rose-300" }, "\u26A0 Non-effort (", audit.nonEffortCount, ")"), audit.verbatimCopyWarning && /* @__PURE__ */ React.createElement("span", { "data-testid": "teacher-scaffold-verbatim-badge", className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-300" }, "\u26A0 Verbatim copy"), hasWriting && audit.masteryDraft && /* @__PURE__ */ React.createElement("span", { "data-testid": "teacher-scaffold-mastery-badge", className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-100 text-indigo-900 border-indigo-300" }, "Mastery Draft #", audit.masteryDraft.draftCount || 1, typeof audit.masteryDraft.finalScore === "number" ? ` \xB7 ${audit.masteryDraft.finalScore}/100` : "")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -8860,7 +9261,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
       className: "text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none",
       "data-testid": "teacher-sentence-frames-override-toggle"
     },
-    teacherOverride?.score ? `\u270F\uFE0F ${gradeText("grade", "Teacher Grade")}: ${teacherOverride.score}` : `\u270F\uFE0F ${gradeText("set", "Set Teacher Grade")}`
+    finalScore != null ? `\u270F\uFE0F ${gradeText("grade", "Teacher Grade")}: ${finalScore}` : `\u270F\uFE0F ${gradeText("set", "Set Teacher Grade")}`
   ), /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -8872,7 +9273,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
     },
     /* @__PURE__ */ React.createElement(FileDown, { size: 13 }),
     " Export Writing Portfolio"
-  ))), (teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2", "data-testid": "teacher-sentence-frames-override-banner" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold uppercase tracking-wider text-emerald-800 me-2" }, gradeText("final", "Teacher Final Grade"), ":"), /* @__PURE__ */ React.createElement("span", { className: "font-black text-sm text-emerald-900" }, teacherOverride.score || gradeText("reviewed", "Reviewed")), teacherOverride.note && /* @__PURE__ */ React.createElement("span", { className: "ms-2 text-emerald-900" }, "\u2014 ", teacherOverride.note)), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_grade_override", onClick: () => setShowOverrideForm(true), className: "text-xs font-bold text-emerald-800 underline" }, gradeText("common.edit", "Edit"))), showOverrideForm && /* @__PURE__ */ React.createElement("form", { onSubmit: handleSave, className: "p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2", "data-testid": "teacher-sentence-frames-override-form" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-900 uppercase tracking-wider" }, gradeText("override", "Teacher grade override"), " \xB7 ", gradeText("private", "Private to your dashboard")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-2" }, /* @__PURE__ */ React.createElement(
+  ))), (finalScore != null || teacherOverride?.note) && !showOverrideForm && /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2", "data-testid": "teacher-sentence-frames-override-banner" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold uppercase tracking-wider text-emerald-800 me-2" }, gradeText("final", "Teacher Final Grade"), ":"), /* @__PURE__ */ React.createElement("span", { className: "font-black text-sm text-emerald-900" }, finalScore ?? gradeText("reviewed", "Reviewed")), teacherOverride.note && /* @__PURE__ */ React.createElement("span", { className: "ms-2 text-emerald-900" }, "\u2014 ", teacherOverride.note)), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_grade_override", onClick: () => setShowOverrideForm(true), className: "text-xs font-bold text-emerald-800 underline" }, gradeText("common.edit", "Edit"))), showOverrideForm && /* @__PURE__ */ React.createElement("form", { onSubmit: handleSave, className: "p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2", "data-testid": "teacher-sentence-frames-override-form" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-900 uppercase tracking-wider" }, gradeText("override", "Teacher grade override"), " \xB7 ", gradeText("private", "Private to your dashboard")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-2" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "text",
@@ -8894,20 +9295,43 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
       "aria-label": gradeText("note", "Teacher writing supports grade override rationale"),
       className: "sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
     }
-  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white" }, gradeText("save", "Save Grade")), teacherOverride && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200" }, gradeText("clear", "Clear Override")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 text-slate-600" }, gradeText("common.cancel", "Cancel")))), /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-white border border-slate-200 space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase tracking-wider text-slate-600" }, "Assembled Student Draft"), /* @__PURE__ */ React.createElement("div", { "data-td-rounded-e": "sm", className: "text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-rose-400 px-3 py-2 rounded-e" }, audit.assembled || "(No student writing recorded yet.)"), audit.usedWordBank.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1 pt-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600 me-1" }, "Word Bank Used:"), audit.usedWordBank.map((w, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200" }, w)))), audit.entries.length > 0 && /* @__PURE__ */ React.createElement("details", { className: "text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold text-slate-800" }, "Prompt-by-prompt breakdown (", audit.answeredCount, "/", audit.totalCount, ")"), /* @__PURE__ */ React.createElement("div", { className: "mt-2 space-y-2" }, audit.entries.map((entry, idx) => /* @__PURE__ */ React.createElement("div", { key: idx, className: "p-2.5 rounded-lg bg-white border border-slate-200 space-y-1" }, /* @__PURE__ */ React.createElement("div", { className: "font-semibold text-slate-800" }, idx + 1, ". ", entry.prompt), /* @__PURE__ */ React.createElement("div", { className: "whitespace-pre-wrap text-slate-700 bg-slate-50 px-2.5 py-1.5 rounded" }, entry.response || "(Not answered yet)"))))));
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white" }, gradeText("save", "Save Grade")), teacherOverride && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200" }, gradeText("clear", "Clear Override")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 text-slate-600" }, gradeText("common.cancel", "Cancel")))), /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-white border border-slate-200 space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase tracking-wider text-slate-600" }, "Assembled Student Draft"), /* @__PURE__ */ React.createElement("div", { "data-td-rounded-e": "sm", className: "text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-rose-400 px-3 py-2 rounded-e" }, hasWriting ? audit.assembled || "(No student writing recorded yet.)" : missing), audit.usedWordBank.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1 pt-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600 me-1" }, "Word Bank Used:"), audit.usedWordBank.map((w, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200" }, w)))), audit.entries.length > 0 && /* @__PURE__ */ React.createElement("details", { className: "text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold text-slate-800" }, "Prompt-by-prompt breakdown (", audit.answeredCount, "/", audit.totalCount, ")"), /* @__PURE__ */ React.createElement("div", { className: "mt-2 space-y-2" }, audit.entries.map((entry, idx) => /* @__PURE__ */ React.createElement("div", { key: idx, className: "p-2.5 rounded-lg bg-white border border-slate-200 space-y-1" }, /* @__PURE__ */ React.createElement("div", { className: "font-semibold text-slate-800" }, idx + 1, ". ", entry.prompt), /* @__PURE__ */ React.createElement("div", { className: "whitespace-pre-wrap text-slate-700 bg-slate-50 px-2.5 py-1.5 rounded" }, entry.response || "(Not answered yet)"))))));
 });
 const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentResponses, mathCheckResults, mathHintData, mathAnswers, teacherOverride, onSaveOverride, addToast }) => {
-  const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || "");
+  const finalScore = [teacherOverride?.score, teacherOverride?.grade].find((value) => Number.isFinite(value) || typeof value === "string" && value.trim());
+  const [overrideScore, setOverrideScore] = React.useState(String(finalScore ?? ""));
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || "");
   const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
   React.useEffect(() => {
-    setOverrideScore(teacherOverride?.score || "");
+    setOverrideScore(String(finalScore ?? ""));
     setOverrideNote(teacherOverride?.note || "");
-  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+  }, [finalScore, teacherOverride?.note, studentId, item?.id]);
   if (!item || item.type !== "math") return null;
   const audit = _tdAuditMathFallback(item, studentResponses, mathCheckResults, mathHintData, mathAnswers);
   if (audit.totalProblems === 0) return null;
+  const recorded = audit.rows.filter((r) => r.practice);
+  const practiceBasis = recorded.length ? gradeText("math.practice_basis", "These records describe practice. Review the work before assigning a grade.") : "";
+  const prompt = !practiceBasis ? "" : recorded.some((row) => !row.practice.checked && row.practice.revised) ? gradeText("math.practice_next_draft", "Ask the learner to check the new answer and explain what changed.") : recorded.some((row) => row.solutionViewed || row.hintsUsed > 0) ? gradeText("math.practice_next_steps", "Try a similar problem. Ask the learner to explain the first step before opening the worked solution.") : recorded.some((row) => row.practice.revised) ? gradeText("math.practice_next_revision", "Ask what changed between the first try and the latest answer. Then try the idea with different numbers.") : gradeText("math.practice_next_check", "Ask how the learner could check the answer a second way.");
+  const hintCount = (count) => gradeText("math.practice_hints", "Hints recorded \xB7 {count}", { count }).replace(/\{count\}/g, String(count));
+  const hintLabel = audit.totalHintsUsed || recorded.some((r) => !r.practice.marker) || audit.checkedCount ? hintCount(audit.totalHintsUsed) : gradeText("math.practice_hint_unknown", "Hint history unavailable");
+  const missing = gradeText("math.practice_missing", "No check recorded");
+  const viewed = gradeText("math.practice_solution", "Worked solution opened");
+  const rows = audit.rows.map((row) => {
+    const practice = row.practice;
+    if (!practice) return row;
+    const status = practice.checked ? gradeText("math.practice_current", "Checked in practice") : practice.checks || practice.marker ? gradeText("math.practice_pending", "Latest answer needs a check") : missing;
+    const checks = practice.checks ? gradeText("math.practice_count", "Practice checks \xB7 {count}", { count: practice.checks }).replace(/\{count\}/g, String(practice.checks)) : "";
+    const revision = practice.revised && practice.checked ? gradeText("math.practice_revised", "Revised after checking") : "";
+    const labels = practice.checked && checks ? [checks, revision] : [status, checks, revision];
+    let feedback = row.feedback;
+    if (practice.marker) {
+      const points = { first: practice.first + "/" + practice.parts, current: practice.position + "/" + practice.parts };
+      const message = practice.checked ? gradeText("math.line_history", "First marker {first}. Latest marker {current}.", points) : gradeText("math.line_draft", "First marker {first}. Unchecked draft {current}.", points);
+      feedback = message.replace(/\{(first|current)\}/g, (_, key) => points[key]);
+    }
+    return { ...row, feedback, practiceLabel: labels.filter(Boolean).join(" \xB7 ") };
+  });
   const handleSave = (e) => {
     if (e) e.preventDefault();
     if (!onSaveOverride) return;
@@ -8922,7 +9346,7 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
   };
   const handleExportPortfolio = () => {
     const mathHelpers = typeof window !== "undefined" ? window.AlloModules?.MathView?.helpers : null;
-    const title = item.title || "Math Practice";
+    const title = item.title || gradeText("math.practice_title", "Math Practice");
     const subject = item.data?.subject || item.config?.subject || "";
     let html = "";
     if (mathHelpers && typeof mathHelpers.mathBuildPortfolioHtml === "function") {
@@ -8930,13 +9354,15 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
         title,
         subject,
         studentName: studentName || "Student",
-        audit,
+        audit: { ...audit, rows },
+        hintLabel,
+        practiceSummary: [practiceBasis, prompt].filter(Boolean).join(" "),
         includeAnswerKey: true,
         teacherOverride: teacherOverride || null
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Math Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.work{white-space:pre-wrap;font-family:monospace;background:#f8fafc;padding:8px;border-inline-start:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || "Student")} &bull; <strong>Attempted:</strong> ${audit.attemptedCount}/${audit.totalProblems}${audit.avgScore !== null ? " &bull; <strong>Checked Avg:</strong> " + audit.avgScore + "%" : ""} &bull; <strong>Hints Used:</strong> ${audit.totalHintsUsed}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? " &mdash; " + esc(teacherOverride.note) : ""}</p>` : ""}${audit.rows.map((r) => `<div class="card"><p><strong>${r.index + 1}. ${esc(r.title)}</strong> (${esc(r.verdict || "Unchecked")}${r.score !== null ? " " + r.score + "%" : ""})</p><p>${esc(r.question)}</p><div class="work">${esc(r.studentWork || "(No work entered)")}</div>${r.answer ? `<p><em>Verified Answer: ${esc(r.answer)}</em></p>` : ""}</div>`).join("")}</body></html>`;
+      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Math Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.work{white-space:pre-wrap;font-family:monospace;background:#f8fafc;padding:8px;border-inline-start:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || "Student")} &bull; <strong>Attempted:</strong> ${audit.attemptedCount}/${audit.totalProblems}${audit.avgScore !== null ? " &bull; <strong>Checked Avg:</strong> " + audit.avgScore + "%" : ""} &bull; ${esc(hintLabel)}</p>${practiceBasis ? `<p>${esc(practiceBasis)} ${esc(prompt)}</p>` : ""}${finalScore != null || teacherOverride?.note ? `<p><strong>Teacher Grade:</strong> ${esc(finalScore ?? gradeText("reviewed", "Reviewed"))}${teacherOverride.note ? " &mdash; " + esc(teacherOverride.note) : ""}</p>` : ""}${rows.map((r) => `<div class="card"><p><strong>${r.index + 1}. ${esc(r.title)}</strong> (${esc(r.verdict || r.practiceLabel || missing)}${r.score !== null ? " " + r.score + "%" : ""})</p><p>${esc(r.question)}</p><div class="work">${esc(r.studentWork || "(No work entered)")}</div>${r.hintsUsed ? `<p>${esc(hintCount(r.hintsUsed))}</p>` : ""}${r.solutionViewed ? `<p>${esc(viewed)}</p>` : ""}${r.feedback ? `<p>${esc(r.feedback)}</p>` : ""}${r.answer ? `<p><em>Verified Answer: ${esc(r.answer)}</em></p>` : ""}</div>`).join("")}</body></html>`;
     }
     const slug = String(studentName || "student").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "student";
     try {
@@ -8958,7 +9384,7 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
     } catch (_) {
     }
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-testid": "teacher-math-review", "data-help-key": "review_card_overview" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-100 text-indigo-900 border-indigo-300" }, "Math Practice"), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300" }, "Attempted: ", audit.attemptedCount, "/", audit.totalProblems), audit.avgScore !== null && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-black px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-900 border-emerald-300" }, "Checked Avg: ", audit.avgScore, "% (", audit.checkedCount, " checked)"), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-200" }, "Hints Used: ", audit.totalHintsUsed), audit.solutionsViewedCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-purple-50 text-purple-900 border-purple-200" }, "Solutions Viewed: ", audit.solutionsViewedCount), (audit.formMismatchCount || 0) > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300", "data-testid": "teacher-math-form-mismatch-badge" }, "\u26A0\uFE0F Form mismatch: ", audit.formMismatchCount), (audit.nonEffortCount || 0) > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300", "data-testid": "teacher-math-noneffort-badge" }, "\u26A0\uFE0F Non-effort: ", audit.nonEffortCount)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-testid": "teacher-math-review", "data-help-key": "review_card_overview" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-100 text-indigo-900 border-indigo-300" }, gradeText("math.practice_title", "Math Practice")), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300" }, gradeText("math_attempted", "Attempted"), ": ", /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, audit.attemptedCount, "/", audit.totalProblems)), audit.avgScore !== null && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-black px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-900 border-emerald-300" }, "Checked Avg: ", audit.avgScore, "% (", audit.scoredCount ?? audit.checkedCount, " scored)"), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-200" }, hintLabel), audit.solutionsViewedCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-purple-50 text-purple-900 border-purple-200" }, gradeText("math_solutions", "Solutions viewed"), ": ", audit.solutionsViewedCount), (audit.formMismatchCount || 0) > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300", "data-testid": "teacher-math-form-mismatch-badge" }, "\u26A0\uFE0F Form mismatch: ", audit.formMismatchCount), (audit.nonEffortCount || 0) > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300", "data-testid": "teacher-math-noneffort-badge" }, "\u26A0\uFE0F Non-effort: ", audit.nonEffortCount)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -8967,7 +9393,7 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
       className: "text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none",
       "data-testid": "teacher-math-override-toggle"
     },
-    teacherOverride?.score ? `\u270F\uFE0F ${gradeText("grade", "Teacher Grade")}: ${teacherOverride.score}` : `\u270F\uFE0F ${gradeText("set", "Set Teacher Grade")}`
+    finalScore != null ? `\u270F\uFE0F ${gradeText("grade", "Teacher Grade")}: ${finalScore}` : `\u270F\uFE0F ${gradeText("set", "Set Teacher Grade")}`
   ), /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -8978,8 +9404,9 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
       "data-help-key": "review_card_export_portfolio"
     },
     /* @__PURE__ */ React.createElement(FileDown, { size: 13 }),
-    " Export Math Portfolio"
-  ))), (teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2", "data-testid": "teacher-math-override-banner" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold uppercase tracking-wider text-emerald-800 me-2" }, gradeText("final", "Teacher Final Grade"), ":"), /* @__PURE__ */ React.createElement("span", { className: "font-black text-sm text-emerald-900" }, teacherOverride.score || gradeText("reviewed", "Reviewed")), teacherOverride.note && /* @__PURE__ */ React.createElement("span", { className: "ms-2 text-emerald-900" }, "\u2014 ", teacherOverride.note)), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_grade_override", onClick: () => setShowOverrideForm(true), className: "text-xs font-bold text-emerald-800 underline" }, gradeText("common.edit", "Edit"))), showOverrideForm && /* @__PURE__ */ React.createElement("form", { onSubmit: handleSave, className: "p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2", "data-testid": "teacher-math-override-form" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-900 uppercase tracking-wider" }, gradeText("override", "Teacher grade override"), " \xB7 ", gradeText("private", "Private to your dashboard")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-2" }, /* @__PURE__ */ React.createElement(
+    " ",
+    gradeText("math_export", "Export Math Portfolio")
+  ))), (finalScore != null || teacherOverride?.note) && !showOverrideForm && /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2", "data-testid": "teacher-math-override-banner" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold uppercase tracking-wider text-emerald-800 me-2" }, gradeText("final", "Teacher Final Grade"), ":"), /* @__PURE__ */ React.createElement("span", { className: "font-black text-sm text-emerald-900" }, finalScore ?? gradeText("reviewed", "Reviewed")), teacherOverride.note && /* @__PURE__ */ React.createElement("span", { className: "ms-2 text-emerald-900" }, "\u2014 ", teacherOverride.note)), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_grade_override", onClick: () => setShowOverrideForm(true), className: "text-xs font-bold text-emerald-800 underline" }, gradeText("common.edit", "Edit"))), showOverrideForm && /* @__PURE__ */ React.createElement("form", { onSubmit: handleSave, className: "p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2", "data-testid": "teacher-math-override-form" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-900 uppercase tracking-wider" }, gradeText("override", "Teacher grade override"), " \xB7 ", gradeText("private", "Private to your dashboard")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-2" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "text",
@@ -9001,9 +9428,91 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
       "aria-label": gradeText("note", "Teacher math grade override rationale"),
       className: "sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
     }
-  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white" }, gradeText("save", "Save Grade")), teacherOverride && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200" }, gradeText("clear", "Clear Override")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 text-slate-600" }, gradeText("common.cancel", "Cancel")))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2.5" }, audit.rows.map((row) => /* @__PURE__ */ React.createElement("div", { key: row.key || row.index, className: "p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-800" }, row.index + 1, ". ", row.title), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1" }, /* @__PURE__ */ React.createElement("span", { className: `text-xs font-bold uppercase px-2 py-0.5 rounded-full border ${row.verdict === "correct" ? "bg-emerald-50 text-emerald-800 border-emerald-200" : row.verdict === "partial" ? "bg-amber-50 text-amber-800 border-amber-200" : row.verdict === "incorrect" ? "bg-rose-50 text-rose-800 border-rose-200" : "bg-slate-100 text-slate-700 border-slate-200"}` }, row.verdict ? `${row.verdict}${row.score !== null ? ` \xB7 ${row.score}%` : ""}` : "Unchecked"), row.hintsUsed > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200" }, row.hintsUsed, " hint", row.hintsUsed === 1 ? "" : "s"), row.solutionViewed && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200" }, "Solution viewed"), Array.isArray(row.capsApplied) && row.capsApplied.includes("form_mismatch_cap") && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300", "data-testid": `teacher-math-row-form-mismatch-${row.index}` }, "\u26A0\uFE0F Form mismatch"), row.nonEffort === true && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300", "data-testid": `teacher-math-row-noneffort-${row.index}` }, "\u26A0\uFE0F Non-effort"))), row.question && /* @__PURE__ */ React.createElement("p", { className: "text-slate-700" }, row.question), /* @__PURE__ */ React.createElement("div", { "data-td-rounded-e": "sm", className: "whitespace-pre-wrap font-mono text-slate-800 bg-slate-50 border-s-2 border-indigo-400 px-2.5 py-1.5 rounded-e" }, row.studentWork || "(No student work entered yet.)"), row.feedback && /* @__PURE__ */ React.createElement("p", { className: "text-slate-700 bg-amber-50/70 border border-amber-200 rounded px-2.5 py-1.5" }, /* @__PURE__ */ React.createElement("strong", null, "Coaching Feedback:"), " ", row.feedback), (row.answer || Array.isArray(row.steps) && row.steps.length > 0) && /* @__PURE__ */ React.createElement("details", { className: "text-emerald-900" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold" }, "Teacher worked steps & verified answer"), /* @__PURE__ */ React.createElement("div", { className: "mt-1 bg-emerald-50/70 border border-emerald-200 rounded px-2.5 py-1.5 space-y-1" }, row.answer && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("strong", null, "Verified Answer:"), " ", row.answer), Array.isArray(row.steps) && row.steps.length > 0 && /* @__PURE__ */ React.createElement("ol", { className: "list-decimal ps-4 space-y-0.5" }, row.steps.map((st, sIdx) => /* @__PURE__ */ React.createElement("li", { key: sIdx }, st?.explanation || st?.latex || String(st || ""))))))))));
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white" }, gradeText("save", "Save Grade")), teacherOverride && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200" }, gradeText("clear", "Clear Override")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 text-slate-600" }, gradeText("common.cancel", "Cancel")))), practiceBasis && /* @__PURE__ */ React.createElement("div", { "data-math-practice-summary": "", className: "space-y-1 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold" }, prompt), /* @__PURE__ */ React.createElement("p", { className: "text-xs" }, practiceBasis)), /* @__PURE__ */ React.createElement("div", { className: "space-y-2.5" }, rows.map((row) => /* @__PURE__ */ React.createElement("div", { key: row.key || row.index, className: "p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-800" }, row.title === "Problem " + (row.index + 1) ? gradeText("math.problem_number", "Problem {n}", { n: row.index + 1 }).replace(/\{n\}/g, String(row.index + 1)) : /* @__PURE__ */ React.createElement("bdi", null, row.index + 1, ". ", row.title)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1" }, /* @__PURE__ */ React.createElement("span", { className: `max-w-full [overflow-wrap:anywhere] text-xs font-bold px-2 py-1 rounded-lg border ${row.verdict === "correct" ? "bg-emerald-50 text-emerald-800 border-emerald-200" : row.verdict === "partial" ? "bg-amber-50 text-amber-900 border-amber-200" : row.verdict === "incorrect" ? "bg-rose-50 text-rose-800 border-rose-200" : "bg-slate-100 text-slate-700 border-slate-200"}` }, row.verdict ? `${row.verdict}${row.score !== null ? ` \xB7 ${row.score}%` : ""}` : row.practiceLabel || missing), row.hintsUsed > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200" }, hintCount(row.hintsUsed)), row.solutionViewed && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200" }, viewed), Array.isArray(row.capsApplied) && row.capsApplied.includes("form_mismatch_cap") && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300", "data-testid": `teacher-math-row-form-mismatch-${row.index}` }, "\u26A0\uFE0F Form mismatch"), row.nonEffort === true && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300", "data-testid": `teacher-math-row-noneffort-${row.index}` }, "\u26A0\uFE0F Non-effort"))), row.question && /* @__PURE__ */ React.createElement("p", { dir: "auto", className: "text-slate-700 [overflow-wrap:anywhere]" }, row.question), /* @__PURE__ */ React.createElement("div", { "data-td-rounded-e": "sm", className: "whitespace-pre-wrap [overflow-wrap:anywhere] font-mono text-slate-800 bg-slate-50 border-s-2 border-indigo-400 px-2.5 py-1.5 rounded-e" }, row.studentWork ? /* @__PURE__ */ React.createElement("bdi", null, row.studentWork) : gradeText("no_response", "No response in this file")), row.feedback && /* @__PURE__ */ React.createElement("p", { className: "text-slate-700 bg-amber-50/70 border border-amber-200 rounded px-2.5 py-1.5" }, !row.practice && /* @__PURE__ */ React.createElement("strong", null, "Coaching Feedback: "), row.feedback), (row.answer || Array.isArray(row.steps) && row.steps.length > 0) && /* @__PURE__ */ React.createElement("details", { className: "text-emerald-900" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-[44px] content-center cursor-pointer font-bold" }, gradeText("math_key", "Teacher worked steps & verified answer")), /* @__PURE__ */ React.createElement("div", { className: "mt-1 bg-emerald-50/70 border border-emerald-200 rounded px-2.5 py-1.5 space-y-1" }, row.answer && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("strong", null, gradeText("math_answer", "Verified Answer"), ":"), " ", /* @__PURE__ */ React.createElement("bdi", null, row.answer)), Array.isArray(row.steps) && row.steps.length > 0 && /* @__PURE__ */ React.createElement("ol", { className: "list-decimal ps-4 space-y-0.5" }, row.steps.map((st, sIdx) => /* @__PURE__ */ React.createElement("li", { key: sIdx }, st?.explanation || st?.latex || String(st || ""))))))))));
 });
-const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studentResponses, gameCompletions, teacherOverride, onSaveOverride, addToast }) => {
+function _tdOrganizerProgress(item, gameCompletions, history) {
+  const sort = item.type === "concept-sort";
+  const gc = gameCompletions || {};
+  const valid = (n) => Number.isSafeInteger(n) && n >= 0;
+  const ratio = (n, total) => valid(n) && valid(total) && total > 0 && n <= total ? n + "/" + total : "";
+  const text = (value) => typeof value === "string" ? value.trim() : "";
+  const id = String(item.id ?? "");
+  const instance = text(item._artifactInstanceId);
+  const repeated = Array.isArray(history) && history.filter((h) => h?.type === item.type && String(h.id) === id).length > 1;
+  const records = [];
+  function collect(list, completed) {
+    if (!Array.isArray(list) || !id || id === "unknown") return;
+    list.forEach((entry) => {
+      if (!entry || String(entry.resourceId ?? "") !== id) return;
+      const savedInstance = text(entry.resourceInstanceId);
+      if (savedInstance ? savedInstance !== instance : repeated) return;
+      const time = typeof entry.completedAt === "number" ? entry.completedAt : Date.parse(text(entry.completedAt));
+      records.push({ entry, completed, time: Number.isFinite(time) ? time : 0 });
+    });
+  }
+  if (sort) collect(gc.conceptSortAttempt, false);
+  collect(sort ? gc.conceptSort : gc.timeline, true);
+  records.sort((a, b) => a.time - b.time);
+  const names = /* @__PURE__ */ new Map();
+  const items = Array.isArray(item.data) ? item.data : item.data?.items;
+  if (Array.isArray(items)) items.forEach((card, i) => {
+    if (!card) return;
+    const key = sort ? String(card.id ?? "") : text(card.id ?? card.stepId) || "evt-" + i;
+    const label = sort ? card.content ?? card.text ?? card.label : card.event ?? card.title ?? card.label ?? card.text;
+    if (key && text(label)) names.set(key, names.has(key) ? "" : text(label));
+  });
+  const rows = records.map(({ entry: a, completed }) => {
+    const first = ratio(a.firstCheck?.correct, a.firstCheck?.total);
+    const current = sort ? ratio(a.correctPlacements, a.totalItems) : ratio(a.eventsOrdered, a.totalEvents);
+    const parts = [];
+    if (first && (completed || a.attempts > 1)) parts.push(tr("games.progress.first", "First check") + " " + first);
+    if (current) parts.push((completed ? tr("games.progress.final", "Final check") : tr("games.progress.check", "Check")) + " " + current);
+    if (valid(a.attempts) && a.attempts > 1) parts.push(tr("games.progress.checks", "Checks") + " " + a.attempts);
+    if (valid(a.score)) parts.push(tr("games.progress.score", "Score") + " " + a.score);
+    if (!sort) {
+      const hints = valid(a.sessionHintsUsed) ? a.sessionHintsUsed : a.hintsUsed;
+      if (valid(hints) && hints) parts.push(tr("games.progress.moves", "Hint moves") + " " + hints);
+      if (a.answerRevealed === true) parts.push(tr("games.progress.after_example", "Practiced after seeing an example"));
+    }
+    const lines = [parts.join(" \xB7 ") || tr("games.progress.recorded", "Activity recorded")];
+    if (sort && Array.isArray(a.incorrectPlacements)) {
+      const fixed = completed && current && a.correctPlacements === a.totalItems;
+      const cards = a.incorrectPlacements.filter(Boolean).map((m) => {
+        const name = text(m.itemText || m.item || m.content || m.label) || names.get(String(m.itemId)) || tr("games.progress.card", "Card");
+        const before = text(m.placedCategoryLabel);
+        const after = text(m.correctCategoryLabel);
+        return before && after ? name + " (" + before + " \u2192 " + after + ")" : name;
+      });
+      if (cards.length) lines.push(fixed ? tr("games.progress.corrected", "Corrected") + " \xB7 " + cards.join(", ") : tr("games.progress.misplaced", "Misplaced") + ": " + cards.join(", "));
+    }
+    const notes = sort ? a.placementReasons : a.stepReasons;
+    if (notes && typeof notes === "object" && !Array.isArray(notes)) {
+      Object.entries(notes).forEach(([key, note]) => {
+        const label = names.get(key);
+        if (label && text(note)) lines.push(label + " \u2014 " + text(note).slice(0, 500));
+      });
+    }
+    return lines.join("\n");
+  });
+  const heading = sort ? tr("games.progress.sort_history", "Recorded sort checks") : tr("games.progress.order_history", "Sequence practice");
+  const latest = records.at(-1);
+  let prompt = "";
+  if (latest && sort && latest.entry.incorrectPlacements?.length) {
+    prompt = tr("games.progress.ask_sort", "Ask which feature helps distinguish the two groups. Invite a new example.");
+  } else if (latest && !sort && (latest.entry.answerRevealed || latest.entry.sessionHintsUsed || latest.entry.hintsUsed || latest.entry.attempts > 1)) {
+    prompt = tr("games.progress.ask_sequence", "Ask the learner to explain a connection between two steps, then try again without the example.");
+  }
+  return { heading, rows, prompt };
+}
+function OrganizerProgressReview({ progress }) {
+  const { heading, rows, prompt } = progress;
+  if (!rows.length) return null;
+  return /* @__PURE__ */ React.createElement("section", { className: "p-3 rounded-lg bg-slate-50 border border-slate-200 text-sm space-y-2", "data-organizer-progress": true }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-slate-800" }, heading, " (", rows.length, ")"), /* @__PURE__ */ React.createElement("ol", { start: Math.max(1, rows.length - 4), className: "list-decimal ps-5 space-y-2" }, rows.slice(-5).map((row, i) => /* @__PURE__ */ React.createElement("li", { key: i, "data-organizer-check": true, className: "text-slate-800 whitespace-pre-wrap break-words" }, /* @__PURE__ */ React.createElement("bdi", null, row)))), prompt && /* @__PURE__ */ React.createElement("p", { className: "text-indigo-900 font-semibold" }, prompt));
+}
+function _tdOrganizerProgressHtml({ heading, rows }) {
+  return rows.length ? "<section data-organizer-progress><h2>" + _tdEscapeHtml(heading) + "</h2><ol>" + rows.map((row) => '<li style="white-space:pre-wrap;overflow-wrap:anywhere" dir="auto">' + _tdEscapeHtml(row) + "</li>").join("") + "</ol></section>" : "";
+}
+const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studentResponses, gameCompletions, history, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || "");
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || "");
   const gradeText = useTeacherGradeText();
@@ -9016,9 +9525,8 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
   const resp = studentResponses && item.id && studentResponses[item.id] && typeof studentResponses[item.id] === "object" ? studentResponses[item.id] : {};
   const reasoningText = String(resp.reasoning || "").trim();
   const audit = _tdAuditConceptSortFallback(reasoningText, item.data);
-  const gc = gameCompletions && typeof gameCompletions === "object" && !Array.isArray(gameCompletions) ? gameCompletions : {};
-  const allAttempts = (Array.isArray(gc.conceptSortAttempt) ? gc.conceptSortAttempt : []).concat(Array.isArray(gc.conceptSort) ? gc.conceptSort : []).filter(Boolean);
-  const attempts = allAttempts.filter((a) => !a.resourceId || a.resourceId === item.id);
+  const teacherProgress = _tdOrganizerProgress(item, gameCompletions, history);
+  const attempts = teacherProgress.rows;
   const cats = Array.isArray(item.data.categories) ? item.data.categories.filter(Boolean) : [];
   const cards = Array.isArray(item.data.items) ? item.data.items.filter(Boolean) : [];
   const handleSave = (e) => {
@@ -9044,13 +9552,13 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
         data: item.data,
         reasoningText,
         audit,
-        attempts,
+        teacherProgress,
         includeAnswerKey: true,
         teacherOverride: teacherOverride || null
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Concept Sort Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-inline-start:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || "Student")} &bull; <strong>Categories Referenced:</strong> ${audit.matchedCategories.length}/${audit.totalCategories} &bull; <strong>Cards Referenced:</strong> ${audit.matchedItems.length}/${audit.totalItems}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? " &mdash; " + esc(teacherOverride.note) : ""}</p>` : ""}<div class="box">${esc(reasoningText || "(No reasoning notes recorded yet.)")}</div></body></html>`;
+      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Concept Sort Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-inline-start:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || "Student")} &bull; <strong>Categories Referenced:</strong> ${audit.matchedCategories.length}/${audit.totalCategories} &bull; <strong>Cards Referenced:</strong> ${audit.matchedItems.length}/${audit.totalItems}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? " &mdash; " + esc(teacherOverride.note) : ""}</p>` : ""}<div class="box">${esc(reasoningText || "(No reasoning notes recorded yet.)")}</div>${_tdOrganizerProgressHtml(teacherProgress)}</body></html>`;
     }
     const slug = String(studentName || "student").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "student";
     try {
@@ -9115,15 +9623,12 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
       "aria-label": gradeText("note", "Teacher concept sort grade override rationale"),
       className: "sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
     }
-  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white" }, gradeText("save", "Save Grade")), teacherOverride && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200" }, gradeText("clear", "Clear Override")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 text-slate-600" }, gradeText("common.cancel", "Cancel")))), /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-white border border-slate-200 space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase tracking-wider text-slate-600" }, "Student Sorting Rule & Reasoning"), /* @__PURE__ */ React.createElement("p", { "data-td-rounded-e": "sm", className: "text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-violet-400 px-3 py-2 rounded-e" }, reasoningText || "(No student sorting explanation recorded yet.)")), attempts.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-amber-50/70 border border-amber-200 text-xs space-y-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold uppercase tracking-wider text-amber-900" }, "Recorded Sort Attempts (", attempts.length, ")"), /* @__PURE__ */ React.createElement("ul", { className: "space-y-1" }, attempts.slice(-5).map((att, idx) => {
-    const inc = Array.isArray(att.incorrectPlacements) ? att.incorrectPlacements : [];
-    return /* @__PURE__ */ React.createElement("li", { key: idx, className: "text-slate-800" }, /* @__PURE__ */ React.createElement("strong", null, "Attempt ", idx + 1, ":"), " ", att.score != null ? `Score ${att.score}` : "Completed", inc.length > 0 ? ` \xB7 Misplaced: ${inc.slice(0, 4).map((m) => m?.itemText || m?.item || m?.content || m?.label || "card").join(", ")}` : " \xB7 All placements accurate");
-  }))), cats.length > 0 && /* @__PURE__ */ React.createElement("details", { className: "text-xs text-emerald-900" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold" }, "Teacher reference sorting key (", cats.length, " categories)"), /* @__PURE__ */ React.createElement("div", { className: "mt-1.5 bg-emerald-50/70 border border-emerald-200 rounded p-2.5 space-y-1" }, cats.map((c, idx) => {
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white" }, gradeText("save", "Save Grade")), teacherOverride && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200" }, gradeText("clear", "Clear Override")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 text-slate-600" }, gradeText("common.cancel", "Cancel")))), /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-white border border-slate-200 space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase tracking-wider text-slate-600" }, "Student Sorting Rule & Reasoning"), /* @__PURE__ */ React.createElement("p", { "data-td-rounded-e": "sm", className: "text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-violet-400 px-3 py-2 rounded-e" }, reasoningText || "(No student sorting explanation recorded yet.)")), /* @__PURE__ */ React.createElement(OrganizerProgressReview, { progress: teacherProgress }), cats.length > 0 && /* @__PURE__ */ React.createElement("details", { className: "text-xs text-emerald-900" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold" }, "Teacher reference sorting key (", cats.length, " categories)"), /* @__PURE__ */ React.createElement("div", { className: "mt-1.5 bg-emerald-50/70 border border-emerald-200 rounded p-2.5 space-y-1" }, cats.map((c, idx) => {
     const catCards = cards.filter((it) => String(it.categoryId) === String(c.id));
     return /* @__PURE__ */ React.createElement("p", { key: c.id || idx }, /* @__PURE__ */ React.createElement("strong", null, c.label, ":"), " ", catCards.length ? catCards.map((it) => it.content).join(", ") : "(No cards)");
   }))));
 });
-const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
+const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentResponses, gameCompletions, history, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || "");
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || "");
   const gradeText = useTeacherGradeText();
@@ -9138,6 +9643,7 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
   const resp = studentResponses && item.id && studentResponses[item.id] && typeof studentResponses[item.id] === "object" ? studentResponses[item.id] : {};
   const reasoningText = String(resp.reasoning || "").trim();
   const audit = _tdAuditTimelineFallback(reasoningText, items);
+  const teacherProgress = _tdOrganizerProgress(item, gameCompletions, history);
   const handleSave = (e) => {
     if (e) e.preventDefault();
     if (!onSaveOverride) return;
@@ -9162,12 +9668,13 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
         items,
         reasoningText,
         audit,
+        teacherProgress,
         includeOrderedKey: true,
         teacherOverride: teacherOverride || null
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Timeline Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-inline-start:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || "Student")} &bull; <strong>Steps Referenced:</strong> ${audit.matchedSteps.length}/${audit.totalSteps}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? " &mdash; " + esc(teacherOverride.note) : ""}</p>` : ""}<div class="box">${esc(reasoningText || "(No reasoning notes recorded yet.)")}</div></body></html>`;
+      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Timeline Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#1e1b4b;border-bottom:2px solid #4338ca;padding-bottom:8px}.box{white-space:pre-wrap;font-family:Georgia,serif;background:#f8fafc;padding:12px;border-inline-start:3px solid #4f46e5}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || "Student")} &bull; <strong>Steps Referenced:</strong> ${audit.matchedSteps.length}/${audit.totalSteps}</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? " &mdash; " + esc(teacherOverride.note) : ""}</p>` : ""}<div class="box">${esc(reasoningText || "(No reasoning notes recorded yet.)")}</div>${_tdOrganizerProgressHtml(teacherProgress)}</body></html>`;
     }
     const slug = String(studentName || "student").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "student";
     try {
@@ -9232,9 +9739,9 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
       "aria-label": gradeText("note", "Teacher timeline grade override rationale"),
       className: "sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
     }
-  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white" }, gradeText("save", "Save Grade")), teacherOverride && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200" }, gradeText("clear", "Clear Override")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 text-slate-600" }, gradeText("common.cancel", "Cancel")))), /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-white border border-slate-200 space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase tracking-wider text-slate-600" }, "Student Order & Causation Reasoning"), /* @__PURE__ */ React.createElement("p", { "data-td-rounded-e": "sm", className: "text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-blue-400 px-3 py-2 rounded-e" }, reasoningText || "(No student sequence explanation recorded yet.)"), audit.matchedSteps.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1 pt-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600 me-1" }, "Steps Cited:"), audit.matchedSteps.map((st, idx) => /* @__PURE__ */ React.createElement("span", { key: idx, className: "text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200" }, "#", st.index, " ", st.label)))), items.length > 0 && /* @__PURE__ */ React.createElement("details", { className: "text-xs text-emerald-900" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold" }, "Teacher reference sequence (", items.length, " steps)"), /* @__PURE__ */ React.createElement("ol", { className: "mt-1.5 list-decimal ps-5 bg-emerald-50/70 border border-emerald-200 rounded p-2.5 space-y-1" }, items.map((it, idx) => /* @__PURE__ */ React.createElement("li", { key: idx }, /* @__PURE__ */ React.createElement("strong", null, it.date || `Step ${idx + 1}`, ":"), " ", it.event || "")))));
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white" }, gradeText("save", "Save Grade")), teacherOverride && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200" }, gradeText("clear", "Clear Override")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 text-slate-600" }, gradeText("common.cancel", "Cancel")))), /* @__PURE__ */ React.createElement(OrganizerProgressReview, { progress: teacherProgress }), /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-white border border-slate-200 space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase tracking-wider text-slate-600" }, "Student Order & Causation Reasoning"), /* @__PURE__ */ React.createElement("p", { "data-td-rounded-e": "sm", className: "text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-blue-400 px-3 py-2 rounded-e" }, reasoningText || "(No student sequence explanation recorded yet.)"), audit.matchedSteps.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1 pt-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600 me-1" }, "Steps Cited:"), audit.matchedSteps.map((st, idx) => /* @__PURE__ */ React.createElement("span", { key: idx, className: "text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200" }, "#", st.index, " ", st.label)))), items.length > 0 && /* @__PURE__ */ React.createElement("details", { className: "text-xs text-emerald-900" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold" }, "Teacher reference sequence (", items.length, " steps)"), /* @__PURE__ */ React.createElement("ol", { className: "mt-1.5 list-decimal ps-5 bg-emerald-50/70 border border-emerald-200 rounded p-2.5 space-y-1" }, items.map((it, idx) => /* @__PURE__ */ React.createElement("li", { key: idx }, /* @__PURE__ */ React.createElement("strong", null, it.date || `Step ${idx + 1}`, ":"), " ", it.event || "")))));
 });
-const _tdAuditQuizFallback = (item, studentResponses) => {
+const _tdAuditQuizRows = (item, studentResponses) => {
   const resp = studentResponses && item?.id && studentResponses[item.id] && typeof studentResponses[item.id] === "object" ? studentResponses[item.id] : {};
   try {
     const h = typeof window !== "undefined" && window.AlloModules?.QuizView?.helpers;
@@ -9367,6 +9874,38 @@ const _tdAuditQuizFallback = (item, studentResponses) => {
   };
   return grade ? grader.applySavedQuizGrade(audit, grade) : audit;
 };
+const _tdAuditQuizFallback = (item, studentResponses) => {
+  const audit = _tdAuditQuizRows(item, studentResponses);
+  const grade = _tdEvaluateQuizForStudent(item, studentResponses);
+  const affected = /* @__PURE__ */ new Set();
+  const questions = Array.isArray(item?.data?.questions) ? item.data.questions : [];
+  questions.forEach((q, i) => {
+    if (q?.answerKeyDisputed === true || _tdRecordedPromptChanged(grade.items[i], q) || grade.byQuestion[i]?.versionMismatch || grade.byQuestion[i]?.versionUnverified) affected.add(i);
+  });
+  if (!affected.size) return audit;
+  return {
+    ...audit,
+    scorePct: grade.scorePct == null ? null : Math.round(grade.scorePct),
+    autoScoredCount: grade.total,
+    earnedPoints: grade.totalEarned ?? grade.correct,
+    correctCount: grade.correct,
+    rows: audit.rows.map((row, index) => {
+      if (!affected.has(index)) return row;
+      const original = grade.items[index];
+      const mismatch = grade.byQuestion[index]?.versionMismatch || grade.byQuestion[index]?.versionUnverified || _tdRecordedPromptChanged(original, questions[index]);
+      return {
+        ...row,
+        status: row.answered ? "recorded" : "unanswered",
+        answerKey: "",
+        explanation: "",
+        ...mismatch ? {
+          question: String(original?.question || "Original version unavailable"),
+          studentAnswer: String(original?.response || "Check the original response before grading.")
+        } : {}
+      };
+    })
+  };
+};
 const _tdAuditOutlineFallback = (data) => {
   try {
     const h = typeof window !== "undefined" && window.AlloModules?.OutlineView?.helpers;
@@ -9497,10 +10036,11 @@ const _tdBuildCrossToolSupportTriage = (students) => {
     const hist = Array.isArray(student.history) ? student.history : [];
     const responses = student.responses && typeof student.responses === "object" ? student.responses : {};
     const quizzes = hist.filter((h) => h && h.type === "quiz");
+    const repeated = _tdRepeatedQuizOwners(quizzes, responses);
     let qPctSum = 0;
     let qScored = 0;
     quizzes.forEach((q) => {
-      const ev = _tdEvaluateQuizForStudent(q, responses);
+      const ev = _tdEvaluateQuizForStudent(q, responses, repeated);
       if (ev.total > 0 && ev.scorePct !== null) {
         qPctSum += ev.scorePct;
         qScored += 1;
@@ -9814,10 +10354,11 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
   const dbq = _tdSummarizeDbqDeliverables(s);
   const adv = _tdGetStudentAdventurePortfolio(s);
   const quizzes = hist.filter((h) => h && h.type === "quiz");
+  const repeated = _tdRepeatedQuizOwners(quizzes, responses);
   let quizPctSum = 0;
   let quizScored = 0;
   quizzes.forEach((q) => {
-    const ev = _tdEvaluateQuizForStudent(q, responses);
+    const ev = _tdEvaluateQuizForStudent(q, responses, repeated);
     if (ev.total > 0 && ev.scorePct !== null) {
       quizPctSum += ev.scorePct;
       quizScored += 1;
@@ -9834,17 +10375,27 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
   const summarizeItem = (item) => {
     if (!item || typeof item !== "object") return "";
     if (item.type === "quiz") {
+      if (repeated.has(String(item.id)) && repeated.get(String(item.id)) !== item) return "Quiz response could not be linked to this version.";
       const a = _tdAuditQuizFallback(item, responses);
       return `Answered ${a.answeredCount}/${a.totalQuestions}` + (a.scorePct !== null ? ` \xB7 Score ${a.scorePct}%` : "");
     }
     if (item.type === "math") {
       const m = _tdAuditMathFallback(item, responses, s.mathCheckResults, s.mathHintData, s.mathStudentAnswers || s.mathAnswers);
       const flags = [m.formMismatchCount > 0 ? "Form mismatch" : "", m.nonEffortCount > 0 ? "Non-effort flagged" : ""].filter(Boolean);
-      return `Math Lab \xB7 Checked ${m.checkedCount}/${m.totalProblems}` + (m.avgScore !== null ? ` \xB7 Avg ${m.avgScore}%` : "") + (flags.length ? ` \xB7 ${flags.join(", ")}` : "");
+      const practice = _tdMathPracticeCounts(m);
+      const parts = ["Math Lab", `Answered ${m.attemptedCount}/${m.totalProblems}`];
+      if (practice.current) parts.push(`Checked in practice ${practice.current}`);
+      if (practice.pending) parts.push(`Needs another check ${practice.pending}`);
+      if (m.totalHintsUsed) parts.push(`Hints recorded ${m.totalHintsUsed}`);
+      if (m.solutionsViewedCount) parts.push(`Worked solutions opened ${m.solutionsViewedCount}`);
+      if (m.checkedCount) parts.push(`Checked ${m.checkedCount}/${m.totalProblems}`);
+      if (m.avgScore !== null) parts.push(`Avg ${m.avgScore}%`);
+      return parts.concat(flags).join(" \xB7 ");
     }
     if (item.type === "sentence-frames") {
       const resp = responses[item.id] && typeof responses[item.id] === "object" ? responses[item.id] : {};
       const sc = _tdAuditScaffoldFallback(item.data, resp, item.sourceSnapshot?.text || "");
+      if (!_tdScaffoldHasResponse(sc)) return "Writing Supports \xB7 No response in this file";
       const scFlags = [
         sc.nonEffortCount > 0 ? `${sc.nonEffortCount} non-effort` : "",
         sc.verbatimCopyWarning ? "Verbatim copy flagged" : "",
@@ -9903,7 +10454,8 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
       return `Adapted Reading${a.readingLevel ? " (" + a.readingLevel + ")" : ""} \xB7 ${a.wordCount} words` + (a.checkInCount > 0 ? ` \xB7 Checks ${a.answeredCheckIns}/${a.checkInCount}` : "");
     }
     if (item.type === "directions") {
-      const a = _tdAuditDirectionsFallback(item);
+      const a = _tdAuditDirectionsFallback(item, s);
+      if (a.modern) return ["Directions Checklist", a.summary, ...a.goals.map((goal) => goal.label + (goal.detail ? " (" + goal.detail + ")" : ""))].join(" \xB7 ");
       return a.totalGoals > 0 ? `Directions Checklist \xB7 ${a.doneGoals}/${a.totalGoals} goals (${a.completionPct}%)` : "Directions Checklist";
     }
     if (item.type === "dbq") {
@@ -9944,7 +10496,7 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
     const summaryLine = summarizeItem(item);
     return `<article class="item"><div class="item-head"><span class="badge">${esc(String(item.type || "activity").toUpperCase())}</span><strong>${esc(item.title || `Activity ${idx + 1}`)}</strong></div><p class="summary">${esc(summaryLine)}</p>` + (ov && (ov.score || ov.note) ? `<div class="grade"><strong>Teacher Grade:</strong> ${esc(ov.score || "Reviewed")}${ov.note ? " &mdash; " + esc(ov.note) : ""}</div>` : "") + (comments.length ? `<div class="notes"><strong>Teacher Notes:</strong><ul>${comments.map((c) => `<li>${esc(c.text || "")}</li>`).join("")}</ul></div>` : "") + `</article>`;
   }).join("") : '<p class="muted">No student history entries recorded yet.</p>';
-  return `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Student Master Portfolio: ${esc(studentName)}</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:24px 18px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #4338ca;padding-bottom:12px;margin-bottom:16px}h1{margin:0 0 6px;font-size:21px;color:#1e1b4b}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.status-ok{display:inline-block;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;margin-top:8px}.status-flag{display:inline-block;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;padding:4px 10px;border-radius:8px;font-weight:700;font-size:12px;margin-top:8px}.integrity-flag{display:block;background:#fff1f2;border:1px solid #fda4af;color:#9f1239;padding:6px 10px;border-radius:8px;font-weight:700;font-size:12px;margin-top:8px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0 18px}.stat{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center}.stat-val{font-size:18px;font-weight:800;color:#1e1b4b}.stat-lbl{font-size:11px;color:#64748b;text-transform:uppercase}.item{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:10px;page-break-inside:avoid}.item-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}.badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}.summary{margin:4px 0;font-size:13px;color:#334155}.grade{margin-top:6px;padding:6px 10px;border-radius:6px;background:#ecfdf5;border:1px solid #6ee7b7;font-size:12px;color:#065f46}.notes{margin-top:6px;padding:6px 10px;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.notes ul{margin:4px 0 0;padding-inline-start:18px}.muted{color:#64748b;font-style:italic}footer{margin-top:20px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:8px}}</style></head><body><header><h1>${esc(studentName)} &mdash; Comprehensive Learning Portfolio</h1><div class="meta"><span><strong>Submissions:</strong> ${hist.length}</span>` + (exportedDate ? `<span><strong>Exported:</strong> ${esc(exportedDate)}</span>` : "") + `<span><strong>UDL Grading Policy:</strong> 0% spelling/mechanics penalty</span></div>` + (triage ? `<div class="status-flag">Support Triage Focus: ${esc(triage.reasons.join(" \xB7 "))}</div>` : `<div class="status-ok">Status: On Track across checked tools</div>`) + (integrityFlags.length > 0 ? `<div class="integrity-flag">Grading Integrity &amp; Originality Alerts: ${esc(integrityFlags.join(" \xB7 "))}</div>` : "") + `</header><div class="stats"><div class="stat"><div class="stat-val">${quizAvg !== null ? quizAvg + "%" : "\u2014"}</div><div class="stat-lbl">Quiz Avg</div></div><div class="stat"><div class="stat-val">${ms.mathAvgScore !== null ? ms.mathAvgScore + "%" : "\u2014"}</div><div class="stat-lbl">Math Avg</div></div><div class="stat"><div class="stat-val">${ms.scaffoldTotal > 0 ? ms.scaffoldCompletionPct + "%" : "\u2014"}</div><div class="stat-lbl">Scaffolds</div></div><div class="stat"><div class="stat-val">${adv && adv.avgOverallScore !== null ? adv.avgOverallScore.toFixed(1) + "/4" : "\u2014"}</div><div class="stat-lbl">Adventure</div></div></div><main>${itemsHtml}</main><footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP HTML Portfolio &bull; Private scratchpads excluded</footer></body></html>`;
+  return `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Student Master Portfolio: ${esc(studentName)}</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:24px 18px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #4338ca;padding-bottom:12px;margin-bottom:16px}h1{margin:0 0 6px;font-size:21px;color:#1e1b4b}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#475569}.status-ok{display:inline-block;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;margin-top:8px}.status-flag{display:inline-block;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;padding:4px 10px;border-radius:8px;font-weight:700;font-size:12px;margin-top:8px}.integrity-flag{display:block;background:#fff1f2;border:1px solid #fda4af;color:#9f1239;padding:6px 10px;border-radius:8px;font-weight:700;font-size:12px;margin-top:8px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0 18px}.stat{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center}.stat-val{font-size:18px;font-weight:800;color:#1e1b4b}.stat-lbl{font-size:11px;color:#64748b;text-transform:uppercase}.item{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:10px;page-break-inside:avoid}.item-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}.badge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}.summary{margin:4px 0;font-size:13px;color:#334155}.grade{margin-top:6px;padding:6px 10px;border-radius:6px;background:#ecfdf5;border:1px solid #6ee7b7;font-size:12px;color:#065f46}.notes{margin-top:6px;padding:6px 10px;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.notes ul{margin:4px 0 0;padding-inline-start:18px}.muted{color:#64748b;font-style:italic}footer{margin-top:20px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:8px}}</style></head><body><header><h1>${esc(studentName)} &mdash; Comprehensive Learning Portfolio</h1><div class="meta"><span><strong>Submissions:</strong> ${hist.length}</span>` + (exportedDate ? `<span><strong>Exported:</strong> ${esc(exportedDate)}</span>` : "") + `<span><strong>UDL Grading Policy:</strong> 0% spelling/mechanics penalty</span></div>` + (triage ? `<div class="status-flag">Support Triage Focus: ${esc(triage.reasons.join(" \xB7 "))}</div>` : `<div class="status-ok">No automatic support flags in this file</div>`) + (integrityFlags.length > 0 ? `<div class="integrity-flag">Grading Integrity &amp; Originality Alerts: ${esc(integrityFlags.join(" \xB7 "))}</div>` : "") + `</header><div class="stats"><div class="stat"><div class="stat-val">${quizAvg !== null ? quizAvg + "%" : "\u2014"}</div><div class="stat-lbl">Quiz Avg</div></div><div class="stat"><div class="stat-val">${ms.mathAvgScore !== null ? ms.mathAvgScore + "%" : "\u2014"}</div><div class="stat-lbl">Math Avg</div></div><div class="stat"><div class="stat-val">${ms.scaffoldTotal > 0 ? ms.scaffoldCompletionPct + "%" : "\u2014"}</div><div class="stat-lbl">Writing prompts completed in started sets</div></div><div class="stat"><div class="stat-val">${adv && adv.avgOverallScore !== null ? adv.avgOverallScore.toFixed(1) + "/4" : "\u2014"}</div><div class="stat-lbl">Adventure</div></div></div><main>${itemsHtml}</main><footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP HTML Portfolio &bull; Private scratchpads excluded</footer></body></html>`;
 };
 const _tdBuildClassTriageSummaryHtml = (students, opts) => {
   const list = Array.isArray(students) ? students.filter(Boolean) : [];
@@ -9966,9 +10518,10 @@ const _tdBuildClassTriageSummaryHtml = (students, opts) => {
     const hist = Array.isArray(s.history) ? s.history : [];
     const responses = s.responses && typeof s.responses === "object" ? s.responses : {};
     const quizzes = hist.filter((h) => h && h.type === "quiz");
+    const repeated = _tdRepeatedQuizOwners(quizzes, responses);
     let qSum = 0, qN = 0;
     quizzes.forEach((q) => {
-      const ev = _tdEvaluateQuizForStudent(q, responses);
+      const ev = _tdEvaluateQuizForStudent(q, responses, repeated);
       if (ev.total > 0 && ev.scorePct !== null) {
         qSum += ev.scorePct;
         qN += 1;
@@ -9978,9 +10531,9 @@ const _tdBuildClassTriageSummaryHtml = (students, opts) => {
     const ms = _tdSummarizeMathAndScaffolds(s);
     const nbCount = hist.filter((h) => h && (h.type === "note-taking" || h.type === "guided-notes" || h.type === "anchor-chart")).length;
     const flag = flaggedMap.get(s.id);
-    return `<tr><td><strong>${esc(s.studentNickname || "Anonymous")}</strong></td><td>${hist.length}</td><td>${esc(qStr)}</td><td>${ms.mathAvgScore !== null ? ms.mathAvgScore + "%" : "\u2014"}</td><td>${nbCount}</td><td>${flag ? '<span class="flag">Follow-up</span>' : '<span class="ok">On Track</span>'}</td></tr>`;
+    return `<tr><td><strong>${esc(s.studentNickname || "Anonymous")}</strong></td><td>${hist.length}</td><td>${esc(qStr)}</td><td>${ms.mathAvgScore !== null ? ms.mathAvgScore + "%" : "\u2014"}</td><td>${nbCount}</td><td>${flag ? '<span class="flag">Follow-up</span>' : '<span class="ok">No automatic flags</span>'}</td></tr>`;
   }).join("") : `<tr><td colspan="6" class="muted">No students loaded.</td></tr>`;
-  return `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Class Support Triage &amp; Small-Group Plan</title><style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.5;background:#f8fafc}header{border-bottom:3px solid #d97706;padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 4px;font-size:20px;color:#78350f}.meta{font-size:12px;color:#475569}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.stat{flex:1;min-width:120px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center}.stat-val{font-size:19px;font-weight:800;color:#0f172a}.stat-lbl{font-size:11px;color:#64748b;text-transform:uppercase}.card{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#92400e}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:start;vertical-align:top}th{background:#fef3c7;color:#78350f}.plan-col{min-width:180px}.flag{color:#b45309;font-weight:700}.ok{color:#047857;font-weight:700}.muted{color:#64748b;font-style:italic}footer{margin-top:16px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}</style></head><body><header><h1>Class Support Triage &amp; Small-Group Plan</h1><div class="meta"><strong>Students Included:</strong> ${list.length}` + (cfg.filterLabel ? ` &bull; <strong>Filter:</strong> ${esc(cfg.filterLabel)}` : "") + (exportedDate ? ` &bull; <strong>Exported:</strong> ${esc(exportedDate)}` : "") + ` &bull; UDL 0% mechanics penalty</div></header><div class="stats"><div class="stat"><div class="stat-val">${list.length}</div><div class="stat-lbl">Total Students</div></div><div class="stat"><div class="stat-val">${triage.flagged.length}</div><div class="stat-lbl">Priority Follow-Up</div></div><div class="stat"><div class="stat-val">${onTrackCount}</div><div class="stat-lbl">On Track</div></div>${integrityAlertCount > 0 ? `<div class="stat"><div class="stat-val">${integrityAlertCount}</div><div class="stat-lbl">Integrity Alerts</div></div>` : ""}</div><section class="card"><h2>Priority Follow-Up &amp; Small-Group Notes</h2><table><thead><tr><th scope="col">Student</th><th scope="col">Cross-Tool Support Signals</th><th scope="col">Small-Group / Conference Plan</th></tr></thead><tbody>${priorityRows}</tbody></table></section><section class="card"><h2>Class Snapshot</h2><table><thead><tr><th scope="col">Student</th><th scope="col">Items</th><th scope="col">Quiz Avg</th><th scope="col">Math Avg</th><th scope="col">Notebooks</th><th scope="col">Status</th></tr></thead><tbody>${rosterRows}</tbody></table></section><footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP HTML Triage Export</footer></body></html>`;
+  return `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Class Support Triage &amp; Small-Group Plan</title><style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.5;background:#f8fafc}header{border-bottom:3px solid #d97706;padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 4px;font-size:20px;color:#78350f}.meta{font-size:12px;color:#475569}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.stat{flex:1;min-width:120px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center}.stat-val{font-size:19px;font-weight:800;color:#0f172a}.stat-lbl{font-size:11px;color:#64748b;text-transform:uppercase}.card{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#92400e}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:start;vertical-align:top}th{background:#fef3c7;color:#78350f}.plan-col{min-width:180px}.flag{color:#b45309;font-weight:700}.ok{color:#047857;font-weight:700}.muted{color:#64748b;font-style:italic}footer{margin-top:16px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}</style></head><body><header><h1>Class Support Triage &amp; Small-Group Plan</h1><div class="meta"><strong>Students Included:</strong> ${list.length}` + (cfg.filterLabel ? ` &bull; <strong>Filter:</strong> ${esc(cfg.filterLabel)}` : "") + (exportedDate ? ` &bull; <strong>Exported:</strong> ${esc(exportedDate)}` : "") + ` &bull; UDL 0% mechanics penalty</div></header><div class="stats"><div class="stat"><div class="stat-val">${list.length}</div><div class="stat-lbl">Total Students</div></div><div class="stat"><div class="stat-val">${triage.flagged.length}</div><div class="stat-lbl">Priority Follow-Up</div></div><div class="stat"><div class="stat-val">${onTrackCount}</div><div class="stat-lbl">No automatic flags</div></div>${integrityAlertCount > 0 ? `<div class="stat"><div class="stat-val">${integrityAlertCount}</div><div class="stat-lbl">Integrity Alerts</div></div>` : ""}</div><section class="card"><h2>Priority Follow-Up &amp; Small-Group Notes</h2><table><thead><tr><th scope="col">Student</th><th scope="col">Cross-Tool Support Signals</th><th scope="col">Small-Group / Conference Plan</th></tr></thead><tbody>${priorityRows}</tbody></table></section><section class="card"><h2>Class Snapshot</h2><table><thead><tr><th scope="col">Student</th><th scope="col">Items</th><th scope="col">Quiz Avg</th><th scope="col">Math Avg</th><th scope="col">Notebooks</th><th scope="col">Status</th></tr></thead><tbody>${rosterRows}</tbody></table></section><footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP HTML Triage Export</footer></body></html>`;
 };
 const QuizReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride: suppliedOverride, getOverride, onSaveOverride, addToast }) => {
   const gradeId = getOverride ? _tdGradeResourceId(item, studentResponses) : item?.id;
@@ -10091,7 +10644,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
       "aria-label": gradeText("note", "Teacher quiz grade override rationale"),
       className: "sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
     }
-  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white" }, gradeText("save", "Save Grade")), teacherOverride && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200" }, gradeText("clear", "Clear Override")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 text-slate-600" }, gradeText("common.cancel", "Cancel")))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2.5" }, audit.rows.map((row) => /* @__PURE__ */ React.createElement("div", { key: row.index, className: "p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-800" }, row.index + 1, ". ", row.question), /* @__PURE__ */ React.createElement("span", { className: `text-xs font-bold uppercase px-2 py-0.5 rounded-full border ${row.status === "correct" ? "bg-emerald-50 text-emerald-800 border-emerald-200" : row.status === "incorrect" ? "bg-rose-50 text-rose-800 border-rose-200" : row.status === "partially-correct" ? "bg-amber-50 text-amber-800 border-amber-200" : row.status === "recorded" ? "bg-indigo-50 text-indigo-800 border-indigo-200" : "bg-slate-100 text-slate-700 border-slate-200"}` }, statusLabel(row.status))), /* @__PURE__ */ React.createElement("div", { "data-td-rounded-e": "sm", className: "whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-teal-500 px-2.5 py-1.5 rounded-e" }, row.studentAnswer || "(No student response recorded.)"), (row.answerKey || row.explanation) && /* @__PURE__ */ React.createElement("details", { className: "text-emerald-900" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold" }, "Teacher answer guide & explanation"), /* @__PURE__ */ React.createElement("div", { className: "mt-1 bg-emerald-50/70 border border-emerald-200 rounded px-2.5 py-1.5 space-y-1" }, row.answerKey && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("strong", null, "Answer Guide:"), " ", row.answerKey), row.explanation && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("strong", null, "Explanation:"), " ", row.explanation))))), audit.reflections?.map((reflection, i) => /* @__PURE__ */ React.createElement("div", { key: "reflection-" + i, className: "p-3 rounded-lg bg-white border border-slate-200 text-xs" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-slate-800" }, reflection.prompt), /* @__PURE__ */ React.createElement("p", { className: "mt-1 whitespace-pre-wrap text-slate-800" }, reflection.response || "(No reflection entered.)")))));
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white" }, gradeText("save", "Save Grade")), teacherOverride && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200" }, gradeText("clear", "Clear Override")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 text-slate-600" }, gradeText("common.cancel", "Cancel")))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2.5" }, audit.rows.map((row) => /* @__PURE__ */ React.createElement("div", { key: row.index, className: "p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-800" }, row.index + 1, ". ", row.question), /* @__PURE__ */ React.createElement("span", { className: `text-xs font-bold uppercase px-2 py-0.5 rounded-full border ${row.status === "correct" ? "bg-emerald-50 text-emerald-800 border-emerald-200" : row.status === "incorrect" ? "bg-rose-50 text-rose-800 border-rose-200" : row.status === "partially-correct" ? "bg-amber-50 text-amber-900 border-amber-200" : row.status === "recorded" ? "bg-indigo-50 text-indigo-800 border-indigo-200" : "bg-slate-100 text-slate-700 border-slate-200"}` }, statusLabel(row.status))), /* @__PURE__ */ React.createElement("div", { "data-td-rounded-e": "sm", className: "whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-teal-500 px-2.5 py-1.5 rounded-e" }, row.studentAnswer || "(No student response recorded.)"), (row.answerKey || row.explanation) && /* @__PURE__ */ React.createElement("details", { className: "text-emerald-900" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold" }, "Teacher answer guide & explanation"), /* @__PURE__ */ React.createElement("div", { className: "mt-1 bg-emerald-50/70 border border-emerald-200 rounded px-2.5 py-1.5 space-y-1" }, row.answerKey && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("strong", null, "Answer Guide:"), " ", row.answerKey), row.explanation && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("strong", null, "Explanation:"), " ", row.explanation))))), audit.reflections?.map((reflection, i) => /* @__PURE__ */ React.createElement("div", { key: "reflection-" + i, className: "p-3 rounded-lg bg-white border border-slate-200 text-xs" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-slate-800" }, reflection.prompt), /* @__PURE__ */ React.createElement("p", { className: "mt-1 whitespace-pre-wrap text-slate-800" }, reflection.response || "(No reflection entered.)")))));
 });
 const OutlineReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || "");
@@ -10970,9 +11523,99 @@ const _tdAuditAdaptedReadingFallback = (item, studentResponses) => {
     checkRows
   };
 };
-const _tdAuditDirectionsFallback = (item) => {
-  const d = item && item.data && typeof item.data === "object" ? item.data : {};
+const _tdDirectionOwner = (item) => {
+  const id = typeof item?.id === "string" || Number.isFinite(item?.id) ? String(item.id) : "";
+  if (!id.trim() || id === "prototype" || Object.prototype.hasOwnProperty.call(Object.prototype, id)) return "";
+  const key = item._learnerResponseId;
+  if (!key || key === id) return id;
+  const instance = item._artifactInstanceId;
+  return typeof instance === "string" && /^artifact-[A-Za-z0-9_-]{8,128}$/.test(instance) && key === id + "::artifact:" + instance ? key : "";
+};
+const _tdDirectionSelfChecks = (item, student) => {
+  const history = student?.history;
+  const key = _tdDirectionOwner(item);
+  const records = student?.directionChecklists;
+  if (!key || !Array.isArray(history) || !history.includes(item) || !records || typeof records !== "object" || Array.isArray(records) || !Object.prototype.hasOwnProperty.call(records, key)) return null;
+  if (history.filter((row) => _tdDirectionOwner(row) === key).length !== 1) return null;
+  const entry = records[key];
+  return entry && typeof entry === "object" && !Array.isArray(entry) ? entry : null;
+};
+const _tdAuditDirectionsFallback = (item, student) => {
+  let d = item && item.data && typeof item.data === "object" ? item.data : {};
+  if (typeof item?.data === "string") {
+    d = { body: item.data };
+    if (item.data.startsWith("{")) {
+      try {
+        const parsed = JSON.parse(item.data, _teacherSafeJsonReviver);
+        if (typeof parsed?.body === "string") d = parsed;
+      } catch (_) {
+      }
+    }
+  }
+  if (d.choiceBoard?.enabled === true && ["one", "count", "all"].includes(d.choiceBoard.rule) && typeof window !== "undefined" && typeof window.AlloArtifactIdentity?.directionsForReview === "function") {
+    d = window.AlloArtifactIdentity.directionsForReview(d);
+  }
   const rawGoals = Array.isArray(d.goals) ? d.goals : Array.isArray(d.steps) ? d.steps : Array.isArray(d.checklist) ? d.checklist : [];
+  const objectives = Array.isArray(d.objectives) ? d.objectives.filter((goal) => goal && typeof goal.label === "string" && goal.label.trim() && (typeof goal.id === "string" && goal.id.trim() || Number.isFinite(goal.id))) : [];
+  if (objectives.length || !rawGoals.length && (Array.isArray(d.objectives) || typeof d.body === "string")) {
+    const text = (key, fallback, params) => tr("dashboard.directions." + key, fallback, params);
+    const entry = _tdDirectionSelfChecks(item, student);
+    const board = d.choiceBoard;
+    const boardGoals = objectives.filter((g) => g.kind === "choice" && g.boardGoal === true);
+    const boardActive = board?.enabled !== false && boardGoals.length === 1;
+    const counts = /* @__PURE__ */ new Map();
+    objectives.forEach((goal) => counts.set(String(goal.id), (counts.get(String(goal.id)) || 0) + 1));
+    const reported = new Set(Array.isArray(entry?.reportedChoices) ? entry.reportedChoices : []);
+    const paper = new Set(Array.isArray(entry?.paperChoices) ? entry.paperChoices : []);
+    const manual = entry?.manual;
+    const goals2 = objectives.map((goal) => {
+      const id = String(goal.id);
+      const result = { id, label: goal.label.trim(), done: null, reported: false, detail: "" };
+      if (!entry || counts.get(id) !== 1) return result;
+      if (goal.kind === "choice" && boardActive && goal === boardGoals[0]) {
+        const refs = [...new Set((Array.isArray(goal.refs) ? goal.refs : []).filter((ref) => typeof ref === "string" && ref.trim()))];
+        if (!Number.isInteger(goal.required) || goal.required < 1 || goal.required > refs.length) return result;
+        const selections = [];
+        refs.forEach((ref, index) => {
+          if (!reported.has(ref) && !paper.has(ref)) return;
+          const choice = Array.isArray(board?.choices) ? board.choices.find((c) => c?.resourceRef === ref) : null;
+          if (Array.isArray(board?.choices) && !choice) return;
+          const label = typeof choice?.label === "string" && choice.label.trim() ? choice.label.trim() : text("choice", "Choice {n}", { n: index + 1 });
+          selections.push(label + (paper.has(ref) ? " \xB7 " + text("paper_check", "Paper self-check") : ""));
+        });
+        if (selections.length) {
+          result.reported = selections.length >= goal.required;
+          result.detail = text("access", "Self-reported activities {n}/{required}", { n: Math.min(selections.length, goal.required), required: goal.required }) + " \xB7 " + selections.join(", ");
+        }
+      } else if (goal.kind === "manual" && (goal.boardGoal === true || id === "allo-board-response")) {
+        const response = entry.boardResponse;
+        if (!boardActive || response?.shared !== true || !["written", "spoken", "visual", "paper"].includes(response.mode)) return result;
+        if (response.mode === "written") {
+          if (typeof response.answer !== "string" || !response.answer.trim()) return result;
+          result.answer = response.answer.trim().slice(0, 1e3);
+        }
+        const mode = { written: "Written explanation", spoken: "Spoken explanation", visual: "Drawing or model", paper: "On paper" }[response.mode];
+        result.reported = true;
+        result.detail = text("reported", "Self-reported") + " \xB7 " + text(response.mode, mode);
+      } else if (goal.kind === "manual" && manual && typeof manual === "object" && !Array.isArray(manual) && Object.prototype.hasOwnProperty.call(manual, id) && manual[id] === true) {
+        result.reported = true;
+        result.detail = text("checked", "Learner self-check");
+      }
+      return result;
+    });
+    const reportedGoals = goals2.filter((goal) => goal.reported).length;
+    const summary = goals2.some((goal) => goal.detail) ? text("check_count", "{n} of {total} goals self-reported \xB7 For teacher review", { n: reportedGoals, total: goals2.length }) : text("assignment_only", "Assignment only \xB7 No learner evidence available");
+    return {
+      modern: true,
+      bodyText: typeof d.body === "string" ? d.body.trim() : "",
+      goals: goals2,
+      totalGoals: goals2.length,
+      doneGoals: null,
+      completionPct: null,
+      reportedGoals,
+      summary
+    };
+  }
   const doneSet = new Set(Array.isArray(d.completedGoals) ? d.completedGoals.map(String) : []);
   const goals = rawGoals.filter(Boolean).map((g, idx) => {
     if (typeof g === "string") return { id: String(idx), label: g.trim(), done: doneSet.has(String(idx)) };
@@ -11110,7 +11753,7 @@ const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, stu
     }
   )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white", "data-testid": "teacher-adapted-reading-override-save" }, gradeText("save", "Save Grade")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700" }, gradeText("common.cancel", "Cancel")), (teacherOverride?.score || teacherOverride?.note) && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto" }, gradeText("clear", "Clear Override")))), audit.checkRows.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5" }, audit.checkRows.map((row, idx) => /* @__PURE__ */ React.createElement("div", { key: idx, className: "p-2.5 rounded-lg bg-white border border-slate-200 text-xs" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-800" }, row.question), /* @__PURE__ */ React.createElement("p", { className: "text-slate-700 mt-0.5" }, row.answer || /* @__PURE__ */ React.createElement("em", { className: "text-slate-600" }, "No response recorded"))))), audit.excerpt && /* @__PURE__ */ React.createElement("p", { className: "text-xs font-serif text-slate-700 bg-white border border-slate-200 rounded-lg p-3 leading-relaxed" }, audit.excerpt, audit.plainText.length > 420 ? "\u2026" : ""));
 });
-const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
+const DirectionsReviewCard = React.memo(({ item, student, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || "");
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || "");
   const gradeText = useTeacherGradeText();
@@ -11120,7 +11763,7 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
     setOverrideNote(teacherOverride?.note || "");
   }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
   if (!item || item.type !== "directions") return null;
-  const audit = _tdAuditDirectionsFallback(item);
+  const audit = _tdAuditDirectionsFallback(item, student);
   const handleSave = (e) => {
     if (e) e.preventDefault();
     if (!onSaveOverride) return;
@@ -11137,7 +11780,7 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
     const dirHelpers = typeof window !== "undefined" ? window.AlloModules?.DirectionsResult?.DirectionsResultView?.helpers || window.AlloModules?.DirectionsResultView?.helpers : null;
     const title = item.title || "Directions Checklist";
     let html = "";
-    if (dirHelpers && typeof dirHelpers.directionsBuildChecklistHtml === "function") {
+    if (!audit.modern && dirHelpers && typeof dirHelpers.directionsBuildChecklistHtml === "function") {
       html = dirHelpers.directionsBuildChecklistHtml({
         title,
         bodyText: audit.bodyText,
@@ -11146,7 +11789,12 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Directions: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:780px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.55}h1{font-size:20px;color:#78350f;border-bottom:2px solid #d97706;padding-bottom:8px}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || "Student")} &bull; <strong>Progress:</strong> ${audit.doneGoals}/${audit.totalGoals} (${audit.completionPct}%)</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? " &mdash; " + esc(teacherOverride.note) : ""}</p>` : ""}<ul>${audit.goals.map((g) => `<li>${g.done ? "&#9745;" : "&#9744;"} ${esc(g.label)}</li>`).join("")}</ul></body></html>`;
+      const progress = audit.modern ? esc(audit.summary) : audit.doneGoals + "/" + audit.totalGoals + " (" + audit.completionPct + "%)";
+      const rows = audit.goals.map((goal) => "<li>" + (audit.modern ? "" : goal.done ? "&#9745; " : "&#9744; ") + esc(goal.label) + (goal.detail ? "<br><small>" + esc(goal.detail) + "</small>" : "") + "</li>").join("");
+      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Directions: ${esc(title)}</title>
+        <style>body{font-family:system-ui,sans-serif;max-width:780px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.55;overflow-wrap:anywhere}h1{font-size:20px;color:#78350f;border-bottom:2px solid #d97706;padding-bottom:8px}li{margin-block:.6em}</style></head>
+        <body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || "Student")} &bull; ${progress}</p>
+        <p style="white-space:pre-wrap" dir="auto">${esc(audit.bodyText)}</p><ul>${rows}</ul></body></html>`;
     }
     const slug = String(studentName || "student").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "student";
     try {
@@ -11168,7 +11816,7 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
     } catch (_) {
     }
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-testid": "teacher-directions-review", "data-help-key": "review_card_overview" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" }, "Directions Checklist"), audit.totalGoals > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300" }, "Completed: ", audit.doneGoals, "/", audit.totalGoals, " (", audit.completionPct, "%)")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-testid": "teacher-directions-review", "data-help-key": "review_card_overview" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" }, "Directions Checklist"), audit.modern ? /* @__PURE__ */ React.createElement("span", { "data-testid": "teacher-directions-report", className: "rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1 text-xs font-bold text-indigo-900" }, audit.summary) : audit.totalGoals > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300" }, "Completed: ", audit.doneGoals, "/", audit.totalGoals, " (", audit.completionPct, "%)")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -11213,7 +11861,7 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
       className: "flex-[2] min-w-[180px] text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800",
       "data-testid": "teacher-directions-override-note"
     }
-  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white", "data-testid": "teacher-directions-override-save" }, gradeText("save", "Save Grade")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700" }, gradeText("common.cancel", "Cancel")), (teacherOverride?.score || teacherOverride?.note) && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto" }, gradeText("clear", "Clear Override")))), audit.goals.length > 0 ? /* @__PURE__ */ React.createElement("ul", { className: "space-y-1.5 text-xs" }, audit.goals.map((g) => /* @__PURE__ */ React.createElement("li", { key: g.id, className: `flex items-center gap-2 p-2 rounded-lg border ${g.done ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-white border-slate-200 text-slate-700"}` }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, g.done ? "\u2611" : "\u2610"), /* @__PURE__ */ React.createElement("span", { className: g.done ? "line-through" : "" }, g.label)))) : audit.bodyText && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 bg-white border border-slate-200 rounded-lg p-3" }, audit.bodyText));
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white", "data-testid": "teacher-directions-override-save" }, gradeText("save", "Save Grade")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700" }, gradeText("common.cancel", "Cancel")), (teacherOverride?.score || teacherOverride?.note) && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto" }, gradeText("clear", "Clear Override")))), audit.modern ? /* @__PURE__ */ React.createElement(React.Fragment, null, audit.bodyText && /* @__PURE__ */ React.createElement("p", { dir: "auto", className: "whitespace-pre-wrap break-words text-sm text-slate-800" }, audit.bodyText), !!audit.goals.length && /* @__PURE__ */ React.createElement("ul", { className: "space-y-2 text-sm" }, audit.goals.map((goal, index) => /* @__PURE__ */ React.createElement("li", { key: index, className: "break-words rounded-lg border border-slate-300 bg-white p-3" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-slate-900" }, goal.label), goal.detail && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-bold text-indigo-800" }, goal.detail), goal.answer && /* @__PURE__ */ React.createElement("p", { className: "mt-2 whitespace-pre-wrap text-slate-800", dir: "auto" }, goal.answer)))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, tr("dashboard.directions.review_note", "Self-checks describe what the learner reported. Device activity stays on the original device. Review the explanation separately."))) : audit.goals.length > 0 ? /* @__PURE__ */ React.createElement("ul", { className: "space-y-1.5 text-xs" }, audit.goals.map((g) => /* @__PURE__ */ React.createElement("li", { key: g.id, className: `flex items-center gap-2 p-2 rounded-lg border ${g.done ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-white border-slate-200 text-slate-700"}` }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, g.done ? "\u2611" : "\u2610"), /* @__PURE__ */ React.createElement("span", { className: g.done ? "line-through" : "" }, g.label)))) : audit.bodyText && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 bg-white border border-slate-200 rounded-lg p-3" }, audit.bodyText));
 });
 const StoryForgeReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || "");
@@ -11289,9 +11937,10 @@ const _tdAggregateClassCrossToolMastery = (students) => {
     const hist = Array.isArray(student.history) ? student.history : [];
     const responses = student.responses && typeof student.responses === "object" ? student.responses : {};
     const quizzes = hist.filter((h) => h && h.type === "quiz");
+    const repeated = _tdRepeatedQuizOwners(quizzes, responses);
     let sq = 0, sqn = 0;
     quizzes.forEach((q) => {
-      const ev = _tdEvaluateQuizForStudent(q, responses);
+      const ev = _tdEvaluateQuizForStudent(q, responses, repeated);
       if (ev.total > 0 && ev.scorePct !== null) {
         sq += ev.scorePct;
         sqn += 1;
@@ -11427,11 +12076,16 @@ const ClassCrossToolInsightsSection = React.memo(({ students, onJumpToNeedsSuppo
   const tiles = [
     { label: "Quiz Avg", val: summary.avgQuizPct !== null ? `${summary.avgQuizPct}%` : "\u2014", sub: `${summary.quizStudentCount} student${summary.quizStudentCount === 1 ? "" : "s"}`, tone: "bg-indigo-50 border-indigo-200 text-indigo-900" },
     { label: "Math Avg", val: summary.avgMathPct !== null ? `${summary.avgMathPct}%` : "\u2014", sub: `${summary.mathStudentCount} student${summary.mathStudentCount === 1 ? "" : "s"}`, tone: "bg-sky-50 border-sky-200 text-sky-900" },
-    { label: "Scaffolds", val: summary.avgScaffoldPct !== null ? `${summary.avgScaffoldPct}%` : "\u2014", sub: `${summary.scaffoldStudentCount} student${summary.scaffoldStudentCount === 1 ? "" : "s"}`, tone: "bg-teal-50 border-teal-200 text-teal-900" },
+    {
+      label: _alloW2DT("teacher.grade_review.writing_progress", "Writing prompts completed"),
+      val: summary.avgScaffoldPct !== null ? `${summary.avgScaffoldPct}%` : "\u2014",
+      sub: _alloW2DT("teacher.grade_review.writing_files", "Files with a response \xB7 {count}", { count: summary.scaffoldStudentCount }),
+      tone: "bg-teal-50 border-teal-200 text-teal-900"
+    },
     { label: "Notebooks", val: summary.avgNotebookPct !== null ? `${summary.avgNotebookPct}%` : "\u2014", sub: `${summary.notebookStudentCount} student${summary.notebookStudentCount === 1 ? "" : "s"}`, tone: "bg-violet-50 border-violet-200 text-violet-900" },
-    { label: "On Track", val: `${summary.onTrackCount}/${summary.totalStudents}`, sub: `${summary.flaggedCount} need support`, tone: summary.flaggedCount > 0 ? "bg-amber-50 border-amber-300 text-amber-950" : "bg-emerald-50 border-emerald-200 text-emerald-900" }
+    { label: _alloW2DT("teacher.grade_review.no_flags", "No automatic flags"), val: `${summary.onTrackCount}/${summary.totalStudents}`, sub: `${summary.flaggedCount} need support`, tone: summary.flaggedCount > 0 ? "bg-amber-50 border-amber-300 text-amber-950" : "bg-emerald-50 border-emerald-200 text-emerald-900" }
   ];
-  return /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-2xl shadow-sm border border-slate-400 space-y-4", "data-testid": "teacher-class-cross-tool-insights" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-black text-slate-800 uppercase tracking-wider" }, "Cross-Tool Mastery & Support Matrix"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-0.5" }, "Deterministic averages across Quizzes, Math, Scaffolds, Notebooks, and Support Triage \xB7 UDL 0% mechanics penalty.")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, summary.flaggedCount > 0 && typeof onJumpToNeedsSupport === "function" && /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-2xl shadow-sm border border-slate-400 space-y-4", "data-testid": "teacher-class-cross-tool-insights" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-black text-slate-800 uppercase tracking-wider" }, "Cross-Tool Mastery & Support Matrix"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-0.5" }, _alloW2DT("teacher.grade_review.writing_scope", "Only prompt sets with a response count toward completion."))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, summary.flaggedCount > 0 && typeof onJumpToNeedsSupport === "function" && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -11671,7 +12325,7 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
       if (addToast) addToast(tr("teacher_ui.copy_failed_export_html", "Could not copy automatically \u2014 export the HTML portfolio instead."), "info");
     }
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-testid": "teacher-adventure-writing-review", "data-help-key": "review_card_overview" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full border border-purple-200" }, rigorLabel), convLabel && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold bg-amber-50 text-amber-800 px-2.5 py-0.5 rounded-full border border-amber-200" }, convLabel), portfolio.gradeLabel && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200" }, portfolio.gradeLabel), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200" }, "Level ", portfolio.level), (portfolio.standards || []).slice(0, 5).map((s, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "text-xs font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200" }, s.code || s))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, (portfolio.hasRubricData || portfolio.choiceEvaluatedCount > 0) && /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-testid": "teacher-adventure-writing-review", "data-help-key": "review_card_overview" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full border border-purple-200" }, rigorLabel), convLabel && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold bg-amber-50 text-amber-900 px-2.5 py-0.5 rounded-full border border-amber-200" }, convLabel), portfolio.gradeLabel && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200" }, portfolio.gradeLabel), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200" }, "Level ", portfolio.level), (portfolio.standards || []).slice(0, 5).map((s, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "text-xs font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200" }, s.code || s))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, (portfolio.hasRubricData || portfolio.choiceEvaluatedCount > 0) && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -12046,13 +12700,13 @@ const LearnerProgressView = React.memo(({
       { types: ["math"], label: _alloW2DT("teacher.ui.steam_lab", "STEAM Lab"), icon: "\u{1F9EA}", color: "bg-emerald-50 text-emerald-800" },
       { types: ["dbq"], label: "DBQs", icon: "\u2696\uFE0F", color: "bg-rose-50 text-rose-800" },
       { types: ["adventure"], label: _alloW2DT("teacher.ui.adventures", "Adventures"), icon: "\u{1F5FA}\uFE0F", color: "bg-indigo-50 text-indigo-800" },
-      { types: ["storyforge-submission"], label: "Story Forge", icon: "\u{1F4D6}", color: "bg-amber-50 text-amber-800" },
+      { types: ["storyforge-submission"], label: "Story Forge", icon: "\u{1F4D6}", color: "bg-amber-50 text-amber-900" },
       { types: ["applied-challenge"], label: "Applied Lab", icon: "\u{1F6E0}\uFE0F", color: "bg-cyan-50 text-cyan-800" },
       { types: ["memory-aid"], label: "Memory Aids", icon: "\u{1F9E0}", color: "bg-fuchsia-50 text-fuchsia-800" },
       { types: ["concept-sort", "timeline"], label: "Sorts & Timelines", icon: "\u{1F0CF}", color: "bg-pink-50 text-pink-800" },
       { types: ["glossary", "flashcards"], label: _alloW2DT("teacher.ui.glossaries", "Glossaries"), icon: "\u{1F4DA}", color: "bg-sky-50 text-sky-800" },
       { types: ["simplified"], label: "Readings", icon: "\u{1F4C4}", color: "bg-slate-100 text-slate-800" },
-      { types: ["outline", "brainstorm"], label: "Organizers", icon: "\u{1F4A1}", color: "bg-amber-50 text-amber-800" },
+      { types: ["outline", "brainstorm"], label: "Organizers", icon: "\u{1F4A1}", color: "bg-amber-50 text-amber-900" },
       { types: ["socratic-checkin", "persona-reflection", "persona-summary"], label: "Inquiry", icon: "\u{1F3AD}", color: "bg-teal-50 text-teal-800" }
     ];
     const studioBreakdown = STUDIO_BREAKDOWN_DEFS.map((def) => ({ ...def, value: history.filter((h) => h && def.types.includes(h.type)).length })).filter((item) => item.value > 0);
@@ -12169,10 +12823,10 @@ const LearnerProgressView = React.memo(({
       className: `h-full rounded-full transition-all motion-reduce:transition-none duration-500 ${stats.wsAccuracy >= 80 ? "bg-green-500" : stats.wsAccuracy >= 60 ? "bg-yellow-500" : "bg-orange-400"}`,
       style: { width: `${stats.wsAccuracy}%` }
     }
-  )), stats.wsFirstTryTotal > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mt-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider" }, progressText("learner.ws_first_try_accuracy", "Right First Try")), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-black text-slate-700" }, stats.wsFirstTryAccuracy, "% ", /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, "(", stats.wsFirstTryCorrect, "/", stats.wsFirstTryTotal, ")"))), stats.wsHasPracticeOnly && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1 leading-snug" }, progressText("learner.ws_practice_only_note", "Letter tracing practice rows are counted in volume, not graded accuracy."))), stats.masteredPhonemes.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-green-800 uppercase tracking-wider mb-1.5" }, "\u2728 ", stats.masteredPhonemes.length, " ", _alloW2DT("teacher.ui.sounds_mastered", "Sounds Mastered")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, stats.masteredPhonemes.slice(0, 12).map(([phoneme]) => /* @__PURE__ */ React.createElement("span", { key: phoneme, className: "px-2 py-0.5 bg-green-50 text-green-700 text-xs font-bold rounded-full border border-green-200" }, "/", phoneme, "/")), stats.masteredPhonemes.length > 12 && /* @__PURE__ */ React.createElement("span", { className: "px-2 py-0.5 bg-green-50 text-green-800 text-xs font-bold rounded-full" }, "+", stats.masteredPhonemes.length - 12, " ", _alloW2DT("teacher.ui.more", "more")))), showDiagnostics && stats.practicingPhonemes.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-amber-600 uppercase tracking-wider mb-1.5" }, "\u{1F504} ", stats.practicingPhonemes.length, " ", _alloW2DT("teacher.ui.sounds_in_progress", "Sounds In Progress")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, stats.practicingPhonemes.slice(0, 8).map(([phoneme, data]) => {
+  )), stats.wsFirstTryTotal > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mt-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider" }, progressText("learner.ws_first_try_accuracy", "Right First Try")), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-black text-slate-700" }, stats.wsFirstTryAccuracy, "% ", /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, "(", stats.wsFirstTryCorrect, "/", stats.wsFirstTryTotal, ")"))), stats.wsHasPracticeOnly && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1 leading-snug" }, progressText("learner.ws_practice_only_note", "Letter tracing practice rows are counted in volume, not graded accuracy."))), stats.masteredPhonemes.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-green-800 uppercase tracking-wider mb-1.5" }, "\u2728 ", stats.masteredPhonemes.length, " ", _alloW2DT("teacher.ui.sounds_mastered", "Sounds Mastered")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, stats.masteredPhonemes.slice(0, 12).map(([phoneme]) => /* @__PURE__ */ React.createElement("span", { key: phoneme, className: "px-2 py-0.5 bg-green-50 text-green-900 text-xs font-bold rounded-full border border-green-200" }, "/", phoneme, "/")), stats.masteredPhonemes.length > 12 && /* @__PURE__ */ React.createElement("span", { className: "px-2 py-0.5 bg-green-50 text-green-800 text-xs font-bold rounded-full" }, "+", stats.masteredPhonemes.length - 12, " ", _alloW2DT("teacher.ui.more", "more")))), showDiagnostics && stats.practicingPhonemes.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-amber-600 uppercase tracking-wider mb-1.5" }, "\u{1F504} ", stats.practicingPhonemes.length, " ", _alloW2DT("teacher.ui.sounds_in_progress", "Sounds In Progress")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, stats.practicingPhonemes.slice(0, 8).map(([phoneme, data]) => {
     const accNum = Number(data?.accuracy);
     const safeAcc = Number.isFinite(accNum) ? Math.max(0, Math.min(100, Math.round(accNum))) : 0;
-    return /* @__PURE__ */ React.createElement("span", { key: phoneme, className: "px-2 py-0.5 bg-amber-50 text-amber-700 text-xs font-bold rounded-full border border-amber-200", title: typeof t === "function" ? t("dashboard.phoneme_accuracy_title", { percent: safeAcc }) : `${safeAcc}% accuracy` }, "/", phoneme, "/ ", /* @__PURE__ */ React.createElement("span", { className: "opacity-60" }, safeAcc, "%"));
+    return /* @__PURE__ */ React.createElement("span", { key: phoneme, className: "px-2 py-0.5 bg-amber-50 text-amber-900 text-xs font-bold rounded-full border border-amber-200", title: typeof t === "function" ? t("dashboard.phoneme_accuracy_title", { percent: safeAcc }) : `${safeAcc}% accuracy` }, "/", phoneme, "/ ", /* @__PURE__ */ React.createElement("span", { className: "opacity-60" }, safeAcc, "%"));
   }))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-2xl border border-slate-400 shadow-sm p-5 hover:shadow-md transition-shadow motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-3 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Award, { size: 14 }), " ", _alloW2DT("teacher.ui.achievements", "Achievements")), (() => {
     const milestones = [
       { name: "First Steps", earned: globalPoints >= 10, icon: "\u{1F463}", desc: _alloW2DT("teacher.ui.earned_your_first_xp", "Earned your first XP") },
@@ -12299,7 +12953,7 @@ function readTeacherReviews(storageKey) {
     if (!Array.isArray(rows)) return { records, problem: "read" };
     for (const row of rows) {
       const [key, value] = Array.isArray(row) ? row : [];
-      const valid = storageKey === "allo_teacher_comments" ? Array.isArray(value) && value.every((c) => typeof c?.text === "string" && (c.id == null || typeof c.id === "string" || Number.isFinite(c.id))) : value && typeof value === "object" && !Array.isArray(value) && (value.score == null || typeof value.score === "string" || Number.isFinite(value.score)) && (value.note == null || typeof value.note === "string");
+      const valid = storageKey === "allo_teacher_learning_reviews_v1" ? typeof key === "string" && /^af1:[a-f0-9]{16}$/.test(key) && ["example", "practice", "demonstrated"].includes(value) : storageKey === "allo_teacher_comments" ? Array.isArray(value) && value.every((c) => typeof c?.text === "string" && (c.id == null || typeof c.id === "string" || Number.isFinite(c.id))) : value && typeof value === "object" && !Array.isArray(value) && (value.score == null || typeof value.score === "string" || Number.isFinite(value.score)) && (value.note == null || typeof value.note === "string");
       if (typeof key !== "string" || !valid || records.has(key)) problem = "read";
       else records.set(key, value);
     }
@@ -12334,7 +12988,892 @@ function useTeacherReviews(storageKey) {
   }, [storageKey]);
   return [state.records, update, state.problem];
 }
-const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboardData, addToast, setSelectedStudentId: setSelectedStudentIdProp, setDashboardView: setDashboardViewProp, dashboardView: dashboardViewProp, selectedStudentId: selectedStudentIdProp, generateResourceHTML, onOpenBehaviorLens, callGemini, onSafetyFlag }) => {
+const _tdQuizText = (key, fallback, params) => tr("dashboard.items." + key, fallback, params);
+const _tdQuizStateLabel = (key) => _tdQuizText("state_" + key, {
+  submitted: "Submitted",
+  draft: "Draft",
+  legacy: "Legacy answer",
+  unaligned: "File needs review",
+  missing: "No response",
+  omitted: "Blank on submission",
+  review: "Needs review",
+  version: "Check version",
+  disputed: "Key disputed",
+  withheld: "Key withheld",
+  noKey: "No usable key",
+  unsure: "Unsure",
+  correct: "Correct",
+  incorrect: "Incorrect",
+  "partially-correct": "Partial credit",
+  unscored: "Unscored"
+}[key] || key);
+const _tdQuizDisplayTitle = (row) => row.quizNumber ? row.title + " \xB7 " + _tdQuizText("quiz_number", "Quiz {n}", { n: row.quizNumber }) : row.title;
+const _tdQuizVersionLabel = (row) => {
+  const label = _tdQuizText("version_" + row.version, {
+    matched: "Matched version",
+    file: "From uploaded question \u2022 answer version not recorded",
+    changed: "Different version \u2022 check original",
+    unknown: "Version unverified"
+  }[row.version]);
+  return label + (row.signature ? " \xB7 " + row.signature.replace(/^assess-item-v1:/, "") : "");
+};
+const _tdDashboardCounts = (rows) => {
+  const learners = /* @__PURE__ */ new Set();
+  let unlinked = 0;
+  rows.forEach((row, i) => {
+    const key = _tdQuizLearnerKey(row, i);
+    if (key.startsWith("file:")) learners.add(key);
+    else unlinked++;
+  });
+  const files = rows.length, known = learners.size;
+  const fileLabel = _tdQuizText("files_label", "Uploaded files");
+  const knownLabel = _tdQuizText("learner_ids", "Learners by file ID");
+  const missingLabel = _tdQuizText("unlinked_files", "Files without a usable learner ID");
+  const parts = [fileLabel + " \xB7 " + files, knownLabel + " \xB7 " + known];
+  if (unlinked) parts.push(missingLabel + " \xB7 " + unlinked, _tdQuizText("no_total", "Learner total unknown"));
+  const guidance = [
+    files > known + unlinked && _tdQuizText("file_scope", "Each file stays available for review. Repeated uploads can contribute more than once to file totals."),
+    unlinked && _tdQuizText("id_scope", "Quiz groups use the learner ID. Files without one stay separate even if names match.")
+  ].filter(Boolean).join(" ");
+  return { files, known, unlinked, fileLabel, knownLabel, missingLabel, text: parts.join(" / "), guidance };
+};
+const _tdQuizCounts = (row) => {
+  if (row.responses.some((r) => r.attempted && !r.learner.startsWith("file:"))) {
+    return [row.scored ? _tdQuizText("miss_counts", "{misses}/{scored} scored attempts incorrect", { misses: row.count, scored: row.scored }) : _tdQuizText("no_score", "No scored attempts"), _tdQuizText("no_total", "Learner total unknown")].join(" \xB7 ");
+  }
+  const attempted = row.attemptedLearners === 1 ? _tdQuizText("attempt_one", "1 learner attempted") : _tdQuizText("attempt_total", "{n} learners attempted", { n: row.attemptedLearners });
+  if (!row.scored) return _tdQuizText("no_score", "No scored attempts") + " \xB7 " + attempted;
+  const missed = row.missedLearners.length === 1 ? _tdQuizText("miss_one", "1 learner missed") : _tdQuizText("miss_total", "{n} learners missed", { n: row.missedLearners.length });
+  return [_tdQuizText("miss_counts", "{misses}/{scored} scored attempts incorrect", { misses: row.count, scored: row.scored }), missed, attempted].join(" \xB7 ");
+};
+const _tdQuizOtherStates = (row) => Object.entries(row.statuses).filter(([key]) => !["correct", "incorrect"].includes(key)).map(([key, count]) => _tdQuizStateLabel(key) + " " + count).join(" \xB7 ");
+const _tdQuizStepLabel = (step) => _tdQuizText("step_" + step, {
+  check: "Needs a check",
+  laterCorrect: "Later correct on this item",
+  review: "Review evidence",
+  correct: "Correct",
+  missed: "Ever missed",
+  attempted: "All who attempted",
+  all: "All loaded learners",
+  followUp: "Previous group without an independent explanation"
+}[step] || step);
+const _tdQuizStepReason = (reason) => _tdQuizText("evidence_" + reason, {
+  key: "Different answer keys appear on this version.",
+  copy: "Copies of one submission disagree.",
+  choice: "The recorded choice and the displayed options disagree.",
+  version: "The answer version could not be verified.",
+  source: "This view includes work without a final submission.",
+  pending: "Some work has no clear correct or incorrect result.",
+  order: "The submission times do not establish the order."
+}[reason]);
+const _tdQuizOtherItem = (row) => _tdQuizDisplayTitle(row) + " #" + (row.index + 1) + " (" + _tdQuizVersionLabel(row) + ")";
+const _tdQuizFocus = (people, filter, previous) => {
+  const steps = /* @__PURE__ */ new Map([
+    ["all", people],
+    ["check", []],
+    ["laterCorrect", []],
+    ["review", []],
+    ["correct", []],
+    ["missed", []],
+    ["attempted", []]
+  ]);
+  const prior = new Set(previous?.members || []);
+  if (prior.size) steps.set("followUp", []);
+  people.forEach((person) => {
+    if (person.state) steps.get(person.state).push(person);
+    if (person.missed) steps.get("missed").push(person);
+    if (person.rows.some((r) => r.attempted)) steps.get("attempted").push(person);
+    if (prior.has(person.key) && previous.outcomes.get(person.key) !== "independent") steps.get("followUp").push(person);
+  });
+  const byChoice = (list, lookup, selected) => {
+    const counts = /* @__PURE__ */ new Map();
+    list.forEach((person) => lookup(person)?.forEach((choice) => counts.set(choice, (counts.get(choice) || 0) + 1)));
+    const labels = [...counts.keys()];
+    const label = labels[Number(selected) - 1];
+    return { labels, counts, matches: label ? list.filter((person) => lookup(person)?.has(label)) : list };
+  };
+  const matchesHere = byChoice(steps.get(filter.step) || people, (p) => p.choices, filter.choice);
+  const overlap = /* @__PURE__ */ new Map();
+  matchesHere.matches.forEach((person) => person.overlap.forEach((other) => {
+    if (filter.step === "check" && other.record.state !== "check") return;
+    if (!overlap.has(other.item)) overlap.set(other.item, []);
+    overlap.get(other.item).push(person);
+  }));
+  const pairs = [...overlap.keys()];
+  const pair = pairs[Number(filter.other) - 1];
+  const matchesThere = pair && byChoice(overlap.get(pair), (p) => pair.nextSteps.people.get(p.key)?.choices, filter.otherChoice);
+  return { steps, matchesHere, overlap, pairs, pair, matchesThere, shown: (matchesThere || matchesHere).matches };
+};
+const _tdQuizPractice = (row, variant) => {
+  const options = row.choices.join(" ");
+  const comparison = /\b(greater|larger|more|less|smaller|least|greatest|compare|bigger|largest|smallest)\b/i.test(row.question);
+  const examples = (pool) => {
+    const fresh = pool.filter((pair) => pair.every((n) => !options.includes(n) && !row.question.includes(n)));
+    return fresh.length ? fresh[variant % fresh.length] : null;
+  };
+  const fraction = comparison && /\d+\s*\/\s*\d+/.test(options + " " + row.question);
+  const decimal = comparison && /\b\d+\.\d+\b/.test(options + " " + row.question);
+  if (fraction || decimal) {
+    const pair = examples(fraction ? [["2/3", "3/5"], ["3/8", "1/2"], ["4/5", "5/7"], ["2/5", "4/9"]] : [["0.58", "0.6"], ["0.72", "0.65"], ["0.8", "0.81"], ["0.39", "0.4"]]);
+    if (pair) return fraction ? {
+      cue: _tdQuizText("fractions_cue", "Model two fractions on equal-size strips. Ask what must stay the same when comparing them."),
+      prompt: _tdQuizText("fractions_question", "Which is greater, {a} or {b}? Use equal-size wholes and explain how you know.", { a: pair[0], b: pair[1] }),
+      support: _tdQuizText("fractions_support", "You can draw two equal strips or mark both amounts on one number line.")
+    } : {
+      cue: _tdQuizText("decimal_cue", "Model tenths and hundredths on the same grid. Ask which place value decides the comparison."),
+      prompt: _tdQuizText("decimal_question", "Which is greater, {a} or {b}? Explain what the digits tell you.", { a: pair[0], b: pair[1] }),
+      support: _tdQuizText("decimal_support", "You can use a place-value chart or shade two hundred grids.")
+    };
+  }
+  const kind = /^(order|sequence-sense)$/.test(row.type) ? "sequence" : row.type === "numeric-response" ? "quantity" : row.type === "answer-evidence" || /\b(evidence|infer|author|text|passage)\b/i.test(row.question) ? "evidence" : row.type === "multi-select" ? "classify" : "apply";
+  const [cue, first, next, support] = {
+    sequence: ["Model a pair of steps and say why one must come first.", "Put three new steps in order. Which two cannot be swapped, and why?", "Change one step in a new sequence. What has to change next, and why?", "Use moveable cards or draw a timeline."],
+    quantity: ["Estimate a new amount together. Check its unit before calculating.", "Change one value in the example. What answer do you expect now, and how would you check the unit?", "Make a new problem with a smaller starting amount. Will the result be smaller too? Show how you know.", "Use a labeled sketch or a table of amounts."],
+    evidence: ["Model how one detail supports a claim and another detail does not.", "Choose a different passage. What can you infer, and which detail supports your idea?", "Give a new claim about the text. Which of two details best supports it, and why?", "Underline a clue or point to it while explaining."],
+    classify: ["Compare a clear example and a near miss. Name the feature they differ on.", "Give two new examples and one near miss. What rule separates them?", "Change one feature of a new example so it no longer fits. Why does that matter?", "Draw a sorting mat or make a short list."],
+    apply: ["Work through a similar example. Think aloud about the clue that changes your choice.", "Give a new example of this idea. What is one tempting alternative, and which clue rules it out?", "Change one detail of a new example. How does that change your choice, and why?", "Use a sketch or point to a clue in a worked example."]
+  }[kind];
+  const alternate = variant % 2;
+  return { cue: _tdQuizText(kind + "_cue", cue), prompt: _tdQuizText(kind + "_question_" + alternate, alternate ? next : first), support: _tdQuizText(kind + "_support", support) };
+};
+const _tdQuizStudentDirections = (prompt, support) => ({
+  title: _tdQuizText("retry_title", "Try a new example"),
+  body: [prompt.trim(), support.trim(), _tdQuizText("retry_reason", "Show your reason in words, a model or by pointing to an example and explaining. You can speak, write or work on paper.")].filter(Boolean).join("\n\n")
+});
+const _tdQuizOutcome = (value) => _tdQuizText("outcome_" + value, {
+  pending: "Not checked",
+  independent: "Explained independently",
+  cue: "Explained with a cue",
+  revisit: "Try another example",
+  unknown: "Insufficient evidence"
+}[value]);
+const _tdQuizOutcomeSummary = (check, members) => {
+  const attempts = members.filter((key) => check.baseline.includes(key));
+  if (!attempts.length) return _tdQuizText("first_check", "No one in this group has a recorded miss on the original item. Treat these observations as a first check.");
+  const count = (status) => attempts.filter((key) => check.outcomes.get(key) === status).length;
+  const independent = count("independent"), cue = count("cue"), revisit = count("revisit");
+  return _tdQuizText(
+    "outcome_summary",
+    "Of {total} group members who originally missed this item, {independent} explained independently, {cue} used a cue, {revisit} need another example and {pending} still need evidence.",
+    { total: attempts.length, independent, cue, revisit, pending: attempts.length - independent - cue - revisit }
+  );
+};
+const _tdCompareQuizChecks = (check, prior) => {
+  if (!prior) return "";
+  const observed = (result) => result && result !== "unknown";
+  const paired = check.members.filter((key) => observed(check.outcomes.get(key)) && observed(prior.outcomes.get(key)));
+  if (!paired.length) return "";
+  const independent = (record) => paired.filter((key) => record.outcomes.get(key) === "independent").length;
+  return _tdQuizText(
+    "compare_checks",
+    "Among the {n} learners observed on both examples, {now} explained independently this time and {before} did so on the previous check.",
+    { n: paired.length, now: independent(check), before: independent(prior) }
+  );
+};
+const _tdQuizHasPrivateText = (text, students, notes) => {
+  const words = (s) => String(s || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const body = " " + words(text) + " ";
+  const includes = (value) => body.includes(" " + value + " ");
+  if (notes.some((note) => {
+    const copy = words(note);
+    return copy.length >= 12 && includes(copy);
+  })) return true;
+  return students.some((student) => {
+    const label = words(student?.studentNickname);
+    if (label.length >= 2 && label !== "anonymous" && /\p{L}/u.test(label) && includes(label)) return true;
+    return [student?.studentFileId, student?.id, student?.sourceFilename].some((id) => typeof id === "string" && words(id).length >= 8 && includes(words(id)));
+  }) || /[^\s@]+@[^\s@]+\.[^\s@]+/u.test(text) || /\b(?:you (?:got|scored|earned)|(?:your|their|my) (?:score|grade)|score[ds]?)\s*(?:(?:is|was|of|on)\s+)?[:=]?\s*\d+(?:\.\d+)?\s*(?:%|\/|out of|points?|percent)/i.test(text);
+};
+const _tdQuizPlans = /* @__PURE__ */ new WeakMap();
+const _tdFreshQuizCheck = (row, variant, members) => ({
+  ..._tdQuizPractice(row, variant),
+  variant,
+  members: members || row.nextSteps.check,
+  baseline: row.missedLearners,
+  outcomes: /* @__PURE__ */ new Map(),
+  observation: "",
+  reviewed: false,
+  date: ""
+});
+const QuizFollowUpPlanner = ({ item, evidence, students, gradedIds, plan, save, onPlanQuizFollowUp }) => {
+  const [notice, setNotice] = useState("");
+  const [view, setView] = useState(null);
+  const questionField = useRef(null);
+  const check = plan?.check || _tdFreshQuizCheck(item, 0);
+  const history = plan?.history || [];
+  const patch = (changes) => {
+    setNotice("");
+    save({ ...plan, check: { ...check, ...changes } });
+  };
+  const studentCopy = _tdQuizStudentDirections(check.prompt, check.support);
+  const privateText = useMemo(() => {
+    const original = _tdQuizPractice(item, check.variant);
+    const edits = [check.prompt === original.prompt ? "" : check.prompt, check.support === original.support ? "" : check.support];
+    return _tdQuizHasPrivateText(edits.join("\n"), students, [check.observation, ...(plan?.history || []).map((past) => past.observation)]);
+  }, [item, check.variant, check.prompt, check.support, students, check.observation, plan?.history]);
+  const canReview = !!check.prompt.trim() && !privateText;
+  const checked = check.outcomes.size > 0;
+  const memberSet = new Set(check.members);
+  const recheck = check.members.filter((key) => check.outcomes.get(key) !== "independent");
+  const people = useMemo(() => {
+    const byLearner = new Map(evidence.learners.map(({ key, upload }) => [key, {
+      key,
+      upload,
+      label: String(students[upload]?.studentNickname || _tdQuizText("unnamed", "Unnamed learner")),
+      rows: [],
+      ...item.nextSteps.people.get(key),
+      overlap: []
+    }]));
+    evidence.items.forEach((row) => {
+      if (row !== item) row.missedLearners.forEach((key) => {
+        const person = byLearner.get(key);
+        if (person?.missed) person.overlap.push({ item: row, record: row.nextSteps.people.get(key) });
+      });
+    });
+    const priority = (p) => ({ check: 0, review: 1, laterCorrect: 2, correct: 3 })[p.state] ?? 4;
+    return [...byLearner.values()].sort((a, b) => priority(a) - priority(b));
+  }, [item, evidence, students]);
+  const filter = view?.evidence === evidence && view.previous === history[0] ? view : {};
+  const preview = (changes) => setView({ evidence, previous: history[0], ...changes });
+  const focus = _tdQuizFocus(people, filter, history[0]);
+  const shownKeys = focus.shown.map((person) => person.key);
+  const additions = shownKeys.filter((key) => !memberSet.has(key));
+  const outside = memberSet.size - shownKeys.length + additions.length;
+  const setGroup = (members) => patch({ members, previousMembers: check.members });
+  const audience = new Set(plan?.audience || []);
+  const audienceSubmitted = people.filter((p) => audience.has(p.key) && p.rows.some((r) => r.source === "submitted")).length;
+  const toggle = (key) => {
+    const members = new Set(memberSet);
+    if (members.has(key)) members.delete(key);
+    else members.add(key);
+    patch({ members: [...members], previousMembers: null });
+  };
+  const record = (key, value) => {
+    const outcomes = new Map(check.outcomes);
+    if (value === "pending") outcomes.delete(key);
+    else outcomes.set(key, value);
+    const today = /* @__PURE__ */ new Date();
+    const date = new Date(today.getTime() - today.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    patch({ outcomes, date: check.date || date });
+  };
+  const nextPrompt = (members = check.members) => {
+    const next = _tdFreshQuizCheck(item, check.variant + 1, members);
+    if (members !== check.members) next.previousMembers = check.members;
+    save({
+      ...plan,
+      check: checked ? next : {
+        ...check,
+        ..._tdQuizPractice(item, next.variant),
+        variant: next.variant,
+        reviewed: false,
+        previousPrompt: { prompt: check.prompt, support: check.support, variant: check.variant }
+      },
+      history: checked ? [check, ...history] : history
+    });
+    setNotice(checked ? _tdQuizText("saved_check", "Previous check saved below. The new example is ready to edit.") : _tdQuizText("changed_prompt", "A different practice question is ready to review."));
+    questionField.current?.focus();
+  };
+  const button = "min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-50";
+  const field = "mt-1 block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-normal text-slate-900";
+  const memberName = (person) => /* @__PURE__ */ React.createElement(React.Fragment, null, person.label, " ", /* @__PURE__ */ React.createElement("span", { className: "text-xs font-normal text-slate-600" }, "\xB7 ", _tdQuizText("upload", "File {n}", { n: person.upload + 1 })));
+  const versionProblem = ["unknown", "changed"].includes(item.version);
+  const choiceOptions = (list) => /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("option", { value: "" }, _tdQuizText("any_choice", "No choice filter")), list.labels.map((choice, i) => /* @__PURE__ */ React.createElement("option", { key: i, value: i + 1 }, choice, " \xB7 ", list.counts.get(choice))));
+  return /* @__PURE__ */ React.createElement("div", { className: "mt-3 space-y-4 rounded-xl border border-indigo-200 bg-slate-50 p-3 text-sm text-slate-800", "data-quiz-private": "true" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h5", { className: "font-bold text-indigo-900" }, _tdQuizText("private", "Private teacher view")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, _tdQuizText("session", "Groups and checks stay with these uploads until you clear the dashboard or reload the app. File labels distinguish repeated names."))), item.version === "matched" && /* @__PURE__ */ React.createElement("details", { className: "rounded-lg border border-slate-300 bg-white p-2" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer py-2 font-semibold" }, _tdQuizText("audience", "Check submission coverage for a known audience")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, _tdQuizText("audience_help", "Select everyone assigned this version of the question, including people with no recorded answer. Leave it unconfirmed if anyone is missing from the list. This is separate from a practice group.")), /* @__PURE__ */ React.createElement("div", { className: "max-h-56 overflow-y-auto" }, people.map((p) => /* @__PURE__ */ React.createElement("label", { className: "flex min-h-11 items-center gap-2", key: p.key }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "h-5 w-5 shrink-0", "data-quiz-assigned": p.upload, checked: audience.has(p.key), onChange: (e) => {
+    const next = new Set(audience);
+    if (e.target.checked) next.add(p.key);
+    else next.delete(p.key);
+    save({ ...plan, audience: [...next], confirmed: false });
+  } }), /* @__PURE__ */ React.createElement("span", null, memberName(p))))), /* @__PURE__ */ React.createElement("label", { className: "flex min-h-11 items-center gap-2 font-semibold" }, /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "checkbox",
+      className: "h-5 w-5 shrink-0",
+      "data-quiz-confirm-audience": "true",
+      disabled: !audience.size,
+      checked: !!plan?.confirmed,
+      onChange: (e) => save({ ...plan, confirmed: e.target.checked })
+    }
+  ), _tdQuizText("confirm_audience", "These are all the assigned learners for this version.")), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-indigo-900", role: "status", "data-quiz-coverage": "true" }, audience.size && plan?.confirmed ? _tdQuizText(
+    "coverage",
+    "{submitted}/{total} submitted with this item version ({percent}%). {pending} pending or unknown.",
+    { submitted: audienceSubmitted, total: audience.size, percent: Math.round(100 * audienceSubmitted / audience.size), pending: audience.size - audienceSubmitted }
+  ) : _tdQuizText("unconfirmed", "Audience unconfirmed. No submission rate."))), /* @__PURE__ */ React.createElement("fieldset", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("legend", { className: "max-w-full text-sm font-bold" }, _tdQuizText("choose_group", "Review responses and choose a group"), " \xB7 ", memberSet.size), !versionProblem && /* @__PURE__ */ React.createElement("div", { className: "my-2 space-y-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, _tdQuizText("focus_help", "The starting group includes clear misses on submitted work. Later correct means a later submission on the same item. Review drafts, incomplete work and unclear results separately.")), /* @__PURE__ */ React.createElement("div", { className: "grid min-w-0 grid-cols-1 gap-2 md:grid-cols-2" }, /* @__PURE__ */ React.createElement("label", { className: "min-w-0 font-bold" }, _tdQuizText("filter_step", "Show learners"), /* @__PURE__ */ React.createElement("select", { className: field, "data-quiz-filter": "true", value: filter.step || "all", onChange: (e) => preview({ step: e.target.value }) }, [...focus.steps].map(([step, matches]) => /* @__PURE__ */ React.createElement("option", { key: step, value: step, disabled: !matches.length }, _tdQuizStepLabel(step), " \xB7 ", matches.length)))), !!focus.matchesHere.labels.length && /* @__PURE__ */ React.createElement("label", { className: "min-w-0 font-bold" }, _tdQuizText("filter_here", "Missed choice here"), /* @__PURE__ */ React.createElement("select", { className: field, "data-quiz-choice": "true", value: filter.choice || "", onChange: (e) => preview({ step: filter.step, choice: e.target.value }) }, choiceOptions(focus.matchesHere))), !!focus.pairs.length && /* @__PURE__ */ React.createElement("label", { className: "min-w-0 font-bold" }, filter.step === "check" ? _tdQuizText("check_both", "Also needs a check on") : _tdQuizText("filter_other", "Also missed on"), /* @__PURE__ */ React.createElement("select", { className: field, "data-quiz-overlap": "true", value: filter.other || "", onChange: (e) => preview({ step: filter.step, choice: filter.choice, other: e.target.value }) }, /* @__PURE__ */ React.createElement("option", { value: "" }, _tdQuizText("no_overlap", "No second item")), focus.pairs.map((row, i) => /* @__PURE__ */ React.createElement("option", { key: row.key, value: i + 1 }, focus.overlap.get(row).length, " \xB7 ", _tdQuizOtherItem(row))))), !!focus.matchesThere?.labels.length && /* @__PURE__ */ React.createElement("label", { className: "min-w-0 font-bold" }, _tdQuizText("filter_there", "Missed choice there"), /* @__PURE__ */ React.createElement("select", { className: field, "data-quiz-other-choice": "true", value: filter.otherChoice || "", onChange: (e) => preview({ ...filter, otherChoice: e.target.value }) }, choiceOptions(focus.matchesThere)))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, _tdQuizText("filter_help", "Counts are learners. Choices include any incorrect attempt. Filters preview matches and keep your group unchanged.")), focus.pair && /* @__PURE__ */ React.createElement("p", { className: "break-words text-xs text-indigo-900" }, _tdQuizOtherItem(focus.pair), " \xB7 ", focus.pair.question), /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-indigo-900", role: "status", "aria-atomic": "true", "data-quiz-match-count": "true" }, _tdQuizText("matched", "{shown} shown \xB7 {selected} in group \xB7 {outside} selected outside this list", { shown: shownKeys.length, selected: memberSet.size, outside })), checked ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, _tdQuizText("group_locked", "Outcomes recorded. Start another check to change this group.")) : /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: button,
+      "data-quiz-apply": "true",
+      disabled: !shownKeys.length || !(outside || additions.length),
+      onClick: () => setGroup(shownKeys)
+    },
+    _tdQuizText("use_shown", "Use only those shown")
+  ), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: button,
+      "data-quiz-add": "true",
+      disabled: !additions.length,
+      onClick: () => setGroup([...check.members, ...additions])
+    },
+    _tdQuizText("add_shown", "Add to group ({n})", { n: additions.length })
+  ), /* @__PURE__ */ React.createElement("button", { type: "button", className: button, "data-quiz-clear": "true", disabled: !memberSet.size, onClick: () => setGroup([]) }, _tdQuizText("clear_group", "Clear group")), check.previousMembers && /* @__PURE__ */ React.createElement("button", { type: "button", className: button, "data-quiz-undo-group": "true", onClick: () => patch({ members: check.previousMembers, previousMembers: null }) }, _tdQuizText("undo_group", "Undo group change")))), /* @__PURE__ */ React.createElement("ul", { className: "max-h-80 overflow-y-auto divide-y divide-slate-200 rounded-lg border border-slate-300 bg-white" }, focus.shown.filter((p) => !versionProblem || p.rows.length).map((p) => /* @__PURE__ */ React.createElement("li", { key: p.key, className: "p-2", "data-quiz-person": p.upload }, /* @__PURE__ */ React.createElement("label", { className: "flex min-h-11 items-center gap-2 font-bold" }, !versionProblem && /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "h-5 w-5 shrink-0", "data-quiz-member": p.upload, checked: memberSet.has(p.key), disabled: checked, onChange: () => toggle(p.key) }), /* @__PURE__ */ React.createElement("span", null, memberName(p), p.state && /* @__PURE__ */ React.createElement("span", { "data-quiz-step": p.state, className: "block text-xs " + (p.state === "review" ? "text-amber-900" : "text-indigo-900") }, _tdQuizStepLabel(p.state), p.reason && " \xB7 " + _tdQuizStepReason(p.reason)))), history[0]?.members.includes(p.key) && /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-teal-900" }, _tdQuizText("last_check", "Previous check"), " \xB7 ", _tdQuizOutcome(history[0].outcomes.get(p.key) || "pending")), p.rows.map((r, i) => /* @__PURE__ */ React.createElement("p", { key: i, className: "break-words text-xs text-slate-700" }, p.ordered && i === 0 && /* @__PURE__ */ React.createElement("strong", null, _tdQuizText("latest", "Latest"), " \xB7 "), /* @__PURE__ */ React.createElement("strong", null, _tdQuizStateLabel(r.source)), r.source !== r.status && " \xB7 " + _tdQuizStateLabel(r.status), !!r.submittedAt && /* @__PURE__ */ React.createElement("time", { dateTime: new Date(r.submittedAt).toISOString() }, " \xB7 ", new Date(r.submittedAt).toLocaleString()), r.upload !== p.upload && " \xB7 " + _tdQuizText("upload", "File {n}", { n: r.upload + 1 }), gradedIds.has(students[r.upload]?.id) ? " \xB7 " + _tdQuizText("file_reviewed", "File marked graded") : "", r.answer && /* @__PURE__ */ React.createElement("span", { className: "block whitespace-pre-wrap text-sm text-slate-900" }, r.answer))), !p.rows.length && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, _tdQuizText("no_record", "No record for this version in the selected view")), p.overlap.length > 0 && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-indigo-800", "data-quiz-also-missed": "true" }, _tdQuizText("also_missed", "Also missed"), " \xB7 ", p.overlap.map(({ item: row, record: record2 }) => [_tdQuizOtherItem(row), ...record2.choices, _tdQuizStepLabel(record2.state)].join(" \xB7 ")).join(" / ")))))), versionProblem ? /* @__PURE__ */ React.createElement("p", { className: "text-amber-900" }, _tdQuizText("verify_first", "Find the original item and its choices before grouping these responses. This version contributes no misses.")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "space-y-3 border-t border-slate-300 pt-3" }, /* @__PURE__ */ React.createElement("h5", { className: "font-bold text-indigo-900" }, _tdQuizText("fresh", "Plan a fresh example")), /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("strong", null, _tdQuizText("teach_first", "Model first"), " \xB7 "), check.cue), /* @__PURE__ */ React.createElement("label", { className: "block font-bold" }, _tdQuizText("new_question", "New question for learners"), /* @__PURE__ */ React.createElement("textarea", { ref: questionField, className: field, rows: 3, maxLength: 1400, readOnly: checked, "data-quiz-retry-question": "true", value: check.prompt, onChange: (e) => patch({ prompt: e.target.value, reviewed: false }) })), /* @__PURE__ */ React.createElement("label", { className: "block font-bold" }, _tdQuizText("optional_support", "Optional learning support"), /* @__PURE__ */ React.createElement("textarea", { className: field, rows: 2, maxLength: 700, readOnly: checked, value: check.support, onChange: (e) => patch({ support: e.target.value, reviewed: false }) })), /* @__PURE__ */ React.createElement("button", { type: "button", className: button, onClick: () => nextPrompt(), "data-quiz-next-check": "true" }, checked ? _tdQuizText("new_check", "Keep this check and start another") : _tdQuizText("different", "Replace with another example")), !checked && check.previousPrompt && /* @__PURE__ */ React.createElement("button", { type: "button", className: button, onClick: () => patch({ ...check.previousPrompt, previousPrompt: null, reviewed: false }) }, _tdQuizText("undo", "Restore previous example")), /* @__PURE__ */ React.createElement("div", { className: "rounded-lg border border-teal-300 bg-white p-3" }, /* @__PURE__ */ React.createElement("h6", { className: "mb-2 font-bold text-teal-900" }, _tdQuizText("preview", "Student preview")), privateText ? /* @__PURE__ */ React.createElement("p", { role: "alert", className: "font-semibold text-amber-900" }, _tdQuizText("privacy_review", "Remove learner details, individual scores and private notes from the student wording. Keep observations in the private notes below.")) : /* @__PURE__ */ React.createElement("div", { "data-quiz-student-prompt": "true", className: "whitespace-pre-wrap break-words" }, /* @__PURE__ */ React.createElement("strong", null, studentCopy.title), "\n", studentCopy.body)), /* @__PURE__ */ React.createElement("label", { className: "flex min-h-11 items-center gap-2" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "h-5 w-5 shrink-0", "data-quiz-checked": "true", checked: check.reviewed && canReview, disabled: !canReview, onChange: (e) => patch({ reviewed: e.target.checked }) }), _tdQuizText("review", "I checked the question and removed any names, scores and private notes.")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, typeof onPlanQuizFollowUp === "function" && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: "min-h-11 rounded-lg bg-indigo-700 px-3 py-2 font-bold text-white hover:bg-indigo-800 disabled:opacity-50",
+      disabled: !check.reviewed || !canReview,
+      "data-quiz-plan-directions": "true",
+      onClick: () => onPlanQuizFollowUp(studentCopy)
+    },
+    _tdQuizText("open_directions", "Open in Lesson Directions")
+  ), /* @__PURE__ */ React.createElement("button", { type: "button", className: button, disabled: !check.reviewed || !canReview, onClick: async () => {
+    try {
+      await navigator.clipboard.writeText(studentCopy.title + "\n\n" + studentCopy.body);
+      setNotice(_tdQuizText("copied", "Student directions copied."));
+    } catch (_) {
+      setNotice(_tdQuizText("copy_manually", "Select the student preview to copy it manually."));
+    }
+  } }, _tdQuizText("copy", "Copy student directions"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, _tdQuizText("private_members", "Only the student preview goes into the lesson. Choose who receives it separately.")), /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-sm font-semibold text-teal-900" }, notice)), /* @__PURE__ */ React.createElement("fieldset", { className: "space-y-2 border-t border-slate-300 pt-3" }, /* @__PURE__ */ React.createElement("legend", { className: "font-bold text-indigo-900" }, _tdQuizText("compare", "Check reasoning after teaching")), memberSet.size === 0 ? /* @__PURE__ */ React.createElement("p", null, _tdQuizText("add_members", "Select learners above to record a check.")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "block font-bold" }, _tdQuizText("check_date", "Check date"), /* @__PURE__ */ React.createElement("input", { className: field, type: "date", value: check.date, onChange: (e) => patch({ date: e.target.value }) })), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, _tdQuizText("locked", "Recording an outcome keeps the question and group together. Start another check to change them.")), people.filter((p) => memberSet.has(p.key)).map((p) => /* @__PURE__ */ React.createElement("label", { key: p.key, className: "block font-bold" }, memberName(p), /* @__PURE__ */ React.createElement("select", { className: field, value: check.outcomes.get(p.key) || "pending", "data-quiz-outcome": p.upload, onChange: (e) => record(p.key, e.target.value) }, ["pending", "independent", "cue", "revisit", "unknown"].map((status) => /* @__PURE__ */ React.createElement("option", { key: status, value: status }, _tdQuizOutcome(status)))))), /* @__PURE__ */ React.createElement("label", { className: "block font-bold" }, _tdQuizText("observation", "What changed in the reasoning? Private notes"), /* @__PURE__ */ React.createElement("textarea", { rows: 2, maxLength: 1200, className: field, "data-quiz-observation": "true", value: check.observation, onChange: (e) => patch({ observation: e.target.value }) })), /* @__PURE__ */ React.createElement("div", { role: "status", className: "rounded-lg bg-indigo-100 p-3 text-indigo-950", "data-quiz-outcome-summary": "true" }, /* @__PURE__ */ React.createElement("p", null, _tdQuizOutcomeSummary(check, check.members)), history.length > 0 && /* @__PURE__ */ React.createElement("p", null, _tdCompareQuizChecks(check, history[0]))), recheck.length > 0 && recheck.length < check.members.length && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: button,
+      "data-quiz-recheck": "true",
+      onClick: () => nextPrompt(recheck)
+    },
+    _tdQuizText("retry_subset", "Start another check for learners needing support or evidence ({n})", { n: recheck.length })
+  ))), history.length > 0 && /* @__PURE__ */ React.createElement("details", null, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer py-2 font-bold" }, _tdQuizText("previous", "Previous checks"), " \xB7 ", history.length), history.map((past, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "my-2 rounded-lg border border-slate-300 bg-white p-3" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, past.date, " \xB7 ", past.prompt), /* @__PURE__ */ React.createElement("p", null, past.support), /* @__PURE__ */ React.createElement("p", { className: "mt-2" }, _tdQuizOutcomeSummary(past, past.members)), people.filter((p) => past.members.includes(p.key)).map((p) => /* @__PURE__ */ React.createElement("p", { key: p.key }, memberName(p), " \xB7 ", _tdQuizOutcome(past.outcomes.get(p.key) || "pending"))), /* @__PURE__ */ React.createElement("p", { className: "mt-2 whitespace-pre-wrap" }, past.observation))))));
+};
+const _tdQuizSummary = (evidence) => {
+  if (evidence.items.some((row) => row.missedLearners.some((key) => !key.startsWith("file:")))) {
+    return [_tdQuizText("misses_label", "Incorrect attempts"), evidence.misses, _tdQuizText("no_total", "Learner total unknown")].join(" \xB7 ");
+  }
+  if (evidence.misses === 1) return _tdQuizText("one_miss", "One learner gave one incorrect answer. Blank answers and partial credit appear separately.");
+  if (evidence.missedLearners === 1) return _tdQuizText("single_learner", "{misses} incorrect attempts by one learner. Blank answers and partial credit appear separately.", { misses: evidence.misses });
+  return _tdQuizText(
+    "summary",
+    "{misses} incorrect attempts across {learners} distinct learners. Blank answers and partial credit appear separately.",
+    { misses: evidence.misses, learners: evidence.missedLearners }
+  );
+};
+const _tdQuizScope = (evidence) => evidence?.submittedOnly ? _tdQuizText("submitted_only", "Submitted quizzes only") : _tdQuizText("live", "Current work including drafts and legacy answers");
+const _tdQuizParticipation = () => _tdQuizText("participation_rule", "Files with a submitted quiz or a legacy answer. Drafts alone do not count.");
+const QuizItemInsights = ({ evidence, students, gradedIds, onPlanQuizFollowUp, inline }) => {
+  const owner = students[0];
+  const [state, setState] = useState(null);
+  const [limit, setLimit] = useState(5);
+  if (!evidence || !owner) return null;
+  const plans = _tdQuizPlans.get(owner) || /* @__PURE__ */ new Map();
+  const open = state?.owner === owner ? state.open : null;
+  const save = (key, plan) => {
+    const next = new Map(plans);
+    next.set(key, plan);
+    _tdQuizPlans.set(owner, next);
+    setState({ owner, open: key });
+  };
+  const rows = evidence.items.slice(0, limit);
+  return /* @__PURE__ */ React.createElement("section", { className: "min-w-0 rounded-2xl border border-slate-400 bg-white p-4 shadow-sm sm:p-6", "aria-labelledby": "teacher-quiz-evidence-title", "data-quiz-evidence": "true" }, /* @__PURE__ */ React.createElement("h3", { id: "teacher-quiz-evidence-title", className: "text-lg font-bold text-slate-900" }, _tdQuizText("question_patterns", "Quiz questions and next steps")), /* @__PURE__ */ React.createElement("p", { role: "status", className: "mt-1 text-sm font-semibold text-slate-800" }, _tdQuizSummary(evidence)), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-slate-600" }, _tdQuizText("unknown_audience", "Assignment audience is unknown unless you confirm it privately. Counts cover imported responses only. A submitted blank can affect the quiz score without being an attempted answer.")), evidence.learners.some((person) => !person.key.startsWith("file:")) && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-amber-900" }, _tdQuizText("no_identity", "Some files lack a stable learner ID. Each such upload counts separately, even if a name repeats.")), rows.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "my-3 text-sm text-slate-700" }, _tdQuizText("no_items", "No questions in this view. Try including current work or import a quiz file.")), /* @__PURE__ */ React.createElement("ol", { className: "mt-4 space-y-4" }, rows.map((item, i) => {
+    const expanded = open === item.key;
+    const plan = plans.get(item.key);
+    const steps = ["check", "laterCorrect", "review"].filter((step) => item.nextSteps[step].length);
+    const id = "teacher-quiz-private-" + i;
+    return /* @__PURE__ */ React.createElement("li", { key: item.key, className: "min-w-0 break-words rounded-xl border border-slate-300 p-3 text-sm", "data-quiz-item": i, "data-quiz-version": item.version }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-baseline justify-between gap-2" }, /* @__PURE__ */ React.createElement("h4", { className: "min-w-0 font-bold text-indigo-900" }, _tdQuizDisplayTitle(item), " \xB7 ", _tdQuizText("item", "Item {n}", { n: item.index + 1 })), /* @__PURE__ */ React.createElement("span", { className: "min-w-0 text-xs text-slate-600" }, _tdQuizVersionLabel(item))), /* @__PURE__ */ React.createElement("p", { className: "my-2 whitespace-pre-wrap text-base font-semibold text-slate-900" }, inline(item.question)), !!item.choices.length && /* @__PURE__ */ React.createElement("ul", { className: "mb-3 flex flex-wrap gap-2" }, item.choices.map((choice, idx) => /* @__PURE__ */ React.createElement("li", { key: idx, className: "min-w-0 rounded-md bg-slate-100 px-2 py-1 text-slate-800" }, inline(choice)))), !!item.scored && /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "mb-2 h-2 overflow-hidden rounded bg-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-amber-600", style: { width: 100 * item.count / item.scored + "%" } })), /* @__PURE__ */ React.createElement("p", { className: "font-bold text-slate-800", "data-quiz-counts": "true" }, _tdQuizCounts(item)), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-semibold text-amber-900" }, _tdQuizOtherStates(item)), !!steps.length && /* @__PURE__ */ React.createElement("ul", { className: "mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-indigo-900", "data-quiz-step-summary": "true" }, steps.map((step) => /* @__PURE__ */ React.createElement("li", { key: step }, _tdQuizStepLabel(step), " \xB7 ", item.nextSteps[step].length))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap items-center gap-3" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 font-bold text-indigo-800 hover:bg-indigo-100",
+        "data-quiz-review": i,
+        "aria-expanded": expanded,
+        "aria-controls": id,
+        "aria-label": _tdQuizText(expanded ? "close_label" : "open_label", expanded ? "Hide private view for {quiz}, item {n}" : "Review responses privately for {quiz}, item {n}", { quiz: _tdQuizDisplayTitle(item), n: item.index + 1 }) + " \xB7 " + _tdQuizVersionLabel(item),
+        onClick: () => setState({ owner, open: expanded ? null : item.key })
+      },
+      expanded ? _tdQuizText("hide", "Hide private view") : _tdQuizText("show", "Review responses privately")
+    ), plan?.check && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-teal-900" }, _tdQuizText("plan_status", "Follow-up saved in this session \xB7 {n} checked", { n: plan.check.outcomes.size }))), /* @__PURE__ */ React.createElement("div", { id, hidden: !expanded }, expanded && /* @__PURE__ */ React.createElement(QuizFollowUpPlanner, { item, evidence, students, gradedIds, plan, save: (next) => save(item.key, next), onPlanQuizFollowUp })));
+  })), limit < evidence.items.length && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mt-3 min-h-11 rounded-lg border border-indigo-300 px-3 font-bold text-indigo-800", "data-quiz-more": "true", onClick: () => setLimit((n) => n + 10) }, _tdQuizText("more", "Show more questions ({shown} of {total})", { shown: rows.length, total: evidence.items.length })));
+};
+function _tdReportMarkup(container) {
+  const body = container.content;
+  body.querySelectorAll("script,iframe,object,embed,form,base,meta,link,frame,frameset,template,svg,math,style,video,audio,source,input,button,textarea,select,noscript").forEach((el) => el.remove());
+  body.querySelectorAll("*").forEach((el) => {
+    const image = el.tagName === "IMG" && /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,[a-z0-9+/=\s]+$/i.test(el.getAttribute("src") || "");
+    if (el.tagName === "IMG" && !image) {
+      el.replaceWith(document.createTextNode(el.getAttribute("alt") || ""));
+      return;
+    }
+    for (const attr of Array.from(el.attributes)) {
+      if (attr.name === "src" && image) continue;
+      if (!/^(?:alt|dir|lang|style|scope|colspan|rowspan|class)$/.test(attr.name)) el.removeAttribute(attr.name);
+      else if (attr.name === "style" && /url\s*\(|image-set|@import|\\|position\s*:|expression\s*\(/i.test(attr.value)) el.removeAttribute("style");
+    }
+  });
+  return container.innerHTML;
+}
+function _tdPrintDocument(title, markup) {
+  return "<!doctype html><html " + _tdDocLangAttrs() + `><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>` + _tdEscapeHtml(title) + '</title><style>*{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}body{font:15px/1.45 system-ui,sans-serif;margin:0;color:#162238;background:white}main{max-width:860px;padding:clamp(10px,3vw,28px);margin:auto}main>div{padding:0!important;font:inherit!important}img{max-width:100%;height:auto}pre{white-space:pre-wrap}h1,h2,h3,h4,thead{break-after:avoid}h1{font-size:1.55rem!important}h2{font-size:1.16rem!important}h3{font-size:1rem!important}h1,h2,h3{line-height:1.25;color:#212c63!important}table{border-collapse:collapse;max-width:100%;font-size:.9rem!important}th,td{vertical-align:top}thead{display:table-header-group}tr,li,.record,.slip,.summary{break-inside:avoid}p,td,th,li,span,[style*="font-size: 12px"],[style*="font-size: 10px"]{font-size:.9rem!important}p,td,th{color:#253653!important}.slip{border-bottom:1px dashed #64748b}.summary>div>div:first-child{color:#334155!important}.summary>div>div:last-child{color:#243675!important}.report-footer{break-inside:avoid;color:#475569!important}.appendix{break-before:page}.summary{flex-wrap:wrap}.summary>div{flex:1 1 9rem!important}@media screen and (max-width:560px){table{table-layout:fixed}td,th{padding:5px 2px!important}td:first-child,th:first-child{width:38%}td,th{font-size:.8rem!important}.record{padding:8px!important}.summary{gap:8px!important}}@page{margin:14mm}@media print{main{padding:0;max-width:none}h1{margin-top:0}p{orphans:2;widows:2}.research>table{margin-bottom:14px!important}.research>table td{padding-block:4px!important}.research>.report-footer{margin-top:12px!important;padding-top:4px!important}.report-footer p{margin-block:6px}.record{margin-bottom:12px!important}.summary{gap:10px!important;margin-bottom:18px!important}.summary>div{padding:10px!important}}</style></head><body><main>' + markup + "</main></body></html>";
+}
+function TeacherReportPreview({ report, onClose, stale, t }) {
+  const root = useRef(null), frame = useRef(null);
+  const [include, setInclude] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const label = (key, fallback, params) => tr("dashboard.report." + key, fallback, params, t);
+  useFocusTrap(root, true, onClose);
+  const markup = useMemo(() => stale ? "" : report.build(include), [report, include, stale]);
+  const html = useMemo(() => _tdPrintDocument(report.title, markup), [report.title, markup]);
+  React.useEffect(() => {
+    if (!loaded || stale || report.kind !== "learning") return;
+    const doc2 = frame.current?.contentDocument;
+    const heading = root.current?.querySelector("#td-report-heading");
+    if (!doc2?.head || !heading) return;
+    const style = doc2.createElement("style");
+    style.media = "screen";
+    doc2.head.appendChild(style);
+    const resize = () => {
+      const px = Math.max(16, parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+      style.textContent = "html{font-size:" + px + "px}body{font-size:1rem}ul{padding-inline-start:1.2em}";
+    };
+    resize();
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(resize) : null;
+    observer?.observe(heading);
+    return () => {
+      observer?.disconnect();
+      style.remove();
+    };
+  }, [loaded, stale, report.kind]);
+  const help = label("print_help", "If the print dialog does not open, download the HTML file and print it from your browser.");
+  const closeText = label("close", "Back to Dashboard");
+  React.useEffect(() => {
+    const pane = frame.current;
+    const panel = pane?.parentElement;
+    const child = pane?.contentWindow;
+    if (!loaded || stale || !child || !panel) return;
+    const reveal = () => {
+      if (document.activeElement === pane) panel.scrollTop = panel.scrollHeight;
+    };
+    child.addEventListener("focus", reveal);
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(reveal) : null;
+    observer?.observe(panel);
+    if (pane.previousElementSibling) observer?.observe(pane.previousElementSibling);
+    reveal();
+    return () => {
+      observer?.disconnect();
+      child.removeEventListener("focus", reveal);
+    };
+  }, [loaded, stale, include]);
+  const onFrameLoad = (event) => {
+    const child = event.currentTarget.contentDocument;
+    if (!child?.querySelector("main")) return;
+    child.addEventListener("keydown", (e) => {
+      if (e.isComposing) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        const controls = root.current?.querySelectorAll("button:not([disabled]), input:not([disabled])");
+        if (controls?.length) controls[e.shiftKey ? controls.length - 1 : 0].focus();
+      }
+    });
+    setLoaded(true);
+  };
+  const print = () => {
+    try {
+      const view = frame.current?.contentWindow;
+      if (!view || typeof view.print !== "function") throw new Error();
+      view.print();
+    } catch (_) {
+      setError(help);
+    }
+  };
+  const save = () => {
+    let url, link;
+    try {
+      url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+      link = document.createElement("a");
+      link.href = url;
+      link.download = report.name + ".html";
+      document.body.appendChild(link);
+      link.click();
+    } catch (_) {
+      setError(label("html_failed", "The file could not be downloaded. Try printing from the preview."));
+    } finally {
+      if (link) link.remove();
+      if (url) setTimeout(() => URL.revokeObjectURL(url), 1e3);
+    }
+  };
+  const pdf = async () => {
+    if (busy || stale) return;
+    const node = document.createElement("div");
+    node.setAttribute("aria-hidden", "true");
+    node.style.cssText = "position:absolute;left:-9999px;top:0;width:800px";
+    const fail = label("pdf_failed", "The PDF could not be created. Choose Print or save as PDF, or download the HTML file.");
+    setBusy(true);
+    setError("");
+    let done = false;
+    try {
+      if (!window.jspdf || !window.jspdf.jsPDF) throw new Error();
+      const doc2 = new window.jspdf.jsPDF();
+      const docBody = new DOMParser().parseFromString(html, "text/html").querySelector("main");
+      node.appendChild(docBody);
+      document.body.appendChild(node);
+      await doc2.html(node, {
+        callback: (result) => {
+          if (done || !root.current || !frame.current) return;
+          result.save(report.name + ".pdf");
+          done = true;
+        },
+        x: 10,
+        y: 10,
+        width: 190,
+        windowWidth: 800,
+        autoPaging: "text"
+      });
+      if (!done) throw new Error();
+    } catch (_) {
+      setError(fail);
+    } finally {
+      done = true;
+      node.remove();
+      setBusy(false);
+    }
+  };
+  return /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      ref: root,
+      role: "dialog",
+      "aria-modal": "true",
+      "data-report-preview": report.kind,
+      "aria-labelledby": "td-report-heading",
+      "aria-describedby": "td-report-scope",
+      className: "fixed inset-0 z-[250] bg-slate-950/60 flex items-center justify-center p-1 sm:p-4",
+      style: { zIndex: 250 }
+    },
+    /* @__PURE__ */ React.createElement("style", null, `
+        /* The backdrop itself spans the full dashboard. Only the panel inside
+           it should be inset by the small-screen dialog styles. */
+        [data-teacher-surface="dashboard"] > div[data-report-preview] {
+          max-width:none !important; max-height:none !important;
+        }
+      `),
+    /* @__PURE__ */ React.createElement("div", { className: "rounded-xl shadow-xl bg-slate-100 text-slate-900 flex flex-col overflow-auto w-full h-full", style: { maxWidth: "62rem" } }, /* @__PURE__ */ React.createElement("div", { className: "shrink-0 bg-white border-b border-slate-300 p-3 sm:px-5" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("h2", { id: "td-report-heading", className: "min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-bold text-indigo-800" }, label("preview", "Report preview")), /* @__PURE__ */ React.createElement("span", { className: "block text-lg font-bold" }, report.title)), /* @__PURE__ */ React.createElement("button", { "data-autofocus": "true", "data-report-close": "true", type: "button", onClick: onClose, className: "min-h-11 px-3 rounded-lg border border-slate-400 font-bold text-sm text-slate-800 hover:bg-slate-100" }, closeText)), /* @__PURE__ */ React.createElement("div", { className: "text-sm leading-snug mt-2", id: "td-report-scope" }, stale ? /* @__PURE__ */ React.createElement("p", { role: "alert" }, label("stale", "The class files changed. Open the report again to review the updated records.")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, report.info || label("private_copy", "For staff review. Check the pages and who they include before saving a copy.")), report.omitted?.length > 0 && /* @__PURE__ */ React.createElement("details", { className: "mt-1 rounded-lg bg-amber-50 px-2 text-amber-950" }, /* @__PURE__ */ React.createElement("summary", { className: "font-bold cursor-pointer py-3" }, report.omittedLabel), /* @__PURE__ */ React.createElement("ul", { className: "pb-2 list-disc ps-5", "data-omitted-files": "true" }, report.omitted.map((name, i) => /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("bdi", null, name))))), report.option && /* @__PURE__ */ React.createElement("label", { className: "min-h-11 flex items-center gap-2 font-bold cursor-pointer" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", className: "w-5 h-5 shrink-0", "data-report-private": "true", checked: include, disabled: busy, onChange: (e) => {
+      setLoaded(false);
+      setError("");
+      setInclude(e.target.checked);
+    } }), /* @__PURE__ */ React.createElement("span", null, report.option)), include && /* @__PURE__ */ React.createElement("p", { role: "status", className: "font-bold text-amber-950 bg-amber-50 rounded-lg px-2 py-1" }, label("named", "Includes individual records. Keep this copy private."), " ", report.detail))), !stale && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1 sm:gap-2 mt-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-report-print": "true", disabled: !loaded || busy, onClick: print, className: "min-h-11 px-2 sm:px-3 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm disabled:opacity-60" }, label("print", "Print or save as PDF")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-report-html": "true", disabled: busy, onClick: save, className: "min-h-11 px-2 sm:px-3 rounded-lg border border-slate-400 text-sm font-bold text-slate-900 hover:bg-slate-100" }, label("html", "Download HTML")), typeof window.jspdf?.jsPDF === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-report-pdf": "true", disabled: busy, onClick: pdf, className: "min-h-11 px-3 rounded-lg border border-slate-400 text-sm font-bold text-slate-900 hover:bg-slate-100" }, busy ? label("building", "Preparing PDF\u2026") : label("pdf", "Download PDF"))), error ? /* @__PURE__ */ React.createElement("p", { role: "alert", className: "text-sm mt-2 font-bold text-red-800" }, error) : /* @__PURE__ */ React.createElement("p", { className: "text-xs mt-2 text-slate-700" }, help))), !stale && /* @__PURE__ */ React.createElement(
+      "iframe",
+      {
+        key: include ? "with-details" : "summary",
+        ref: frame,
+        onLoad: onFrameLoad,
+        title: report.title,
+        sandbox: "allow-same-origin allow-modals",
+        referrerPolicy: "no-referrer",
+        tabIndex: 0,
+        className: "block flex-1 border-0 w-full bg-white",
+        style: { minHeight: "min(60vh, 15rem)" },
+        srcDoc: html
+      }
+    ))
+  );
+}
+function _tdLearningReview(student, writingProgressFor) {
+  const history = Array.isArray(student?.history) ? student.history : [];
+  const work = student?.responses || {};
+  const modules = typeof window !== "undefined" && window.AlloModules;
+  const grader = modules?.QuizLiveAggregators;
+  const fingerprint = modules?.ResourceContentFingerprint?.fingerprint;
+  const signature = grader?.assessmentItemSignature;
+  const items = /* @__PURE__ */ new Map(), requested = /* @__PURE__ */ new Map(), drafts = /* @__PURE__ */ new Map(), links = /* @__PURE__ */ new Map(), reviews = [];
+  const text = (value, max = 4e3) => typeof value === "string" && value.length <= max ? value.trim() : "";
+  const owns = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  const unique = (map, key, row) => {
+    if (key) map.set(key, map.has(key) ? null : row);
+  };
+  const keyOf = (ref, key) => JSON.stringify([ref, key]);
+  const uploaded = student?.kind === "alloflow-student-submission";
+  for (const item of history) {
+    const id = _tdDirectionOwner(item);
+    if (id && id.length <= 300) unique(items, id, item);
+  }
+  if (uploaded && Array.isArray(student.writingReviews)) {
+    for (const row of student.writingReviews) unique(requested, text(row?.resourceId, 300), row);
+  }
+  if (typeof writingProgressFor === "function") {
+    for (const [id, item] of items) {
+      if (item?.type !== "sentence-frames" || item.data?.assessmentMode || item.config?.assessmentMode || !owns(work, id) || !work[id] || typeof work[id] !== "object" || Array.isArray(work[id])) continue;
+      const answers = work[id];
+      const marker = uploaded ? requested.get(id) : answers._writingReview;
+      let state;
+      try {
+        state = writingProgressFor(item, { ...answers, _writingReview: marker });
+      } catch (_) {
+        continue;
+      }
+      if (!state?.answered || !state.version) continue;
+      const fields = /* @__PURE__ */ new Map();
+      if (item.data?.mode !== "paragraph" && Array.isArray(item.data?.items)) {
+        item.data.items.forEach((row, index) => {
+          const key = text(row?.studyKey, 80);
+          if (!key) return;
+          const response = owns(answers, index) && row.selected !== false && row.isSelected !== false && text(row.text) ? text(answers[index], 12e3) : "";
+          unique(fields, key, response ? { prompt: row.text, response } : null);
+        });
+      }
+      drafts.set(id, { id, title: text(item.title, 180), position: history.indexOf(item), fields, ...state });
+    }
+  }
+  const ready = [...drafts.values()].filter((draft) => draft.ready);
+  if (!signature || !grader?.evaluateSavedQuiz || !grader?.gradeResponseForItem || !fingerprint) return { ready, reviews };
+  for (const [id, item] of items) {
+    if (item?.type !== "image") continue;
+    const anno = item.data?.annotations;
+    const panels = item.data?.visualPlan?.panels;
+    if (!Array.isArray(panels) || anno?.challengeActive || anno?.challengeMode) continue;
+    const byId = /* @__PURE__ */ new Map();
+    panels.forEach((panel, index) => unique(byId, text(panel?.id, 80), { panel, index }));
+    for (const entry of byId.values()) {
+      const panel = entry?.panel, hash = text(panel?.explore?.imageHash, 120);
+      const points = panel?.explorePoints ?? panel?.explore?.points;
+      if (!hash || panel.type !== "image" || panel.failed || panel.decorative || !Array.isArray(points) || points.length > 8 || anno?.imageOverrides?.[entry.index] && anno.imageOverrides[entry.index] !== panel.imageUrl) continue;
+      if (panel.imageUrl && (typeof panel.imageUrl !== "string" || modules.AltText?.hashImage && modules.AltText.hashImage(panel.imageUrl) !== hash)) continue;
+      for (const point of points) {
+        const check = point?.check, explain = point?.explain;
+        if (!text(point?.id, 80) || !text(point?.label, 60) || !text(point?.description, 800) || !text(check?.resourceRef, 300) || !text(check.itemKey, 80) || points.filter((p) => p?.id === point.id).length !== 1) continue;
+        const key = keyOf(check.resourceRef, check.itemKey);
+        const version = signature({ question: point.label, options: [id, panel.id, point.id, hash, point.description] });
+        const draft = drafts.get(explain?.resourceRef), field = draft?.fields.get(explain?.itemKey);
+        const writing = field ? { ...field, version: draft.version, ready: draft.ready, id: draft.id, key: explain.itemKey } : null;
+        if (!links.has(key)) links.set(key, []);
+        links.get(key).push({ version, label: point.label, description: point.description, writing });
+      }
+    }
+  }
+  for (const [id, quiz] of items) {
+    if (quiz?.type !== "quiz" || !owns(work, id)) continue;
+    const data = quiz.data, settings = data?.deliverySettings || {};
+    if (!Array.isArray(data?.questions) || data.answerKeysWithheld || data.assessmentMode || quiz.config?.assessmentMode || settings.feedbackTiming !== void 0 && settings.feedbackTiming !== "immediate" || settings.quickCheckMode || settings.timeLimitMinutes > 0 || settings.pacing === "one-at-a-time") continue;
+    let grade;
+    try {
+      grade = grader.evaluateSavedQuiz(data, work[id]);
+    } catch (_) {
+      continue;
+    }
+    const snapshot = grade?.snapshot, identity = snapshot?.assessmentIdentity;
+    if (!grade?.aligned || grade.withheld || !snapshot || !Array.isArray(grade.items) || !Array.isArray(grade.byQuestion) || identity?.sessionCode || identity?.activityId || !text(snapshot.attemptId, 200) || identity?.resourceId !== id && identity?.resourceId !== quiz.id) continue;
+    const keys = /* @__PURE__ */ new Map(), versions = /* @__PURE__ */ new Map();
+    data.questions.forEach((q) => {
+      unique(keys, text(q?.studyKey, 80), q);
+      unique(versions, signature(q), q);
+    });
+    data.questions.forEach((q, index) => {
+      const entry = grade.items[index], cell = grade.byQuestion[index];
+      if (!entry?.hasResponse || !text(q?.question) || (q.type || "mcq") !== "mcq" || q.keyWithheld || q.answerKeyDisputed || q.answerKeyUnderReview || q.selected === false || q.isSelected === false || q.keyCheck && q.keyCheck.status !== "confirmed" || !Array.isArray(q.options) || q.options.length < 2 || !q.options.every((value) => text(value)) || new Set(q.options).size !== q.options.length || cell?.versionMismatch || cell?.versionUnverified || !cell?.evaluable || !["correct", "incorrect"].includes(cell.status) || versions.get(entry.questionSignature) !== q || !Array.isArray(entry.practice) || entry.practice.length > 10) return;
+      const choices = entry.practice;
+      const final = choices[choices.length - 1], answer = entry.answer;
+      if (!final || !Number.isInteger(answer?.optionIdx) || final.response !== q.options[answer.optionIdx] || !text(answer.optionText) || final.response !== answer.optionText) return;
+      const edges = keys.get(q.studyKey) === q ? links.get(keyOf(id, q.studyKey)) || [] : [];
+      const attempts = choices.map((row) => {
+        const choice = q.options.indexOf(row?.response);
+        if (choice < 0) return row?.response === "I do not know yet" ? { unsure: true } : null;
+        const result = grader.gradeResponseForItem({ answer: { optionIdx: choice, optionText: row.response }, questionSignature: entry.questionSignature }, q, data.scoringPolicy);
+        if (!result?.evaluable || !["correct", "incorrect"].includes(result.status)) return null;
+        const note = row.note?.version === entry.questionSignature && row.note.choice === choice ? row.note : null;
+        const reason = text(note?.reason, 1200);
+        const authorship = reason && ["own", "help"].includes(note?.authorship) ? note.authorship : "";
+        const hint = Array.isArray(q.optionFeedback) && q.optionFeedback.length === q.options.length ? text(q.optionFeedback[choice]) : "";
+        const feedback = row.feedbackOffered === true && hint && note?.feedback === signature({ question: hint, options: [row.response] }) ? hint : "";
+        const matching = note?.picture ? edges.filter((link) => link.version === note.picture) : [];
+        return { response: row.response, status: result.status, reason, authorship, feedback, picture: matching.length === 1 ? matching[0] : null };
+      });
+      if (attempts.some((a) => !a) || attempts[attempts.length - 1].status !== cell.status) return;
+      const matchingWriting = /* @__PURE__ */ new Map();
+      const marked = attempts.map((a) => a.picture).filter(Boolean);
+      for (const link of marked.length ? marked : edges) {
+        const frame = link.writing;
+        if (frame) matchingWriting.set(keyOf(frame.id, frame.key), frame);
+      }
+      const writing = matchingWriting.size === 1 ? [...matchingWriting.values()][0] : null;
+      const transfer = entry.transferScored === false && text(entry.transferResponse, 12e3) && text(q.transferPrompt) && entry.transferPrompt === q.transferPrompt.trim() ? { prompt: entry.transferPrompt, response: entry.transferResponse.trim() } : null;
+      if (!writing && !transfer && attempts.length === 1 && !attempts[0].reason && !attempts[0].feedback && !attempts[0].picture && !edges.length) return;
+      const revised = attempts.length > 1 && attempts[0].response !== final.response;
+      const corrected = revised && attempts[0].status === "incorrect" && cell.status === "correct";
+      const key = fingerprint([
+        "lesson-review-v1",
+        text(student.studentFileId, 100),
+        text(student.assignmentId, 300),
+        text(student.classId, 300),
+        text(student.studentNickname, 300),
+        text(identity.workspaceScope, 300),
+        text(identity.userId, 300),
+        id,
+        snapshot.attemptId,
+        index,
+        entry.questionSignature,
+        text(q.correctAnswer),
+        Number.isInteger(q.correctIndex) ? q.correctIndex : null,
+        text(identity.keyVersion, 100),
+        attempts,
+        writing,
+        transfer
+      ]);
+      if (!key) return;
+      reviews.push({ key, question: q.question, index, title: text(quiz.title, 180), attempts, revised, corrected, writing, transfer });
+    });
+  }
+  return { ready, reviews };
+}
+function _tdFamilyUpdate(review, decision, topic, label) {
+  if (!["example", "practice", "demonstrated"].includes(decision)) return null;
+  const title = label("family", "Learning update");
+  const subject = typeof topic === "string" ? topic.trim().slice(0, 100) : "";
+  const facts = [];
+  const last = review.attempts[review.attempts.length - 1];
+  if (review.corrected) facts.push(label("family_corrected", "A revised answer was correct."));
+  else if (review.revised) facts.push(label("family_revision", "The learner reconsidered an earlier answer."));
+  if (review.attempts.some((a) => a.feedback)) facts.push(label("family_feedback", "The learner said the feedback helped."));
+  if (review.attempts.some((a) => a.picture)) facts.push(label("family_picture", "The learner said a diagram helped."));
+  if (last.reason && last.authorship === "own") facts.push(label("family_independent", "The learner said they explained the latest answer on their own."));
+  else if (last.reason && last.authorship === "help") facts.push(label("family_help", "The learner said they explained the latest answer with help."));
+  else if (review.attempts.some((a) => a.reason)) facts.push(label("family_reason", "The learner explained an answer in writing."));
+  if (review.writing) facts.push(label("family_writing", "The learner wrote about the same idea in a related activity."));
+  if (review.transfer) facts.push(label("family_transfer", "The learner tried the idea in a new situation."));
+  if (!facts.length) facts.push(label("family_attempt", "The learner answered a practice question."));
+  const judgment = decision === "demonstrated" ? label("family_understood", "The learner showed understanding of this idea.") : decision === "practice" ? label("family_practice", "More practice would help the learner build this skill.") : label("family_example", "The teacher would like to see one more example.");
+  const ask = decision === "demonstrated" ? label("ask_extend", "Where else could you use this idea? How would you explain it to a friend?") : decision === "practice" ? label("ask_practice", "Could you draw or describe what is happening? Which part would you like to try together?") : label("ask_example", "Can you think of a different example? What makes it fit?");
+  const h = _tdEscapeHtml;
+  const markup = "<h1>" + h(title) + "</h1>" + (subject ? '<h2><bdi dir="auto">' + h(subject) + "</bdi></h2>" : "") + "<h2>" + h(label("family_work", "What the learner tried")) + "</h2><ul>" + facts.map((fact) => "<li>" + h(fact) + "</li>").join("") + '</ul><div class="record"><h2>' + h(label("family_review", "Teacher review")) + "</h2><p>" + h(judgment) + "</p><h2>" + h(label("family_talk", "Talk about it at home")) + "</h2><p>" + h(ask) + "</p></div>";
+  return {
+    kind: "learning",
+    name: "learning-update",
+    title,
+    build: () => markup,
+    info: label("family_check", "Check the topic and the observations before sharing. This copy leaves out names, answers and staff notes. Nothing is sent automatically.")
+  };
+}
+function TeacherLearningItem({ entry, label, decision, onDecide, preview }) {
+  const [topic, setTopic] = useState("");
+  const button = "min-h-11 rounded-lg border border-slate-400 px-3 py-2 font-bold text-sm";
+  const options = [
+    ["example", label("example", "Ask for another example")],
+    ["practice", label("practice", "Keep practicing")],
+    ["demonstrated", label("demonstrated", "Demonstrated understanding")]
+  ];
+  const verdict = options.find((row) => row[0] === decision)?.[1];
+  const { attempts, writing, transfer } = entry;
+  const line = (value, strong = false) => /* @__PURE__ */ React.createElement("div", { dir: "auto", className: strong ? "font-semibold whitespace-pre-wrap" : "whitespace-pre-wrap" }, value);
+  const edge = "border-s-2 border-indigo-300 ps-3 py-1 space-y-1";
+  return /* @__PURE__ */ React.createElement("details", { "data-td-learning-item": "", className: "rounded-xl border border-slate-300 bg-white" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-semibold rounded-xl p-3 min-h-11" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-indigo-800" }, entry.title && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("bdi", null, entry.title), " \xB7 "), label("question", "Question {n}", { n: entry.index + 1 })), /* @__PURE__ */ React.createElement("span", { className: "block mt-1", dir: "auto" }, entry.question), /* @__PURE__ */ React.createElement("span", { className: "block mt-1 text-sm font-bold text-slate-700" }, verdict || label("awaiting", "Awaiting review"), entry.corrected ? " \xB7 " + label("corrected", "Correct on revision") : entry.revised ? " \xB7 " + label("revised", "Answer changed") : "")), /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-3 space-y-4" }, /* @__PURE__ */ React.createElement("ol", { className: "space-y-3", "aria-label": label("answers", "Answers and revisions") }, attempts.map((attempt, i) => /* @__PURE__ */ React.createElement("li", { key: i, "data-td-attempt": i, className: edge }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-baseline gap-x-2 gap-y-1" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-indigo-800" }, i === 0 ? label("first", "First answer") : label("retry", "Try {n}", { n: i + 1 })), !attempt.unsure && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold " + (attempt.status === "correct" ? "text-emerald-800" : "text-amber-900") }, attempt.status === "correct" ? label("correct", "Correct") : label("incorrect", "Incorrect"))), line(attempt.unsure ? label("unsure", "I do not know yet") : attempt.response, true), attempt.reason && /* @__PURE__ */ React.createElement("div", { "data-td-explanation": "" }, /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700" }, attempt.authorship === "own" ? label("own", "The learner said they explained this on their own") : attempt.authorship === "help" ? label("helped", "The learner said they explained this with help") : label("reason", "Learner explanation")), line(attempt.reason)), (attempt.feedback || attempt.picture) && /* @__PURE__ */ React.createElement("div", { "data-td-support": "", className: "bg-indigo-50 rounded-lg p-2 text-sm space-y-1" }, /* @__PURE__ */ React.createElement("h5", { className: "font-bold text-indigo-900" }, label("support", "What the learner said helped")), attempt.feedback && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", null, label("feedback", "Feedback")), line(attempt.feedback)), attempt.picture && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", null, label("diagram", "Diagram"), " \xB7 ", /* @__PURE__ */ React.createElement("bdi", null, attempt.picture.label)), line(attempt.picture.description)))))), writing && /* @__PURE__ */ React.createElement("section", { "data-td-linked-writing": "", className: edge }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-indigo-800" }, label("writing", "Related writing"), " \xB7 ", writing.ready ? label("ready", "Ready for review") : label("draft", "Draft")), line(writing.prompt), line(writing.response, true)), transfer && /* @__PURE__ */ React.createElement("section", { className: edge, "data-td-transfer": "" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-indigo-800" }, label("transfer", "New situation \xB7 unscored")), line(transfer.prompt), line(transfer.response, true)), /* @__PURE__ */ React.createElement("fieldset", { className: "min-w-0 border-t border-slate-300" }, /* @__PURE__ */ React.createElement("legend", { className: "pt-1 pe-2 font-bold" }, label("decision", "Your review")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-700" }, label("guidance", "Look for an explanation or a new example before judging understanding. This review stays on this device and leaves the score unchanged.")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mt-2" }, options.map(([id, name]) => /* @__PURE__ */ React.createElement("label", { key: id, className: "flex items-center min-h-11 rounded-lg px-2 py-1 gap-2 cursor-pointer border text-sm font-bold " + (decision === id ? "border-indigo-700 bg-indigo-50 text-indigo-900" : "border-slate-400 bg-white") }, /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "radio",
+      className: "shrink-0 w-5 h-5",
+      name: "td-learning-" + entry.key,
+      value: id,
+      "data-td-verdict": id,
+      checked: decision === id,
+      onChange: () => onDecide(id)
+    }
+  ), /* @__PURE__ */ React.createElement("span", null, name)))), verdict && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      className: "min-h-11 font-bold text-sm text-indigo-800 underline",
+      type: "button",
+      "data-td-clear-verdict": "",
+      onClick: (e) => {
+        e.currentTarget.closest("fieldset")?.querySelector("input:checked")?.focus();
+        setTopic("");
+        onDecide("");
+      }
+    },
+    label("clear", "Clear review")
+  )), verdict && /* @__PURE__ */ React.createElement("div", { className: "space-y-2 bg-slate-50 rounded-lg p-3" }, /* @__PURE__ */ React.createElement("label", { className: "block" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, label("topic", "Topic for the family (optional)")), /* @__PURE__ */ React.createElement("span", { className: "block text-sm" }, label("topic_hint", "Describe the idea in a few words. Leave out names and private details.")), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      dir: "auto",
+      type: "text",
+      "data-td-family-topic": "",
+      autoComplete: "off",
+      maxLength: 100,
+      value: topic,
+      className: "block w-full mt-1 min-h-11 rounded-lg border border-slate-400 bg-white p-2 text-base",
+      onChange: (e) => setTopic(e.target.value)
+    }
+  )), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-td-family-preview": "",
+      className: button + " bg-indigo-700 text-white hover:bg-indigo-800",
+      onClick: () => preview(_tdFamilyUpdate(entry, decision, topic, label))
+    },
+    label("preview", "Preview family update")
+  ))));
+}
+function TeacherLearningReview({ student, writingProgressFor, decisions, update, problem, jump, preview, t }) {
+  const grader = window.AlloModules?.QuizLiveAggregators;
+  const { ready, reviews } = useMemo(() => _tdLearningReview(student, writingProgressFor), [student, writingProgressFor, grader]);
+  if (!ready.length && !reviews.length) return null;
+  const label = (key, fallback, params) => tr("dashboard.learning_" + key, fallback, params, t);
+  const count = reviews.filter((row) => decisions.has(row.key)).length;
+  return /* @__PURE__ */ React.createElement(
+    "section",
+    {
+      "data-td-learning-review": "",
+      className: "bg-white border border-slate-400 rounded-xl p-3 sm:p-5 space-y-3 text-slate-900",
+      style: { overflowWrap: "anywhere" }
+    },
+    /* @__PURE__ */ React.createElement("style", null, `
+        [data-td-learning-review] :is(summary,input,button):focus-visible {
+          outline:3px solid currentColor; outline-offset:2px;
+        }
+        [data-td-learning-review] :is(input,button,label,summary) { max-inline-size:100%; min-height:44px; }
+        /* The entire 44px label is the target. Keep the indicator square. */
+        [data-td-learning-review] input[type="radio"] { min-width:0; min-height:0; accent-color:#4338ca; }
+        [data-td-learning-review] :is(span, div, label, fieldset, h4) { min-inline-size:0; }
+        [data-td-learning-review] button { white-space:normal; }
+        [data-td-learning-review] ol { list-style:none; padding:0; }
+        /* At 200% type, four nested rem gutters alone could leave the
+           family preview button with only 60px for its label. */
+        @media (max-width: 600px) {
+          [data-td-learning-review] { padding:10px 7px; line-height:1.45; }
+          [data-td-learning-review] :is([data-td-writing-ready], [data-td-support], [data-td-learning-item] > div, summary, button, label),
+          [data-td-learning-review] [data-td-learning-item] > div > div { padding-inline:6px; }
+          [data-td-learning-review] :is([data-td-attempt], [data-td-linked-writing], [data-td-transfer]) { padding-inline-start:7px; }
+          [data-td-learning-review] fieldset label { gap:6px; }
+          [data-td-learning-review] input[type="radio"] { width:min(1.25rem,28px); height:min(1.25rem,28px); }
+          [data-td-learning-review] [data-td-family-preview] { width:100%; }
+        }
+        @media (forced-colors:active) {
+          [data-td-learning-review] :is(summary,input,button):focus-visible {outline-color:Highlight}
+          [data-td-learning-review] label:has(input:checked) {outline:2px solid Highlight}
+        }
+      `),
+    /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-lg text-slate-900" }, label("title", "Learning review")), !!reviews.length && /* @__PURE__ */ React.createElement("span", { role: "status", className: "text-sm font-semibold text-indigo-800" }, label("count", "{count} of {total} reviewed", { count, total: reviews.length }))),
+    /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-700", "data-td-work-source": "" }, student.kind === "alloflow-student-submission" ? label("file", "Work received in a submission file") : label("project", "Work from a saved project")),
+    problem && /* @__PURE__ */ React.createElement("div", { role: "alert", className: "bg-amber-50 text-amber-950 p-2 text-sm font-semibold" }, problem === "pending" ? label("pending", "Your review is saved only in this window. Try again before closing.") : label("read", "Some reviews could not be read. The original records are unchanged."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "block font-bold underline", onClick: () => update() }, label("again", "Try again"))),
+    ready.map((draft) => /* @__PURE__ */ React.createElement("div", { key: draft.id, "data-td-writing-ready": "", className: "flex items-center justify-between flex-wrap p-3 gap-2 rounded-lg bg-emerald-50 text-emerald-950" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { className: "font-bold" }, label("ready", "Ready for review")), /* @__PURE__ */ React.createElement("div", { className: "font-semibold" }, /* @__PURE__ */ React.createElement("bdi", null, draft.title)), /* @__PURE__ */ React.createElement("div", { className: "text-sm" }, label("started", "{count} of {total} prompts started", { count: draft.answered, total: draft.total }))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => jump(draft.position), className: "rounded-lg border border-emerald-800 font-bold text-sm py-2 px-3" }, label("open", "Review writing")))),
+    reviews.map((entry) => /* @__PURE__ */ React.createElement(
+      TeacherLearningItem,
+      {
+        key: entry.key,
+        entry,
+        label,
+        decision: decisions.get(entry.key),
+        preview,
+        onDecide: (value) => {
+          const key = entry.key;
+          update((map) => value ? map.set(key, value) : map.delete(key));
+        }
+      }
+    ))
+  );
+}
+const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboardData, addToast, setSelectedStudentId: setSelectedStudentIdProp, setDashboardView: setDashboardViewProp, dashboardView: dashboardViewProp, selectedStudentId: selectedStudentIdProp, generateResourceHTML, onOpenBehaviorLens, callGemini, onSafetyFlag, onPlanQuizFollowUp, writingProgressFor }) => {
   const [internalSelectedStudentId, setInternalSelectedStudentId] = useState(null);
   const [internalDashboardView, setInternalDashboardView] = useState("list");
   const [runtimeCrisisAlerts, setRuntimeCrisisAlerts] = useState([]);
@@ -12350,10 +13889,69 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   };
   const { t } = useContext(LanguageContext);
   const modalRef = useRef(null);
+  const dashboardScroll = useRef(null);
+  const learnerHeading = useRef(null);
+  const learnerWork = useRef(null);
+  React.useLayoutEffect(() => {
+    if (dashboardView === "detail" && dashboardScroll.current) dashboardScroll.current.scrollTop = 0;
+  }, [dashboardView, selectedStudentId]);
+  React.useEffect(() => {
+    const area = dashboardScroll.current;
+    if (dashboardView !== "detail" || !area) return;
+    const view = window.visualViewport;
+    let pending;
+    const reveal = () => {
+      const field = document.activeElement;
+      if (!field?.matches("[data-td-family-topic]") || !area.contains(field) || view?.scale > 1) return;
+      const pane = area.getBoundingClientRect();
+      const heading = learnerHeading.current;
+      const sticky = heading && getComputedStyle(heading).position === "sticky";
+      const top = Math.max(view?.offsetTop || 0, pane.top, sticky ? heading.getBoundingClientRect().bottom : 0);
+      const bottom = Math.min(pane.bottom, view ? view.offsetTop + view.height : window.innerHeight);
+      if (bottom <= top) return;
+      const rect = field.getBoundingClientRect();
+      const gap = Math.min(10, (bottom - top - rect.height) / 2);
+      if (rect.bottom > bottom - gap) area.scrollTop += rect.bottom - bottom + gap;
+      else if (rect.top < top + gap) area.scrollTop += rect.top - top - gap;
+    };
+    const schedule = () => {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(reveal);
+    };
+    area.addEventListener("focusin", schedule);
+    window.addEventListener("resize", schedule);
+    view?.addEventListener("resize", schedule);
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
+    observer?.observe(area);
+    return () => {
+      area.removeEventListener("focusin", schedule);
+      window.removeEventListener("resize", schedule);
+      view?.removeEventListener("resize", schedule);
+      observer?.disconnect();
+      cancelAnimationFrame(pending);
+    };
+  }, [dashboardView, selectedStudentId]);
+  const reviewLearnerWork = (index) => {
+    const area = dashboardScroll.current, heading = learnerHeading.current;
+    const work = Number.isInteger(index) ? learnerWork.current?.querySelector('[data-td-resource-index="' + index + '"]') : learnerWork.current;
+    if (!area || !work) return;
+    const inset = heading && window.getComputedStyle(heading).position === "sticky" ? heading.offsetHeight : 0;
+    area.scrollTop += work.getBoundingClientRect().top - area.getBoundingClientRect().top - inset - 12;
+    work.focus({ preventScroll: true });
+  };
   useFocusTrap(modalRef, true, onClose);
+  const [report, setReport] = useState(null);
+  const reportSource = useRef(null);
+  const feedbackRun = useRef(0);
+  const reportText = (key, fallback, params) => tr("dashboard.report." + key, fallback, params, t);
+  const preview = (details) => {
+    feedbackRun.current++;
+    setReport({ ...details, files: dashboardData, list: getCurrentFilteredStudents });
+  };
   const [gradedIds, setGradedIds] = useState(/* @__PURE__ */ new Set());
   const commentDrafts = useRef(/* @__PURE__ */ new Map());
   const [teacherComments, updateComments, commentProblem] = useTeacherReviews("allo_teacher_comments");
+  const [learningDecisions, updateLearningDecisions, learningProblem] = useTeacherReviews("allo_teacher_learning_reviews_v1");
   const _commentKey = (studentId, resourceId) => `${studentId || "unknown"}:${resourceId || "unknown"}`;
   const _notesStudentId = (s) => s && typeof s.studentFileId === "string" && /^[A-Za-z0-9-]{8,64}$/.test(s.studentFileId) ? "sf:" + s.studentFileId : s && s.id;
   const getCommentsFor = React.useCallback((studentId, resourceId) => {
@@ -12407,9 +14005,17 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   const handleDashboardTabKeyDown = (event, tabId) => {
     if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     const currentIndex = dashboardTabIds.indexOf(tabId);
+    let rtl = false;
+    try {
+      rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    } catch (_) {
+      rtl = false;
+    }
     let nextIndex = currentIndex;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex = (currentIndex + 1) % dashboardTabIds.length;
-    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") nextIndex = (currentIndex - 1 + dashboardTabIds.length) % dashboardTabIds.length;
+    if (event.key === "ArrowRight") nextIndex = rtl ? (currentIndex - 1 + dashboardTabIds.length) % dashboardTabIds.length : (currentIndex + 1) % dashboardTabIds.length;
+    else if (event.key === "ArrowDown") nextIndex = (currentIndex + 1) % dashboardTabIds.length;
+    else if (event.key === "ArrowLeft") nextIndex = rtl ? (currentIndex + 1) % dashboardTabIds.length : (currentIndex - 1 + dashboardTabIds.length) % dashboardTabIds.length;
+    else if (event.key === "ArrowUp") nextIndex = (currentIndex - 1 + dashboardTabIds.length) % dashboardTabIds.length;
     else if (event.key === "Home") nextIndex = 0;
     else if (event.key === "End") nextIndex = dashboardTabIds.length - 1;
     else return;
@@ -12421,6 +14027,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const clearConfirmDialogRef = useRef(null);
   const clearConfirmTriggerRef = useRef(null);
+  const clearBackdropDownRef = useRef(false);
   useEffect(() => {
     if (!showClearConfirm) return;
     clearConfirmDialogRef.current?.querySelector('[data-safe-default="true"]')?.focus();
@@ -12466,10 +14073,11 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
     const quizAvgFor = (st) => {
       const hist = Array.isArray(st.history) ? st.history : [];
       const resps = st.responses && typeof st.responses === "object" ? st.responses : {};
+      const repeated = _tdRepeatedQuizOwners(hist, resps);
       let sum = 0, n = 0;
       hist.forEach((h) => {
         if (h && h.type === "quiz") {
-          const ev = _tdEvaluateQuizForStudent(h, resps);
+          const ev = _tdEvaluateQuizForStudent(h, resps, repeated);
           if (ev.total > 0 && ev.scorePct !== null) {
             sum += ev.scorePct;
             n += 1;
@@ -12498,6 +14106,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
       return 0;
     });
   }, [dashboardData, studentFilter, studentSearch, studentSort, gradedIds]);
+  reportSource.current = getCurrentFilteredStudents;
   const handleBulkExportTriageSummaryHtml = () => {
     const students = getCurrentFilteredStudents();
     if (students.length === 0) {
@@ -12895,22 +14504,19 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           if (sec) lines.push(`${sec.label || ""}: ${(Array.isArray(sec.bullets) ? sec.bullets : []).join("; ")}`);
         });
       }
+      if (!lines.length && typeof d.text === "string" && d.text.trim()) lines.push(d.text.trim());
       if (d.connections) lines.push("Connections: " + d.connections);
       const fb = d.feedback && typeof d.feedback === "object" ? d.feedback : null;
       return `<div class="note-card"><div class="kind">${esc(tt)}</div><h3>${esc(entry.title || "Notebook Entry")}</h3><div class="body">${lines.length ? lines.map((l) => `<p>${esc(l)}</p>`).join("") : '<p class="muted">(Blank entry)</p>'}</div>${fb && fb.strength ? `<div class="coach"><strong>Strength:</strong> ${esc(fb.strength)}${fb.growthNudge ? "<br><strong>Next Step:</strong> " + esc(fb.growthNudge) : ""}</div>` : ""}</div>`;
     };
+    const files = _tdDashboardCounts(students);
     const sections = students.map((student, idx) => {
-      const sid = _notesStudentId(student);
       const notebookEntries = (student.history || []).filter((h) => h && (h.type === "note-taking" || h.type === "anchor-chart"));
-      const entryHtml = notebookEntries.map((entry) => {
-        const comments = getCommentsFor(sid, entry.id) || [];
-        const commentsHtml = comments.length ? `<div class="tnotes"><strong>Teacher Notes:</strong><ul>${comments.map((c) => `<li>${esc(c.text)}</li>`).join("")}</ul></div>` : "";
-        return renderNotePlain(entry) + commentsHtml;
-      }).join("");
+      const entryHtml = notebookEntries.map(renderNotePlain).join("");
       const breakCls = idx < students.length - 1 ? "sheet sheet-break" : "sheet";
       return `<article class="${breakCls}"><h2>${esc(student.studentNickname || "Anonymous")} &mdash; Study Notebook (${notebookEntries.length} ${notebookEntries.length === 1 ? "entry" : "entries"})</h2>${entryHtml}</article>`;
     }).join("\n");
-    const html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Class Study Notebooks (${students.length} students)</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #6d28d9;padding-bottom:10px;margin-bottom:18px}h1{margin:0 0 4px;font-size:20px;color:#2e1065}.sub{margin:0;font-size:12px;color:#475569}.sheet{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:18px}.sheet h2{margin:0 0 12px;font-size:16px;color:#312e81;border-bottom:1px solid #e2e8f0;padding-bottom:6px}.note-card{border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:10px;page-break-inside:avoid}.kind{font-size:10px;font-weight:700;letter-spacing:.05em;color:#6d28d9}.note-card h3{margin:2px 0 6px;font-size:14px}.body p{margin:3px 0;font-size:13px;white-space:pre-wrap}.coach{margin-top:8px;padding:7px 9px;border-radius:6px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:12px}.tnotes{margin-bottom:10px;padding:7px 9px;border-radius:6px;background:#fffbeb;border:1px solid #fde68a;font-size:12px}.tnotes ul{margin:4px 0 0;padding-inline-start:18px}.muted{color:#64748b;font-style:italic}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:10px}.sheet-break{page-break-after:always}}</style></head><body><header><h1>&#128211; Class Study Notebooks (${students.length} student${students.length === 1 ? "" : "s"})</h1><p class="sub">${esc(dateStr)} &bull; Offline-safe CSP HTML study pack &bull; UDL 0% conventions penalty.</p></header><main>${sections}</main><footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP Export</footer></body></html>`;
+    const html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Class Study Notebooks (${files.files})</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:840px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.55;background:#f8fafc}header{border-bottom:3px solid #6d28d9;padding-bottom:10px;margin-bottom:18px}h1{margin:0 0 4px;font-size:20px;color:#2e1065}.sub{margin:0;font-size:12px;color:#475569}.sheet{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px 18px;margin-bottom:18px}.sheet h2{margin:0 0 12px;font-size:16px;color:#312e81;border-bottom:1px solid #e2e8f0;padding-bottom:6px}.note-card{border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:10px;page-break-inside:avoid}.kind{font-size:10px;font-weight:700;letter-spacing:.05em;color:#6d28d9}.note-card h3{margin:2px 0 6px;font-size:14px}.body p{margin:3px 0;font-size:13px;white-space:pre-wrap}.coach{margin-top:8px;padding:7px 9px;border-radius:6px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:12px}.note-card,.sheet{overflow-wrap:anywhere}.muted{color:#64748b;font-style:italic}footer{margin-top:18px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:10px}.sheet-break{page-break-after:always}}</style></head><body><header><h1>&#128211; Class Study Notebooks</h1><p class="sub">${esc(files.text)} &bull; ${esc(dateStr)} &bull; Offline-safe CSP HTML study pack &bull; UDL 0% conventions penalty.</p></header><main>${sections}</main><footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP Export</footer></body></html>`;
     try {
       const blob = new Blob([html], { type: "text/html;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -12928,87 +14534,76 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
       }, 1e3);
       if (addToast) addToast(students.length === 1 ? tr("teacher_ui.exported_html_study_packs_one", "Exported HTML study packs for {count} student.", { count: students.length }, t) : tr("teacher_ui.exported_html_study_packs_many", "Exported HTML study packs for {count} students.", { count: students.length }, t), "success");
     } catch (_) {
+      if (addToast) addToast(tr("toasts.export_failed", "Export failed.", void 0, t), "error");
     }
   };
-  const handleBulkExportNotebooksPDF = async () => {
+  const handleBulkExportNotebooksPDF = () => {
     const students = getCurrentFilteredStudents().filter((s) => (s.history || []).some((h) => h && (h.type === "note-taking" || h.type === "anchor-chart")));
     if (students.length === 0) {
       if (addToast) addToast(tr("dashboard.bulk.no_notebook_students", "No students in the current filter have notebook entries.", void 0, t), "info");
       return;
     }
-    if (!window.jspdf) {
-      if (addToast) addToast(tr("dashboard.bulk.pdf_unavailable", "PDF library not loaded.", void 0, t), "error");
-      return;
-    }
-    if (addToast) addToast(tr("dashboard.bulk.generating_notebooks_pdf", students.length === 1 ? "Generating notebook PDF for {count} student..." : "Generating notebook PDF for {count} students...", { count: students.length }, t), "info");
-    const { jsPDF } = window.jspdf;
-    const doc2 = new jsPDF();
-    const escapeHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const renderCommentsBlock = (studentId, resourceId) => {
-      const list = getCommentsFor(studentId, resourceId);
-      if (!list || list.length === 0) return "";
-      const items = list.map((c) => `
-              <li style="margin-bottom:8px; padding:8px 10px; background:#fffbeb; border-inline-start:3px solid #f59e0b; border-radius:4px;">
-                  <div style="font-size:0.85em; color:#1e293b; line-height:1.5; white-space:pre-wrap;">${escapeHtml(c.text)}</div>
-                  <div style="font-size:0.7em; color:#92400e; font-style:italic; margin-top:4px;">\u{1F4DD} ${new Date(c.timestamp).toLocaleString()}</div>
-              </li>
-          `).join("");
-      return `
-              <div style="margin-top:12px;">
-                  <div style="font-size:0.7em; font-weight:bold; text-transform:uppercase; color:#92400e; margin-bottom:6px;">\u{1F4AC} Teacher notes (${list.length})</div>
-                  <ul style="list-style:none; padding:0; margin:0;">${items}</ul>
+    const totalNotes = students.reduce((sum, student) => sum + (student.history || []).filter((item) => item && (item.type === "note-taking" || item.type === "anchor-chart")).reduce((n, item) => n + getCommentsFor(_notesStudentId(student), item.id).length, 0), 0);
+    const title = reportText("notebooks", "Class notebooks");
+    const files = _tdDashboardCounts(students);
+    const missing = "<p>" + _tdEscapeHtml(reportText("missing_entry", "This entry could not be shown. Check the original file.")) + "</p>";
+    const build = (includeNotes) => {
+      const escapeHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const renderCommentsBlock = (studentId, resourceId) => {
+        const list = getCommentsFor(studentId, resourceId);
+        if (!list || list.length === 0) return "";
+        const items = list.map((c) => `
+                  <li style="margin-bottom:8px; padding:8px 10px; background:#fffbeb; border-inline-start:3px solid #f59e0b; border-radius:4px;">
+                      <div style="font-size:0.85em; color:#1e293b; line-height:1.5; white-space:pre-wrap;">${escapeHtml(c.text)}</div>
+                      <div style="font-size:0.7em; color:#92400e; font-style:italic; margin-top:4px;">\u{1F4DD} ${new Date(c.timestamp).toLocaleString()}</div>
+                  </li>
+              `).join("");
+        return `
+                  <div style="margin-top:12px;">
+                      <div style="font-size:0.9em;font-weight:bold;color:#92400e;margin-bottom:6px;">${_tdEscapeHtml(reportText("note_count", "Teacher comments \xB7 {count}", { count: list.length }))}</div>
+                      <ul style="list-style:none; padding:0; margin:0;">${items}</ul>
+                  </div>
+              `;
+      };
+      const studentSections = students.map((student, sidx) => {
+        const notebookEntries = (student.history || []).filter((h) => h && (h.type === "note-taking" || h.type === "anchor-chart"));
+        const entriesHtml = notebookEntries.map((item) => {
+          try {
+            const body = generateResourceHTML ? generateResourceHTML(item, true, student.responses || {}) : "";
+            const comments = includeNotes ? renderCommentsBlock(_notesStudentId(student), item.id) : "";
+            return (body || missing) + comments;
+          } catch (_) {
+            return missing;
+          }
+        }).filter(Boolean).join('<hr style="margin:30px 0; border:0; border-top:1px dashed #cbd5e1;" />');
+        const commentCount = includeNotes ? notebookEntries.reduce((sum, item) => sum + getCommentsFor(_notesStudentId(student), item.id).length, 0) : 0;
+        return `
+                  <div style="margin-bottom:40px; ${sidx > 0 ? "page-break-before:always;" : ""}">
+                      <h2 style="font-size:18px; font-weight:bold; color:#4f46e5; border-bottom:2px solid #c7d2fe; padding-bottom:6px; margin-bottom:16px;">
+                          ${_tdEscapeHtml(reportText("file_header", "File {number} \xB7 {name}", { number: sidx + 1, name: student.studentNickname || "Anonymous" }))} \xB7 ${_tdEscapeHtml(reportText("entry_count", "Notebook entries \xB7 {count}", { count: notebookEntries.length }))}${commentCount ? " \xB7 " + _tdEscapeHtml(reportText("note_count", "Teacher comments \xB7 {count}", { count: commentCount })) : ""}
+                      </h2>
+                      ${entriesHtml || '<p style="color:#64748b; font-style:italic;">No notebook entries.</p>'}
+                  </div>
+              `;
+      }).join("");
+      const reportHtml = `
+              <div style="font-family:Helvetica,sans-serif; padding:30px; color:#1e293b; font-size:11px; line-height:1.5;">
+                  <h1>${_tdEscapeHtml(title)}${includeNotes ? " \xB7 " + _tdEscapeHtml(reportText("review_only", "Staff copy")) : ""}</h1>
+                  <p>${_tdEscapeHtml(files.text)} \xB7 ${(/* @__PURE__ */ new Date()).toLocaleDateString()}</p>
+                  ${studentSections}
               </div>
           `;
+      const container = document.createElement("template");
+      container.innerHTML = _tdSafeReportHtml(reportHtml);
+      return _tdReportMarkup(container);
     };
-    const studentSections = students.map((student, sidx) => {
-      const notebookEntries = (student.history || []).filter((h) => h && (h.type === "note-taking" || h.type === "anchor-chart"));
-      const entriesHtml = notebookEntries.map((item) => {
-        try {
-          const body = generateResourceHTML ? generateResourceHTML(item, true, student.responses || {}) : "";
-          const comments = renderCommentsBlock(_notesStudentId(student), item.id);
-          return body + comments;
-        } catch (_) {
-          return "";
-        }
-      }).filter(Boolean).join('<hr style="margin:30px 0; border:0; border-top:1px dashed #cbd5e1;" />');
-      const commentCount = notebookEntries.reduce((sum, item) => sum + getCommentsFor(_notesStudentId(student), item.id).length, 0);
-      return `
-              <div style="margin-bottom:40px; ${sidx > 0 ? "page-break-before:always;" : ""}">
-                  <h2 style="font-size:18px; font-weight:bold; color:#4f46e5; border-bottom:2px solid #c7d2fe; padding-bottom:6px; margin-bottom:16px;">
-                      ${_tdEscapeHtml(student.studentNickname || "Anonymous")} \u2014 Notebook (${notebookEntries.length} ${notebookEntries.length === 1 ? "entry" : "entries"})${commentCount > 0 ? ` <span style="font-size:11px; font-weight:normal; color:#92400e;">\xB7 ${commentCount} teacher note${commentCount === 1 ? "" : "s"}</span>` : ""}
-                  </h2>
-                  ${entriesHtml || '<p style="color:#64748b; font-style:italic;">No notebook entries.</p>'}
-              </div>
-          `;
-    }).join("");
-    const reportHtml = `
-          <div style="font-family:Helvetica,sans-serif; padding:30px; color:#1e293b; font-size:11px; line-height:1.5;">
-              <h1 style="font-size:20px; color:#4f46e5; border-bottom:2px solid #4f46e5; padding-bottom:8px; margin-bottom:4px;">Class Notebook Export</h1>
-              <p style="font-size:11px; color:#64748b; margin-top:0;">${students.length} students \xB7 ${(/* @__PURE__ */ new Date()).toLocaleDateString()} \xB7 Generated by AlloFlow</p>
-              ${studentSections}
-          </div>
-      `;
-    const container = document.createElement("div");
-    container.style.position = "absolute";
-    container.style.left = "-9999px";
-    container.style.top = "0";
-    container.innerHTML = _tdSafeReportHtml(reportHtml);
-    document.body.appendChild(container);
-    try {
-      await doc2.html(container, {
-        callback: (d) => {
-          d.save(`class_notebooks_${(/* @__PURE__ */ new Date()).toISOString().split("T")[0]}.pdf`);
-          if (addToast) addToast(tr("dashboard.bulk.notebooks_pdf_saved", "Class notebooks PDF saved.", void 0, t), "success");
-        },
-        x: 8,
-        y: 8,
-        width: 195,
-        windowWidth: 800
-      });
-    } catch (err) {
-      if (addToast) addToast(tr("teacher.ui.pdf_error", "PDF error:") + " " + err.message, "error");
-    }
-    document.body.removeChild(container);
+    preview({
+      kind: "notebook",
+      title,
+      build,
+      name: "class_notebooks_" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+      option: totalNotes ? reportText("notes", "Include private teacher comments ({count})", { count: totalNotes }) : ""
+    });
   };
   const handleBulkGenerateFeedback = async () => {
     const students = getCurrentFilteredStudents().filter((s) => (s.history || []).some((h) => h && h.type === "note-taking"));
@@ -13022,8 +14617,13 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
       return;
     }
     if (addToast) addToast(tr("dashboard.bulk.generating_feedback", students.length === 1 ? "Generating feedback messages for {count} student..." : "Generating feedback messages for {count} students...", { count: students.length }, t), "info");
-    const results = [];
-    for (const student of students) {
+    const run = ++feedbackRun.current;
+    const current = () => run === feedbackRun.current && reportSource.current === getCurrentFilteredStudents && !!modalRef.current;
+    const results = [], omitted = [];
+    for (const [index, student] of students.entries()) {
+      if (!current()) return;
+      const name = student.studentNickname || "Anonymous";
+      const skip = () => omitted.push(reportText("file_header", "File {number} \xB7 {name}", { number: index + 1, name }));
       const notes = (student.history || []).filter((h) => h && h.type === "note-taking").slice(0, 3);
       const sample = notes.map((n) => {
         const d = n.data || {};
@@ -13039,7 +14639,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           if (typeof window !== "undefined" && typeof window.__alloOnSafetyFlag === "function") window.__alloOnSafetyFlag({ source: "teacher_bulk_feedback", student: safeStudent, categories: crisisCheck.categories });
         } catch (_) {
         }
-        results.push({ name: safeStudent, feedback: "[Safety Review Needed \u2014 AI feedback skipped. Possible crisis disclosure detected; follow school safety protocol immediately (988 / text HOME to 741741).]" });
+        skip();
         continue;
       }
       const prompt = `
@@ -13054,57 +14654,44 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
 `.trim();
       try {
         const txt = await Promise.resolve(callGemini(prompt, false));
-        results.push({ name: student.studentNickname || "Anonymous", feedback: (txt || "").trim() });
+        if (typeof txt === "string" && txt.trim()) results.push({ name, feedback: txt.trim() });
+        else skip();
       } catch (e) {
-        results.push({ name: student.studentNickname || "Anonymous", feedback: "(could not generate)" });
+        skip();
       }
     }
-    if (!window.jspdf) {
-      if (addToast) addToast(tr("teacher.ui.pdf_library_not_loaded", "PDF library not loaded."), "error");
+    if (!current()) return;
+    if (!results.length) {
+      if (addToast) addToast(reportText("none", "No feedback sheets are ready. Review the files in the Dashboard."), "warning");
       return;
     }
-    const { jsPDF } = window.jspdf;
-    const doc2 = new jsPDF();
-    const sections = results.map((r, i) => `
-          <div style="margin-bottom:30px; padding:15px; background:#fffbeb; border-inline-start:4px solid #f59e0b; ${i > 0 && i % 3 === 0 ? "page-break-before:always;" : ""}">
+    const title = reportText("feedback", "Feedback sheets");
+    const info = reportText("check_feedback", "Read each sheet before handing it to the learner named on it.");
+    const omittedLabel = reportText("omitted", "Files without printable feedback ({count}). Review those files separately in the Dashboard.", { count: omitted.length });
+    const sections = results.map((r) => `
+          <div class="slip" style="margin-bottom:18px; padding:15px; background:#fffbeb; border-inline-start:4px solid #f59e0b;">
               <div style="font-size:13px; font-weight:bold; color:#92400e; margin-bottom:6px;">\u{1F4E8} ${_tdEscapeHtml(r.name)}</div>
-              <div style="font-size:11px; color:#1e293b; line-height:1.5;">${(r.feedback || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br/>")}</div>
+              <div style="color:#1e293b; line-height:1.5; white-space:pre-wrap;">${_tdEscapeHtml(r.feedback)}</div>
           </div>
       `).join("");
     const reportHtml = `
           <div style="font-family:Helvetica,sans-serif; padding:30px; color:#1e293b; font-size:11px;">
-              <h1 style="font-size:18px; color:#4f46e5; margin-bottom:4px;">Class Feedback Sheets</h1>
-              <p style="font-size:10px; color:#64748b;">Cut along the dashed lines and hand back to each student. ${(/* @__PURE__ */ new Date()).toLocaleDateString()}</p>
+              <h1>${_tdEscapeHtml(title)}</h1>
+              <p>${(/* @__PURE__ */ new Date()).toLocaleDateString()}</p>
               ${sections}
           </div>
       `;
-    const container = document.createElement("div");
-    container.style.position = "absolute";
-    container.style.left = "-9999px";
-    container.style.top = "0";
+    const container = document.createElement("template");
     container.innerHTML = _tdSafeReportHtml(reportHtml);
-    document.body.appendChild(container);
-    try {
-      await doc2.html(container, {
-        callback: (d) => {
-          d.save(`class_feedback_${(/* @__PURE__ */ new Date()).toISOString().split("T")[0]}.pdf`);
-          if (addToast) addToast(tr("dashboard.bulk.feedback_pdf_saved", "Feedback PDF saved.", void 0, t), "success");
-        },
-        x: 8,
-        y: 8,
-        width: 195,
-        windowWidth: 800
-      });
-    } catch (err) {
-      if (addToast) addToast(tr("teacher.ui.pdf_error", "PDF error:") + " " + err.message, "error");
-    }
-    document.body.removeChild(container);
+    const body = _tdReportMarkup(container);
+    preview({ kind: "feedback", title, info, omitted, omittedLabel, name: "class_feedback_" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), build: () => body });
   };
   const calculateScore = (history, responses) => {
     if (!history || !Array.isArray(history)) return t("dashboard.status.zero_activities");
     let quizCount = 0;
+    const repeated = _tdRepeatedQuizOwners(history, responses);
     history.forEach((item) => {
-      if (item.type === "quiz" && _tdQuizCompleted(item, responses)) {
+      if (item.type === "quiz" && _tdQuizCompleted(item, responses, repeated)) {
         quizCount++;
       }
     });
@@ -13132,25 +14719,26 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     const avgLevel = studentsWithLevel > 0 ? (totalLevels / studentsWithLevel).toFixed(1) : "-";
     return { count, avgLevel };
   };
-  const { count: studentCount, avgLevel: classAvgLevel } = getClassMetrics();
-  const analytics = useMemo(() => calculateAnalyticsMetrics(dashboardData), [dashboardData]);
+  const { avgLevel: classAvgLevel } = getClassMetrics();
+  const imports = useMemo(() => _tdDashboardCounts(dashboardData), [dashboardData]);
+  const [onlySubmittedQuizzes, setOnlySubmittedQuizzes] = useState(false);
+  const submittedOnly = activeTab === "insights" && dashboardView !== "detail" && onlySubmittedQuizzes;
+  const analytics = useMemo(() => calculateAnalyticsMetrics(dashboardData, { submittedOnly }), [dashboardData, submittedOnly]);
   const adventureWritingAnalytics = useMemo(() => _tdAggregateClassAdventureWriting(dashboardData), [dashboardData]);
-  const misconceptionChartData = useMemo(() => analytics.misconceptions.map((m, idx) => ({
-    label: `Q${idx + 1}`,
-    value: m.count
-  })), [analytics.misconceptions]);
   const selectedStudent = useMemo(() => dashboardData.find((s) => s.id === selectedStudentId), [dashboardData, selectedStudentId]);
   const selectedInterventionCount = Object.values(selectedStudent?.interventionLogs || {}).flat().filter((row) => row && typeof row === "object").length;
+  const hasAssessmentData = selectedStudent && (Object.keys(selectedStudent.probeHistory || {}).length > 0 || selectedInterventionCount > 0 || selectedStudent.surveyResponses?.length > 0 || _tdSessionCount(selectedStudent) !== null || Object.keys(selectedStudent.externalCBMScores || {}).length > 0 || selectedStudent.history?.some((item) => item?.type === "note-taking" || item?.type === "anchor-chart"));
   const getStudentAvgScore = (student) => {
     if (!student) return null;
     const history = student.history || [];
     const responses = student.responses || {};
     const quizzes = history.filter((h) => h.type === "quiz");
     if (quizzes.length === 0) return null;
+    const repeated = _tdRepeatedQuizOwners(quizzes, responses);
     let totalPct = 0;
     let scoredQuizzes = 0;
     quizzes.forEach((quiz) => {
-      const evaluated = _tdEvaluateQuizForStudent(quiz, responses);
+      const evaluated = _tdEvaluateQuizForStudent(quiz, responses, repeated);
       if (evaluated.total === 0) return;
       totalPct += evaluated.scorePct;
       scoredQuizzes += 1;
@@ -13159,25 +14747,23 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
   };
   const studentAvg = selectedStudent ? getStudentAvgScore(selectedStudent) : null;
   const classAvg = analytics.scoredQuizCount ? analytics.averageScore : null;
+  const adventureAverage = analytics.avgAdventureLevel > 0 ? analytics.avgAdventureLevel.toFixed(1) : "\u2014";
   const handleClearAll = (event) => {
     clearConfirmTriggerRef.current = event?.currentTarget || document.activeElement;
     setShowClearConfirm(true);
   };
   const confirmClearAll = () => {
     commentDrafts.current.clear();
+    _tdQuizPlans.delete(dashboardData[0]);
+    setOnlySubmittedQuizzes(false);
     setDashboardData([]);
     setGradedIds(/* @__PURE__ */ new Set());
     closeClearConfirm();
     if (addToast) addToast(t("dashboard.toasts.dashboard_cleared"), "info");
   };
-  const handleExportResearchPDF = async () => {
-    if (!window.jspdf || !window.jspdf.jsPDF) {
-      if (addToast) addToast(tr("teacher.ui.pdf_library_is_still_loading_please", "PDF library is still loading. Please try again in a moment."), "error");
-      return;
-    }
-    addToast(tr("teacher.ui.generating_research_report", "Generating research report..."), "info");
-    const { jsPDF } = window.jspdf;
-    const doc2 = new jsPDF();
+  const handleExportResearchPDF = () => {
+    const selected = getCurrentFilteredStudents();
+    const title = tr("teacher.research.report_title", "AlloFlow research report", void 0, t);
     const date = (/* @__PURE__ */ new Date()).toLocaleDateString();
     const allSurveys = dashboardData.flatMap((s) => _tdNormalizeSurveyList(s.surveyResponses));
     const tamConstructs = { usefulness: [], ease: [], intention: [] };
@@ -13207,10 +14793,11 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     const accStats = calcStats(accuracyValues);
     const sessions = _tdSessionStats(dashboardData);
     const totalFidelity = dashboardData.reduce((s, st) => s + (Array.isArray(st && st.fidelityLog) ? st.fidelityLog.length : 0), 0);
-    const reportHtml = `
-        <div style="font-family: 'Times New Roman', serif; padding: 40px; color: #333; max-width: 800px; margin: 0 auto;">
-            <h1 style="text-align: center; font-size: 18px; font-weight: bold; margin-bottom: 5px;">${_tdEscapeHtml(t("teacher.research.report_title") || "AlloFlow UDL Platform \u2014 Research Data Report")}</h1>
-            <p style="text-align: center; font-size: 12px; color: #666; margin-bottom: 30px;">Generated: ${_tdEscapeHtml(date)} | N = ${dashboardData.length} students</p>
+    const build = (includeDetails) => {
+      const reportHtml = `
+        <div class="research" style="font-family: 'Times New Roman', serif; padding: 40px; color: #333; max-width: 800px; margin: 0 auto;">
+            <h1 style="text-align: center; font-size: 18px; font-weight: bold; margin-bottom: 5px;">${_tdEscapeHtml(title)}</h1>
+            <p style="text-align: center; font-size: 12px; color: #666; margin-bottom: 30px;">Generated: ${_tdEscapeHtml(date)} | ${_tdEscapeHtml(imports.text)}<br>${_tdEscapeHtml(imports.guidance)}</p>
             <hr style="border: 1px solid #333; margin-bottom: 25px;">
             <h2 style="font-size: 14px; font-weight: bold; margin-bottom: 10px;">${_tdEscapeHtml(t("teacher.research.table1_heading") || "Table 1. TAM Survey Construct Descriptives")}</h2>
             <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 25px;">
@@ -13247,7 +14834,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     </tr>
                 </tbody>
             </table>
-            <h2 style="font-size: 14px; font-weight: bold; margin-bottom: 10px;">${t("teacher.research.table2_heading") || "Table 2. Oral Reading Fluency Probe Descriptives"}</h2>
+            <h2 style="font-size: 14px; font-weight: bold; margin-bottom: 10px;">${_tdEscapeHtml(reportText("table_probes", "Table 2. Fluency and accuracy measures"))}</h2>
             <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 25px;">
                 <thead>
                     <tr style="border-bottom: 2px solid #333; border-top: 2px solid #333;">
@@ -13287,38 +14874,30 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     </tr>
                 </thead>
                 <tbody>
-                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t("class_analytics.total_students")}</td><td style="text-align: center; padding: 6px 8px;">${dashboardData.length}</td></tr>
+                    ${[[imports.fileLabel, imports.files], [imports.knownLabel, imports.known], [imports.missingLabel, imports.unlinked]].map(([label, value]) => `<tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${_tdEscapeHtml(label)}</td><td style="text-align: center; padding: 6px 8px;">${value}</td></tr>`).join("")}
                     <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t("class_analytics.total_sessions")}</td><td style="text-align: center; padding: 6px 8px;">${sessions.total ?? "N/A"}</td></tr>
-                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t("research.avg_sessions")}</td><td style="text-align: center; padding: 6px 8px;">${sessions.average}</td></tr>
+                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${_tdEscapeHtml(reportText("sessions_file", "Average sessions per file with a recorded count"))}</td><td style="text-align: center; padding: 6px 8px;">${sessions.average}</td></tr>
                     <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t("research.fidelity_records")}</td><td style="text-align: center; padding: 6px 8px;">${totalFidelity}</td></tr>
                     <tr style="border-bottom: 2px solid #333;"><td style="padding: 6px 8px;">${t("research.total_probes")}</td><td style="text-align: center; padding: 6px 8px;">${allProbes.length}</td></tr>
                 </tbody>
             </table>
-            <div style="page-break-before: always;"></div>
+            ${includeDetails ? `<section class="appendix">
             <h2 style="font-size: 16px; font-weight: bold; margin-top: 30px; margin-bottom: 15px; border-bottom: 2px solid #333; padding-bottom: 5px;">${t("teacher.research.appendix_a_heading") || "Appendix A: Individual Student Data"}</h2>
-            ${dashboardData.filter((s) => {
-      if (studentFilter === "needs-support") return _tdBuildCrossToolSupportTriage([s]).flagged.length > 0;
-      if (studentFilter === "probes") return s.probeHistory && Object.keys(s.probeHistory).length > 0;
-      if (studentFilter === "surveys") return _tdNormalizeSurveyList(s.surveyResponses).length > 0;
-      if (studentFilter === "notebook") return (s.history || []).some((h) => h && (h.type === "note-taking" || h.type === "anchor-chart"));
-      if (studentFilter === "dbq") return (s.history || []).some((h) => h && h.type === "dbq");
-      if (studentFilter === "graded") return gradedIds.has(s.id);
-      if (studentFilter === "ungraded") return !gradedIds.has(s.id);
-      return true;
-    }).map((student, idx) => {
-      const sProbes = student.probeHistory ? Object.values(student.probeHistory).flat() : [];
-      const sSurveys = _tdNormalizeSurveyList(student.surveyResponses);
-      const sQuizzes = (student.history || []).filter((h) => h?.type === "quiz" && _tdQuizCompleted(h, student.responses));
-      const sExplore = (student.history || []).filter((h) => h.type === "explore-challenge");
-      const sSessions = _tdSessionCount(student) ?? "N/A";
-      const sProbeWcpm = sProbes.filter((p) => !p?.invalid && _tdHasMeasure(p?.wcpm) && Number(p.wcpm) >= 0);
-      const avgWcpm = sProbeWcpm.length > 0 ? (sProbeWcpm.reduce((s, p) => s + Number(p.wcpm), 0) / sProbeWcpm.length).toFixed(1) : "N/A";
-      const sNotes = (student.history || []).filter((h) => h.type === "note-taking");
-      const sAnchorCharts = (student.history || []).filter((h) => h.type === "anchor-chart");
-      const sNotebookFeedback = sNotes.reduce((sum, e) => sum + (Number(e && e.data && e.data.feedbackCount) || 0), 0);
-      return `
-                <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 4px; ${idx > 0 ? "page-break-before: auto;" : ""}">
-                    <h3 style="font-size: 13px; font-weight: bold; margin-bottom: 8px; color: #333;">Student ${idx + 1}: ${_tdEscapeHtml(student.studentNickname)}</h3>
+            ${selected.map((student, idx) => {
+        const sProbes = student.probeHistory ? Object.values(student.probeHistory).flat() : [];
+        const sSurveys = _tdNormalizeSurveyList(student.surveyResponses);
+        const repeated = _tdRepeatedQuizOwners(student.history || [], student.responses);
+        const sQuizzes = (student.history || []).filter((h) => h?.type === "quiz" && _tdQuizCompleted(h, student.responses, repeated));
+        const sExplore = (student.history || []).filter((h) => h?.type === "explore-challenge");
+        const sSessions = _tdSessionCount(student) ?? "N/A";
+        const sProbeWcpm = sProbes.filter((p) => !p?.invalid && _tdHasMeasure(p?.wcpm) && Number(p.wcpm) >= 0);
+        const avgWcpm = sProbeWcpm.length > 0 ? (sProbeWcpm.reduce((s, p) => s + Number(p.wcpm), 0) / sProbeWcpm.length).toFixed(1) : "N/A";
+        const sNotes = (student.history || []).filter((h) => h?.type === "note-taking");
+        const sAnchorCharts = (student.history || []).filter((h) => h?.type === "anchor-chart");
+        const sNotebookFeedback = sNotes.reduce((sum, e) => sum + (Number(e && e.data && e.data.feedbackCount) || 0), 0);
+        return `
+                <div class="record" style="margin-bottom:20px; padding:15px; border:1px solid #cbd5e1; border-radius:6px;">
+                    <h3>${_tdEscapeHtml(reportText("file_header", "File {number} \xB7 {name}", { number: idx + 1, name: student.studentNickname || "Anonymous" }))}</h3>
                     <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 10px;">
                         <tr style="border-bottom: 1px solid #eee;">
                             <td style="padding: 4px 6px; color: #666; width: 40%;">${_tdEscapeHtml(t("research.sessions_completed"))}</td>
@@ -13363,75 +14942,60 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     <p style="font-size: 10px; font-weight: bold; color: #555; margin-bottom: 4px;">${t("teacher.research.quiz_scores_label") || "Quiz Scores:"}</p>
                     <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px;">
                         ${sQuizzes.map((q) => {
-        const ev = _tdEvaluateQuizForStudent(q, student.responses || {});
-        const scoreTxt = ev.scorePct !== null ? Math.round(ev.scorePct) + "%" : "\u2014";
-        const labelTxt = q.title || q.label || "";
-        return `<span style="font-size: 9px; padding: 2px 6px; border-radius: 3px; background: #ede9fe; color: #5b21b6; font-weight: bold;">${_tdEscapeHtml(scoreTxt)}${labelTxt ? " " + _tdEscapeHtml(labelTxt) : ""}</span>`;
-      }).join("")}
+          const ev = _tdEvaluateQuizForStudent(q, student.responses || {}, repeated);
+          const scoreTxt = ev.scorePct !== null ? Math.round(ev.scorePct) + "%" : "\u2014";
+          const labelTxt = q.title || q.label || "";
+          return `<span style="font-size: 9px; padding: 2px 6px; border-radius: 3px; background: #ede9fe; color: #5b21b6; font-weight: bold;">${_tdEscapeHtml(scoreTxt)}${labelTxt ? " " + _tdEscapeHtml(labelTxt) : ""}</span>`;
+        }).join("")}
                     </div>
                     ` : ""}
                     ${sSurveys.length > 0 ? `
                     <p style="font-size: 10px; font-weight: bold; color: #555; margin-bottom: 4px;">${t("teacher.research.survey_responses_label") || "Survey Responses:"}</p>
                     <div style="display: flex; gap: 4px; flex-wrap: wrap;">
                         ${sSurveys.map((sr) => {
-        if (sr.construct && sr.score !== void 0) {
-          return `<span style="font-size: 9px; padding: 2px 6px; border-radius: 3px; background: #fce7f3; color: #9d174d; font-weight: bold;">${_tdEscapeHtml(sr.construct)}: ${_tdEscapeHtml(sr.score)}/5</span>`;
-        }
-        const parts = [
-          ["Usefulness", _tdSurveyConstructScore(sr, "perceived_usefulness")],
-          ["Ease", _tdSurveyConstructScore(sr, "ease_of_use")],
-          ["Intention", _tdSurveyConstructScore(sr, "intention")]
-        ].filter(([, v]) => v !== null).map(([k, v]) => `${k}: ${v}/5`);
-        return `<span style="font-size: 9px; padding: 2px 6px; border-radius: 3px; background: #fce7f3; color: #9d174d; font-weight: bold;">${parts.length ? parts.join(", ") : "Recorded"}</span>`;
-      }).join("")}
+          if (sr.construct && sr.score !== void 0) {
+            return `<span style="font-size: 9px; padding: 2px 6px; border-radius: 3px; background: #fce7f3; color: #9d174d; font-weight: bold;">${_tdEscapeHtml(sr.construct)}: ${_tdEscapeHtml(sr.score)}/5</span>`;
+          }
+          const parts = [
+            ["Usefulness", _tdSurveyConstructScore(sr, "perceived_usefulness")],
+            ["Ease", _tdSurveyConstructScore(sr, "ease_of_use")],
+            ["Intention", _tdSurveyConstructScore(sr, "intention")]
+          ].filter(([, v]) => v !== null).map(([k, v]) => `${k}: ${v}/5`);
+          return `<span style="font-size: 9px; padding: 2px 6px; border-radius: 3px; background: #fce7f3; color: #9d174d; font-weight: bold;">${parts.length ? parts.join(", ") : "Recorded"}</span>`;
+        }).join("")}
                     </div>
                     ` : ""}
                 </div>
                 `;
-    }).join("")}
-                        <div style="margin-top: 40px; font-size: 10px; color: #999; text-align: center; border-top: 1px solid #eee; padding-top: 15px;">
+      }).join("")}</section>` : ""}
+                        <div class="report-footer" style="margin-top: 20px; font-size: 12px; color: #475569; text-align: center; border-top: 1px solid #ddd; padding-top: 10px;">
                 <p><em>Note.</em> TAM = Technology Acceptance Model (Davis, 1989). WCPM = Words Correct Per Minute. DCPM = Digits Correct Per Minute.</p>
                 <p>${t("teacher.research.export_footer") || "Generated by AlloFlow UDL Platform \u2014 Research Export Module"}</p>
             </div>
         </div>
     `;
-    const container = document.createElement("div");
-    container.style.position = "absolute";
-    container.style.left = "-9999px";
-    container.style.top = "0";
-    container.innerHTML = _tdSafeReportHtml(reportHtml);
-    document.body.appendChild(container);
-    try {
-      await doc2.html(container, {
-        callback: (doc3) => {
-          doc3.save("alloflow_research_report_" + (/* @__PURE__ */ new Date()).toISOString().split("T")[0] + ".pdf");
-          addToast(tr("teacher.ui.research_report_saved", "Research report saved!"), "success");
-        },
-        x: 10,
-        y: 10,
-        width: 190,
-        windowWidth: 800
-      });
-    } catch (err) {
-      addToast(tr("teacher.ui.pdf_error", "PDF error:") + " " + err.message, "error");
-    }
-    document.body.removeChild(container);
+      const container = document.createElement("template");
+      container.innerHTML = _tdSafeReportHtml(reportHtml);
+      return _tdReportMarkup(container);
+    };
+    preview({
+      kind: "research",
+      title,
+      build,
+      name: "alloflow_research_report_" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+      info: reportText("includes", "The summary covers all uploaded files.") + (selected.length ? "" : " " + reportText("appendix_empty", "No files match the current filter. Only the class summary is available.")),
+      option: selected.length ? reportText("appendix", "Include names and results from matching files ({count})", { count: selected.length }) : "",
+      detail: reportText("appendix_hint", "The appendix lists each matching file separately, including repeated uploads.")
+    });
   };
-  const handleExportAnalyticsPDF = async () => {
-    if (!window.jspdf || !window.jspdf.jsPDF) {
-      if (addToast) addToast(tr("teacher.ui.pdf_library_is_still_loading_please", "PDF library is still loading. Please try again in a moment."), "error");
-      return;
-    }
-    addToast(t("dashboard.toasts.generating_report"), "info");
-    const { jsPDF } = window.jspdf;
-    const doc2 = new jsPDF();
+  const handleExportAnalyticsPDF = () => {
     const date = (/* @__PURE__ */ new Date()).toLocaleDateString();
     const escReport = (value) => String(_quizLiveMd().plain(value)).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const reportHtml = `
         <div style="font-family: Helvetica, sans-serif; padding: 40px; color: #333;">
             <h1 style="color: #4f46e5; border-bottom: 2px solid #ddd; padding-bottom: 10px;">${t("dashboard.report.title")}</h1>
             <p style="color: #666; margin-bottom: 30px;">${t("dashboard.insights.generated_date")} ${date}</p>
-            <div style="display: flex; gap: 20px; margin-bottom: 40px;">
+            <div class="summary" style="display:flex;gap:20px;margin-bottom:32px;">
                 <div style="flex: 1; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center;">
                     <div style="font-size: 12px; font-weight: bold; text-transform: uppercase; color: #64748b;">${t("dashboard.report.avg_score")}</div>
                     <div style="font-size: 32px; font-weight: bold; color: #4f46e5;">${classAvg == null ? "\u2014" : classAvg + "%"}</div>
@@ -13442,24 +15006,31 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 </div>
                 <div style="flex: 1; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center;">
                     <div style="font-size: 12px; font-weight: bold; text-transform: uppercase; color: #64748b;">${t("dashboard.report.avg_level")}</div>
-                    <div style="font-size: 32px; font-weight: bold; color: #9333ea;">${analytics.avgAdventureLevel.toFixed(1)}</div>
+                    <div style="font-size: 32px; font-weight: bold; color: #9333ea;">${adventureAverage}</div>
                 </div>
             </div>
-            <h2 style="color: #1e293b; margin-bottom: 20px;">${t("dashboard.report.misconceptions")}</h2>
-            ${analytics.misconceptions.length > 0 ? `
+            <h2 style="color: #1e293b; margin-bottom: 12px;">${escReport(_tdQuizText("question_patterns", "Quiz questions and next steps"))}</h2>
+            <p>${escReport(imports.text)}<br>${escReport(imports.guidance)}</p>
+            <p>${escReport(_tdQuizScope(analytics.quizEvidence))} \xB7 ${escReport(_tdQuizParticipation())}</p>
+            ${analytics.quizEvidence?.items.length ? `
+                <p>${escReport(_tdQuizSummary(analytics.quizEvidence))}</p>
+                <p>${escReport(_tdQuizText("report_scope", "Up to five items, ordered by incorrect attempts. Assignment audience unknown. Files without a learner ID count separately."))}</p>
                 <ul style="list-style: none; padding: 0;">
-                    ${analytics.misconceptions.map((m, i) => `
-                        <li style="margin-bottom: 15px; padding: 15px; background: #fef2f2; border-inline-start: 4px solid #ef4444; border-radius: 4px;">
-                            <div style="font-weight: bold; color: #991b1b; margin-bottom: 5px;">${t("dashboard.report.question_focus")}:</div>
+                    ${analytics.quizEvidence.items.slice(0, 5).map((m) => `
+                        <li style="margin-bottom: 15px; padding: 15px; background: #f8fafc; border-inline-start: 4px solid #4f46e5; border-radius: 4px;">
+                            <div style="font-weight: bold; color: #3730a3; margin-bottom: 5px;">${escReport(_tdQuizDisplayTitle(m))} \xB7 #${m.index + 1} \xB7 ${escReport(_tdQuizVersionLabel(m))}</div>
                             <div style="font-style: italic; color: #333; margin-bottom: 10px;">"${escReport(m.question)}"</div>
-                            <div style="font-size: 12px; font-weight: bold; color: #ef4444;">${t("dashboard.report.students_missed", { count: m.count })}</div>
+                            <div>${escReport(m.choices.join(" \xB7 "))}</div>
+                            <div style="font-size: 12px; font-weight: bold; color: #334155;">${escReport(_tdQuizCounts(m))}</div>
+                            <div>${escReport(_tdQuizOtherStates(m))}</div>
+                            <div style="margin-top:4px;font-weight:600;color:#273163;">${["check", "laterCorrect", "review"].filter((step) => m.nextSteps[step].length).map((step) => escReport(_tdQuizStepLabel(step)) + " \xB7 " + m.nextSteps[step].length).join(" / ")}</div>
                         </li>
                     `).join("")}
                 </ul>
-            ` : `<p style="font-style: italic; color: #666;">${t("dashboard.insights.no_misconceptions")}</p>`}
+            ` : `<p style="font-style: italic; color: #666;">${escReport(_tdQuizText("no_items", "No questions in this view. Try including current work or import a quiz file."))}</p>`}
             ${_tdRenderClassAdventureWritingReportHtml(adventureWritingAnalytics, escReport)}
             <h2 style="color: #1e293b; margin-top: 40px; margin-bottom: 20px;">\u{1F4CA} Research & Assessment Data</h2>
-            <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+            <div class="summary" style="display:flex;gap:20px;margin-bottom:20px;">
                 <div style="flex: 1; padding: 20px; background: #fffbeb; border: 1px solid #fed7aa; border-radius: 8px; text-align: center;">
                     <div style="font-size: 12px; font-weight: bold; text-transform: uppercase; color: #92400e;">${t("class_analytics.total_probes")}</div>
                     <div style="font-size: 32px; font-weight: bold; color: #d97706;">${dashboardData.reduce((sum, s) => sum + (s.probeHistory ? Object.values(s.probeHistory).flat().length : 0), 0)}</div>
@@ -13473,35 +15044,20 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     <div style="font-size: 32px; font-weight: bold; color: #059669;">${_tdSessionStats(dashboardData).total ?? "N/A"}</div>
                 </div>
             </div>
-            <div style="margin-top: 50px; font-size: 10px; color: #999; text-align: center; border-top: 1px solid #eee; padding-top: 20px;">
+            <div class="report-footer" style="margin-top: 25px; font-size: 12px; color: #475569; text-align: center; border-top: 1px solid #ddd; padding-top: 12px;">
                 ${t("dashboard.report.footer")}
             </div>
         </div>
       `;
-    const container = document.createElement("div");
-    container.style.position = "absolute";
-    container.style.left = "-9999px";
-    container.style.top = "0";
-    container.style.width = "595px";
+    const container = document.createElement("template");
     container.innerHTML = _tdSafeReportHtml(reportHtml);
-    document.body.appendChild(container);
-    try {
-      await doc2.html(container, {
-        callback: function(pdf) {
-          pdf.save("Class_Analytics_Report.pdf");
-          document.body.removeChild(container);
-          addToast(t("dashboard.toasts.report_downloaded"), "success");
-        },
-        x: 10,
-        y: 10,
-        width: 190,
-        windowWidth: 650
-      });
-    } catch (e) {
-      warnLog("PDF Export Error", e);
-      addToast(t("toasts.export_failed"), "error");
-      if (document.body.contains(container)) document.body.removeChild(container);
-    }
+    const body = _tdReportMarkup(container);
+    preview({
+      kind: "analytics",
+      title: tr("dashboard.report.title", "Class Analytics Report", void 0, t),
+      name: "Class_Analytics_Report",
+      build: () => body
+    });
   };
   const studentFileLabel = tr("class_analytics.import_files", "Import Student Files", void 0, t) + " (.json, .html, .htm)";
   const handleBatchUpload = async (e) => {
@@ -13680,7 +15236,10 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       "Guided Notes",
       "Q&A Study Notes",
       "Anchor Charts",
-      "Notebook Feedback Requests"
+      "Notebook Feedback Requests",
+      "Math Problems Answered",
+      "Math Problems Checked in Practice",
+      "Writing Sets Without a Response"
     ];
     const fixedHeaderSet = new Set(fixedHeaders.map((h) => String(h || "").trim().toLowerCase()));
     const dedupedRegistryEntries = getTeacherMetricRegistry().filter((e) => e && !fixedHeaderSet.has(String(e.label || "").trim().toLowerCase()));
@@ -13739,8 +15298,9 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       let totalQuizScore = 0;
       let quizCount = 0;
       const quizzes = student.history.filter((h) => h.type === "quiz");
+      const repeated = _tdRepeatedQuizOwners(quizzes, student.responses);
       quizzes.forEach((quiz) => {
-        const evaluated = _tdEvaluateQuizForStudent(quiz, student.responses || {});
+        const evaluated = _tdEvaluateQuizForStudent(quiz, student.responses || {}, repeated);
         if (evaluated.total === 0) return;
         totalQuizScore += evaluated.scorePct;
         quizCount++;
@@ -13763,7 +15323,50 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       const anchorCount = hist.filter((h) => h && h.type === "anchor-chart").length;
       const feedbackCount = noteEntries.reduce((sum, e) => sum + (e.data && e.data.feedbackCount || 0), 0);
       const registryCounts = dedupedRegistryEntries.map((entry) => entry.count(student));
-      return [name, date, level, quizAvg, xp, advRubricAvg, advOptimalChoices, advRevisionsImproved, advTeacherGrade, advNeedsSupport, personaReflectionCount, personaReflectionAvg, personaRoleSwapCount, personaTeacherGrade, socraticCheckInCount, socraticAvg, socraticTurns, dbqEssayAvg, dbqDocsCited, dbqTeacherGrade, otherTeacherGrades, mathAvgScore, mathProblemsChecked, sentenceFramesCompletion, crossToolSupportFlags, integrityFlagsCsv, probeCount, avgWcpm, surveyCount, sessionCount, cornellCount, labCount, readingCount, doubleEntryCount, guidedCount, qAndACount, anchorCount, feedbackCount, ...registryCounts].map(_dashCsvCell).join(",");
+      return [
+        name,
+        date,
+        level,
+        quizAvg,
+        xp,
+        advRubricAvg,
+        advOptimalChoices,
+        advRevisionsImproved,
+        advTeacherGrade,
+        advNeedsSupport,
+        personaReflectionCount,
+        personaReflectionAvg,
+        personaRoleSwapCount,
+        personaTeacherGrade,
+        socraticCheckInCount,
+        socraticAvg,
+        socraticTurns,
+        dbqEssayAvg,
+        dbqDocsCited,
+        dbqTeacherGrade,
+        otherTeacherGrades,
+        mathAvgScore,
+        mathProblemsChecked,
+        sentenceFramesCompletion,
+        crossToolSupportFlags,
+        integrityFlagsCsv,
+        probeCount,
+        avgWcpm,
+        surveyCount,
+        sessionCount,
+        cornellCount,
+        labCount,
+        readingCount,
+        doubleEntryCount,
+        guidedCount,
+        qAndACount,
+        anchorCount,
+        feedbackCount,
+        mathScaffoldSummary.mathAttempted,
+        mathScaffoldSummary.mathPracticeChecked,
+        mathScaffoldSummary.scaffoldSetsWithoutResponse,
+        ...registryCounts
+      ].map(_dashCsvCell).join(",");
     });
     const csvContent = [headers.map(_dashCsvCell).join(","), ...rows].join("\r\n");
     const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
@@ -13781,7 +15384,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       }
     }, 1e3);
   };
-  const quizHistory = useMemo(() => selectedStudent?.history?.filter((h) => h.type === "quiz" && _tdQuizCompleted(h, selectedStudent.responses)) || [], [selectedStudent?.history, selectedStudent?.responses]);
+  const duplicateQuizzes = useMemo(() => _tdRepeatedQuizOwners(selectedStudent?.history || [], selectedStudent?.responses), [selectedStudent?.history, selectedStudent?.responses]);
+  const quizHistory = useMemo(() => selectedStudent?.history?.filter((h) => h.type === "quiz" && _tdQuizCompleted(h, selectedStudent.responses, duplicateQuizzes)) || [], [selectedStudent?.history, selectedStudent?.responses, duplicateQuizzes]);
   const dashboardCrisisAlerts = useMemo(() => {
     const merged = runtimeCrisisAlerts.slice();
     (dashboardData || []).forEach((sub) => {
@@ -13803,12 +15407,41 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       ref: modalRef,
       role: "dialog",
       "aria-modal": "true",
-      "aria-labelledby": "teacher-grading-dashboard-title"
+      "aria-labelledby": "teacher-grading-dashboard-title",
+      onKeyDown: (event) => {
+        if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
+        if (event.key !== "Escape") return;
+        try {
+          if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) {
+            event.stopPropagation();
+            return;
+          }
+        } catch (_) {
+        }
+        const openDetails = event.target && typeof event.target.closest === "function" ? event.target.closest("details[open]") : null;
+        if (openDetails && event.currentTarget.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          const sum = openDetails.querySelector(":scope > summary");
+          if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+        }
+      }
     },
-    /* @__PURE__ */ React.createElement("div", { className: "bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm shrink-0 z-10 flex flex-col" }, (commentProblem || gradeProblem) && /* @__PURE__ */ React.createElement("div", { role: "alert", "data-testid": "teacher-review-storage-alert", className: "flex flex-wrap items-center gap-2 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-950" }, /* @__PURE__ */ React.createElement("span", { className: "flex-1 min-w-0" }, commentProblem === "pending" || gradeProblem === "pending" ? gradeText("pending_changes", "Some notes or grades are saved only in this window. Retry saving before closing the dashboard.") : gradeText("read_failed", "Some saved notes or grades could not be read. The original data is unchanged.")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded-lg bg-amber-800 px-4 font-bold text-white", onClick: () => {
+    report && /* @__PURE__ */ React.createElement(
+      TeacherReportPreview,
+      {
+        report,
+        t,
+        onClose: () => setReport(null),
+        stale: report.files !== dashboardData || report.list !== getCurrentFilteredStudents
+      }
+    ),
+    /* @__PURE__ */ React.createElement("div", { "data-td-header": "", className: "bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm shrink-0 z-10 flex flex-col" }, (commentProblem || gradeProblem) && /* @__PURE__ */ React.createElement("div", { role: "alert", "data-testid": "teacher-review-storage-alert", className: "flex flex-wrap items-center gap-2 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-950" }, /* @__PURE__ */ React.createElement("span", { className: "flex-1 min-w-0" }, commentProblem === "pending" || gradeProblem === "pending" ? gradeText("pending_changes", "Some notes or grades are saved only in this window. Retry saving before closing the dashboard.") : gradeText("read_failed", "Some saved notes or grades could not be read. The original data is unchanged.")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded-lg bg-amber-800 px-4 font-bold text-white", onClick: () => {
       if (commentProblem) updateComments();
       if (gradeProblem) updateOverrides();
-    } }, gradeText("common.retry", "Retry"))), /* @__PURE__ */ React.createElement("div", { className: "p-3 sm:p-4 flex flex-wrap justify-between items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 sm:gap-3 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 p-2 rounded-lg text-indigo-600 shrink-0" }, /* @__PURE__ */ React.createElement(Layout, { size: 24 })), /* @__PURE__ */ React.createElement("h2", { id: "teacher-grading-dashboard-title", className: "text-base sm:text-xl font-black text-slate-800 truncate" }, t("dashboard.grading_dashboard"))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1 sm:gap-2 flex-wrap" }, dashboardData.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
+    } }, gradeText("common.retry", "Retry"))), /* @__PURE__ */ React.createElement("div", { "data-td-heading-row": "", className: "p-3 sm:p-4 lg:pr-32 flex flex-wrap justify-between items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 sm:gap-3 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 p-2 rounded-lg text-indigo-600 shrink-0" }, /* @__PURE__ */ React.createElement(Layout, { size: 24 })), /* @__PURE__ */ React.createElement("h2", { id: "teacher-grading-dashboard-title", className: "text-base sm:text-xl font-black text-slate-800 truncate" }, t("dashboard.grading_dashboard"))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1 sm:gap-2 flex-wrap" }, dashboardData.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -13875,9 +15508,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         className: `min-h-11 pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === "students" ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-600 hover:text-slate-700"}`
       },
       t("dashboard.tab_students"),
-      " (",
-      dashboardData.length,
-      ")"
+      !imports.unlinked && " (" + imports.known + ")"
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -13931,7 +15562,46 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       },
       _alloW2DT("teacher.ui.stem_stations", "\u{1F52C} STEM Stations")
     ))),
-    /* @__PURE__ */ React.createElement("div", { className: "flex-grow p-6 overflow-y-auto bg-slate-100" }, dashboardCrisisAlerts.length > 0 && /* @__PURE__ */ React.createElement("div", { role: "alert", "data-td-crisis-banner": "true", className: "max-w-5xl mx-auto mb-4 rounded-xl border-2 border-red-600 bg-red-50 px-4 py-3 text-red-950 shadow-sm" }, /* @__PURE__ */ React.createElement("div", { className: "font-extrabold text-sm" }, _alloW2DT("teacher.ui.crisis_banner_title", "Student Safety Review Needed \u2014 Possible Crisis Disclosure")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs leading-relaxed" }, _alloW2DT("teacher.ui.crisis_banner_flagged", "Flagged student work:"), " ", dashboardCrisisAlerts.map((a) => `${a.student} (${a.categories.join(", ")})`).join(" \xB7 "), ".", " ", _alloW2DT("teacher.ui.crisis_banner_protocol", "Follow your school crisis and mandatory reporting protocol immediately. US resources: call or text 988 (Suicide & Crisis Lifeline) or text HOME to 741741 (Crisis Text Line)."))), dashboardView === "detail" && selectedStudent ? /* @__PURE__ */ React.createElement("div", { className: "max-w-5xl mx-auto h-full flex flex-col animate-in motion-reduce:animate-none slide-in-from-right-8 duration-300" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-3 sm:gap-6 mb-6 border-b border-slate-200 pb-4 sm:pb-6 sticky top-0 bg-slate-50 z-10 pt-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 sm:gap-6 min-w-0 flex-1" }, /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { ref: dashboardScroll, "data-td-scroll": "true", className: `flex-grow min-h-0 overflow-y-auto bg-slate-100 ${dashboardView === "detail" && selectedStudent ? "px-3 sm:px-6 pb-6" : "p-6"}` }, dashboardCrisisAlerts.length > 0 && /* @__PURE__ */ React.createElement("div", { role: "alert", "data-td-crisis-banner": "true", className: "max-w-5xl mx-auto mb-4 rounded-xl border-2 border-red-600 bg-red-50 px-4 py-3 text-red-950 shadow-sm" }, /* @__PURE__ */ React.createElement("div", { className: "font-extrabold text-sm" }, _alloW2DT("teacher.ui.crisis_banner_title", "Student Safety Review Needed \u2014 Possible Crisis Disclosure")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs leading-relaxed" }, _alloW2DT("teacher.ui.crisis_banner_flagged", "Flagged student work:"), " ", dashboardCrisisAlerts.map((a) => `${a.student} (${a.categories.join(", ")})`).join(" \xB7 "), ".", " ", _alloW2DT("teacher.ui.crisis_banner_protocol", "Follow your school crisis and mandatory reporting protocol immediately. US resources: call or text 988 (Suicide & Crisis Lifeline) or text HOME to 741741 (Crisis Text Line)."))), dashboardView === "detail" && selectedStudent ? /* @__PURE__ */ React.createElement("div", { "data-td-detail": "true", className: "max-w-5xl mx-auto min-h-full flex flex-col animate-in motion-reduce:animate-none slide-in-from-right-8 duration-300" }, /* @__PURE__ */ React.createElement("style", null, `
+                   /* The optional font library adds generic modal rules late, including
+                      a padding selector that also matches gap-6. Keep the teacher's
+                      place in the work list when that stylesheet arrives. */
+                   @media screen and (max-width:768px), screen and (max-height:480px) {
+                     [data-teacher-surface="dashboard"][role="dialog"]:has([data-td-detail]) {
+                       padding: max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right))
+                                max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
+                       overflow:clip !important;
+                     }
+                     [data-teacher-surface="dashboard"][role="dialog"] > :is([data-td-header],[data-td-scroll]) { max-width:100% !important; }
+                     [data-teacher-surface="dashboard"][role="dialog"] > div[data-td-header] {
+                       max-height:45dvh; overflow-y:auto;
+                     }
+                     [data-td-scroll] [data-td-detail] [data-td-learner-heading] { padding:12px 0; gap:10px; }
+                     [data-td-scroll] [data-td-learner-heading] > div:first-child,
+                     [data-td-scroll] [data-td-detail] :is([data-td-summary],[data-td-averages]) { padding:0; gap:10px; }
+                     [data-td-scroll] [data-td-learner-heading] button { min-height:44px; min-width:44px; }
+                     [data-td-scroll] [data-td-detail] :is([data-td-summary] > div,[data-td-assessments],
+                       [data-help-key="dashboard_all_tool_activity"],[data-td-resource-index]) { padding:12px; }
+                     [data-td-averages] { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
+                     [data-td-averages] > div { width:100%; min-width:0; }
+                     [data-td-detail] :is([data-td-assessments],[data-help-key="dashboard_all_tool_activity"]) > .grid {
+                       grid-template-columns:repeat(auto-fit,minmax(min(100%,7.75rem),1fr)); gap:8px;
+                     }
+                     [data-td-detail] :is([data-td-assessments],[data-help-key="dashboard_all_tool_activity"]) > .grid > div {
+                       min-width:0; padding:10px 6px; overflow-wrap:anywhere;
+                     }
+                   }
+                   @media screen and (max-width:600px), screen and (max-height:480px) {
+                     [data-td-heading-row] { padding:4px 6px; gap:4px; }
+                     [data-td-heading-row] > div { min-width:0; gap:4px; }
+                     [data-td-heading-row] button {
+                       min-width:44px; min-height:44px; max-width:100%; padding:3px 6px; overflow-wrap:anywhere;
+                     }
+                     [data-td-heading-row] #teacher-grading-dashboard-title { white-space:normal; line-height:1.2; }
+                     [data-td-heading-row] > div:first-child > div, [data-td-heading-row] button[data-help-key] svg { display:none; }
+                     [data-td-scroll]:has([data-td-detail]) { padding-inline:4px; }
+                   }
+                 `), /* @__PURE__ */ React.createElement("div", { ref: learnerHeading, "data-td-learner-heading": "", className: "flex flex-wrap items-center justify-between gap-3 sm:gap-6 mb-6 border-b border-slate-200 py-4 lg:sticky top-0 bg-slate-50 z-10" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 sm:gap-6 min-w-0", style: { flex: "1 1 18rem" } }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -13975,7 +15645,18 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         },
         "Next \u25B6"
       ));
-    })(), /* @__PURE__ */ React.createElement(
+    })(), selectedStudent.history?.length > 0 && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-td-jump-work": "true",
+        onClick: reviewLearnerWork,
+        className: "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-indigo-700 px-3 py-2 text-xs sm:text-sm font-bold text-white hover:bg-indigo-800 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+      },
+      /* @__PURE__ */ React.createElement(ArrowDown, { size: 15, "aria-hidden": "true" }),
+      " ",
+      t("dashboard.table.review_work")
+    ), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -13986,16 +15667,15 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       },
       /* @__PURE__ */ React.createElement(FileDown, { size: 15 }),
       " Full Portfolio HTML"
-    ), /* @__PURE__ */ React.createElement("label", { className: `flex items-center gap-2 cursor-pointer px-4 py-2 rounded-full border-2 transition-all motion-reduce:transition-none select-none shadow-sm ${gradedIds.has(selectedStudent.id) ? "bg-green-50 border-green-500 text-green-800" : "bg-white border-slate-200 text-slate-600 hover:border-indigo-300"}` }, /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("label", { className: `flex items-center gap-2 cursor-pointer min-h-11 px-4 py-2 rounded-full border-2 transition-all motion-reduce:transition-none select-none shadow-sm focus-within:ring-2 focus-within:ring-indigo-600 focus-within:ring-offset-2 ${gradedIds.has(selectedStudent.id) ? "bg-green-50 border-green-500 text-green-800" : "bg-white border-slate-200 text-slate-600 hover:border-indigo-300"}` }, /* @__PURE__ */ React.createElement(
       "input",
       {
-        "aria-label": t("common.text_field"),
         type: "checkbox",
-        className: "hidden",
+        className: "sr-only",
         checked: gradedIds.has(selectedStudent.id),
         onChange: () => toggleGraded(selectedStudent.id)
       }
-    ), gradedIds.has(selectedStudent.id) ? /* @__PURE__ */ React.createElement(CheckCircle2, { size: 18, className: "fill-green-500 text-white" }) : /* @__PURE__ */ React.createElement("div", { className: "w-4 h-4 rounded-full border-2 border-slate-300" }), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-sm" }, gradedIds.has(selectedStudent.id) ? t("dashboard.table.graded") : t("dashboard.table.mark_graded"))))), selectedStudent.progressLog && /* @__PURE__ */ React.createElement(LongitudinalProgressChart, { logs: selectedStudent.progressLog }), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 mt-6" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-xl border border-slate-400 shadow-sm" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-4" }, t("dashboard.charts.student_vs_class")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "w-1/2" }, /* @__PURE__ */ React.createElement(
+    ), gradedIds.has(selectedStudent.id) ? /* @__PURE__ */ React.createElement(CheckCircle2, { size: 18, className: "fill-green-500 text-white" }) : /* @__PURE__ */ React.createElement("div", { className: "w-4 h-4 rounded-full border-2 border-slate-300" }), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-sm" }, gradedIds.has(selectedStudent.id) ? t("dashboard.table.graded") : t("dashboard.table.mark_graded"))))), selectedStudent.progressLog && /* @__PURE__ */ React.createElement(LongitudinalProgressChart, { logs: selectedStudent.progressLog }), /* @__PURE__ */ React.createElement("div", { "data-td-summary": "", className: "grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 mt-6" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-xl border border-slate-400 shadow-sm" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-4" }, t("dashboard.charts.student_vs_class")), /* @__PURE__ */ React.createElement("div", { "data-td-averages": "", className: "flex items-center gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "w-1/2" }, /* @__PURE__ */ React.createElement(
       SimpleBarChart,
       {
         data: [
@@ -14004,7 +15684,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         ].filter((point) => point.value != null),
         color: studentAvg == null ? "indigo" : studentAvg >= classAvg ? "green" : "orange"
       }
-    )), /* @__PURE__ */ React.createElement("div", { className: "w-1/2 flex flex-col justify-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-50 rounded-lg border border-slate-100 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-indigo-900" }, studentAvg == null ? "\u2014" : studentAvg + "%"), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, t("dashboard.charts.student_avg"))), /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-50 rounded-lg border border-slate-100 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-xl font-bold text-slate-600" }, classAvg == null ? "\u2014" : classAvg + "%"), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, t("dashboard.charts.class_avg")))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-xl border border-slate-400 shadow-sm flex flex-col justify-center" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2" }, t("dashboard.charts.quiz_participation")), /* @__PURE__ */ React.createElement("div", { className: "flex items-end gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-4xl font-black text-slate-800" }, quizHistory.length), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-medium text-slate-600 mb-1" }, t("dashboard.charts.quizzes_taken"))))), /* @__PURE__ */ React.createElement(AllToolActivityPanel, { student: selectedStudent, t }), (selectedStudent.probeHistory || selectedStudent.interventionLogs || selectedStudent.surveyResponses || selectedStudent.fluencyAssessments) && /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 sm:p-6 rounded-xl border border-slate-400 shadow-sm mb-6 mt-6" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-2" }, _alloW2DT("teacher.ui.assessment_research_data", "\u{1F4CA} Assessment & Research Data")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" }, selectedStudent.probeHistory && Object.keys(selectedStudent.probeHistory).length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 rounded-xl p-4 border border-amber-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-amber-700" }, Object.values(selectedStudent.probeHistory).flat().length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-amber-600 uppercase mt-1" }, t("probes.probe_results")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-2" }, Object.keys(selectedStudent.probeHistory).map((name) => /* @__PURE__ */ React.createElement("div", { key: name, className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, name), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, selectedStudent.probeHistory[name].length, " ", _alloW2DT("teacher.ui.probes_2", "probes")))))), selectedInterventionCount > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-blue-50 rounded-xl p-4 border border-blue-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-blue-700" }, selectedInterventionCount), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-blue-600 uppercase mt-1" }, t("research.intervention_logs"))), selectedStudent.surveyResponses && selectedStudent.surveyResponses.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-purple-50 rounded-xl p-4 border border-purple-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-purple-700" }, selectedStudent.surveyResponses.length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-purple-600 uppercase mt-1" }, t("research.survey_responses")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-2" }, selectedStudent.surveyResponses.slice(-1).map((r, i) => /* @__PURE__ */ React.createElement("div", { key: i }, _alloW2DT("teacher.ui.latest", "Latest:"), " ", r.type || "survey", " (", new Date(r.timestamp || Date.now()).toLocaleDateString(), ")")))), _tdSessionCount(selectedStudent) !== null && /* @__PURE__ */ React.createElement("div", { className: "bg-emerald-50 rounded-xl p-4 border border-emerald-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-emerald-700" }, _tdSessionCount(selectedStudent)), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-600 uppercase mt-1" }, t("research.sessions_completed")), selectedStudent.fidelityLog && selectedStudent.fidelityLog.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-2" }, selectedStudent.fidelityLog.length, " ", _alloW2DT("teacher.ui.fidelity_records", "fidelity records"))), (() => {
+    )), /* @__PURE__ */ React.createElement("div", { className: "w-1/2 flex flex-col justify-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-50 rounded-lg border border-slate-100 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-indigo-900" }, studentAvg == null ? "\u2014" : studentAvg + "%"), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, t("dashboard.charts.student_avg"))), /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-50 rounded-lg border border-slate-100 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-xl font-bold text-slate-600" }, classAvg == null ? "\u2014" : classAvg + "%"), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, t("dashboard.charts.class_avg")))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-xl border border-slate-400 shadow-sm flex flex-col justify-center" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2" }, t("dashboard.charts.quiz_participation")), /* @__PURE__ */ React.createElement("div", { className: "flex items-end gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-4xl font-black text-slate-800" }, quizHistory.length), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-medium text-slate-600 mb-1" }, t("dashboard.charts.quizzes_taken"))))), /* @__PURE__ */ React.createElement(AllToolActivityPanel, { student: selectedStudent, t }), hasAssessmentData && /* @__PURE__ */ React.createElement("div", { "data-td-assessments": "", className: "bg-white p-4 sm:p-6 rounded-xl border border-slate-400 shadow-sm mb-6 mt-6" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-2" }, _alloW2DT("teacher.ui.assessment_research_data", "\u{1F4CA} Assessment & Research Data")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" }, selectedStudent.probeHistory && Object.keys(selectedStudent.probeHistory).length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 rounded-xl p-4 border border-amber-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-amber-700" }, Object.values(selectedStudent.probeHistory).flat().length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-amber-600 uppercase mt-1" }, t("probes.probe_results")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-2" }, Object.keys(selectedStudent.probeHistory).map((name) => /* @__PURE__ */ React.createElement("div", { key: name, className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, name), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, selectedStudent.probeHistory[name].length, " ", _alloW2DT("teacher.ui.probes_2", "probes")))))), selectedInterventionCount > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-blue-50 rounded-xl p-4 border border-blue-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-blue-700" }, selectedInterventionCount), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-blue-600 uppercase mt-1" }, t("research.intervention_logs"))), selectedStudent.surveyResponses && selectedStudent.surveyResponses.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-purple-50 rounded-xl p-4 border border-purple-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-purple-700" }, selectedStudent.surveyResponses.length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-purple-600 uppercase mt-1" }, t("research.survey_responses")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-2" }, selectedStudent.surveyResponses.slice(-1).map((r, i) => /* @__PURE__ */ React.createElement("div", { key: i }, _alloW2DT("teacher.ui.latest", "Latest:"), " ", r.type || "survey", " (", new Date(r.timestamp || Date.now()).toLocaleDateString(), ")")))), _tdSessionCount(selectedStudent) !== null && /* @__PURE__ */ React.createElement("div", { className: "bg-emerald-50 rounded-xl p-4 border border-emerald-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-emerald-700" }, _tdSessionCount(selectedStudent)), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-600 uppercase mt-1" }, t("research.sessions_completed")), selectedStudent.fidelityLog && selectedStudent.fidelityLog.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-2" }, selectedStudent.fidelityLog.length, " ", _alloW2DT("teacher.ui.fidelity_records", "fidelity records"))), (() => {
       const hist = selectedStudent.history || [];
       const noteEntries = hist.filter((h) => h && h.type === "note-taking");
       const anchorEntries = hist.filter((h) => h && h.type === "anchor-chart");
@@ -14023,236 +15703,266 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       return /* @__PURE__ */ React.createElement("div", { className: "bg-violet-50 rounded-xl p-4 border border-violet-200", "data-help-key": "dashboard_notebook_activity_tile" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-violet-700" }, totalNotebook), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-violet-600 uppercase mt-1" }, t("dashboard.notebook_activity") || "Notebook Activity"), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-2 space-y-0.5" }, byType["cornell-notes"] > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.cornell", "\u{1F4D3} Cornell")), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, byType["cornell-notes"])), byType["lab-report"] > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.lab_report", "\u{1F9EA} Lab Report")), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, byType["lab-report"])), byType["reading-response"] > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.reading", "\u{1F4D6} Reading")), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, byType["reading-response"])), byType["double-entry"] > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.double_entry", "\u270D\uFE0F Double-Entry")), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, byType["double-entry"])), byType["guided-notes"] > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.guided_notes", "\u{1F4DD} Guided Notes")), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, byType["guided-notes"])), byType["q-and-a"] > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, "\u2753 Q&A"), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, byType["q-and-a"])), byType["anchor-chart"] > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.anchor_chart", "\u{1F4CB} Anchor Chart")), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, byType["anchor-chart"])), feedbackEvents > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-violet-700 font-semibold pt-1 mt-1 border-t border-violet-200" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.ai_feedback", "\u{1F4AC} AI feedback")), /* @__PURE__ */ React.createElement("span", null, feedbackEvents, "\xD7"))));
     })()), selectedStudent.probeHistory && Object.keys(selectedStudent.probeHistory).length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mt-4 space-y-2" }, /* @__PURE__ */ React.createElement("h5", { className: "text-xs font-bold text-slate-600 uppercase" }, t("research.recent_probe_results")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5" }, Object.entries(selectedStudent.probeHistory).flatMap(
       ([name, probes]) => (Array.isArray(probes) ? probes : []).filter((p) => p && !p.invalid).slice(-3).map((p, i) => /* @__PURE__ */ React.createElement("div", { key: name + "-" + i, className: "flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2 border border-slate-100 text-xs" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-700" }, name), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, p.probeType || p.type || _alloW2DT("teacher.ui.probe", "Probe")), _tdHasMeasure(p?.wcpm) && /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold text-amber-700" }, p.wcpm, " WCPM"), _tdHasMeasure(p?.dcpm) && /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold text-amber-700" }, p.dcpm, " DCPM"), _tdProbeAccuracy(p) !== null && /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold text-emerald-700" }, Math.round(_tdProbeAccuracy(p)), "%"), p.score !== void 0 && /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold text-indigo-700" }, p.score), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, _tdProbeDate(p)?.toLocaleDateString() || "N/A"))))
-    ))), selectedStudent.externalCBMScores && Object.keys(selectedStudent.externalCBMScores).length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mt-4" }, /* @__PURE__ */ React.createElement("h5", { className: "text-xs font-bold text-slate-600 uppercase mb-2" }, t("research.external_cbm_scores")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-3 gap-2" }, Object.entries(selectedStudent.externalCBMScores).map(([source, scores]) => /* @__PURE__ */ React.createElement("div", { key: source, className: "bg-slate-50 rounded-lg px-3 py-2 border border-slate-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, source), Array.isArray(scores) ? scores.slice(-1).map((s, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "text-sm font-bold text-slate-800" }, s.score || s.value || JSON.stringify(s))) : /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-800" }, JSON.stringify(scores))))))), /* @__PURE__ */ React.createElement("div", { key: selectedStudent.id, className: "flex-grow overflow-y-auto custom-scrollbar space-y-6 pb-10" }, (selectedStudent.history || []).map((item, idx) => /* @__PURE__ */ React.createElement("div", { key: item.id ?? idx, className: "bg-white p-6 rounded-xl border border-slate-400 shadow-sm hover:border-indigo-300 transition-colors motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-start mb-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-lg text-slate-800" }, item.title || _alloW2DT("teacher.ui.untitled_resource_2", "Untitled Resource")), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100" }, item.type)), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 font-mono" }, new Date(item.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))), item.meta && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 italic border-s-2 border-slate-200 ps-3 mb-4" }, item.meta), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 rounded-lg p-4 border border-slate-100 overflow-x-auto" }, _tdIsPlayableAdventureItem(item) ? /* @__PURE__ */ React.createElement(
-      AdventureWritingReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        onExportPortfolio: () => handleExportStudentAdventurePortfolio(selectedStudent, item),
-        addToast
-      }
-    ) : item && item.type === "adventure" ? (() => {
-      const ad = item.data && typeof item.data === "object" ? item.data : {};
-      const kindLabel = ad.kind === "offline-reflection" ? "Adventure Offline Reflection" : ad.kind === "student-story" ? "Student-Authored Adventure" : "Offline Adventure";
-      const bodyText = String(ad.storyText || ad.reflection || ad.text || ad.summary || (typeof ad.offlineStory === "string" ? ad.offlineStory : ad.offlineStory?.text || ad.offlineStory?.body || "") || "").trim();
-      const scenes = Array.isArray(ad.scenes) ? ad.scenes : Array.isArray(ad.offlineStory?.scenes) ? ad.offlineStory.scenes : [];
-      const wc = bodyText ? bodyText.split(/\s+/).filter(Boolean).length : scenes.map((sc) => String(sc?.text || sc?.prompt || "")).join(" ").split(/\s+/).filter(Boolean).length;
-      return /* @__PURE__ */ React.createElement("div", { className: "space-y-3", "data-testid": "teacher-adventure-authored-review" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-purple-100 text-purple-900 border-purple-300" }, kindLabel), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300" }, wc, " words"), scenes.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200" }, scenes.length, " scene", scenes.length === 1 ? "" : "s")), bodyText && /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-white border border-slate-200 text-sm whitespace-pre-wrap text-slate-800 leading-relaxed" }, bodyText), scenes.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, scenes.map((sc, sIdx) => /* @__PURE__ */ React.createElement("div", { key: sIdx, className: "p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-800" }, sc?.title || `Scene ${sIdx + 1}`), (sc?.text || sc?.prompt) && /* @__PURE__ */ React.createElement("p", { className: "whitespace-pre-wrap text-slate-700" }, sc.text || sc.prompt)))), !bodyText && scenes.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "text-xs italic text-slate-600" }, "(No written story or reflection text recorded yet.)"));
-    })() : item && item.type === "persona-summary" ? (() => {
-      const cfg = item.config && typeof item.config === "object" ? item.config : {};
-      const pName = cfg.personaName || item.data?.personaName || item.title || "Persona Interview Summary";
-      const summaryText = typeof item.data === "string" ? item.data.trim() : String(item.data?.summary || item.data?.text || item.data?.reflection || cfg.summary || "").trim();
-      const takeaways = Array.isArray(item.data?.takeaways) ? item.data.takeaways : Array.isArray(item.data?.keyTakeaways) ? item.data.keyTakeaways : Array.isArray(cfg.takeaways) ? cfg.takeaways : [];
-      const wc = summaryText ? summaryText.split(/\s+/).filter(Boolean).length : 0;
-      return /* @__PURE__ */ React.createElement("div", { className: "space-y-3", "data-testid": "teacher-persona-summary-review" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-teal-100 text-teal-900 border-teal-300" }, "\u{1F3AD} Persona Interview Summary"), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300" }, pName), wc > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300" }, wc, " words")), summaryText && /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-white border border-slate-200 text-sm whitespace-pre-wrap text-slate-800 leading-relaxed" }, summaryText), takeaways.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "list-disc ps-5 space-y-1 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg p-3" }, takeaways.map((tk, tIdx) => /* @__PURE__ */ React.createElement("li", { key: tIdx }, typeof tk === "string" ? tk : tk?.text || tk?.point || ""))), !summaryText && takeaways.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "text-xs italic text-slate-600" }, "Persona interview summary submitted (private interview transcript excluded)."));
-    })() : item && item.type === "persona-reflection" ? /* @__PURE__ */ React.createElement(
-      PersonaReflectionReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && item.type === "socratic-checkin" ? /* @__PURE__ */ React.createElement(
-      SocraticMasteryReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && item.type === "dbq" ? /* @__PURE__ */ React.createElement(
-      DbqReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        studentResponses: selectedStudent.responses || {},
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && item.type === "brainstorm" && Array.isArray(item.data) && item.data.some((x) => x && (x.kind === "discussion" || x.kind === "jigsaw")) ? /* @__PURE__ */ React.createElement(
-      ActivityReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        studentResponses: selectedStudent.responses || {},
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && item.type === "sentence-frames" ? /* @__PURE__ */ React.createElement(
-      SentenceFramesReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        studentResponses: selectedStudent.responses || {},
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && item.type === "math" ? /* @__PURE__ */ React.createElement(
-      MathWorkReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        studentResponses: selectedStudent.responses || {},
-        mathCheckResults: selectedStudent.mathCheckResults || {},
-        mathHintData: selectedStudent.mathHintData || {},
-        mathAnswers: selectedStudent.mathStudentAnswers || selectedStudent.mathAnswers || {},
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && item.type === "concept-sort" ? /* @__PURE__ */ React.createElement(
-      ConceptSortReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        studentResponses: selectedStudent.responses || {},
-        gameCompletions: selectedStudent.gameCompletions || {},
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && item.type === "timeline" ? /* @__PURE__ */ React.createElement(
-      TimelineReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        studentResponses: selectedStudent.responses || {},
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && item.type === "quiz" ? /* @__PURE__ */ React.createElement(
-      QuizReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        studentResponses: selectedStudent.responses || {},
-        getOverride: getAdventureOverride,
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && item.type === "outline" ? /* @__PURE__ */ React.createElement(
-      OutlineReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        studentResponses: selectedStudent.responses || {},
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && item.type === "applied-challenge" ? /* @__PURE__ */ React.createElement(
-      AppliedChallengeReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && ["note-taking", "guided-notes", "anchor-chart"].includes(item.type) ? /* @__PURE__ */ React.createElement(
-      NotebookReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && item.type === "memory-aid" ? /* @__PURE__ */ React.createElement(
-      MemoryAidReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && ["glossary", "flashcards"].includes(item.type) ? /* @__PURE__ */ React.createElement(
-      GlossaryReviewCard,
-      {
-        item,
-        history: selectedStudent.history,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        studentResponses: selectedStudent.responses || {},
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && item.type === "simplified" ? /* @__PURE__ */ React.createElement(
-      AdaptedReadingReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        studentResponses: selectedStudent.responses || {},
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && item.type === "directions" ? /* @__PURE__ */ React.createElement(
-      DirectionsReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride,
-        addToast
-      }
-    ) : item && item.type === "storyforge-submission" ? /* @__PURE__ */ React.createElement(
-      StoryForgeReviewCard,
-      {
-        item,
-        studentName: selectedStudent.studentNickname,
-        studentId: _notesStudentId(selectedStudent),
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
-        onSaveOverride: saveAdventureOverride
-      }
-    ) : /* @__PURE__ */ React.createElement(
+    ))), selectedStudent.externalCBMScores && Object.keys(selectedStudent.externalCBMScores).length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mt-4" }, /* @__PURE__ */ React.createElement("h5", { className: "text-xs font-bold text-slate-600 uppercase mb-2" }, t("research.external_cbm_scores")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-3 gap-2" }, Object.entries(selectedStudent.externalCBMScores).map(([source, scores]) => /* @__PURE__ */ React.createElement("div", { key: source, className: "bg-slate-50 rounded-lg px-3 py-2 border border-slate-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, source), Array.isArray(scores) ? scores.slice(-1).map((s, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "text-sm font-bold text-slate-800" }, s.score || s.value || JSON.stringify(s))) : /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-800" }, JSON.stringify(scores))))))), /* @__PURE__ */ React.createElement(
       "div",
       {
-        className: "prose prose-sm max-w-none text-slate-700 leading-relaxed",
-        dangerouslySetInnerHTML: {
-          __html: generateResourceHTML ? _tdSafeReportHtml(generateResourceHTML(item, true, selectedStudent.responses || {})) : "<p>Error: Renderer not available.</p>"
+        key: selectedStudent.id,
+        ref: learnerWork,
+        role: "region",
+        tabIndex: -1,
+        "aria-label": t("dashboard.table.review_work"),
+        "data-td-work-list": "true",
+        className: "min-w-0 space-y-6 pb-10 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+      },
+      /* @__PURE__ */ React.createElement(
+        TeacherLearningReview,
+        {
+          student: selectedStudent,
+          writingProgressFor,
+          t,
+          jump: reviewLearnerWork,
+          preview,
+          decisions: learningDecisions,
+          update: updateLearningDecisions,
+          problem: learningProblem
         }
-      }
-    )), /* @__PURE__ */ React.createElement(
-      TeacherCommentThread,
-      {
-        drafts: commentDrafts,
-        draftId: JSON.stringify([selectedStudent.id, item.id ?? idx]),
-        studentId: _notesStudentId(selectedStudent),
-        resourceId: item.id,
-        comments: getCommentsFor(_notesStudentId(selectedStudent), item.id),
-        onAdd: addComment,
-        onDelete: deleteComment,
-        t
-      }
-    ))), selectedStudent.history.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "text-center py-12 text-slate-600 italic" }, t("dashboard.empty.no_history")))) : /* @__PURE__ */ React.createElement(React.Fragment, null, dashboardData.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "relative flex flex-col items-center justify-center h-full text-slate-600 gap-4 border-4 border-dashed border-slate-300 rounded-3xl hover:bg-slate-100 hover:border-indigo-300 hover:text-indigo-700 transition-all motion-reduce:transition-none cursor-pointer group min-h-[400px] bg-white" }, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-6 rounded-full shadow-sm mb-2 group-hover:scale-110 transition-transform motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement(Upload, { size: 48, className: "text-slate-600 group-hover:text-indigo-700" })), /* @__PURE__ */ React.createElement("h3", { className: "text-2xl font-black text-slate-600 group-hover:text-indigo-700" }, studentFileLabel), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-slate-700 bg-slate-200 px-3 py-1 rounded-full group-hover:bg-indigo-100 group-hover:text-indigo-600 transition-colors motion-reduce:transition-none" }, t("dashboard.batch_supported")), /* @__PURE__ */ React.createElement(
+      ),
+      (selectedStudent.history || []).map((item, idx) => /* @__PURE__ */ React.createElement("div", { tabIndex: -1, "data-td-resource-index": idx, key: item._learnerResponseId ?? item.id ?? idx, className: "bg-white p-3 sm:p-6 rounded-xl border border-slate-400 shadow-sm hover:border-indigo-300 transition-colors motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-start gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0", style: { overflowWrap: "anywhere" } }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-lg text-slate-800", dir: "auto" }, item.title || _alloW2DT("teacher.ui.untitled_resource_2", "Untitled Resource")), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100" }, item.type)), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 font-mono" }, _tdProbeDate({ timestamp: item.timestamp })?.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) || "\u2014")), item.meta && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 italic border-s-2 border-slate-200 ps-3 mb-4" }, item.meta), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 rounded-lg p-4 border border-slate-100 overflow-x-auto" }, _tdIsPlayableAdventureItem(item) ? /* @__PURE__ */ React.createElement(
+        AdventureWritingReviewCard,
+        {
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          onExportPortfolio: () => handleExportStudentAdventurePortfolio(selectedStudent, item),
+          addToast
+        }
+      ) : item && item.type === "adventure" ? (() => {
+        const ad = item.data && typeof item.data === "object" ? item.data : {};
+        const kindLabel = ad.kind === "offline-reflection" ? "Adventure Offline Reflection" : ad.kind === "student-story" ? "Student-Authored Adventure" : "Offline Adventure";
+        const bodyText = String(ad.storyText || ad.reflection || ad.text || ad.summary || (typeof ad.offlineStory === "string" ? ad.offlineStory : ad.offlineStory?.text || ad.offlineStory?.body || "") || "").trim();
+        const scenes = Array.isArray(ad.scenes) ? ad.scenes : Array.isArray(ad.offlineStory?.scenes) ? ad.offlineStory.scenes : [];
+        const wc = bodyText ? bodyText.split(/\s+/).filter(Boolean).length : scenes.map((sc) => String(sc?.text || sc?.prompt || "")).join(" ").split(/\s+/).filter(Boolean).length;
+        return /* @__PURE__ */ React.createElement("div", { className: "space-y-3", "data-testid": "teacher-adventure-authored-review" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-purple-100 text-purple-900 border-purple-300" }, kindLabel), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300" }, wc, " words"), scenes.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200" }, scenes.length, " scene", scenes.length === 1 ? "" : "s")), bodyText && /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-white border border-slate-200 text-sm whitespace-pre-wrap text-slate-800 leading-relaxed" }, bodyText), scenes.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, scenes.map((sc, sIdx) => /* @__PURE__ */ React.createElement("div", { key: sIdx, className: "p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-800" }, sc?.title || `Scene ${sIdx + 1}`), (sc?.text || sc?.prompt) && /* @__PURE__ */ React.createElement("p", { className: "whitespace-pre-wrap text-slate-700" }, sc.text || sc.prompt)))), !bodyText && scenes.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "text-xs italic text-slate-600" }, "(No written story or reflection text recorded yet.)"));
+      })() : item && item.type === "persona-summary" ? (() => {
+        const cfg = item.config && typeof item.config === "object" ? item.config : {};
+        const pName = cfg.personaName || item.data?.personaName || item.title || "Persona Interview Summary";
+        const summaryText = typeof item.data === "string" ? item.data.trim() : String(item.data?.summary || item.data?.text || item.data?.reflection || cfg.summary || "").trim();
+        const takeaways = Array.isArray(item.data?.takeaways) ? item.data.takeaways : Array.isArray(item.data?.keyTakeaways) ? item.data.keyTakeaways : Array.isArray(cfg.takeaways) ? cfg.takeaways : [];
+        const wc = summaryText ? summaryText.split(/\s+/).filter(Boolean).length : 0;
+        return /* @__PURE__ */ React.createElement("div", { className: "space-y-3", "data-testid": "teacher-persona-summary-review" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-teal-100 text-teal-900 border-teal-300" }, "\u{1F3AD} Persona Interview Summary"), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300" }, pName), wc > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300" }, wc, " words")), summaryText && /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-white border border-slate-200 text-sm whitespace-pre-wrap text-slate-800 leading-relaxed" }, summaryText), takeaways.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "list-disc ps-5 space-y-1 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg p-3" }, takeaways.map((tk, tIdx) => /* @__PURE__ */ React.createElement("li", { key: tIdx }, typeof tk === "string" ? tk : tk?.text || tk?.point || ""))), !summaryText && takeaways.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "text-xs italic text-slate-600" }, "Persona interview summary submitted (private interview transcript excluded)."));
+      })() : item && item.type === "persona-reflection" ? /* @__PURE__ */ React.createElement(
+        PersonaReflectionReviewCard,
+        {
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item && item.type === "socratic-checkin" ? /* @__PURE__ */ React.createElement(
+        SocraticMasteryReviewCard,
+        {
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item && item.type === "dbq" ? /* @__PURE__ */ React.createElement(
+        DbqReviewCard,
+        {
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          studentResponses: selectedStudent.responses || {},
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item && item.type === "brainstorm" && Array.isArray(item.data) && item.data.some((x) => x && (x.kind === "discussion" || x.kind === "jigsaw")) ? /* @__PURE__ */ React.createElement(
+        ActivityReviewCard,
+        {
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          studentResponses: selectedStudent.responses || {},
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item && item.type === "sentence-frames" ? /* @__PURE__ */ React.createElement(
+        SentenceFramesReviewCard,
+        {
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          studentResponses: selectedStudent.responses || {},
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item && item.type === "math" ? /* @__PURE__ */ React.createElement(
+        MathWorkReviewCard,
+        {
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          studentResponses: selectedStudent.responses || {},
+          mathCheckResults: selectedStudent.mathCheckResults || {},
+          mathHintData: selectedStudent.mathHintData || {},
+          mathAnswers: selectedStudent.mathStudentAnswers || selectedStudent.mathAnswers || {},
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item && item.type === "concept-sort" ? /* @__PURE__ */ React.createElement(
+        ConceptSortReviewCard,
+        {
+          history: selectedStudent.history,
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          studentResponses: selectedStudent.responses || {},
+          gameCompletions: selectedStudent.gameCompletions || {},
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item && item.type === "timeline" ? /* @__PURE__ */ React.createElement(
+        TimelineReviewCard,
+        {
+          gameCompletions: selectedStudent.gameCompletions || {},
+          history: selectedStudent.history,
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          studentResponses: selectedStudent.responses || {},
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item?.type === "quiz" && duplicateQuizzes.has(String(item.id)) && duplicateQuizzes.get(String(item.id)) !== item ? /* @__PURE__ */ React.createElement("p", { className: "rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" }, _tdQuizText("unlinked_quiz", "The saved response could not be linked to this version. Check the original quiz before grading.")) : item && item.type === "quiz" ? /* @__PURE__ */ React.createElement(
+        QuizReviewCard,
+        {
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          studentResponses: selectedStudent.responses || {},
+          getOverride: getAdventureOverride,
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item && item.type === "outline" ? /* @__PURE__ */ React.createElement(
+        OutlineReviewCard,
+        {
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          studentResponses: selectedStudent.responses || {},
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item && item.type === "applied-challenge" ? /* @__PURE__ */ React.createElement(
+        AppliedChallengeReviewCard,
+        {
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item && ["note-taking", "guided-notes", "anchor-chart"].includes(item.type) ? /* @__PURE__ */ React.createElement(
+        NotebookReviewCard,
+        {
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item && item.type === "memory-aid" ? /* @__PURE__ */ React.createElement(
+        MemoryAidReviewCard,
+        {
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item && ["glossary", "flashcards"].includes(item.type) ? /* @__PURE__ */ React.createElement(
+        GlossaryReviewCard,
+        {
+          item,
+          history: selectedStudent.history,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          studentResponses: selectedStudent.responses || {},
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item && item.type === "simplified" ? /* @__PURE__ */ React.createElement(
+        AdaptedReadingReviewCard,
+        {
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          studentResponses: selectedStudent.responses || {},
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item && item.type === "directions" ? /* @__PURE__ */ React.createElement(
+        DirectionsReviewCard,
+        {
+          item,
+          student: selectedStudent,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride,
+          addToast
+        }
+      ) : item && item.type === "storyforge-submission" ? /* @__PURE__ */ React.createElement(
+        StoryForgeReviewCard,
+        {
+          item,
+          studentName: selectedStudent.studentNickname,
+          studentId: _notesStudentId(selectedStudent),
+          teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+          onSaveOverride: saveAdventureOverride
+        }
+      ) : /* @__PURE__ */ React.createElement(
+        "div",
+        {
+          className: "prose prose-sm max-w-none text-slate-700 leading-relaxed",
+          dangerouslySetInnerHTML: {
+            __html: generateResourceHTML ? _tdSafeReportHtml(generateResourceHTML(item, true, selectedStudent.responses || {})) : "<p>Error: Renderer not available.</p>"
+          }
+        }
+      )), /* @__PURE__ */ React.createElement(
+        TeacherCommentThread,
+        {
+          drafts: commentDrafts,
+          draftId: JSON.stringify([selectedStudent.id, item.id ?? idx]),
+          studentId: _notesStudentId(selectedStudent),
+          resourceId: item.id,
+          comments: getCommentsFor(_notesStudentId(selectedStudent), item.id),
+          onAdd: addComment,
+          onDelete: deleteComment,
+          t
+        }
+      ))),
+      selectedStudent.history.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "text-center py-12 text-slate-600 italic" }, t("dashboard.empty.no_history"))
+    )) : /* @__PURE__ */ React.createElement(React.Fragment, null, dashboardData.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "relative flex flex-col items-center justify-center h-full text-slate-600 gap-4 border-4 border-dashed border-slate-300 rounded-3xl hover:bg-slate-100 hover:border-indigo-300 hover:text-indigo-700 transition-all motion-reduce:transition-none cursor-pointer group min-h-[400px] bg-white" }, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-6 rounded-full shadow-sm mb-2 group-hover:scale-110 transition-transform motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement(Upload, { size: 48, className: "text-slate-600 group-hover:text-indigo-700" })), /* @__PURE__ */ React.createElement("h3", { className: "text-2xl font-black text-slate-600 group-hover:text-indigo-700" }, studentFileLabel), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-slate-700 bg-slate-200 px-3 py-1 rounded-full group-hover:bg-indigo-100 group-hover:text-indigo-600 transition-colors motion-reduce:transition-none" }, t("dashboard.batch_supported")), /* @__PURE__ */ React.createElement(
       "input",
       {
         "aria-label": studentFileLabel,
@@ -14263,7 +15973,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         "data-help-key": "dashboard_drop_zone_input",
         className: "absolute inset-0 opacity-0 cursor-pointer w-full h-full"
       }
-    )) : /* @__PURE__ */ React.createElement(React.Fragment, null, activeTab === "students" && /* @__PURE__ */ React.createElement("div", { role: "tabpanel", id: "teacher-dashboard-panel-students", "aria-labelledby": "teacher-dashboard-tab-students", tabIndex: 0, className: "max-w-6xl mx-auto space-y-6 animate-in motion-reduce:animate-none fade-in slide-in-from-left-4 focus:outline-none focus:ring-2 focus:ring-indigo-500" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl shadow-sm border border-slate-400 flex items-center gap-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-blue-100 p-3 rounded-full text-blue-800" }, /* @__PURE__ */ React.createElement(Users, { size: 24 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-slate-800" }, dashboardData.length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, t("dashboard.stats.students_loaded")))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl shadow-sm border border-slate-400 flex items-center gap-4 relative group cursor-pointer hover:border-indigo-300 transition-colors motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement("div", { className: "bg-green-100 p-3 rounded-full text-green-800" }, /* @__PURE__ */ React.createElement(Upload, { size: 24 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-green-700" }, t("dashboard.stats.add_files")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600" }, t("dashboard.stats.click_upload"))), /* @__PURE__ */ React.createElement(
+    )) : /* @__PURE__ */ React.createElement(React.Fragment, null, activeTab === "students" && /* @__PURE__ */ React.createElement("div", { role: "tabpanel", id: "teacher-dashboard-panel-students", "aria-labelledby": "teacher-dashboard-tab-students", tabIndex: 0, className: "max-w-6xl mx-auto space-y-6 animate-in motion-reduce:animate-none fade-in slide-in-from-left-4 focus:outline-none focus:ring-2 focus:ring-indigo-500" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl shadow-sm border border-slate-400 flex items-center gap-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-blue-100 p-3 rounded-full text-blue-800" }, /* @__PURE__ */ React.createElement(Users, { size: 24 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-slate-800" }, dashboardData.length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, imports.fileLabel), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700", "data-dashboard-file-counts": "true" }, imports.knownLabel, " \xB7 ", imports.known, !!imports.unlinked && /* @__PURE__ */ React.createElement("span", { className: "block text-amber-900" }, imports.missingLabel, " \xB7 ", imports.unlinked)))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl shadow-sm border border-slate-400 flex items-center gap-4 relative group cursor-pointer hover:border-indigo-300 transition-colors motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement("div", { className: "bg-green-100 p-3 rounded-full text-green-800" }, /* @__PURE__ */ React.createElement(Upload, { size: 24 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-green-700" }, t("dashboard.stats.add_files")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600" }, t("dashboard.stats.click_upload"))), /* @__PURE__ */ React.createElement(
       "input",
       {
         "aria-label": studentFileLabel,
@@ -14277,7 +15987,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     )), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl shadow-sm border border-slate-400 flex items-center gap-4 cursor-pointer hover:bg-red-50 transition-colors motion-reduce:transition-none", onClick: handleClearAll, role: "button", tabIndex: "0", "aria-label": t("dashboard.stats.clear_dashboard"), onKeyDown: (e) => {
       if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       return (e.key === "Enter" || e.key === " ") && (e.preventDefault(), handleClearAll(e));
-    } }, /* @__PURE__ */ React.createElement("div", { className: "bg-red-100 p-3 rounded-full text-red-800" }, /* @__PURE__ */ React.createElement(Trash2, { size: 24 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-red-700" }, t("dashboard.stats.clear_dashboard")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600" }, t("dashboard.stats.clear_desc"))))), (() => {
+    } }, /* @__PURE__ */ React.createElement("div", { className: "bg-red-100 p-3 rounded-full text-red-800" }, /* @__PURE__ */ React.createElement(Trash2, { size: 24 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-red-700" }, t("dashboard.stats.clear_dashboard")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600" }, t("dashboard.stats.clear_desc"))))), imports.guidance && /* @__PURE__ */ React.createElement("p", { className: "rounded-lg bg-slate-100 p-3 text-sm text-slate-800" }, imports.guidance), (() => {
       const triage = _tdBuildCrossToolSupportTriage(dashboardData);
       if (!triage.flagged.length) return null;
       return /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50/90 border border-amber-300 rounded-xl p-3 flex flex-wrap items-center gap-2", "data-testid": "teacher-cross-tool-triage" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-black uppercase tracking-wider text-amber-950 shrink-0" }, "\u{1F3AF} Support Triage (", triage.flagged.length, "):"), triage.flagged.slice(0, 12).map((entry) => /* @__PURE__ */ React.createElement(
@@ -14310,7 +16020,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         {
           type: "button",
           onClick: handleBulkMarkGraded,
-          className: "min-h-11 inline-flex items-center text-xs font-bold text-green-700 bg-green-50 hover:bg-green-100 border border-green-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none",
+          className: "min-h-11 inline-flex items-center text-xs font-bold text-green-900 bg-green-50 hover:bg-green-100 border border-green-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none",
           title: t("dashboard.bulk.mark_graded_tooltip") || "Mark all currently-filtered students as graded"
         },
         /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, _alloW2DT("teacher.ui.mark_all_graded", "\u2705 Mark all graded")),
@@ -14329,6 +16039,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         "button",
         {
           type: "button",
+          "data-report-trigger": "notebook",
           onClick: handleBulkExportNotebooksPDF,
           disabled: filteredNotebookCount === 0,
           className: "min-h-11 inline-flex items-center text-xs font-bold text-violet-800 bg-violet-50 hover:bg-violet-100 border border-violet-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
@@ -14423,9 +16134,10 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         "button",
         {
           type: "button",
+          "data-report-trigger": "feedback",
           onClick: handleBulkGenerateFeedback,
           disabled: filteredNotebookCount === 0 || !!_teacherAiDoor(t)?.disabled,
-          className: "min-h-11 inline-flex items-center text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
+          className: "min-h-11 inline-flex items-center text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
           title: _teacherAiDoor(t)?.title || (filteredNotebookCount === 0 ? t("dashboard.bulk.no_notebook_in_filter") || "No filtered students have notebook entries" : t("dashboard.bulk.feedback_tooltip") || "AI generates one short feedback note per student, ready to print + hand back")
         },
         /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, _alloW2DT("teacher.ui.ai_feedback_sheets", "\u{1F4AC} AI feedback sheets ("), filteredNotebookCount, ")"),
@@ -14503,12 +16215,12 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     ))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-2xl shadow-sm border border-slate-400 overflow-x-auto" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-start text-sm text-slate-600 min-w-[600px]" }, /* @__PURE__ */ React.createElement("thead", { className: "bg-slate-50 text-xs uppercase font-bold text-slate-600" }, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-4" }, t("dashboard.header_nickname")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-4" }, t("dashboard.header_date")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-4" }, t("dashboard.header_progress")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-4" }, t("dashboard.header_level")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "p-4 text-end" }, t("dashboard.header_actions")))), /* @__PURE__ */ React.createElement("tbody", { className: "divide-y divide-slate-100" }, getCurrentFilteredStudents().map((student, idx) => {
       const level = getStudentLevel(student.history);
       const isGraded = gradedIds.has(student.id);
-      return /* @__PURE__ */ React.createElement("tr", { key: idx, className: `hover:bg-slate-50 transition-colors motion-reduce:transition-none ${isGraded ? "bg-green-50/30" : ""}` }, /* @__PURE__ */ React.createElement("td", { className: "p-4 font-bold text-indigo-900 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs" }, student.studentNickname.charAt(0).toUpperCase()), isGraded && /* @__PURE__ */ React.createElement("div", { "data-td-end-neg": "1", className: "absolute -bottom-1 -end-1 bg-green-700 text-white rounded-full p-0.5 border border-white shadow-sm" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 8 }))), student.studentNickname, isGraded && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-green-700 bg-green-100 px-1.5 py-0.5 rounded ms-2 uppercase tracking-wider" }, t("dashboard.table.graded")), student.probeHistory && Object.keys(student.probeHistory).length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded ms-1 border border-amber-200", title: Object.values(student.probeHistory).flat().length + (" " + _alloW2DT("teacher.ui.probes_2", "probes")) }, "\u{1F4CA}"), student.surveyResponses && student.surveyResponses.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded ms-1 border border-purple-200", title: student.surveyResponses.length + (" " + _alloW2DT("teacher.ui.surveys_2", "surveys")) }, "\u{1F4DD}"), student.sessionCounter > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-cyan-700 bg-cyan-50 px-1.5 py-0.5 rounded ms-1 border border-cyan-200", title: student.sessionCounter + (" " + _alloW2DT("teacher.ui.sessions_3", "sessions")) }, "\u{1F504}"), (() => {
+      return /* @__PURE__ */ React.createElement("tr", { key: idx, className: `hover:bg-slate-50 transition-colors motion-reduce:transition-none ${isGraded ? "bg-green-50/30" : ""}` }, /* @__PURE__ */ React.createElement("td", { className: "p-4 font-bold text-indigo-900 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs" }, student.studentNickname.charAt(0).toUpperCase()), isGraded && /* @__PURE__ */ React.createElement("div", { "data-td-end-neg": "1", className: "absolute -bottom-1 -end-1 bg-green-700 text-white rounded-full p-0.5 border border-white shadow-sm" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 8 }))), student.studentNickname, isGraded && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-green-700 bg-green-100 px-1.5 py-0.5 rounded ms-2 uppercase tracking-wider" }, t("dashboard.table.graded")), student.probeHistory && Object.keys(student.probeHistory).length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-amber-900 bg-amber-50 px-1.5 py-0.5 rounded ms-1 border border-amber-200", title: Object.values(student.probeHistory).flat().length + (" " + _alloW2DT("teacher.ui.probes_2", "probes")) }, "\u{1F4CA}"), student.surveyResponses && student.surveyResponses.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded ms-1 border border-purple-200", title: student.surveyResponses.length + (" " + _alloW2DT("teacher.ui.surveys_2", "surveys")) }, "\u{1F4DD}"), student.sessionCounter > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-cyan-700 bg-cyan-50 px-1.5 py-0.5 rounded ms-1 border border-cyan-200", title: student.sessionCounter + (" " + _alloW2DT("teacher.ui.sessions_3", "sessions")) }, "\u{1F504}"), (() => {
         const noteCount = (student.history || []).filter((h) => h && (h.type === "note-taking" || h.type === "anchor-chart")).length;
         return noteCount > 0 ? /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-violet-700 bg-violet-50 px-1.5 py-0.5 rounded ms-1 border border-violet-200", title: noteCount + (" " + _alloW2DT("teacher.ui.notebook_entries_notes_anchor_charts", "notebook entries (notes + anchor charts)")) }, "\u{1F4D3}") : null;
       })(), (() => {
         const commentCount = Array.from(teacherComments.keys()).filter((k) => k.startsWith(`${_notesStudentId(student)}:`)).reduce((sum, k) => sum + (teacherComments.get(k) || []).length, 0);
-        return commentCount > 0 ? /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded ms-1 border border-amber-200", title: commentCount + (" " + _alloW2DT("teacher.ui.private_teacher_notes_on_this_students", "private teacher notes on this student's work")) }, "\u{1F4AC}") : null;
+        return commentCount > 0 ? /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-amber-900 bg-amber-50 px-1.5 py-0.5 rounded ms-1 border border-amber-200", title: commentCount + (" " + _alloW2DT("teacher.ui.private_teacher_notes_on_this_students", "private teacher notes on this student's work")) }, "\u{1F4AC}") : null;
       })()), /* @__PURE__ */ React.createElement("td", { className: "p-4 text-slate-600 font-mono text-xs" }, new Date(student.timestamp).toLocaleDateString(), " ", /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, new Date(student.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))), /* @__PURE__ */ React.createElement("td", { className: "p-4" }, /* @__PURE__ */ React.createElement("span", { className: "bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-bold border border-green-200" }, calculateScore(student.history, student.responses))), /* @__PURE__ */ React.createElement("td", { className: "p-4" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, level !== "N/A" ? /* @__PURE__ */ React.createElement("span", { className: "bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full font-bold border border-purple-200 flex items-center gap-1 w-fit" }, /* @__PURE__ */ React.createElement(MapIcon, { size: 10 }), " ", _alloW2DT("teacher.ui.lvl", "Lvl"), " ", level) : /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 text-xs" }, "-"), (() => {
         const advItem = _tdGetStudentLatestAdventure(student);
         const advPort = advItem ? _tdExtractAdventurePortfolio(advItem) : null;
@@ -14562,21 +16274,21 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       /* @__PURE__ */ React.createElement(FileDown, { size: 14 }),
       " ",
       t("dashboard.insights.export_report")
-    )), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-2xl shadow-sm border border-slate-400 flex flex-col items-center" }, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-slate-600 uppercase tracking-wider mb-4" }, t("dashboard.insights.avg_score")), /* @__PURE__ */ React.createElement(
+    )), imports.guidance && /* @__PURE__ */ React.createElement("div", { "data-dashboard-identity-summary": "true", className: "rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-800" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, imports.text), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, imports.guidance)), analytics.quizEvidence && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950" }, /* @__PURE__ */ React.createElement("label", { className: "block min-w-0 font-bold" }, _tdQuizText("scope_label", "Quiz average and question details"), /* @__PURE__ */ React.createElement("select", { "data-quiz-scope": "true", className: "mt-1 block min-h-11 w-full rounded-lg border border-indigo-300 bg-white px-2 text-sm font-normal", value: submittedOnly ? "submitted" : "all", onChange: (event) => setOnlySubmittedQuizzes(event.target.value === "submitted") }, /* @__PURE__ */ React.createElement("option", { value: "all" }, _tdQuizText("all_current", "All current work")), /* @__PURE__ */ React.createElement("option", { value: "submitted" }, _tdQuizScope({ submittedOnly: true }))), !submittedOnly && /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-xs font-normal" }, _tdQuizText("draft_scope", "Includes drafts and legacy answers."))), /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, _tdQuizText("all_records", "All imported quiz records")), /* @__PURE__ */ React.createElement("p", { className: "text-xs" }, Object.entries(analytics.quizEvidence.sources).map(([key, count]) => _tdQuizStateLabel(key) + " " + count).join(" \xB7 ")))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-6" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-2xl shadow-sm border border-slate-400 flex flex-col items-center" }, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-slate-600 uppercase tracking-wider mb-4" }, t("dashboard.insights.avg_score")), /* @__PURE__ */ React.createElement(
       SimpleDonutChart,
       {
         percentage: analytics.averageScore,
         label: classAvg == null ? "\u2014" : classAvg + "%",
         color: classAvg == null ? "indigo" : analytics.averageScore >= 80 ? "green" : analytics.averageScore >= 60 ? "yellow" : "red"
       }
-    )), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-2xl shadow-sm border border-slate-400 flex flex-col items-center" }, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-slate-600 uppercase tracking-wider mb-4" }, t("dashboard.insights.quiz_completion")), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-center text-xs text-slate-600" }, _tdQuizText("scored_quizzes", "{count} scored quizzes", { count: analytics.scoredQuizCount || 0 }))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-2xl shadow-sm border border-slate-400 flex flex-col items-center" }, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-slate-600 uppercase tracking-wider mb-4" }, _tdQuizText("participation", "Quiz participation")), /* @__PURE__ */ React.createElement(
       SimpleDonutChart,
       {
         percentage: analytics.quizCompletionRate,
         label: `${Math.round(analytics.quizCompletionRate)}%`,
         color: "blue"
       }
-    ), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-2 text-center" }, t("dashboard.insights.students_participating"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-2xl shadow-sm border border-slate-400 flex flex-col justify-center" }, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-slate-600 uppercase tracking-wider mb-2" }, t("dashboard.insights.avg_adv_level")), /* @__PURE__ */ React.createElement("div", { className: "text-5xl font-black text-purple-600 text-center mb-2" }, analytics.avgAdventureLevel.toFixed(1)), /* @__PURE__ */ React.createElement("div", { className: "w-full bg-slate-100 rounded-full h-2 overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "bg-purple-500 h-full", style: { width: `${Math.min(100, analytics.avgAdventureLevel / 10 * 100)}%` } })), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-2 text-center" }, adventureWritingAnalytics && adventureWritingAnalytics.avgOverallRubric !== null ? `Class Writing Rubric Avg: ${adventureWritingAnalytics.avgOverallRubric.toFixed(2)} / 4 (${adventureWritingAnalytics.studentsWithWriting} student${adventureWritingAnalytics.studentsWithWriting === 1 ? "" : "s"})` : t("dashboard.insights.adv_level_desc")))), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-2 text-center" }, analytics.quizEvidence?.participatingUploads || 0, "/", dashboardData.length, " \xB7 ", _tdQuizParticipation())), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-2xl shadow-sm border border-slate-400 flex flex-col justify-center" }, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-slate-600 uppercase tracking-wider mb-2" }, t("dashboard.insights.avg_adv_level")), /* @__PURE__ */ React.createElement("div", { className: "text-5xl font-black text-purple-600 text-center mb-2" }, adventureAverage), /* @__PURE__ */ React.createElement("div", { className: "w-full bg-slate-100 rounded-full h-2 overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "bg-purple-500 h-full", style: { width: `${Math.min(100, analytics.avgAdventureLevel / 10 * 100)}%` } })), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-2 text-center" }, adventureWritingAnalytics && adventureWritingAnalytics.avgOverallRubric !== null ? `Class Writing Rubric Avg: ${adventureWritingAnalytics.avgOverallRubric.toFixed(2)} / 4 (${adventureWritingAnalytics.studentsWithWriting} student${adventureWritingAnalytics.studentsWithWriting === 1 ? "" : "s"})` : analytics.avgAdventureLevel > 0 ? reportText("level_by_file", "Based on the last saved level in each file with Adventure data.") : reportText("no_level", "No saved Adventure levels in these files.")))), /* @__PURE__ */ React.createElement(
       ClassCrossToolInsightsSection,
       {
         students: dashboardData,
@@ -14586,7 +16298,16 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         },
         onExportTriage: handleBulkExportTriageSummaryHtml
       }
-    ), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-2xl shadow-sm border border-slate-400" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-bold text-slate-800 mb-4 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 20, className: "text-red-500" }), " ", t("dashboard.insights.misconceptions_title")), misconceptionChartData.length > 0 ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col md:flex-row gap-8 items-center" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 w-full" }, /* @__PURE__ */ React.createElement(SimpleBarChart, { data: misconceptionChartData, color: "red" })), /* @__PURE__ */ React.createElement("div", { className: "flex-1 w-full" }, /* @__PURE__ */ React.createElement("ul", { className: "space-y-3" }, analytics.misconceptions.map((m, i) => /* @__PURE__ */ React.createElement("li", { key: i, className: "text-sm bg-red-50 p-3 rounded-lg border border-red-100" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-red-800 mb-1 flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.question", "Question"), " ", i + 1), /* @__PURE__ */ React.createElement("span", { className: "bg-white px-2 rounded text-red-600 border border-red-200" }, m.count, " ", t("dashboard.insights.misses"))), /* @__PURE__ */ React.createElement("p", { className: "text-slate-600 italic line-clamp-2" }, '"', _quizLiveMd().inline(m.question), '"')))))) : /* @__PURE__ */ React.createElement("div", { className: "text-center py-10 text-slate-600 italic" }, t("dashboard.insights.no_misconceptions"))), /* @__PURE__ */ React.createElement(CrossToolMisconceptionsSection, { dashboardData, t }), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement(
+      QuizItemInsights,
+      {
+        evidence: analytics.quizEvidence,
+        students: dashboardData,
+        gradedIds,
+        onPlanQuizFollowUp,
+        inline: _quizLiveMd().inline
+      }
+    ), /* @__PURE__ */ React.createElement(CrossToolMisconceptionsSection, { dashboardData, t }), /* @__PURE__ */ React.createElement(
       ClassAdventureWritingSection,
       {
         adventureWriting: adventureWritingAnalytics,
@@ -14629,7 +16350,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       const allSurveys = dashboardData.flatMap((s) => _tdNormalizeSurveyList(s.surveyResponses));
       const sessions = _tdSessionStats(dashboardData);
       const hasFidelity = dashboardData.some((student) => Array.isArray(student.fidelityLog) && student.fidelityLog.length);
-      const studentsWithProbes = dashboardData.filter((s) => s.probeHistory && Object.keys(s.probeHistory).length > 0).length;
+      const studentsWithProbes = dashboardData.filter((s) => s.probeHistory && Object.values(s.probeHistory).flat().some(Boolean)).length;
       const studentsWithSurveys = dashboardData.filter((s) => _tdNormalizeSurveyList(s.surveyResponses).length > 0).length;
       if (allProbes.length === 0 && allSurveys.length === 0 && sessions.total === null && !hasFidelity) return null;
       return React.createElement(
@@ -14654,14 +16375,14 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
             React.createElement(
               "div",
               { className: "bg-amber-50 rounded-xl p-4 text-center border border-amber-100" },
-              React.createElement("div", { className: "text-3xl font-black text-amber-700" }, allProbes.length),
-              React.createElement("div", { className: "text-xs font-bold text-amber-800 uppercase mt-1" }, t("dashboard.insights.total_probes"))
+              React.createElement("div", { className: "text-3xl font-black text-amber-900" }, allProbes.length),
+              React.createElement("div", { className: "text-xs font-bold text-amber-900 uppercase mt-1" }, t("dashboard.insights.total_probes"))
             ),
             React.createElement(
               "div",
               { className: "bg-amber-50 rounded-xl p-4 text-center border border-amber-100" },
-              React.createElement("div", { className: "text-3xl font-black text-amber-700" }, studentsWithProbes),
-              React.createElement("div", { className: "text-xs font-bold text-amber-800 uppercase mt-1" }, t("dashboard.insights.students_assessed"))
+              React.createElement("div", { className: "text-3xl font-black text-amber-900" }, studentsWithProbes),
+              React.createElement("div", { className: "text-xs font-bold text-amber-900 uppercase mt-1" }, reportText("files_probes", "Files with probes"))
             ),
             (() => {
               const wcpmProbes = allProbes.filter((p) => !p?.invalid && _tdHasMeasure(p?.wcpm) && Number(p.wcpm) >= 0);
@@ -14670,8 +16391,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
               return React.createElement(
                 "div",
                 { className: "bg-amber-50 rounded-xl p-4 text-center border border-amber-100" },
-                React.createElement("div", { className: "text-3xl font-black text-amber-700" }, avgWcpm),
-                React.createElement("div", { className: "text-xs font-bold text-amber-800 uppercase mt-1" }, t("dashboard.insights.avg_wcpm"))
+                React.createElement("div", { className: "text-3xl font-black text-amber-900" }, avgWcpm),
+                React.createElement("div", { className: "text-xs font-bold text-amber-900 uppercase mt-1" }, t("dashboard.insights.avg_wcpm"))
               );
             })(),
             (() => {
@@ -14681,8 +16402,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
               return React.createElement(
                 "div",
                 { className: "bg-amber-50 rounded-xl p-4 text-center border border-amber-100" },
-                React.createElement("div", { className: "text-3xl font-black text-amber-700" }, avgDcpm),
-                React.createElement("div", { className: "text-xs font-bold text-amber-800 uppercase mt-1" }, t("dashboard.insights.avg_dcpm"))
+                React.createElement("div", { className: "text-3xl font-black text-amber-900" }, avgDcpm),
+                React.createElement("div", { className: "text-xs font-bold text-amber-900 uppercase mt-1" }, t("dashboard.insights.avg_dcpm"))
               );
             })(),
             (() => {
@@ -14692,8 +16413,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
               return React.createElement(
                 "div",
                 { className: "bg-amber-50 rounded-xl p-4 text-center border border-amber-100" },
-                React.createElement("div", { className: "text-3xl font-black text-amber-700" }, avgAcc + "%"),
-                React.createElement("div", { className: "text-xs font-bold text-amber-800 uppercase mt-1" }, t("dashboard.insights.avg_accuracy"))
+                React.createElement("div", { className: "text-3xl font-black text-amber-900" }, avgAcc + "%"),
+                React.createElement("div", { className: "text-xs font-bold text-amber-900 uppercase mt-1" }, t("dashboard.insights.avg_accuracy"))
               );
             })()
           )
@@ -14719,7 +16440,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
               "div",
               { className: "bg-purple-50 rounded-xl p-4 text-center border border-purple-100" },
               React.createElement("div", { className: "text-3xl font-black text-purple-700" }, studentsWithSurveys),
-              React.createElement("div", { className: "text-xs font-bold text-purple-700 uppercase mt-1" }, t("dashboard.insights.respondents"))
+              React.createElement("div", { className: "text-xs font-bold text-purple-700 uppercase mt-1" }, reportText("files_surveys", "Files with survey responses"))
             )
           ),
           (() => {
@@ -14784,7 +16505,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 { className: "text-3xl font-black text-emerald-700" },
                 sessions.average
               ),
-              React.createElement("div", { className: "text-xs font-bold text-emerald-800 uppercase mt-1" }, t("dashboard.insights.avg_per_student"))
+              React.createElement("div", { className: "text-xs font-bold text-emerald-800 uppercase mt-1" }, reportText("sessions_file", "Average sessions per file with a recorded count"))
             ),
             (() => {
               const totalFidelity = dashboardData.reduce((sum, s) => sum + (s.fidelityLog ? s.fidelityLog.length : 0), 0);
@@ -14883,45 +16604,69 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         })), st.teacherNote && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic mt-2" }, '"', st.teacherNote, '"'));
       }));
     })()))))),
-    showClearConfirm && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "fixed inset-0 z-[300] bg-black/50 flex items-center justify-center animate-in motion-reduce:animate-none fade-in duration-200", onMouseDown: (event) => {
-      if (event.target === event.currentTarget) closeClearConfirm();
-    } }, /* @__PURE__ */ React.createElement(
+    showClearConfirm && /* @__PURE__ */ React.createElement(
       "div",
       {
-        ref: clearConfirmDialogRef,
-        className: "bg-white rounded-2xl shadow-2xl p-6 max-w-sm mx-4 animate-in motion-reduce:animate-none zoom-in-95 duration-200",
-        role: "alertdialog",
-        "aria-modal": "true",
-        "aria-labelledby": "teacher-clear-confirm-title",
-        "aria-describedby": "teacher-clear-confirm-description",
-        onKeyDown: (event) => {
-          if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
-          if (event.key === "Escape") {
-            event.preventDefault();
-            closeClearConfirm();
+        role: "presentation",
+        className: "fixed inset-0 z-[300] bg-black/50 flex items-center justify-center animate-in motion-reduce:animate-none fade-in duration-200",
+        onMouseDown: (event) => {
+          if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) {
+            clearBackdropDownRef.current = false;
             return;
           }
-          if (event.key !== "Tab") return;
-          const focusable = Array.from(event.currentTarget.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
-          if (!focusable.length) {
-            event.preventDefault();
-            return;
-          }
-          const first = focusable[0];
-          const last = focusable[focusable.length - 1];
-          if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-          }
+          clearBackdropDownRef.current = event.target === event.currentTarget;
+        },
+        onClick: (event) => {
+          if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
+          const allow = clearBackdropDownRef.current;
+          clearBackdropDownRef.current = false;
+          if (allow && event.target === event.currentTarget) closeClearConfirm();
         }
       },
-      /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-red-100 p-3 rounded-full", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Trash2, { size: 24, className: "text-red-600" })), /* @__PURE__ */ React.createElement("h3", { id: "teacher-clear-confirm-title", className: "text-lg font-bold text-slate-800" }, t("dashboard.clear_all"))),
-      /* @__PURE__ */ React.createElement("p", { id: "teacher-clear-confirm-description", className: "text-slate-600 mb-6" }, t("dashboard.clear_confirm")),
-      /* @__PURE__ */ React.createElement("div", { className: "flex gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-safe-default": "true", onClick: closeClearConfirm, className: "flex-1 min-h-11 py-2.5 px-4 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-indigo-500" }, t("common.cancel")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: confirmClearAll, className: "flex-1 min-h-11 py-2.5 px-4 rounded-xl font-bold text-white bg-red-700 hover:bg-red-800 transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2" }, t("common.confirm")))
-    ))
+      /* @__PURE__ */ React.createElement(
+        "div",
+        {
+          ref: clearConfirmDialogRef,
+          className: "bg-white rounded-2xl shadow-2xl p-6 max-w-sm mx-4 animate-in motion-reduce:animate-none zoom-in-95 duration-200",
+          role: "alertdialog",
+          "aria-modal": "true",
+          "aria-labelledby": "teacher-clear-confirm-title",
+          "aria-describedby": "teacher-clear-confirm-description",
+          onKeyDown: (event) => {
+            if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
+            if (event.key === "Escape") {
+              try {
+                if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+              } catch (_) {
+              }
+              event.preventDefault();
+              event.stopPropagation();
+              closeClearConfirm();
+              return;
+            }
+            if (event.key !== "Tab") return;
+            const focusable = Array.from(event.currentTarget.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+            if (!focusable.length) {
+              event.preventDefault();
+              return;
+            }
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          }
+        },
+        /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-red-100 p-3 rounded-full", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Trash2, { size: 24, className: "text-red-600" })), /* @__PURE__ */ React.createElement("h3", { id: "teacher-clear-confirm-title", className: "text-lg font-bold text-slate-800" }, t("dashboard.clear_all"))),
+        /* @__PURE__ */ React.createElement("p", { id: "teacher-clear-confirm-description", className: "text-slate-600 mb-6" }, t("dashboard.clear_confirm")),
+        /* @__PURE__ */ React.createElement("div", { className: "flex gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-safe-default": "true", onClick: closeClearConfirm, className: "flex-1 min-h-11 py-2.5 px-4 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-indigo-500" }, t("common.cancel")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: confirmClearAll, className: "flex-1 min-h-11 py-2.5 px-4 rounded-xl font-bold text-white bg-red-700 hover:bg-red-800 transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2" }, t("common.confirm")))
+      )
+    )
   );
 });
 window.AlloModules = window.AlloModules || {};

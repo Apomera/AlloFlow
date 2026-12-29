@@ -335,7 +335,7 @@ function AdminHubDriveBackup({ tt, addToast }) {
       busy ? tt("adminhub.drive_connecting", "Connecting…") : tt("adminhub.drive_connect", "Connect & test")
     ))));
   }
-  return /* @__PURE__ */ React.createElement("div", { className: "mt-2 border-t border-slate-200 pt-2 flex flex-wrap items-center justify-between gap-2", "data-help-key": "adminhub_drive_section" }, /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", className: "text-xs text-slate-600 min-w-0", "data-help-key": "adminhub_drive_status" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-emerald-800" }, tt("adminhub.drive_on", "Drive auto-backup on")), cfg.folder ? " · " + cfg.folder : "", " · ", cfg.lastSavedAt ? tt("adminhub.drive_last_saved", "last saved {time}").replace("{time}", new Date(cfg.lastSavedAt).toLocaleString()) : tt("adminhub.drive_not_yet", "no backup saved yet"), autoNote ? " · " + autoNote : ""), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 shrink-0" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "mt-2 border-t border-slate-200 pt-2 flex flex-wrap items-center justify-between gap-2", "data-help-key": "adminhub_drive_section" }, /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", className: "text-xs text-slate-600 min-w-0", "data-help-key": "adminhub_drive_status" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-emerald-800" }, tt("adminhub.drive_on", "Drive auto-backup on")), cfg.folder ? " · " + cfg.folder : "", " · ", cfg.lastSavedAt ? tt("adminhub.drive_last_saved", "last saved {time}").replace("{time}", new Date(cfg.lastSavedAt).toLocaleString()) : tt("adminhub.drive_not_yet", "no backup saved yet"), autoNote ? " · " + autoNote : ""), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 shrink-0 max-w-full" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -636,8 +636,23 @@ function AdminHubPanel(props) {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
+        try {
+          if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+        } catch (_) {
+        }
         event.preventDefault();
         event.stopPropagation();
+        if (speakingRef.current) {
+          stopAhSpeech();
+          return;
+        }
+        const openDetails = event.target && typeof event.target.closest === "function" ? event.target.closest("details[open]") : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(":scope > summary");
+          if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+          return;
+        }
         stopAhSpeech();
         if (typeof onCloseRef.current === "function") onCloseRef.current();
         return;
@@ -963,7 +978,45 @@ function AdminHubPanel(props) {
         if (allow && e.target === e.currentTarget) handleAhClose();
       }
     },
-    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, "data-help-key": "adminhub_panel", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-5 sm:p-8 max-h-[90vh] overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-indigo-500", style: { maxHeight: "90vh" }, role: "dialog", "aria-modal": "true", "aria-labelledby": "adminhub-title", "aria-describedby": "adminhub-subtitle", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("h2", { id: "adminhub-title", className: "text-xl font-bold text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "🏛️"), " ", tt("adminhub.title", "Leadership Hub")), /* @__PURE__ */ React.createElement("p", { id: "adminhub-subtitle", className: "text-sm text-slate-600 mt-1" }, bt(tt("adminhub.subtitle", "Tools for principals, coaches, and student-services leaders")))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5 shrink-0" }, canOpenAhReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-admin-hub-reading-settings": "true", "data-help-key": "adminhub_reading_settings", "aria-haspopup": "dialog", onClick: openAhReadingSettings, "aria-label": tt("reading_settings.title", "Reading settings"), title: tt("reading_settings.title", "Reading settings"), className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-admin-hub-listen": "true", "data-help-key": "adminhub_listen", "aria-pressed": isSpeaking, onClick: toggleAhSpeech, className: "min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none " + (isSpeaking ? "border-indigo-700 bg-indigo-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50") }, isSpeaking ? tt("common.stop", "Stop") : tt("common.listen", "Listen")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleAhClose, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none text-xl", "aria-label": tt("adminhub.close_aria", "Close Leadership Hub") }, "✕"))), /* @__PURE__ */ React.createElement("div", { className: "mb-4 flex flex-col gap-2", "data-testid": "adminhub-filter-bar", "data-help-key": "adminhub_filter_bar" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5", role: "group", "aria-label": tt("adminhub.filter_categories", "Filter leadership tools by focus area") }, TOOL_CATEGORIES.map((cat) => {
+    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, "data-help-key": "adminhub_panel", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-5 sm:p-8 max-h-[90vh] overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-indigo-500", style: { maxHeight: "90vh" }, role: "dialog", "aria-modal": "true", "aria-labelledby": "adminhub-title", "aria-describedby": "adminhub-subtitle", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("h2", { id: "adminhub-title", className: "text-xl font-bold text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "🏛️"), " ", tt("adminhub.title", "Leadership Hub")), /* @__PURE__ */ React.createElement("p", { id: "adminhub-subtitle", className: "text-sm text-slate-600 mt-1" }, bt(tt("adminhub.subtitle", "Tools for principals, coaches, and student-services leaders")))), /* @__PURE__ */ React.createElement("div", { "data-admin-hub-header-actions": "true", onKeyDown: (e) => {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+      const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((el) => !el.hidden && el.getAttribute("aria-hidden") !== "true" && !el.closest("[hidden], [inert]"));
+      const cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      let rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+      } catch (_) {
+        rtl = false;
+      }
+      let next = cur;
+      if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = btns.length - 1;
+      else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+      else next = (cur - 1 + btns.length) % btns.length;
+      e.preventDefault();
+      btns[next]?.focus();
+    }, className: "flex items-center gap-1.5 shrink-0" }, canOpenAhReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-admin-hub-reading-settings": "true", "data-help-key": "adminhub_reading_settings", "aria-haspopup": "dialog", onClick: openAhReadingSettings, "aria-label": tt("reading_settings.title", "Reading settings"), title: tt("reading_settings.title", "Reading settings"), className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-admin-hub-listen": "true", "data-help-key": "adminhub_listen", "aria-pressed": isSpeaking, onClick: toggleAhSpeech, className: "min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none " + (isSpeaking ? "border-indigo-700 bg-indigo-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50") }, isSpeaking ? tt("common.stop", "Stop") : tt("common.listen", "Listen")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleAhClose, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none text-xl", "aria-label": tt("adminhub.close_aria", "Close Leadership Hub") }, "✕"))), /* @__PURE__ */ React.createElement("div", { className: "mb-4 flex flex-col gap-2", "data-testid": "adminhub-filter-bar", "data-help-key": "adminhub_filter_bar" }, /* @__PURE__ */ React.createElement("div", { "data-admin-hub-categories": "true", onKeyDown: (e) => {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+      const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((el) => !el.hidden && el.getAttribute("aria-hidden") !== "true" && !el.closest("[hidden], [inert]"));
+      const cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      let rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+      } catch (_) {
+        rtl = false;
+      }
+      let next = cur;
+      if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = btns.length - 1;
+      else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+      else next = (cur - 1 + btns.length) % btns.length;
+      e.preventDefault();
+      btns[next]?.focus();
+    }, className: "flex flex-wrap items-center gap-1.5", role: "group", "aria-label": tt("adminhub.filter_categories", "Filter leadership tools by focus area") }, TOOL_CATEGORIES.map((cat) => {
       const active = toolCategory === cat.id;
       return /* @__PURE__ */ React.createElement(
         "button",
@@ -1051,12 +1104,12 @@ function AdminHubPanel(props) {
             }
             openHubTool(tool.id);
           },
-          className: "flex items-start gap-3 p-4 bg-gradient-to-br border rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-500 text-left " + tool.accent
+          className: "min-w-0 flex items-start gap-3 p-4 bg-gradient-to-br border rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-500 text-start " + tool.accent
         },
-        /* @__PURE__ */ React.createElement("span", { className: "text-3xl mt-1", "aria-hidden": "true" }, tool.icon),
-        /* @__PURE__ */ React.createElement("span", { className: "block" }, /* @__PURE__ */ React.createElement("span", { className: "block font-bold " + tool.titleCls }, tool.title), /* @__PURE__ */ React.createElement("span", { className: "block text-xs mt-1 " + tool.descCls }, bt(tool.desc)), isMaineCase && typeof window.__alloOpenMaineSldPractice !== "function" && /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-semibold mt-2" }, tt("adminhub.opens_in_new_tab", "Opens in a new tab ↗")))
+        /* @__PURE__ */ React.createElement("span", { className: "text-3xl mt-1 shrink-0", "aria-hidden": "true" }, tool.icon),
+        /* @__PURE__ */ React.createElement("span", { className: "block min-w-0 flex-1 break-words [overflow-wrap:anywhere]" }, /* @__PURE__ */ React.createElement("span", { className: "block font-bold break-words " + tool.titleCls }, tool.title), /* @__PURE__ */ React.createElement("span", { className: "block text-xs mt-1 break-words " + tool.descCls }, bt(tool.desc)), isMaineCase && typeof window.__alloOpenMaineSldPractice !== "function" && /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-semibold mt-2" }, tt("adminhub.opens_in_new_tab", "Opens in a new tab ↗")))
       );
-    })), /* @__PURE__ */ React.createElement("div", { className: "mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3", "data-help-key": "adminhub_backup_section" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-black uppercase tracking-wide text-slate-700" }, tt("adminhub.backup_title", "Back up this hub")), /* @__PURE__ */ React.createElement("span", { "data-testid": "adminhub-backup-count", className: "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold " + (localBackupCount > 0 ? "bg-indigo-100 text-indigo-900" : "border border-slate-300 bg-slate-100 text-slate-700") }, localBackupCount > 0 ? localBackupCount === 1 ? tt("adminhub.backup_count_one", "1 saved item on this device") : tt("adminhub.backup_count_many", "{count} saved items on this device").replace("{count}", String(localBackupCount)) : tt("adminhub.backup_count_none", "No local hub data yet"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-0.5" }, bt(tt("adminhub.backup_desc", "Everything above lives only in this browser. Download one file with all of it, and restore on a new device or after a wipe.")))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 shrink-0" }, /* @__PURE__ */ React.createElement(
+    })), /* @__PURE__ */ React.createElement("div", { className: "mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3", "data-help-key": "adminhub_backup_section" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-black uppercase tracking-wide text-slate-700" }, tt("adminhub.backup_title", "Back up this hub")), /* @__PURE__ */ React.createElement("span", { "data-testid": "adminhub-backup-count", className: "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold " + (localBackupCount > 0 ? "bg-indigo-100 text-indigo-900" : "border border-slate-300 bg-slate-100 text-slate-700") }, localBackupCount > 0 ? localBackupCount === 1 ? tt("adminhub.backup_count_one", "1 saved item on this device") : tt("adminhub.backup_count_many", "{count} saved items on this device").replace("{count}", String(localBackupCount)) : tt("adminhub.backup_count_none", "No local hub data yet"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-0.5" }, bt(tt("adminhub.backup_desc", "Everything above lives only in this browser. Download one file with all of it, and restore on a new device or after a wipe.")))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 shrink-0 max-w-full" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",

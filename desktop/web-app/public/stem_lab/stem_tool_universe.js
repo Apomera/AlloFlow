@@ -4925,7 +4925,7 @@ o=vec4(col*uDim,alpha*uDim);}`],
     if (universeCosmosSupport !== null) return universeCosmosSupport;
     universeCosmosSupport = false;
     try {
-      if (typeof WebGL2RenderingContext === 'undefined') return false;
+      if ((typeof window === 'undefined' || typeof window.WebGL2RenderingContext === 'undefined')) return false;
       var gl = document.createElement('canvas').getContext('webgl2');
       if (!gl || typeof gl.createVertexArray !== 'function') return false;
       universeCosmosSupport = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')) && gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) >= 2;

@@ -2322,7 +2322,7 @@ function dressCLHuntCamouflage(T,animal,bodyScale,papillae){
     var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
     if (!R || typeof R.createElement !== 'function') return null;
     var el = R.createElement, useState = R.useState;
-    var __alloT = props.t || function (k, fb) { return fb; };
+    var __alloT = function (k, fb) { var v; try { v = (typeof props.t === 'function') ? props.t(k, fb) : null; } catch (e) { v = null; } return (v == null || v === k || v === '') ? (fb != null ? fb : k) : v; };
     var announce = props.announce || function () {}, still = !!props.reduceMotion;
     var saved = props.saved && typeof props.saved === 'object' ? props.saved : {};
     var sSize = useState(3), sizeAt = sSize[0], setSizeAt = sSize[1];
@@ -2477,7 +2477,7 @@ function dressCLHuntCamouflage(T,animal,bodyScale,papillae){
     var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
     if (!R || typeof R.createElement !== 'function') return null;
     var el = R.createElement, useState = R.useState, D = CephalopodDeepSkin;
-    var __alloT = props.t || function (k, fb) { return fb; };
+    var __alloT = function (k, fb) { var v; try { v = (typeof props.t === 'function') ? props.t(k, fb) : null; } catch (e) { v = null; } return (v == null || v === k || v === '') ? (fb != null ? fb : k) : v; };
     var announce = props.announce || function () {}, still = !!props.reduceMotion;
     var saved = props.saved && typeof props.saved === 'object' ? props.saved : {};
     var sLight = useState('soft'), light = sLight[0], setLight = sLight[1];

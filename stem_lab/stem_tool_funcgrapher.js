@@ -1888,7 +1888,7 @@ window.StemLab = window.StemLab || {
       var _fgReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
       var _fgDispCur = _fgReactInt && ((_fgReactInt.ReactCurrentDispatcher && _fgReactInt.ReactCurrentDispatcher.current) || _fgReactInt.H);
       var _fgHasDisp = !!(_fgDispCur && typeof _fgDispCur.useState === 'function' && _fgDispCur.useState !== _fgDispCur.useEffect);
-      var _fgCvdState = _fgHasDisp ? React.useState(false) : [false, null];
+      var _fgCvdState = [false, null];
       var fgCvdSafe = !!(_fgCvdState[0] || (ctx.toolData && ctx.toolData.funcGrapher && ctx.toolData.funcGrapher._cvdPalette));
       var setFgCvdSafe = _fgCvdState[1];
       var labToolData = ctx.toolData;

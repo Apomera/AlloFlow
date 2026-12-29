@@ -12444,7 +12444,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       var _ptReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
       var _ptDispCur = _ptReactInt && ((_ptReactInt.ReactCurrentDispatcher && _ptReactInt.ReactCurrentDispatcher.current) || _ptReactInt.H);
       var _ptHasDisp = !!(_ptDispCur && typeof _ptDispCur.useState === 'function' && _ptDispCur.useState !== _ptDispCur.useEffect);
-      var _ptCvdState = _ptHasDisp ? React.useState(false) : [false, null];
+      var _ptCvdState = [false, null];
       var ptCvdSafe = !!(_ptCvdState[0] || (ctx.toolData && ctx.toolData.plateTectonics && ctx.toolData.plateTectonics._cvdPalette));
       var setPtCvdSafe = _ptCvdState[1];
       var labToolData = ctx.toolData;

@@ -409,8 +409,24 @@ function FamilyAnnouncementsPanel(props) {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
+        try {
+          if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+        } catch (_) {
+        }
         event.preventDefault();
         event.stopPropagation();
+        const activeSpeechBtn = dialog.querySelector('[data-famann-listen="true"][aria-pressed="true"]');
+        if (activeSpeechBtn) {
+          if (typeof stopFaSpeechRef.current === "function") stopFaSpeechRef.current();
+          return;
+        }
+        const openDetails = event.target && typeof event.target.closest === "function" ? event.target.closest("details[open]") : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(":scope > summary");
+          if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+          return;
+        }
         if (typeof stopFaSpeechRef.current === "function") stopFaSpeechRef.current();
         if (typeof onCloseRef.current === "function") onCloseRef.current();
         return;
@@ -845,7 +861,26 @@ function FamilyAnnouncementsPanel(props) {
         if (allow && e.target === e.currentTarget) handleFaClose();
       }
     },
-    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, "data-help-key": "famann_panel", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500", style: { maxHeight: "92vh" }, role: "dialog", "aria-modal": "true", "aria-labelledby": "famann-title", "aria-describedby": "famann-subtitle", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("h2", { id: "famann-title", className: "text-lg font-bold text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "📣"), " ", tt("famann.title", "Family Announcements")), /* @__PURE__ */ React.createElement("p", { id: "famann-subtitle", className: "text-xs text-slate-600" }, bt(tt("famann.subtitle", "One announcement, every family language — accessible, reviewed, ready to send home.")))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5 shrink-0" }, canOpenFaReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-famann-reading-settings": "true", "data-help-key": "famann_reading_settings", "aria-haspopup": "dialog", onClick: openFaReadingSettings, "aria-label": tt("reading_settings.title", "Reading settings"), title: tt("reading_settings.title", "Reading settings"), className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-famann-listen": "true", "data-help-key": "famann_listen", "aria-pressed": isSpeaking, onClick: toggleFaSpeech, className: "min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold " + (isSpeaking ? "border-indigo-700 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100") }, isSpeaking ? tt("common.stop", "Stop") : tt("common.listen", "Listen")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleFaClose, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl", "aria-label": tt("famann.close_aria", "Close Family Announcements") }, "✕"))), /* @__PURE__ */ React.createElement("div", { role: "tablist", "aria-label": tt("famann.tabs_aria", "Announcement sections"), className: "flex gap-1 mt-2" }, tabs.map((tb, tbIdx) => /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, tabIndex: -1, "data-help-key": "famann_panel", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, className: "allo-docsuite bg-slate-50 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto focus:outline-none focus:ring-2 focus:ring-indigo-500", style: { maxHeight: "92vh" }, role: "dialog", "aria-modal": "true", "aria-labelledby": "famann-title", "aria-describedby": "famann-subtitle", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-10 bg-slate-50 border-b border-slate-200 px-4 pt-4 pb-2 rounded-t-2xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("h2", { id: "famann-title", className: "text-lg font-bold text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "📣"), " ", tt("famann.title", "Family Announcements")), /* @__PURE__ */ React.createElement("p", { id: "famann-subtitle", className: "text-xs text-slate-600" }, bt(tt("famann.subtitle", "One announcement, every family language — accessible, reviewed, ready to send home.")))), /* @__PURE__ */ React.createElement("div", { "data-famann-header-actions": "true", onKeyDown: (e) => {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+      const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((el) => !el.hidden && el.getAttribute("aria-hidden") !== "true" && !el.closest("[hidden], [inert]"));
+      const cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      let rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+      } catch (_) {
+        rtl = false;
+      }
+      let next = cur;
+      if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = btns.length - 1;
+      else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+      else next = (cur - 1 + btns.length) % btns.length;
+      e.preventDefault();
+      btns[next]?.focus();
+    }, className: "flex items-center gap-1.5 shrink-0" }, canOpenFaReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-famann-reading-settings": "true", "data-help-key": "famann_reading_settings", "aria-haspopup": "dialog", onClick: openFaReadingSettings, "aria-label": tt("reading_settings.title", "Reading settings"), title: tt("reading_settings.title", "Reading settings"), className: "min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-famann-listen": "true", "data-help-key": "famann_listen", "aria-pressed": isSpeaking, onClick: toggleFaSpeech, className: "min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold " + (isSpeaking ? "border-indigo-700 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100") }, isSpeaking ? tt("common.stop", "Stop") : tt("common.listen", "Listen")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleFaClose, className: "min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200 text-xl", "aria-label": tt("famann.close_aria", "Close Family Announcements") }, "✕"))), /* @__PURE__ */ React.createElement("div", { role: "tablist", "aria-label": tt("famann.tabs_aria", "Announcement sections"), className: "flex gap-1 mt-2" }, tabs.map((tb, tbIdx) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: tb.id,
@@ -862,9 +897,15 @@ function FamilyAnnouncementsPanel(props) {
         },
         onKeyDown: (e) => {
           if (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          let rtl = false;
+          try {
+            rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+          } catch (_) {
+            rtl = false;
+          }
           let next = null;
-          if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (tbIdx + 1) % tabs.length;
-          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (tbIdx - 1 + tabs.length) % tabs.length;
+          if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl || e.key === "ArrowDown") next = (tbIdx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft" && !rtl || e.key === "ArrowRight" && rtl || e.key === "ArrowUp") next = (tbIdx - 1 + tabs.length) % tabs.length;
           else if (e.key === "Home") next = 0;
           else if (e.key === "End") next = tabs.length - 1;
           if (next == null) return;
@@ -933,7 +974,7 @@ function FamilyAnnouncementsPanel(props) {
         className: "min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-wait focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none"
       },
       busyTag ? tt("famann.translating", "Translating") + " " + ((famannLangByTag(busyTag) || {}).name || "") + "…" : tt("famann.translate_all", "Translate all") + " ✨"
-    ) : /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 self-center" }, tt("famann.no_ai", "AI translation is unavailable in this host — paste translations into each language box below.")), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: !!busyTag, onClick: saveAnnouncement, className: "min-h-11 px-3 py-2 rounded-lg bg-green-700 text-white text-sm font-bold hover:bg-green-800 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none" }, tt("famann.save", "Save announcement")), selectedLangs.length > 0 && /* @__PURE__ */ React.createElement("div", { "data-famann-readiness": "true", className: "ml-auto flex flex-wrap items-center gap-1.5 text-xs font-bold" }, /* @__PURE__ */ React.createElement("span", { className: "px-2.5 py-1 rounded-full border " + (langStatusSummary.ready === selectedLangs.length ? "bg-emerald-50 text-emerald-800 border-emerald-300" : "bg-white text-slate-700 border-slate-300") }, langStatusSummary.ready, "/", selectedLangs.length, " ", tt("famann.ready_short", "ready")), langStatusSummary.stale > 0 && /* @__PURE__ */ React.createElement("span", { className: "px-2.5 py-1 rounded-full border border-amber-300 bg-amber-50 text-amber-800" }, langStatusSummary.stale, " ", tt("famann.stale_short", "needs update")), langStatusSummary.errors > 0 && /* @__PURE__ */ React.createElement("span", { className: "px-2.5 py-1 rounded-full border border-rose-300 bg-rose-50 text-rose-800" }, langStatusSummary.errors, " ", tt("famann.error_short", "retry needed")))), selectedLangs.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, selectedLangs.map((lang) => {
+    ) : /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 self-center" }, tt("famann.no_ai", "AI translation is unavailable in this host — paste translations into each language box below.")), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: !!busyTag, onClick: saveAnnouncement, className: "min-h-11 px-3 py-2 rounded-lg bg-green-700 text-white text-sm font-bold hover:bg-green-800 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none" }, tt("famann.save", "Save announcement")), selectedLangs.length > 0 && /* @__PURE__ */ React.createElement("div", { "data-famann-readiness": "true", className: "ml-auto flex flex-wrap items-center gap-1.5 text-xs font-bold" }, /* @__PURE__ */ React.createElement("span", { className: "px-2.5 py-1 rounded-full border " + (langStatusSummary.ready === selectedLangs.length ? "bg-emerald-50 text-emerald-800 border-emerald-300" : "bg-white text-slate-700 border-slate-300") }, langStatusSummary.ready, "/", selectedLangs.length, " ", tt("famann.ready_short", "ready")), langStatusSummary.stale > 0 && /* @__PURE__ */ React.createElement("span", { className: "px-2.5 py-1 rounded-full border border-amber-300 bg-amber-50 text-amber-900" }, langStatusSummary.stale, " ", tt("famann.stale_short", "needs update")), langStatusSummary.errors > 0 && /* @__PURE__ */ React.createElement("span", { className: "px-2.5 py-1 rounded-full border border-rose-300 bg-rose-50 text-rose-800" }, langStatusSummary.errors, " ", tt("famann.error_short", "retry needed")))), selectedLangs.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, selectedLangs.map((lang) => {
       const entry = (draft.translations || {})[lang.tag] || { text: "", status: "empty" };
       const stale = entry.status === "done" && entry.forText !== draft.text;
       const hasText = Boolean(entry.text && entry.text.trim());

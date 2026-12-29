@@ -8160,7 +8160,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
       var _wcReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
       var _wcDispCur = _wcReactInt && ((_wcReactInt.ReactCurrentDispatcher && _wcReactInt.ReactCurrentDispatcher.current) || _wcReactInt.H);
       var _wcHasDisp = !!(_wcDispCur && typeof _wcDispCur.useState === 'function' && _wcDispCur.useState !== _wcDispCur.useEffect);
-      var _wcCvdState = _wcHasDisp ? React.useState(false) : [false, null];
+      var _wcCvdState = [false, null];
       var wcCvdSafe = !!(_wcCvdState[0] || (ctx.toolData && ctx.toolData.waterCycle && ctx.toolData.waterCycle._cvdPalette));
       var setWcCvdSafe = _wcCvdState[1];
       var labToolData=ctx.toolData; var setLabToolData=ctx.setToolData;

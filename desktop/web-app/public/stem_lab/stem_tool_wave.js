@@ -3045,7 +3045,7 @@ window.StemLab = window.StemLab || {
       var _wvReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
       var _wvDispCur = _wvReactInt && ((_wvReactInt.ReactCurrentDispatcher && _wvReactInt.ReactCurrentDispatcher.current) || _wvReactInt.H);
       var _wvHasDisp = !!(_wvDispCur && typeof _wvDispCur.useState === 'function' && _wvDispCur.useState !== _wvDispCur.useEffect);
-      var _wvCvdState = _wvHasDisp ? React.useState(false) : [false, null];
+      var _wvCvdState = [false, null];
       var waveCvdSafe = !!(_wvCvdState[0] || (ctx.toolData && ctx.toolData.wave && ctx.toolData.wave._cvdPalette));
       var setWaveCvdSafe = _wvCvdState[1];
       var labToolData = ctx.toolData;

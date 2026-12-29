@@ -1306,6 +1306,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
       // the section branch below has set smeta / liveKey for refreshLive.
       var liveDocMeta = manifest ? (manifest.documents || []).filter(function(x) { return x.slug === activeSlug; })[0] : null;
       var liveCan = !!(liveDocMeta && liveDocMeta.cfrPart);
+      var cachedSec = null;
+      var usingLive = false;
+      var refreshLive = function () {};
       React.useEffect(function() {
         if (!manifest) return;
         var allDocs = manifest.documents || [];
@@ -2079,14 +2082,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
       // ─────────────── SECTION (full verbatim text) ───────────────
       var smeta = docsMeta.filter(function(x) { return x.slug === activeSlug; })[0];
       var sdoc2 = _docs[activeSlug];
-      var cachedSec = sdoc2 ? (sdoc2.sections || []).filter(function(s) { return s.number === activeSection; })[0] : null;
+      cachedSec = sdoc2 ? (sdoc2.sections || []).filter(function(s) { return s.number === activeSection; })[0] : null;
 
       // Live-first: if this document is an eCFR part, ask the publisher for
       // the current text of THIS section. The cached copy renders meanwhile
       // and remains the fallback if the fetch fails.
       var canLive = !!(smeta && smeta.cfrPart);
       var liveKey = canLive ? (smeta.cfrPart + '#' + activeSection) : '';
-      function refreshLive(force) {
+      refreshLive = function(force) {
         if (!canLive || !activeSection) return;
         var targetSection = activeSection;
         var reqId = ++liveReqRef.current;
@@ -2113,7 +2116,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
       // (The effect that calls refreshLive(false) on opening a section sits with
       // the other hooks above the early returns.)
 
-      var usingLive = live.status === 'live' && live.section === activeSection && live.sec;
+      usingLive = live.status === 'live' && live.section === activeSection && live.sec;
       var sec = usingLive ? live.sec : cachedSec;
 
       function explainSection() {

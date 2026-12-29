@@ -3704,7 +3704,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var _anReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
       var _anDispCur = _anReactInt && ((_anReactInt.ReactCurrentDispatcher && _anReactInt.ReactCurrentDispatcher.current) || _anReactInt.H);
       var _anHasDisp = !!(_anDispCur && typeof _anDispCur.useState === 'function' && _anDispCur.useState !== _anDispCur.useEffect);
-      var _anCvdState = _anHasDisp ? React.useState(false) : [false, null];
+      var _anCvdState = [false, null];
       var anatCvdSafe = !!(_anCvdState[0] || (ctx.toolData && ctx.toolData.anatomy && ctx.toolData.anatomy._cvdPalette));
       var setAnatCvdSafe = _anCvdState[1];
       var labToolData = ctx.toolData;

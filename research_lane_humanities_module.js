@@ -1571,9 +1571,15 @@ function _alloE2T(key, fallback, params) {
     var pct = Math.round(startedCount / STAGES.length * 100);
     function onTabKeyDown(e, idx) {
       if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      var rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+      } catch (_) {
+        rtl = false;
+      }
       var nextIdx = null;
-      if (e.key === "ArrowRight") nextIdx = (idx + 1) % STAGES.length;
-      else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + STAGES.length) % STAGES.length;
+      if (e.key === "ArrowRight") nextIdx = rtl ? (idx - 1 + STAGES.length) % STAGES.length : (idx + 1) % STAGES.length;
+      else if (e.key === "ArrowLeft") nextIdx = rtl ? (idx + 1) % STAGES.length : (idx - 1 + STAGES.length) % STAGES.length;
       else if (e.key === "Home") nextIdx = 0;
       else if (e.key === "End") nextIdx = STAGES.length - 1;
       if (nextIdx === null) return;
@@ -1690,9 +1696,15 @@ function _alloE2T(key, fallback, params) {
         }
       }
       var onKey = function(e) {
-        if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+        if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
+        try {
+          if (e.target && typeof e.target.matches === "function" && e.target.matches("select:open")) return;
+        } catch (_) {
+        }
         if (e.key === "Escape") {
           e.preventDefault();
+          e.stopPropagation();
           if (typeof onCancel === "function") onCancel();
         }
       };
@@ -1712,6 +1724,7 @@ function _alloE2T(key, fallback, params) {
       "div",
       {
         ref: modalRef,
+        tabIndex: -1,
         role: "dialog",
         "aria-modal": "true",
         "aria-label": t("humanities.loopback_modal_title") || "Why are you looping back?",
@@ -1756,7 +1769,16 @@ function _alloE2T(key, fallback, params) {
         },
         /* @__PURE__ */ React.createElement("h3", { style: { margin: 0, fontSize: "15px", fontWeight: 800, color: "#1e293b" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F501} "), t("humanities.loopback_modal_title") || "Why are you looping back?"),
         /* @__PURE__ */ React.createElement("p", { id: "hum-loopback-help", style: { margin: "4px 0 12px", fontSize: "0.75rem", color: "#475569", lineHeight: 1.5 } }, t("humanities.loopback_modal_help") || "Loops are how rigor accumulates in humanities work. Your downstream work is preserved; you can return."),
-        /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "6px", maxHeight: "50vh", overflowY: "auto" } }, LOOPBACK_CHIPS.map(function(c) {
+        /* @__PURE__ */ React.createElement("div", { "data-hum-loopback-chips": "true", onKeyDown: function(e) {
+          if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+          var btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])"));
+          var cur = btns.indexOf(e.target);
+          if (cur < 0 || btns.length < 2) return;
+          var next = e.key === "Home" ? 0 : e.key === "End" ? btns.length - 1 : e.key === "ArrowDown" ? (cur + 1) % btns.length : (cur - 1 + btns.length) % btns.length;
+          e.preventDefault();
+          btns[next] && btns[next].focus();
+        }, style: { display: "flex", flexDirection: "column", gap: "6px", maxHeight: "50vh", overflowY: "auto" } }, LOOPBACK_CHIPS.map(function(c) {
           var selected = chipId === c.id;
           return /* @__PURE__ */ React.createElement(
             "button",
@@ -1773,7 +1795,7 @@ function _alloE2T(key, fallback, params) {
                 borderRadius: "10px",
                 border: selected ? "2px solid #be185d" : "1px solid #cbd5e1",
                 background: selected ? "#fce7f3" : "#ffffff",
-                textAlign: "left",
+                textAlign: "start",
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
@@ -5353,9 +5375,15 @@ function _alloE2T(key, fallback, params) {
         }
       }
       var onKey = function(e) {
-        if (e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+        if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
+        try {
+          if (e.target && typeof e.target.matches === "function" && e.target.matches("select:open")) return;
+        } catch (_) {
+        }
         if (e.key === "Escape") {
           e.preventDefault();
+          e.stopPropagation();
           if (typeof onCancel === "function") onCancel();
         }
       };
@@ -5374,6 +5402,7 @@ function _alloE2T(key, fallback, params) {
       "div",
       {
         ref: modalRef,
+        tabIndex: -1,
         role: "dialog",
         "aria-modal": "true",
         "aria-label": t("humanities.framing_probe_modal_title") || "Record framing probe verdict",
@@ -6432,7 +6461,21 @@ function _alloE2T(key, fallback, params) {
       ask: activeStage === "positionality_reckoning" ? null : ctx.ask
     });
     var pendingReturnObj = journal.pendingLoopReturn ? _humStageByKey(journal.pendingLoopReturn.fromStage) : null;
-    return /* @__PURE__ */ React.createElement("div", { "data-research-lane": "humanities", style: { display: "flex", flexDirection: "column", gap: "14px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { "data-research-lane": "humanities", onKeyDown: function(e) {
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      try {
+        if (e.target && typeof e.target.matches === "function" && e.target.matches("select:open")) return;
+      } catch (_) {
+      }
+      var openDetails = e.target && typeof e.target.closest === "function" ? e.target.closest("details[open]") : null;
+      if (openDetails && e.currentTarget.contains(openDetails)) {
+        e.preventDefault();
+        e.stopPropagation();
+        openDetails.open = false;
+        var summary = openDetails.querySelector(":scope > summary");
+        if (summary && typeof summary.focus === "function") summary.focus({ preventScroll: true });
+      }
+    }, style: { display: "flex", flexDirection: "column", gap: "14px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",

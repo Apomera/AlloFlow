@@ -6090,7 +6090,7 @@
       var _mbReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
       var _mbDispCur = _mbReactInt && ((_mbReactInt.ReactCurrentDispatcher && _mbReactInt.ReactCurrentDispatcher.current) || _mbReactInt.H);
       var _mbHasDisp = !!(_mbDispCur && typeof _mbDispCur.useState === 'function' && _mbDispCur.useState !== _mbDispCur.useEffect);
-      var _mbCvdState = _mbHasDisp ? React.useState(false) : [false, null];
+      var _mbCvdState = [false, null];
       var microCvdSafe = !!(_mbCvdState[0] || (ctx.toolData && ctx.toolData.microbiology && ctx.toolData.microbiology._cvdPalette));
       var setMicroCvdSafe = _mbCvdState[1];
       var announceToSR = ctx.announceToSR;

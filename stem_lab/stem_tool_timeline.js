@@ -2226,7 +2226,7 @@
             type: 'button',
             'data-timeline-export': 'download',
             onClick: function () {
-              var extractedNow = (typeof _tlExtractDatedEvents === 'function') ? _tlExtractDatedEvents(sourceText) : { events: [], undatedClaims: [] };
+              var extractedNow = (typeof window !== 'undefined' && typeof window._tlExtractDatedEvents === 'function') ? window._tlExtractDatedEvents(sourceText) : { events: [], undatedClaims: [] };
               var activeEvents = (_data.current && Array.isArray(_data.current.events) && _data.current.events.length)
                 ? _data.current.events.map(function (ev) {
                     var yr = ev && ev.start_date && ev.start_date.year != null ? String(ev.start_date.year) : 'Undated';
@@ -2273,7 +2273,7 @@
             label: __alloT('stem.timeline.print_sheet_btn', '🖨️ Lab Sheet'),
             ariaLabel: __alloT('stem.timeline.print_sheet_aria', 'Download printable Timeline Studio chronology lab sheet (.html)'),
             onExport: function () {
-              var extractedNow = (typeof _tlExtractDatedEvents === 'function') ? _tlExtractDatedEvents(sourceText) : { events: [], undatedClaims: [] };
+              var extractedNow = (typeof window !== 'undefined' && typeof window._tlExtractDatedEvents === 'function') ? window._tlExtractDatedEvents(sourceText) : { events: [], undatedClaims: [] };
               var eventCount = (_data.current && Array.isArray(_data.current.events) && _data.current.events.length)
                 ? _data.current.events.length
                 : (extractedNow.events ? extractedNow.events.length : 0);

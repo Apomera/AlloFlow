@@ -5430,7 +5430,7 @@ window.StemLab = window.StemLab || {
                       "aria-label": __alloT('stem.molecule.export_sheet_aria', 'Export Molecule Lab Sheet as printable HTML'),
                       onClick: function() {
                         var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
-                        var curMol = (typeof selectedMol === 'string' && selectedMol) ? selectedMol : 'H2O';
+                        var curMol = (d && typeof d.selected === 'string' && d.selected) ? d.selected : 'H2O';
                         var rows = [
                           ['Active Station', molModeLabel],
                           ['Display Style', moleculeDisplayStyle === 'spheres' ? 'Space-Filling (CPK)' : 'Ball & Stick'],
